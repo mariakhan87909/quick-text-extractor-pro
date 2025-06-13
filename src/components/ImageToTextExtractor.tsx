@@ -1,9 +1,9 @@
-
 import React, { useState, useRef } from 'react';
-import { Upload, FileImage, Download, Copy, Trash2, Loader2 } from 'lucide-react';
+import { Upload, FileImage, Download, Copy, Trash2, Loader2, Link } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 const ImageToTextExtractor = () => {
@@ -11,8 +11,12 @@ const ImageToTextExtractor = () => {
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [extractedText, setExtractedText] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string>('');
+  const [isUrlMode, setIsUrlMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -22,6 +26,7 @@ const ImageToTextExtractor = () => {
         const url = URL.createObjectURL(file);
         setPreviewUrl(url);
         setExtractedText('');
+        setIsUrlMode(false);
       } else {
         toast({
           title: "Invalid file type",
@@ -29,6 +34,46 @@ const ImageToTextExtractor = () => {
           variant: "destructive"
         });
       }
+    }
+  };
+
+  const handleUrlFetch = async () => {
+    if (!imageUrl.trim()) {
+      toast({
+        title: "URL Required",
+        description: "Please enter a valid image URL",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      
+      if (!blob.type.startsWith('image/')) {
+        throw new Error('URL does not point to a valid image');
+      }
+
+      const file = new File([blob], 'url-image', { type: blob.type });
+      setSelectedImage(file);
+      setPreviewUrl(imageUrl);
+      setExtractedText('');
+      setIsUrlMode(true);
+      setIsProcessing(false);
+      
+      toast({
+        title: "Image loaded",
+        description: "Image successfully loaded from URL"
+      });
+    } catch (error) {
+      setIsProcessing(false);
+      toast({
+        title: "URL Error",
+        description: "Failed to load image from URL. Please check the URL and try again.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -44,6 +89,7 @@ const ImageToTextExtractor = () => {
         const url = URL.createObjectURL(file);
         setPreviewUrl(url);
         setExtractedText('');
+        setIsUrlMode(false);
       } else {
         toast({
           title: "Invalid file type",
@@ -227,6 +273,8 @@ const ImageToTextExtractor = () => {
     setSelectedImage(null);
     setPreviewUrl('');
     setExtractedText('');
+    setImageUrl('');
+    setIsUrlMode(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -235,8 +283,18 @@ const ImageToTextExtractor = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Image Upload Section */}
-      <Card className="p-6">
-        <h2 className="text-2xl font-semibold mb-4 text-center">Upload Your Image</h2>
+      <Card className="p-6 relative">
+        {/* Supported Files - Top Left */}
+        <div className="absolute top-4 left-4 bg-black text-white px-3 py-1 rounded text-xs font-medium">
+          Files Supported: {supportedFormats.slice(0, 4).join(' | ')}
+        </div>
+        
+        {/* Supported Files - Top Right */}
+        <div className="absolute top-4 right-4 bg-black text-white px-3 py-1 rounded text-xs font-medium">
+          {supportedFormats.slice(4).join(' | ')}
+        </div>
+
+        <h2 className="text-2xl font-semibold mb-6 text-center mt-8">Upload Your Image</h2>
         
         <div
           className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors"
@@ -251,14 +309,14 @@ const ImageToTextExtractor = () => {
                 className="max-w-full max-h-64 mx-auto rounded-lg shadow-md"
               />
               <p className="text-muted-foreground">
-                {selectedImage?.name} ({((selectedImage?.size || 0) / 1024 / 1024).toFixed(2)} MB)
+                {isUrlMode ? 'Image from URL' : `${selectedImage?.name} (${((selectedImage?.size || 0) / 1024 / 1024).toFixed(2)} MB)`}
               </p>
             </div>
           ) : (
             <div className="space-y-4">
-              <FileImage className="mx-auto h-12 w-12 text-muted-foreground" />
+              <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
               <div>
-                <p className="text-lg font-medium">Drag and drop your image here</p>
+                <p className="text-lg font-medium">Drop your images here.</p>
                 <p className="text-muted-foreground">or click to browse files</p>
               </div>
             </div>
@@ -272,18 +330,37 @@ const ImageToTextExtractor = () => {
             className="hidden"
           />
           
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            variant="outline"
-            className="mt-4"
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Choose Image
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-6">
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              variant="default"
+              className="px-8"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Choose File
+            </Button>
+            
+            <div className="flex items-center gap-2">
+              <Input
+                type="url"
+                placeholder="Or paste image URL here"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                className="w-64"
+              />
+              <Button
+                onClick={handleUrlFetch}
+                variant="outline"
+                disabled={isProcessing}
+              >
+                <Link className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         </div>
 
         {selectedImage && (
-          <div className="flex justify-center space-x-4 mt-4">
+          <div className="flex justify-center space-x-4 mt-6">
             <Button
               onClick={extractText}
               disabled={isProcessing}
