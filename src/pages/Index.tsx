@@ -3,7 +3,7 @@ import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
-import { FileText, Zap, Shield, Globe, Download, Smartphone } from 'lucide-react';
+import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 const Index = () => {
@@ -28,8 +28,121 @@ const Index = () => {
           <ImageToTextExtractor />
         </section>
 
-        {/* Features Section */}
+        {/* What is Image to Text Converter Section */}
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">
+                What is an image to text converter?
+              </h2>
+              <div className="space-y-4 text-lg text-muted-foreground">
+                <p>
+                  An Image to Text Converter is an online OCR <span className="text-primary">(Optical character recognition)</span> tool that extracts
+                  text from images and converts it into editable text. This means you can easily copy, paste, and
+                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing.
+                </p>
+                <p>
+                  Gone are the days of tedious manual text entry. 😴
+                </p>
+                <p>
+                  Our advanced Image to Text Converter uses state-of-the-art OCR technology to quickly and
+                  accurately extract text from images, saving you time and effort. 🤩
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Use Cases Section */}
         <section className="bg-muted/30 py-16">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Who can use our picture to text converter?
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Businesses, Educational institutions, Data entry professionals, can convert image to text 10x faster
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <Building className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Business automation</h3>
+                  <p className="text-muted-foreground">
+                    Our image to text converter improves business automation by transforming documents into editable, searchable data. It reduces human labor, improves document storage, and enhances invoice, report, and presentation processing.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <Newspaper className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Newspaper media</h3>
+                  <p className="text-muted-foreground">
+                    Say goodbye to manual transcription! Convert printed articles, images, and clippings into digital text quickly with our picture to text tool. Digitizing newspaper articles and photographs allows you to share content instantly on social media and WhatsApp.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <DollarSign className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Finance Sector</h3>
+                  <p className="text-muted-foreground">
+                    Financial professionals and accountants can automate the most time-consuming task of data entry using our text extractor from image. It saves your time and also minimizes the risks of human errors associated with manual data entry.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <GraduationCap className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Education</h3>
+                  <p className="text-muted-foreground">
+                    This photo to text converter is essential for students, instructors, and researchers since it converts scanned textbooks into editable Word files, speeds up grading by digitizing handwritten test responses, and makes it easier to digitize and analyze academic content.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <Heart className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Health Sector</h3>
+                  <p className="text-muted-foreground">
+                    From medical records to health insurance forms, medical organizations handle vast amounts of paperwork. Our OCR based text extractor allows you to digitize patient data, diagnoses, treatment histories, and insurance payments.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                    <MapPin className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3">Travelers</h3>
+                  <p className="text-muted-foreground">
+                    Our photo to text converter tool is a valuable companion for travelers, providing a matchless text extraction from images while on the move. Whether you are capturing foreign signs, important documents, or menus, jpgtotext.com ensures you can quickly extract text from images. So get yourself equipped with the best companion for travels.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
@@ -117,7 +230,7 @@ const Index = () => {
         </section>
 
         {/* How it Works Section */}
-        <section className="py-16">
+        <section className="bg-muted/30 py-16">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
@@ -156,50 +269,6 @@ const Index = () => {
                 <h3 className="text-xl font-semibold mb-2">Get Results</h3>
                 <p className="text-muted-foreground">
                   Copy, edit, or download the extracted text in various formats.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Use Cases Section */}
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                Perfect For
-              </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                Our OCR tool serves various professional and personal needs
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-              <div className="bg-card p-6 rounded-lg text-center">
-                <h3 className="font-semibold mb-2">Documents</h3>
-                <p className="text-sm text-muted-foreground">
-                  Extract text from scanned documents, PDFs, and paperwork
-                </p>
-              </div>
-              
-              <div className="bg-card p-6 rounded-lg text-center">
-                <h3 className="font-semibold mb-2">Screenshots</h3>
-                <p className="text-sm text-muted-foreground">
-                  Get text from screenshots, social media posts, and images
-                </p>
-              </div>
-              
-              <div className="bg-card p-6 rounded-lg text-center">
-                <h3 className="font-semibold mb-2">Business Cards</h3>
-                <p className="text-sm text-muted-foreground">
-                  Digitize contact information from business cards instantly
-                </p>
-              </div>
-              
-              <div className="bg-card p-6 rounded-lg text-center">
-                <h3 className="font-semibold mb-2">Handwriting</h3>
-                <p className="text-sm text-muted-foreground">
-                  Convert handwritten notes and text to digital format
                 </p>
               </div>
             </div>

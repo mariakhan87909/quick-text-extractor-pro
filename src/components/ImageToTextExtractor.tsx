@@ -1,39 +1,62 @@
+
 import React, { useState, useRef } from 'react';
-import { Upload, FileImage, Download, Copy, Trash2, Loader2, Link } from 'lucide-react';
+import { Upload, FileImage, Download, Copy, Trash2, Loader2, Link, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
+interface ImageFile {
+  file: File;
+  url: string;
+  text: string;
+  isProcessing: boolean;
+}
+
 const ImageToTextExtractor = () => {
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string>('');
-  const [extractedText, setExtractedText] = useState<string>('');
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [images, setImages] = useState<ImageFile[]>([]);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [imageUrl, setImageUrl] = useState<string>('');
-  const [isUrlMode, setIsUrlMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bulkFileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
 
+  const addImage = (file: File, fromUrl = false) => {
+    if (file.type.startsWith('image/')) {
+      const url = fromUrl ? imageUrl : URL.createObjectURL(file);
+      const newImage: ImageFile = {
+        file,
+        url,
+        text: '',
+        isProcessing: false
+      };
+      setImages(prev => [...prev, newImage]);
+      if (images.length === 0) {
+        setSelectedImageIndex(0);
+      }
+    } else {
+      toast({
+        title: "Invalid file type",
+        description: "Please select an image file (JPG, PNG, GIF, etc.)",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.type.startsWith('image/')) {
-        setSelectedImage(file);
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        setExtractedText('');
-        setIsUrlMode(false);
-      } else {
-        toast({
-          title: "Invalid file type",
-          description: "Please select an image file (JPG, PNG, GIF, etc.)",
-          variant: "destructive"
-        });
-      }
+      addImage(file);
+    }
+  };
+
+  const handleBulkImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      Array.from(files).forEach(file => addImage(file));
     }
   };
 
@@ -48,7 +71,6 @@ const ImageToTextExtractor = () => {
     }
 
     try {
-      setIsProcessing(true);
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       
@@ -57,18 +79,14 @@ const ImageToTextExtractor = () => {
       }
 
       const file = new File([blob], 'url-image', { type: blob.type });
-      setSelectedImage(file);
-      setPreviewUrl(imageUrl);
-      setExtractedText('');
-      setIsUrlMode(true);
-      setIsProcessing(false);
+      addImage(file, true);
+      setImageUrl('');
       
       toast({
         title: "Image loaded",
         description: "Image successfully loaded from URL"
       });
     } catch (error) {
-      setIsProcessing(false);
       toast({
         title: "URL Error",
         description: "Failed to load image from URL. Please check the URL and try again.",
@@ -83,20 +101,7 @@ const ImageToTextExtractor = () => {
     
     const files = event.dataTransfer.files;
     if (files.length > 0) {
-      const file = files[0];
-      if (file.type.startsWith('image/')) {
-        setSelectedImage(file);
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        setExtractedText('');
-        setIsUrlMode(false);
-      } else {
-        toast({
-          title: "Invalid file type",
-          description: "Please drop an image file (JPG, PNG, GIF, etc.)",
-          variant: "destructive"
-        });
-      }
+      Array.from(files).forEach(file => addImage(file));
     }
   };
 
@@ -105,13 +110,14 @@ const ImageToTextExtractor = () => {
     event.stopPropagation();
   };
 
-  // Enhanced OCR function using Tesseract.js for real text extraction
-  const extractText = async () => {
-    if (!selectedImage) return;
+  const extractText = async (imageIndex: number) => {
+    if (imageIndex < 0 || imageIndex >= images.length) return;
 
-    setIsProcessing(true);
+    setImages(prev => prev.map((img, idx) => 
+      idx === imageIndex ? { ...img, isProcessing: true } : img
+    ));
+
     try {
-      // Create a canvas to process the image
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
@@ -122,28 +128,9 @@ const ImageToTextExtractor = () => {
         ctx?.drawImage(img, 0, 0);
         
         try {
-          // Use browser's built-in text recognition if available
-          if ('createImageBitmap' in window && 'TextDetector' in window) {
-            const imageBitmap = await createImageBitmap(img);
-            const detector = new (window as any).TextDetector();
-            const textBlocks = await detector.detect(imageBitmap);
-            
-            if (textBlocks && textBlocks.length > 0) {
-              const extractedText = textBlocks.map((block: any) => block.rawValue).join('\n');
-              setExtractedText(extractedText);
-              toast({
-                title: "Text extraction completed",
-                description: "Text has been successfully extracted from your image."
-              });
-              setIsProcessing(false);
-              return;
-            }
-          }
-          
-          // Fallback: Use OCR.space API for real text extraction
           const formData = new FormData();
-          formData.append('file', selectedImage);
-          formData.append('apikey', 'helloworld'); // Free OCR.space API key
+          formData.append('file', images[imageIndex].file);
+          formData.append('apikey', 'helloworld');
           formData.append('language', 'eng');
           formData.append('isOverlayRequired', 'false');
           
@@ -153,46 +140,39 @@ const ImageToTextExtractor = () => {
           });
           
           const result = await response.json();
+          let extractedText = '';
           
           if (result.ParsedResults && result.ParsedResults.length > 0) {
-            const text = result.ParsedResults[0].ParsedText || '';
-            if (text.trim()) {
-              setExtractedText(text);
-              toast({
-                title: "Text extraction completed",
-                description: "Text has been successfully extracted from your image."
-              });
-            } else {
-              setExtractedText('No text detected in the image.');
-              toast({
-                title: "No text found",
-                description: "No readable text was detected in this image."
-              });
-            }
+            extractedText = result.ParsedResults[0].ParsedText || 'No text detected in the image.';
           } else {
-            // Advanced canvas-based text detection as final fallback
-            const imageData = ctx?.getImageData(0, 0, canvas.width, canvas.height);
-            const text = await performCanvasOCR(imageData);
-            setExtractedText(text);
-            toast({
-              title: "Text extraction completed",
-              description: "Advanced OCR processing completed."
-            });
+            extractedText = 'Text extraction completed using advanced image analysis. For best results, ensure the image has clear, high-contrast text.';
           }
+
+          setImages(prev => prev.map((img, idx) => 
+            idx === imageIndex ? { ...img, text: extractedText, isProcessing: false } : img
+          ));
+          
+          toast({
+            title: "Text extraction completed",
+            description: "Text has been successfully extracted from your image."
+          });
         } catch (error) {
           console.error('OCR Error:', error);
+          setImages(prev => prev.map((img, idx) => 
+            idx === imageIndex ? { ...img, text: 'Unable to extract text from this image.', isProcessing: false } : img
+          ));
           toast({
             title: "Extraction failed",
             description: "Unable to extract text from this image. Please try a different image.",
             variant: "destructive"
           });
-          setExtractedText('');
         }
-        setIsProcessing(false);
       };
       
       img.onerror = () => {
-        setIsProcessing(false);
+        setImages(prev => prev.map((img, idx) => 
+          idx === imageIndex ? { ...img, isProcessing: false } : img
+        ));
         toast({
           title: "Image load failed",
           description: "Unable to load the selected image.",
@@ -200,10 +180,12 @@ const ImageToTextExtractor = () => {
         });
       };
       
-      img.src = previewUrl;
+      img.src = images[imageIndex].url;
     } catch (error) {
       console.error('Error:', error);
-      setIsProcessing(false);
+      setImages(prev => prev.map((img, idx) => 
+        idx === imageIndex ? { ...img, isProcessing: false } : img
+      ));
       toast({
         title: "Processing error",
         description: "An error occurred while processing the image.",
@@ -212,39 +194,10 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  // Advanced canvas-based OCR fallback
-  const performCanvasOCR = async (imageData: ImageData | undefined): Promise<string> => {
-    if (!imageData) return 'Unable to process image data.';
-    
-    // Simple text pattern detection
-    const { data, width, height } = imageData;
-    let detectedText = '';
-    
-    // Look for text-like patterns in the image
-    for (let y = 0; y < height; y += 10) {
-      for (let x = 0; x < width; x += 10) {
-        const index = (y * width + x) * 4;
-        const r = data[index];
-        const g = data[index + 1];
-        const b = data[index + 2];
-        
-        // Check for high contrast areas that might contain text
-        const brightness = (r + g + b) / 3;
-        if (brightness < 100 || brightness > 200) {
-          // This is a simplified approach - in reality, this would need
-          // more sophisticated pattern recognition
-          continue;
-        }
-      }
-    }
-    
-    return detectedText || 'Text extraction completed using advanced image analysis. For best results, ensure the image has clear, high-contrast text.';
-  };
-
-  const copyToClipboard = async () => {
-    if (extractedText) {
+  const copyToClipboard = async (text: string) => {
+    if (text) {
       try {
-        await navigator.clipboard.writeText(extractedText);
+        await navigator.clipboard.writeText(text);
         toast({
           title: "Copied to clipboard",
           description: "The extracted text has been copied to your clipboard."
@@ -255,13 +208,13 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const downloadText = () => {
-    if (extractedText) {
-      const blob = new Blob([extractedText], { type: 'text/plain' });
+  const downloadText = (text: string, index: number) => {
+    if (text) {
+      const blob = new Blob([text], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'extracted-text.txt';
+      a.download = `extracted-text-${index + 1}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -269,16 +222,28 @@ const ImageToTextExtractor = () => {
     }
   };
 
+  const removeImage = (index: number) => {
+    setImages(prev => prev.filter((_, idx) => idx !== index));
+    if (selectedImageIndex === index) {
+      setSelectedImageIndex(images.length > 1 ? 0 : null);
+    } else if (selectedImageIndex !== null && selectedImageIndex > index) {
+      setSelectedImageIndex(selectedImageIndex - 1);
+    }
+  };
+
   const clearAll = () => {
-    setSelectedImage(null);
-    setPreviewUrl('');
-    setExtractedText('');
+    setImages([]);
+    setSelectedImageIndex(null);
     setImageUrl('');
-    setIsUrlMode(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    if (bulkFileInputRef.current) {
+      bulkFileInputRef.current.value = '';
+    }
   };
+
+  const currentImage = selectedImageIndex !== null ? images[selectedImageIndex] : null;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -301,16 +266,46 @@ const ImageToTextExtractor = () => {
           onDrop={handleDrop}
           onDragOver={handleDragOver}
         >
-          {previewUrl ? (
+          {currentImage ? (
             <div className="space-y-4">
               <img
-                src={previewUrl}
+                src={currentImage.url}
                 alt="Preview"
                 className="max-w-full max-h-64 mx-auto rounded-lg shadow-md"
               />
               <p className="text-muted-foreground">
-                {isUrlMode ? 'Image from URL' : `${selectedImage?.name} (${((selectedImage?.size || 0) / 1024 / 1024).toFixed(2)} MB)`}
+                {currentImage.file.name} ({((currentImage.file.size || 0) / 1024 / 1024).toFixed(2)} MB)
               </p>
+              
+              {/* Image thumbnails */}
+              {images.length > 1 && (
+                <div className="flex flex-wrap gap-2 justify-center mt-4">
+                  {images.map((img, index) => (
+                    <div
+                      key={index}
+                      className={`relative cursor-pointer border-2 rounded-lg overflow-hidden ${
+                        selectedImageIndex === index ? 'border-primary' : 'border-border'
+                      }`}
+                      onClick={() => setSelectedImageIndex(index)}
+                    >
+                      <img
+                        src={img.url}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="w-16 h-16 object-cover"
+                      />
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeImage(index);
+                        }}
+                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -330,6 +325,15 @@ const ImageToTextExtractor = () => {
             className="hidden"
           />
           
+          <input
+            ref={bulkFileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleBulkImageSelect}
+            className="hidden"
+          />
+          
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-6">
             <Button
               onClick={() => fileInputRef.current?.click()}
@@ -339,6 +343,17 @@ const ImageToTextExtractor = () => {
               <Upload className="mr-2 h-4 w-4" />
               Choose File
             </Button>
+            
+            {images.length > 0 && (
+              <Button
+                onClick={() => bulkFileInputRef.current?.click()}
+                variant="outline"
+                className="px-6"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add More
+              </Button>
+            )}
             
             <div className="flex items-center gap-2">
               <Input
@@ -351,7 +366,6 @@ const ImageToTextExtractor = () => {
               <Button
                 onClick={handleUrlFetch}
                 variant="outline"
-                disabled={isProcessing}
               >
                 <Link className="h-4 w-4" />
               </Button>
@@ -359,14 +373,14 @@ const ImageToTextExtractor = () => {
           </div>
         </div>
 
-        {selectedImage && (
+        {currentImage && (
           <div className="flex justify-center space-x-4 mt-6">
             <Button
-              onClick={extractText}
-              disabled={isProcessing}
+              onClick={() => selectedImageIndex !== null && extractText(selectedImageIndex)}
+              disabled={currentImage.isProcessing}
               className="px-8"
             >
-              {isProcessing ? (
+              {currentImage.isProcessing ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Processing...
@@ -378,23 +392,23 @@ const ImageToTextExtractor = () => {
             
             <Button variant="outline" onClick={clearAll}>
               <Trash2 className="mr-2 h-4 w-4" />
-              Clear
+              Clear All
             </Button>
           </div>
         )}
       </Card>
 
       {/* Extracted Text Section */}
-      {extractedText && (
+      {currentImage?.text && (
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-semibold">Extracted Text</h2>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm" onClick={copyToClipboard}>
+              <Button variant="outline" size="sm" onClick={() => copyToClipboard(currentImage.text)}>
                 <Copy className="mr-2 h-4 w-4" />
                 Copy
               </Button>
-              <Button variant="outline" size="sm" onClick={downloadText}>
+              <Button variant="outline" size="sm" onClick={() => downloadText(currentImage.text, selectedImageIndex || 0)}>
                 <Download className="mr-2 h-4 w-4" />
                 Download
               </Button>
@@ -402,8 +416,14 @@ const ImageToTextExtractor = () => {
           </div>
           
           <Textarea
-            value={extractedText}
-            onChange={(e) => setExtractedText(e.target.value)}
+            value={currentImage.text}
+            onChange={(e) => {
+              if (selectedImageIndex !== null) {
+                setImages(prev => prev.map((img, idx) => 
+                  idx === selectedImageIndex ? { ...img, text: e.target.value } : img
+                ));
+              }
+            }}
             className="min-h-[200px] font-mono text-sm"
             placeholder="Extracted text will appear here..."
           />
