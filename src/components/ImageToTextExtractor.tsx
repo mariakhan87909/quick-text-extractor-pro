@@ -1,5 +1,4 @@
-
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -39,9 +38,20 @@ const ImageToTextExtractor = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const uploadedImagesRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
+
+  // Auto-scroll to uploaded images when a new image is added
+  useEffect(() => {
+    if (images.length > 0 && uploadedImagesRef.current) {
+      uploadedImagesRef.current.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+      });
+    }
+  }, [images.length]);
 
   const addImage = (file: File) => {
     if (file.type.startsWith('image/')) {
@@ -464,7 +474,7 @@ const ImageToTextExtractor = () => {
 
         {/* Uploaded Images Display */}
         {images.length > 0 && (
-          <div className="space-y-6">
+          <div ref={uploadedImagesRef} className="space-y-6">
             {images.map((image, index) => (
               <Card key={index} className="p-6">
                 <div className="space-y-4">
