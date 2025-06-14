@@ -40,7 +40,7 @@ const ImageToTextExtractor = () => {
   const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
+  const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'HEIC'];
 
   // Auto-scroll to uploaded image when a new image is added
   useEffect(() => {
@@ -209,11 +209,6 @@ const ImageToTextExtractor = () => {
         setProgress(0);
       }, 1000);
       
-      toast({
-        title: "Text extraction completed",
-        description: "Text has been successfully extracted from your image."
-      });
-      
     } catch (error) {
       console.error('OCR Error details:', error);
       
@@ -252,10 +247,6 @@ const ImageToTextExtractor = () => {
         setTimeout(() => {
           setShowCopyTooltip(false);
         }, 2000);
-        toast({
-          title: "Copied to clipboard",
-          description: "The extracted text has been copied to your clipboard."
-        });
       } catch (error) {
         console.error('Copy failed:', error);
       }
