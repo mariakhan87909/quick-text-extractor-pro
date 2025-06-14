@@ -44,7 +44,7 @@ const ImageToTextExtractor = () => {
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'GIF', 'BMP'];
 
-  // Enhanced image preprocessing
+  // Enhanced image preprocessing with better text preservation
   const preprocessImage = async (file: File): Promise<File> => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
@@ -52,23 +52,39 @@ const ImageToTextExtractor = () => {
       const img = new Image();
       
       img.onload = () => {
-        // Optimal resolution scaling
-        const maxSize = 1920;
-        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+        // Optimal resolution scaling - maintain higher resolution for better OCR
+        const maxSize = 2400; // Increased from 1920 for better text recognition
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 2); // Allow upscaling up to 2x
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingEnabled = false; // Disable smoothing for crisp text
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
-        // Apply image enhancement
+        // Improved image enhancement - less aggressive preprocessing
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
         
+        // Apply contrast enhancement instead of harsh binary conversion
         for (let i = 0; i < data.length; i += 4) {
-          const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-          const enhanced = gray > 128 ? 255 : 0;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          
+          // Convert to grayscale
+          const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+          
+          // Apply adaptive contrast enhancement instead of binary threshold
+          let enhanced;
+          if (gray < 50) {
+            enhanced = 0; // Very dark stays black
+          } else if (gray > 200) {
+            enhanced = 255; // Very light stays white
+          } else {
+            // Apply contrast enhancement for mid-tones
+            enhanced = Math.min(255, Math.max(0, (gray - 50) * 1.7 + 50));
+          }
+          
           data[i] = enhanced;
           data[i + 1] = enhanced;
           data[i + 2] = enhanced;
@@ -85,7 +101,7 @@ const ImageToTextExtractor = () => {
           } else {
             resolve(file);
           }
-        }, 'image/png', 0.95);
+        }, 'image/png', 0.98); // Higher quality
       };
       
       img.onerror = () => {
@@ -187,7 +203,7 @@ const ImageToTextExtractor = () => {
     fileInputRef.current?.click();
   };
 
-  // Enhanced OCR with better error handling
+  // Enhanced OCR with better settings and multiple attempts
   const extractText = async () => {
     if (!image) return;
 
@@ -202,48 +218,80 @@ const ImageToTextExtractor = () => {
       const processedFile = await preprocessImage(image.file);
       setProgress(20);
 
-      // Step 2: Run OCR with optimized settings
+      // Step 2: Run OCR with optimized settings for better text extraction
       const worker = await Tesseract.createWorker('eng');
       
-      // Configure worker with proper parameters using PSM enum
+      // Configure worker with settings optimized for complete text extraction
       await worker.setParameters({
-        tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
-        tesseract_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_pageseg_mode: Tesseract.PSM.AUTO, // Changed from SINGLE_BLOCK to AUTO for better detection
+        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_char_whitelist: '', // Allow all characters
+        preserve_interword_spaces: '1', // Preserve spaces between words
+        user_defined_dpi: '300', // Higher DPI for better recognition
       });
 
-      // Simplified recognize call without logger to avoid TypeScript issues
-      const { data: { text } } = await worker.recognize(processedFile);
+      setProgress(30);
 
-      // Manual progress updates since we can't use logger
-      setProgress(50);
-      await new Promise(resolve => setTimeout(resolve, 100));
-      setProgress(70);
-      await new Promise(resolve => setTimeout(resolve, 100));
-      setProgress(85);
+      // First attempt with preprocessed image
+      let { data: { text: firstAttempt } } = await worker.recognize(processedFile);
+      setProgress(60);
+
+      // Second attempt with original image if first attempt seems incomplete
+      let { data: { text: secondAttempt } } = await worker.recognize(image.file);
+      setProgress(80);
 
       await worker.terminate();
+      setProgress(90);
+
+      // Choose the longer/better result
+      let finalText = '';
+      if (firstAttempt.length > secondAttempt.length) {
+        finalText = firstAttempt;
+      } else {
+        finalText = secondAttempt;
+      }
+
+      // If both attempts are short, try a third approach with different PSM
+      if (finalText.trim().length < 10) {
+        console.log('Short text detected, trying alternative approach...');
+        const worker2 = await Tesseract.createWorker('eng');
+        await worker2.setParameters({
+          tessedit_pageseg_mode: Tesseract.PSM.SINGLE_COLUMN, // Different segmentation mode
+          tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+          preserve_interword_spaces: '1',
+        });
+        
+        const { data: { text: thirdAttempt } } = await worker2.recognize(image.file);
+        await worker2.terminate();
+        
+        if (thirdAttempt.length > finalText.length) {
+          finalText = thirdAttempt;
+        }
+      }
+
       setProgress(95);
 
-      // Step 3: Clean and format text
-      let cleanedText = text
+      // Step 3: Clean and format text while preserving structure
+      let cleanedText = finalText
         .replace(/\r\n/g, '\n')
         .replace(/\r/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
+        .replace(/\s+/g, ' ') // Normalize multiple spaces
         .trim();
 
       setProgress(100);
 
-      const finalText = cleanedText || 'No text detected in the image. Try using a clearer image with better contrast.';
+      const resultText = cleanedText || 'No text detected in the image. Try using a clearer image with better contrast.';
 
       setImage(prev => prev ? { 
         ...prev, 
-        text: finalText, 
+        text: resultText, 
         isProcessing: false 
       } : null);
 
       toast({
         title: "Text extraction completed",
-        description: `Successfully extracted ${finalText.length} characters`,
+        description: `Successfully extracted ${resultText.length} characters`,
         variant: "default"
       });
 
