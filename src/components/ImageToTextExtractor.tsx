@@ -46,9 +46,72 @@ const ImageToTextExtractor = () => {
 
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'HEIC'];
 
+  // Advanced image preprocessing function
+  const preprocessImage = async (file: File): Promise<File> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      const img = new Image();
+      
+      img.onload = () => {
+        // Set canvas size with optimal resolution
+        const scale = Math.min(2048 / img.width, 2048 / img.height, 2);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        
+        // Enable image smoothing for better quality
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        // Draw image with scaling
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        
+        // Get image data for processing
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        
+        // Advanced image enhancement
+        for (let i = 0; i < data.length; i += 4) {
+          // Convert to grayscale with weighted average
+          const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+          
+          // Apply contrast enhancement
+          const contrast = 1.5;
+          const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+          const enhancedGray = Math.min(255, Math.max(0, factor * (gray - 128) + 128));
+          
+          // Apply sharpening threshold
+          const threshold = enhancedGray > 128 ? 255 : 0;
+          
+          data[i] = threshold;     // R
+          data[i + 1] = threshold; // G
+          data[i + 2] = threshold; // B
+          // Alpha stays the same
+        }
+        
+        // Put processed data back
+        ctx.putImageData(imageData, 0, 0);
+        
+        // Convert to blob and create new file
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const processedFile = new File([blob], `processed-${file.name}`, {
+              type: 'image/png'
+            });
+            resolve(processedFile);
+          } else {
+            resolve(file);
+          }
+        }, 'image/png', 0.95);
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
   // Auto cleanup function for images older than 5 minutes
   const cleanupOldImages = () => {
-    if (image && Date.now() - image.uploadTime > 5 * 60 * 1000) { // 5 minutes
+    if (image && Date.now() - image.uploadTime > 5 * 60 * 1000) {
       console.log('Auto-cleaning up old image:', image.file.name);
       if (image.url) {
         URL.revokeObjectURL(image.url);
@@ -65,7 +128,6 @@ const ImageToTextExtractor = () => {
   // Clear browser cache function
   const clearCache = () => {
     try {
-      // Clear various browser caches
       if ('caches' in window) {
         caches.keys().then(names => {
           names.forEach(name => {
@@ -73,12 +135,8 @@ const ImageToTextExtractor = () => {
           });
         });
       }
-      
-      // Clear session storage
       sessionStorage.clear();
-      
       console.log('Cache cleared automatically');
-      
       toast({
         title: "Cache cleared",
         description: "Browser cache cleared to free up space.",
@@ -91,13 +149,8 @@ const ImageToTextExtractor = () => {
 
   // Set up automatic cleanup timers
   useEffect(() => {
-    // Set up image cleanup timer (check every minute)
     const imageCleanupInterval = setInterval(cleanupOldImages, 60 * 1000);
-    
-    // Set up cache cleanup timer (every hour)
     const cacheCleanupInterval = setInterval(clearCache, 60 * 60 * 1000);
-    
-    // Store timer refs
     cleanupTimerRef.current = imageCleanupInterval;
     cacheCleanupTimerRef.current = cacheCleanupInterval;
     
@@ -138,7 +191,6 @@ const ImageToTextExtractor = () => {
 
   const addImage = (file: File) => {
     if (file.type.startsWith('image/')) {
-      // Clean up previous image URL if it exists
       if (image?.url) {
         URL.revokeObjectURL(image.url);
       }
@@ -188,37 +240,85 @@ const ImageToTextExtractor = () => {
     fileInputRef.current?.click();
   };
 
+  // Enhanced OCR extraction with multiple approaches
   const extractText = async () => {
     if (!image) return;
 
-    console.log('Starting Tesseract OCR extraction for:', image.file.name);
+    console.log('Starting advanced OCR extraction for:', image.file.name);
     
     setImage(prev => prev ? { ...prev, isProcessing: true, text: '' } : null);
     setProgress(0);
 
     try {
+      // Step 1: Preprocess image for better OCR
+      setProgress(10);
+      const processedFile = await preprocessImage(image.file);
+      
+      setProgress(20);
+      console.log('Image preprocessing completed');
+
+      // Step 2: Run OCR with optimized settings
       const { data: { text } } = await Tesseract.recognize(
-        image.file,
+        processedFile,
         'eng',
         {
           logger: m => {
             console.log('Tesseract progress:', m);
             if (m.status === 'recognizing text') {
-              const progressPercent = Math.round(m.progress * 100);
+              const progressPercent = Math.round(20 + (m.progress * 70)); // 20-90%
               setProgress(progressPercent);
             }
-          }
+          },
+          tessedit_char_whitelist: '',
+          tessedit_pageseg_mode: '6', // Uniform block of text
+          tessedit_ocr_engine_mode: '1', // Neural nets LSTM only
+          preserve_interword_spaces: '1',
         }
       );
 
-      console.log('OCR extraction completed');
-      setProgress(100);
+      setProgress(95);
 
-      const cleanedText = text
+      // Step 3: Enhanced text cleaning and formatting
+      let cleanedText = text
         .replace(/\r\n/g, '\n')
         .replace(/\r/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
+        .replace(/[^\x00-\x7F]/g, '') // Remove non-ASCII characters that might be OCR artifacts
+        .replace(/\s+/g, ' ') // Normalize whitespace
+        .replace(/\n\s+/g, '\n') // Remove leading spaces on new lines
         .trim();
+
+      // If initial OCR didn't work well, try alternative approach
+      if (!cleanedText || cleanedText.length < 10) {
+        console.log('Trying alternative OCR approach...');
+        setProgress(50);
+        
+        const { data: { text: altText } } = await Tesseract.recognize(
+          processedFile,
+          'eng',
+          {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                const progressPercent = Math.round(50 + (m.progress * 40));
+                setProgress(progressPercent);
+              }
+            },
+            tessedit_pageseg_mode: '3', // Fully automatic page segmentation
+            tessedit_ocr_engine_mode: '2', // Legacy + LSTM engines
+            preserve_interword_spaces: '1',
+          }
+        );
+
+        if (altText && altText.length > cleanedText.length) {
+          cleanedText = altText
+            .replace(/\r\n/g, '\n')
+            .replace(/\r/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        }
+      }
+
+      setProgress(100);
 
       const finalText = cleanedText || 'No text detected in the image. The image might be too blurry, contain handwritten text, or have poor contrast. Try using a clearer image with printed text.';
 
@@ -230,16 +330,18 @@ const ImageToTextExtractor = () => {
 
       toast({
         title: "Text extraction completed",
-        description: "Successfully extracted text from the image.",
+        description: `Successfully extracted ${finalText.length} characters from the image.`,
         variant: "default"
       });
 
+      console.log('OCR extraction completed successfully');
+      
       setTimeout(() => {
         setProgress(0);
       }, 2000);
 
     } catch (error) {
-      console.error('Tesseract OCR Error:', error);
+      console.error('OCR Error:', error);
       
       setProgress(0);
       
@@ -293,8 +395,6 @@ const ImageToTextExtractor = () => {
     }
     setImage(null);
     setProgress(0);
-    
-    // Scroll to top of page
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -356,23 +456,23 @@ const ImageToTextExtractor = () => {
         let newArea = { ...prev };
         
         switch (resizeHandle) {
-          case 'se': // bottom-right
+          case 'se':
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'sw': // bottom-left
+          case 'sw':
             const newWidth = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = newWidth;
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'ne': // top-right
+          case 'ne':
             const newHeight = Math.max(50, prev.y + prev.height - currentY);
             newArea.y = Math.max(0, currentY);
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = newHeight;
             break;
-          case 'nw': // top-left
+          case 'nw':
             const newW = Math.max(50, prev.x + prev.width - currentX);
             const newH = Math.max(50, prev.y + prev.height - currentY);
             newArea.x = Math.max(0, currentX);
@@ -382,7 +482,6 @@ const ImageToTextExtractor = () => {
             break;
         }
         
-        // Constrain to image bounds
         const maxX = rect.width - newArea.width;
         const maxY = rect.height - newArea.height;
         newArea.x = Math.max(0, Math.min(newArea.x, maxX));
@@ -544,7 +643,6 @@ const ImageToTextExtractor = () => {
               </Button>
             </div>
 
-            {/* Supported Files Display */}
             <div className="mt-6">
               <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -584,7 +682,6 @@ const ImageToTextExtractor = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2 flex-shrink-0">
-                    {/* Show Crop button only if no text has been extracted yet */}
                     {!image.text && !image.isProcessing && (
                       <Button 
                         variant="outline" 
@@ -596,7 +693,6 @@ const ImageToTextExtractor = () => {
                         Crop
                       </Button>
                     )}
-                    {/* Mobile version - icon only */}
                     {!image.text && !image.isProcessing && (
                       <Button 
                         variant="outline" 
@@ -616,7 +712,6 @@ const ImageToTextExtractor = () => {
                       <RotateCcw className="h-4 w-4 mr-1" />
                       Start Over
                     </Button>
-                    {/* Mobile version - icon only */}
                     <Button 
                       variant="outline" 
                       size="sm" 
@@ -631,14 +726,16 @@ const ImageToTextExtractor = () => {
                 {image.isProcessing && (
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-muted-foreground">Processing...</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        {progress < 20 ? 'Preprocessing image...' : 
+                         progress < 95 ? 'Extracting text...' : 'Finalizing...'}
+                      </span>
                       <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
                     </div>
                     <Progress value={progress} className="w-full" />
                   </div>
                 )}
                 
-                {/* Convert button moved to the right side */}
                 <div className="flex justify-end mb-4">
                   <Button
                     onClick={extractText}
@@ -680,7 +777,6 @@ const ImageToTextExtractor = () => {
                             <p>Copied!</p>
                           </TooltipContent>
                         </Tooltip>
-                        {/* Mobile version - icon only */}
                         <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                           <TooltipTrigger asChild>
                             <Button 
@@ -705,7 +801,6 @@ const ImageToTextExtractor = () => {
                           <Download className="mr-2 h-4 w-4" />
                           Download
                         </Button>
-                        {/* Mobile version - icon only */}
                         <Button 
                           variant="outline" 
                           size="sm" 
@@ -730,7 +825,6 @@ const ImageToTextExtractor = () => {
               </div>
             </Card>
 
-            {/* Review Section - Added below the output */}
             {image.text && !image.isProcessing && (
               <ReviewSection className="mt-6" />
             )}
@@ -776,7 +870,6 @@ const ImageToTextExtractor = () => {
                     draggable={false}
                   />
                   
-                  {/* Crop selection overlay */}
                   <div 
                     className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none"
                     style={{
@@ -789,7 +882,6 @@ const ImageToTextExtractor = () => {
                   >
                     <div className="absolute inset-0 border border-white/50"></div>
                     
-                    {/* Resize handles */}
                     <div 
                       className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600"
                       onMouseDown={(e) => handleMouseDown(e, 'nw')}
