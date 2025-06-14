@@ -14,14 +14,25 @@ interface ImageFile {
   isProcessing: boolean;
 }
 
+interface CropArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentCropImage, setCurrentCropImage] = useState<string>('');
   const [currentCropIndex, setCurrentCropIndex] = useState<number>(-1);
+  const [cropArea, setCropArea] = useState<CropArea>({ x: 50, y: 50, width: 200, height: 200 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
@@ -181,6 +192,8 @@ const ImageToTextExtractor = () => {
     setCurrentCropImage(imageUrl);
     setCurrentCropIndex(index);
     setCropModalOpen(true);
+    // Reset crop area when opening modal
+    setCropArea({ x: 50, y: 50, width: 200, height: 200 });
   };
 
   const closeCropModal = () => {
@@ -189,12 +202,88 @@ const ImageToTextExtractor = () => {
     setCurrentCropIndex(-1);
   };
 
-  const applyCrop = () => {
-    toast({
-      title: "Crop Applied",
-      description: "Image has been cropped successfully."
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    setIsDragging(true);
+    const rect = e.currentTarget.getBoundingClientRect();
+    setDragStart({
+      x: e.clientX - rect.left - cropArea.x,
+      y: e.clientY - rect.top - cropArea.y
     });
-    closeCropModal();
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    
+    const rect = e.currentTarget.getBoundingClientRect();
+    const newX = e.clientX - rect.left - dragStart.x;
+    const newY = e.clientY - rect.top - dragStart.y;
+    
+    setCropArea(prev => ({
+      ...prev,
+      x: Math.max(0, Math.min(newX, rect.width - prev.width)),
+      y: Math.max(0, Math.min(newY, rect.height - prev.height))
+    }));
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const applyCrop = () => {
+    if (!imageRef.current || !canvasRef.current || currentCropIndex === -1) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const img = imageRef.current;
+
+    if (!ctx) return;
+
+    // Calculate scale factors
+    const imgDisplayRect = img.getBoundingClientRect();
+    const scaleX = img.naturalWidth / imgDisplayRect.width;
+    const scaleY = img.naturalHeight / imgDisplayRect.height;
+
+    // Set canvas size to crop area
+    canvas.width = cropArea.width * scaleX;
+    canvas.height = cropArea.height * scaleY;
+
+    // Draw cropped image
+    ctx.drawImage(
+      img,
+      cropArea.x * scaleX,
+      cropArea.y * scaleY,
+      cropArea.width * scaleX,
+      cropArea.height * scaleY,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    // Convert canvas to blob and create new file
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const croppedFile = new File([blob], `cropped-${images[currentCropIndex].file.name}`, {
+          type: 'image/png'
+        });
+        
+        const croppedUrl = URL.createObjectURL(blob);
+        
+        // Update the image in the array
+        setImages(prev => prev.map((img, idx) => 
+          idx === currentCropIndex 
+            ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
+            : img
+        ));
+
+        toast({
+          title: "Image Cropped",
+          description: "Image has been cropped successfully."
+        });
+        
+        closeCropModal();
+      }
+    }, 'image/png');
   };
 
   return (
@@ -378,7 +467,7 @@ const ImageToTextExtractor = () => {
             <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-yellow-50 px-3 py-1 rounded">
               <Lightbulb className="h-4 w-4" />
-              <span>Quick Tip: For best results, crop image, make sure text is visible.</span>
+              <span>Drag the selection area to crop the image</span>
             </div>
           </DialogHeader>
           
@@ -386,23 +475,42 @@ const ImageToTextExtractor = () => {
             {currentCropImage && (
               <div className="flex justify-center">
                 <div 
-                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden"
-                  style={{ 
-                    background: 'repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px'
-                  }}
+                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block"
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={handleMouseUp}
+                  onMouseLeave={handleMouseUp}
                 >
                   <img 
+                    ref={imageRef}
                     src={currentCropImage} 
                     alt="Crop preview"
-                    className="max-w-full max-h-96 object-contain"
+                    className="max-w-full max-h-96 object-contain block"
+                    draggable={false}
                   />
-                  {/* Selection overlay - you can enhance this with actual crop selection */}
-                  <div className="absolute inset-4 border-2 border-blue-500 bg-blue-500/10 rounded"></div>
+                  {/* Crop selection overlay */}
+                  <div 
+                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move"
+                    style={{
+                      left: cropArea.x,
+                      top: cropArea.y,
+                      width: cropArea.width,
+                      height: cropArea.height
+                    }}
+                    onMouseDown={handleMouseDown}
+                  >
+                    <div className="absolute inset-0 border border-white/50"></div>
+                  </div>
                 </div>
               </div>
             )}
             
-            <div className="flex justify-center">
+            <div className="flex justify-center space-x-4">
+              <Button
+                variant="outline"
+                onClick={closeCropModal}
+              >
+                Cancel
+              </Button>
               <Button
                 onClick={applyCrop}
                 className="px-8 bg-black hover:bg-gray-800 text-white"
@@ -411,6 +519,9 @@ const ImageToTextExtractor = () => {
               </Button>
             </div>
           </div>
+          
+          {/* Hidden canvas for cropping */}
+          <canvas ref={canvasRef} className="hidden" />
         </DialogContent>
       </Dialog>
     </>
