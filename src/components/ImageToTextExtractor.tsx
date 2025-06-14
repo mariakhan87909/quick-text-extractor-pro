@@ -357,6 +357,9 @@ const ImageToTextExtractor = () => {
     }
     setImage(null);
     setProgress(0);
+    
+    // Scroll to top of page
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openCropModal = () => {
@@ -674,7 +677,7 @@ const ImageToTextExtractor = () => {
                     {/* Mobile version - icon only */}
                     <Button 
                       variant="outline" 
-                      size="sm"
+                      size="sm" 
                       onClick={startOver}
                       className="text-red-600 hover:text-red-700 xs:hidden"
                     >
