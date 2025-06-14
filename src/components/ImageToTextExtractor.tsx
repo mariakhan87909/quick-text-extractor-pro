@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 interface ImageFile {
   file: File;
@@ -30,7 +29,10 @@ const ImageToTextExtractor = () => {
   const [currentCropIndex, setCurrentCropIndex] = useState<number>(-1);
   const [cropArea, setCropArea] = useState<CropArea>({ x: 50, y: 50, width: 200, height: 200 });
   const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeHandle, setResizeHandle] = useState<string>('');
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -193,7 +195,6 @@ const ImageToTextExtractor = () => {
     setCurrentCropImage(imageUrl);
     setCurrentCropIndex(index);
     setCropModalOpen(true);
-    // Reset crop area when opening modal
     setCropArea({ x: 50, y: 50, width: 200, height: 200 });
   };
 
@@ -201,41 +202,97 @@ const ImageToTextExtractor = () => {
     setCropModalOpen(false);
     setCurrentCropImage('');
     setCurrentCropIndex(-1);
+    setIsDragging(false);
+    setIsResizing(false);
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>, handle?: string) => {
     e.preventDefault();
-    setIsDragging(true);
-    const rect = e.currentTarget.getBoundingClientRect();
-    const parentRect = e.currentTarget.parentElement?.getBoundingClientRect();
-    if (parentRect) {
+    e.stopPropagation();
+    
+    if (!imageContainerRef) return;
+    
+    const rect = imageContainerRef.getBoundingClientRect();
+    const startX = e.clientX - rect.left;
+    const startY = e.clientY - rect.top;
+    
+    if (handle) {
+      setIsResizing(true);
+      setResizeHandle(handle);
+    } else {
+      setIsDragging(true);
       setDragStart({
-        x: e.clientX - parentRect.left - cropArea.x,
-        y: e.clientY - parentRect.top - cropArea.y
+        x: startX - cropArea.x,
+        y: startY - cropArea.y
       });
     }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    if (!imageContainerRef || (!isDragging && !isResizing)) return;
     
-    const rect = e.currentTarget.getBoundingClientRect();
-    const newX = e.clientX - rect.left - dragStart.x;
-    const newY = e.clientY - rect.top - dragStart.y;
+    const rect = imageContainerRef.getBoundingClientRect();
+    const currentX = e.clientX - rect.left;
+    const currentY = e.clientY - rect.top;
     
-    // Constrain the crop area within the image bounds
-    const maxX = rect.width - cropArea.width;
-    const maxY = rect.height - cropArea.height;
-    
-    setCropArea(prev => ({
-      ...prev,
-      x: Math.max(0, Math.min(newX, maxX)),
-      y: Math.max(0, Math.min(newY, maxY))
-    }));
+    if (isDragging) {
+      const newX = currentX - dragStart.x;
+      const newY = currentY - dragStart.y;
+      
+      const maxX = rect.width - cropArea.width;
+      const maxY = rect.height - cropArea.height;
+      
+      setCropArea(prev => ({
+        ...prev,
+        x: Math.max(0, Math.min(newX, maxX)),
+        y: Math.max(0, Math.min(newY, maxY))
+      }));
+    } else if (isResizing) {
+      setCropArea(prev => {
+        let newArea = { ...prev };
+        
+        switch (resizeHandle) {
+          case 'se': // bottom-right
+            newArea.width = Math.max(50, currentX - prev.x);
+            newArea.height = Math.max(50, currentY - prev.y);
+            break;
+          case 'sw': // bottom-left
+            const newWidth = Math.max(50, prev.x + prev.width - currentX);
+            newArea.x = Math.max(0, currentX);
+            newArea.width = newWidth;
+            newArea.height = Math.max(50, currentY - prev.y);
+            break;
+          case 'ne': // top-right
+            const newHeight = Math.max(50, prev.y + prev.height - currentY);
+            newArea.y = Math.max(0, currentY);
+            newArea.width = Math.max(50, currentX - prev.x);
+            newArea.height = newHeight;
+            break;
+          case 'nw': // top-left
+            const newW = Math.max(50, prev.x + prev.width - currentX);
+            const newH = Math.max(50, prev.y + prev.height - currentY);
+            newArea.x = Math.max(0, currentX);
+            newArea.y = Math.max(0, currentY);
+            newArea.width = newW;
+            newArea.height = newH;
+            break;
+        }
+        
+        // Constrain to image bounds
+        const maxX = rect.width - newArea.width;
+        const maxY = rect.height - newArea.height;
+        newArea.x = Math.max(0, Math.min(newArea.x, maxX));
+        newArea.y = Math.max(0, Math.min(newArea.y, maxY));
+        
+        return newArea;
+      });
+    }
   };
 
   const handleMouseUp = () => {
     setIsDragging(false);
+    setIsResizing(false);
+    setResizeHandle('');
   };
 
   const applyCrop = () => {
@@ -261,27 +318,22 @@ const ImageToTextExtractor = () => {
       return;
     }
 
-    // Wait for image to load completely
     const processImage = () => {
       try {
-        // Get the container dimensions
-        const containerRect = img.getBoundingClientRect();
+        if (!imageContainerRef) return;
         
-        // Calculate scale factors between displayed image and natural image
+        const containerRect = imageContainerRef.getBoundingClientRect();
         const scaleX = img.naturalWidth / containerRect.width;
         const scaleY = img.naturalHeight / containerRect.height;
 
-        // Calculate the actual crop dimensions
         const actualCropX = cropArea.x * scaleX;
         const actualCropY = cropArea.y * scaleY;
         const actualCropWidth = cropArea.width * scaleX;
         const actualCropHeight = cropArea.height * scaleY;
 
-        // Set canvas size to crop area
         canvas.width = actualCropWidth;
         canvas.height = actualCropHeight;
 
-        // Draw cropped portion of the image
         ctx.drawImage(
           img,
           actualCropX,
@@ -294,7 +346,6 @@ const ImageToTextExtractor = () => {
           actualCropHeight
         );
 
-        // Convert canvas to blob and create new file
         canvas.toBlob((blob) => {
           if (blob) {
             const originalFile = images[currentCropIndex].file;
@@ -303,11 +354,8 @@ const ImageToTextExtractor = () => {
             });
             
             const croppedUrl = URL.createObjectURL(blob);
-            
-            // Clean up old URL
             URL.revokeObjectURL(images[currentCropIndex].url);
             
-            // Update the image in the array
             setImages(prev => prev.map((img, idx) => 
               idx === currentCropIndex 
                 ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
@@ -320,12 +368,6 @@ const ImageToTextExtractor = () => {
             });
             
             closeCropModal();
-          } else {
-            toast({
-              title: "Error",
-              description: "Failed to crop image. Please try again.",
-              variant: "destructive"
-            });
           }
         }, 'image/png', 0.95);
       } catch (error) {
@@ -338,7 +380,6 @@ const ImageToTextExtractor = () => {
       }
     };
 
-    // Ensure image is loaded before processing
     if (img.complete && img.naturalWidth > 0) {
       processImage();
     } else {
@@ -351,12 +392,10 @@ const ImageToTextExtractor = () => {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Image Upload Section */}
         <Card className="p-6 relative">
-          {/* Supported Files - Top Left */}
           <div className="absolute top-4 left-4 bg-black text-white px-3 py-1 rounded text-xs font-medium z-10">
             Files Supported: {supportedFormats.slice(0, 4).join(' | ')}
           </div>
           
-          {/* Supported Files - Top Right */}
           <div className="absolute top-4 right-4 bg-black text-white px-3 py-1 rounded text-xs font-medium z-10">
             {supportedFormats.slice(4).join(' | ')}
           </div>
@@ -411,7 +450,6 @@ const ImageToTextExtractor = () => {
             {images.map((image, index) => (
               <Card key={index} className="p-6">
                 <div className="space-y-4">
-                  {/* Small Image Preview */}
                   <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img 
@@ -450,7 +488,6 @@ const ImageToTextExtractor = () => {
                     </div>
                   </div>
                   
-                  {/* Progress Bar */}
                   {image.isProcessing && (
                     <div className="mb-4">
                       <div className="flex items-center justify-between mb-2">
@@ -478,7 +515,6 @@ const ImageToTextExtractor = () => {
                     </Button>
                   </div>
 
-                  {/* Extracted Text */}
                   {image.text && (
                     <div className="mt-4">
                       <div className="flex items-center justify-between mb-2">
@@ -527,46 +563,61 @@ const ImageToTextExtractor = () => {
             <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-yellow-50 px-3 py-1 rounded">
               <Lightbulb className="h-4 w-4" />
-              <span>Drag the selection area to crop the image</span>
+              <span>Drag to move, corners to resize</span>
             </div>
           </DialogHeader>
+          <DialogDescription className="sr-only">
+            Crop the selected image by dragging the selection area and resizing using corner handles
+          </DialogDescription>
           
           <div className="space-y-4">
             {currentCropImage && (
               <div className="flex justify-center">
                 <div 
-                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block"
+                  ref={setImageContainerRef}
+                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block select-none"
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}
                   onMouseLeave={handleMouseUp}
-                  style={{ userSelect: 'none' }}
                 >
                   <img 
                     ref={imageRef}
                     src={currentCropImage} 
                     alt="Crop preview"
-                    className="max-w-full max-h-96 object-contain block"
+                    className="max-w-full max-h-96 object-contain block select-none"
                     draggable={false}
-                    style={{ userSelect: 'none' }}
                   />
+                  
                   {/* Crop selection overlay */}
                   <div 
-                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move"
+                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none"
                     style={{
                       left: cropArea.x,
                       top: cropArea.y,
                       width: cropArea.width,
                       height: cropArea.height,
-                      userSelect: 'none'
                     }}
-                    onMouseDown={handleMouseDown}
+                    onMouseDown={(e) => handleMouseDown(e)}
                   >
                     <div className="absolute inset-0 border border-white/50"></div>
-                    {/* Corner resize handles */}
-                    <div className="absolute -top-1 -left-1 w-3 h-3 bg-blue-500 border border-white"></div>
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 border border-white"></div>
-                    <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-blue-500 border border-white"></div>
-                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-blue-500 border border-white"></div>
+                    
+                    {/* Resize handles */}
+                    <div 
+                      className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'nw')}
+                    ></div>
+                    <div 
+                      className="absolute -top-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-ne-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'ne')}
+                    ></div>
+                    <div 
+                      className="absolute -bottom-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-sw-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'sw')}
+                    ></div>
+                    <div 
+                      className="absolute -bottom-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-se-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'se')}
+                    ></div>
                   </div>
                 </div>
               </div>
@@ -588,7 +639,6 @@ const ImageToTextExtractor = () => {
             </div>
           </div>
           
-          {/* Hidden canvas for cropping */}
           <canvas ref={canvasRef} className="hidden" />
         </DialogContent>
       </Dialog>
