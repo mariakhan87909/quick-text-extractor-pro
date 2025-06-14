@@ -64,6 +64,7 @@ const ImageToTextExtractor = () => {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [currentCropImage, setCurrentCropImage] = useState<string>('');
   const [currentCropIndex, setCurrentCropIndex] = useState<number>(-1);
+  const [currentEnhanceIndex, setCurrentEnhanceIndex] = useState<number>(-1);
   const [cropArea, setCropArea] = useState<CropArea>({ x: 50, y: 50, width: 200, height: 200 });
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -675,7 +676,7 @@ const ImageToTextExtractor = () => {
                   <SelectValue placeholder="Document template" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Generic</SelectItem>
+                  <SelectItem value="generic">Generic</SelectItem>
                   {templates.map((template) => (
                     <SelectItem key={template.id} value={template.id}>
                       {template.name}
