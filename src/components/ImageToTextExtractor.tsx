@@ -1,3 +1,4 @@
+
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -410,7 +411,11 @@ const ImageToTextExtractor = () => {
           >
             <div className="space-y-4">
               <div className="group-hover:scale-110 transition-transform duration-200">
-                <Upload className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
+                <img 
+                  src="/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png" 
+                  alt="Upload files"
+                  className="mx-auto h-16 w-16 object-contain opacity-70 group-hover:opacity-100 transition-opacity duration-200"
+                />
               </div>
               <div>
                 <p className="text-xl font-semibold group-hover:text-primary transition-colors duration-200">
