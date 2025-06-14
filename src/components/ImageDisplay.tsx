@@ -1,0 +1,152 @@
+
+import React from 'react';
+import { FileImage, Download, Copy, RotateCcw, Loader2, Crop } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ImageFile } from '@/types/ImageTypes';
+
+interface ImageDisplayProps {
+  image: ImageFile;
+  progress: number;
+  showCopyTooltip: boolean;
+  onExtractText: () => void;
+  onCopyText: (text: string) => void;
+  onDownloadText: (text: string) => void;
+  onStartOver: () => void;
+  onOpenCrop: () => void;
+  onTextChange: (text: string) => void;
+}
+
+const ImageDisplay: React.FC<ImageDisplayProps> = ({
+  image,
+  progress,
+  showCopyTooltip,
+  onExtractText,
+  onCopyText,
+  onDownloadText,
+  onStartOver,
+  onOpenCrop,
+  onTextChange
+}) => {
+  return (
+    <Card className="p-6">
+      <div className="space-y-4">
+        <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
+          <div className="relative border rounded overflow-hidden flex-shrink-0">
+            <img 
+              src={image.url} 
+              alt="Uploaded"
+              className="w-16 h-16 object-cover"
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center space-x-2">
+              <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+              <span className="text-sm font-medium truncate">{image.file.name}</span>
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+            </div>
+          </div>
+          <div className="flex space-x-2 flex-shrink-0">
+            {/* Show crop button only if image is not processed (no text extracted) */}
+            {!image.text && !image.isProcessing && (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={onOpenCrop}
+              >
+                <Crop className="h-4 w-4 mr-1" />
+                <span className="hidden sm:inline">Crop</span>
+              </Button>
+            )}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={onStartOver}
+              className="text-red-600 hover:text-red-700"
+            >
+              <RotateCcw className="h-4 w-4 mr-1" />
+              <span className="hidden sm:inline">Start Over</span>
+            </Button>
+          </div>
+        </div>
+        
+        {image.isProcessing && (
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-muted-foreground">
+                {progress < 25 ? 'Analyzing image...' : 
+                 progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
+              </span>
+              <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+            </div>
+            <Progress value={progress} className="w-full" />
+          </div>
+        )}
+        
+        <div className="flex justify-end mb-4">
+          <Button
+            onClick={onExtractText}
+            disabled={image.isProcessing}
+            className="px-8 bg-black hover:bg-gray-800 text-white"
+          >
+            {image.isProcessing ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              'Convert to Text'
+            )}
+          </Button>
+        </div>
+
+        {image.text && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-semibold">Extracted Text</h3>
+              <div className="flex space-x-2">
+                <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => onCopyText(image.text)}
+                    >
+                      <Copy className="mr-2 h-4 w-4" />
+                      Copy
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="bg-green-600 text-white">
+                    <p>Copied!</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => onDownloadText(image.text)}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download
+                </Button>
+              </div>
+            </div>
+            
+            <Textarea
+              value={image.text}
+              onChange={(e) => onTextChange(e.target.value)}
+              className="min-h-[200px] font-mono text-sm"
+              placeholder="Extracted text will appear here..."
+            />
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+};
+
+export default ImageDisplay;
