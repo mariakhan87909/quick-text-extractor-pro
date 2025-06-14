@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -208,11 +209,11 @@ const ImageToTextExtractor = () => {
       // Configure worker with proper parameters using PSM enum
       await worker.setParameters({
         tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
-        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tesseract_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
       });
 
-      // Fixed: logger should be passed in options object
-      const { data: { text } } = await worker.recognize(processedFile, {
+      // Fixed: logger should be passed as third parameter (jobOptions)
+      const { data: { text } } = await worker.recognize(processedFile, {}, {
         logger: m => {
           console.log('OCR progress:', m);
           if (m.status === 'recognizing text') {
