@@ -23,38 +23,41 @@ interface CropArea {
 }
 
 const ImageToTextExtractor = () => {
-  const [images, setImages] = useState<ImageFile[]>([]);
+  const [image, setImage] = useState<ImageFile | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
-  const [currentCropImage, setCurrentCropImage] = useState<string>('');
-  const [currentCropIndex, setCurrentCropIndex] = useState<number>(-1);
   const [cropArea, setCropArea] = useState<CropArea>({ x: 50, y: 50, width: 200, height: 200 });
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [resizeHandle, setResizeHandle] = useState<string>('');
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
-  const [showCopyTooltip, setShowCopyTooltip] = useState<{ [key: number]: boolean }>({});
+  const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const uploadedImagesRef = useRef<HTMLDivElement>(null);
+  const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
 
-  // Auto-scroll to uploaded images when a new image is added
+  // Auto-scroll to uploaded image when a new image is added
   useEffect(() => {
-    if (images.length > 0 && uploadedImagesRef.current) {
-      uploadedImagesRef.current.scrollIntoView({ 
+    if (image && uploadedImageRef.current) {
+      uploadedImageRef.current.scrollIntoView({ 
         behavior: 'smooth', 
         block: 'start' 
       });
     }
-  }, [images.length]);
+  }, [image]);
 
   const addImage = (file: File) => {
     if (file.type.startsWith('image/')) {
+      // Clean up previous image URL if it exists
+      if (image?.url) {
+        URL.revokeObjectURL(image.url);
+      }
+      
       const url = URL.createObjectURL(file);
       const newImage: ImageFile = {
         file,
@@ -62,7 +65,7 @@ const ImageToTextExtractor = () => {
         text: '',
         isProcessing: false
       };
-      setImages(prev => [...prev, newImage]);
+      setImage(newImage);
     } else {
       toast({
         title: "Invalid file type",
@@ -99,13 +102,10 @@ const ImageToTextExtractor = () => {
     fileInputRef.current?.click();
   };
 
-  const extractText = async (imageIndex: number) => {
-    if (imageIndex < 0 || imageIndex >= images.length) return;
+  const extractText = async () => {
+    if (!image) return;
 
-    setImages(prev => prev.map((img, idx) => 
-      idx === imageIndex ? { ...img, isProcessing: true } : img
-    ));
-    
+    setImage(prev => prev ? { ...prev, isProcessing: true } : null);
     setProgress(0);
 
     let progressInterval: NodeJS.Timeout | null = null;
@@ -122,10 +122,10 @@ const ImageToTextExtractor = () => {
         });
       }, 300);
 
-      console.log('Starting OCR processing for image:', images[imageIndex].file.name);
+      console.log('Starting OCR processing for image:', image.file.name);
 
       const formData = new FormData();
-      formData.append('file', images[imageIndex].file);
+      formData.append('file', image.file);
       formData.append('apikey', 'helloworld');
       formData.append('language', 'eng');
       formData.append('isOverlayRequired', 'false');
@@ -177,9 +177,7 @@ const ImageToTextExtractor = () => {
       
       // Update the image with extracted text after a short delay
       setTimeout(() => {
-        setImages(prev => prev.map((img, idx) => 
-          idx === imageIndex ? { ...img, text: extractedText, isProcessing: false } : img
-        ));
+        setImage(prev => prev ? { ...prev, text: extractedText, isProcessing: false } : null);
         setProgress(0);
       }, 500);
       
@@ -201,13 +199,11 @@ const ImageToTextExtractor = () => {
       
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       
-      setImages(prev => prev.map((img, idx) => 
-        idx === imageIndex ? { 
-          ...img, 
-          text: `Error: Unable to extract text from this image. ${errorMessage}`, 
-          isProcessing: false 
-        } : img
-      ));
+      setImage(prev => prev ? { 
+        ...prev, 
+        text: `Error: Unable to extract text from this image. ${errorMessage}`, 
+        isProcessing: false 
+      } : null);
       
       toast({
         title: "Extraction failed",
@@ -217,13 +213,13 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const copyToClipboard = async (text: string, index: number) => {
+  const copyToClipboard = async (text: string) => {
     if (text) {
       try {
         await navigator.clipboard.writeText(text);
-        setShowCopyTooltip(prev => ({ ...prev, [index]: true }));
+        setShowCopyTooltip(true);
         setTimeout(() => {
-          setShowCopyTooltip(prev => ({ ...prev, [index]: false }));
+          setShowCopyTooltip(false);
         }, 2000);
         toast({
           title: "Copied to clipboard",
@@ -235,13 +231,13 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const downloadText = (text: string, index: number) => {
+  const downloadText = (text: string) => {
     if (text) {
       const blob = new Blob([text], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `extracted-text-${index + 1}.txt`;
+      a.download = `extracted-text.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -249,21 +245,22 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const startOver = (index: number) => {
-    setImages(prev => prev.filter((_, idx) => idx !== index));
+  const startOver = () => {
+    if (image?.url) {
+      URL.revokeObjectURL(image.url);
+    }
+    setImage(null);
+    setProgress(0);
   };
 
-  const openCropModal = (imageUrl: string, index: number) => {
-    setCurrentCropImage(imageUrl);
-    setCurrentCropIndex(index);
+  const openCropModal = () => {
+    if (!image) return;
     setCropModalOpen(true);
     setCropArea({ x: 50, y: 50, width: 200, height: 200 });
   };
 
   const closeCropModal = () => {
     setCropModalOpen(false);
-    setCurrentCropImage('');
-    setCurrentCropIndex(-1);
     setIsDragging(false);
     setIsResizing(false);
   };
@@ -358,7 +355,7 @@ const ImageToTextExtractor = () => {
   };
 
   const applyCrop = () => {
-    if (!imageRef.current || !canvasRef.current || currentCropIndex === -1) {
+    if (!imageRef.current || !canvasRef.current || !image) {
       toast({
         title: "Error",
         description: "Unable to crop image. Please try again.",
@@ -410,19 +407,15 @@ const ImageToTextExtractor = () => {
 
         canvas.toBlob((blob) => {
           if (blob) {
-            const originalFile = images[currentCropIndex].file;
+            const originalFile = image.file;
             const croppedFile = new File([blob], `cropped-${originalFile.name}`, {
               type: 'image/png'
             });
             
             const croppedUrl = URL.createObjectURL(blob);
-            URL.revokeObjectURL(images[currentCropIndex].url);
+            URL.revokeObjectURL(image.url);
             
-            setImages(prev => prev.map((img, idx) => 
-              idx === currentCropIndex 
-                ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
-                : img
-            ));
+            setImage({ file: croppedFile, url: croppedUrl, text: '', isProcessing: false });
 
             toast({
               title: "Success",
@@ -517,119 +510,115 @@ const ImageToTextExtractor = () => {
           </div>
         </Card>
 
-        {/* Uploaded Images Display */}
-        {images.length > 0 && (
-          <div ref={uploadedImagesRef} className="space-y-6">
-            {images.map((image, index) => (
-              <Card key={index} className="p-6">
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
-                    <div className="relative border rounded overflow-hidden flex-shrink-0">
-                      <img 
-                        src={image.url} 
-                        alt={`Uploaded ${index + 1}`}
-                        className="w-16 h-16 object-cover"
-                      />
+        {/* Uploaded Image Display */}
+        {image && (
+          <div ref={uploadedImageRef} className="space-y-6">
+            <Card className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
+                  <div className="relative border rounded overflow-hidden flex-shrink-0">
+                    <img 
+                      src={image.url} 
+                      alt="Uploaded"
+                      className="w-16 h-16 object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center space-x-2">
+                      <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <span className="text-sm font-medium truncate">{image.file.name}</span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-2">
-                        <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                        <span className="text-sm font-medium truncate">{image.file.name}</span>
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {(image.file.size / (1024 * 1024)).toFixed(2)} MB
-                      </div>
-                    </div>
-                    <div className="flex space-x-2 flex-shrink-0">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => openCropModal(image.url, index)}
-                      >
-                        <Crop className="h-4 w-4 mr-1" />
-                        Crop
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => startOver(index)}
-                        className="text-red-600 hover:text-red-700"
-                      >
-                        <RotateCcw className="h-4 w-4 mr-1" />
-                        Start Over
-                      </Button>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {(image.file.size / (1024 * 1024)).toFixed(2)} MB
                     </div>
                   </div>
-                  
-                  {image.isProcessing && (
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-muted-foreground">Processing...</span>
-                        <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
-                      </div>
-                      <Progress value={progress} className="w-full" />
-                    </div>
-                  )}
-                  
-                  <div className="flex justify-center mb-4">
-                    <Button
-                      onClick={() => extractText(index)}
-                      disabled={image.isProcessing}
-                      className="px-8 bg-black hover:bg-gray-800 text-white"
+                  <div className="flex space-x-2 flex-shrink-0">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={openCropModal}
                     >
-                      {image.isProcessing ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Processing...
-                        </>
-                      ) : (
-                        'Convert'
-                      )}
+                      <Crop className="h-4 w-4 mr-1" />
+                      Crop
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={startOver}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <RotateCcw className="h-4 w-4 mr-1" />
+                      Start Over
                     </Button>
                   </div>
-
-                  {image.text && (
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-semibold">Extracted Text</h3>
-                        <div className="flex space-x-2">
-                          <Tooltip open={showCopyTooltip[index]} onOpenChange={() => {}}>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                onClick={() => copyToClipboard(image.text, index)}
-                              >
-                                <Copy className="mr-2 h-4 w-4" />
-                                Copy
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="bg-green-600 text-white">
-                              <p>Copied!</p>
-                            </TooltipContent>
-                          </Tooltip>
-                          <Button variant="outline" size="sm" onClick={() => downloadText(image.text, index)}>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download
-                          </Button>
-                        </div>
-                      </div>
-                      
-                      <Textarea
-                        value={image.text}
-                        onChange={(e) => {
-                          setImages(prev => prev.map((img, idx) => 
-                            idx === index ? { ...img, text: e.target.value } : img
-                          ));
-                        }}
-                        className="min-h-[200px] font-mono text-sm"
-                        placeholder="Extracted text will appear here..."
-                      />
-                    </div>
-                  )}
                 </div>
-              </Card>
-            ))}
+                
+                {image.isProcessing && (
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-muted-foreground">Processing...</span>
+                      <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+                    </div>
+                    <Progress value={progress} className="w-full" />
+                  </div>
+                )}
+                
+                <div className="flex justify-center mb-4">
+                  <Button
+                    onClick={extractText}
+                    disabled={image.isProcessing}
+                    className="px-8 bg-black hover:bg-gray-800 text-white"
+                  >
+                    {image.isProcessing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      'Convert'
+                    )}
+                  </Button>
+                </div>
+
+                {image.text && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-semibold">Extracted Text</h3>
+                      <div className="flex space-x-2">
+                        <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                          <TooltipTrigger asChild>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => copyToClipboard(image.text)}
+                            >
+                              <Copy className="mr-2 h-4 w-4" />
+                              Copy
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="bg-green-600 text-white">
+                            <p>Copied!</p>
+                          </TooltipContent>
+                        </Tooltip>
+                        <Button variant="outline" size="sm" onClick={() => downloadText(image.text)}>
+                          <Download className="mr-2 h-4 w-4" />
+                          Download
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <Textarea
+                      value={image.text}
+                      onChange={(e) => {
+                        setImage(prev => prev ? { ...prev, text: e.target.value } : null);
+                      }}
+                      className="min-h-[200px] font-mono text-sm"
+                      placeholder="Extracted text will appear here..."
+                    />
+                  </div>
+                )}
+              </div>
+            </Card>
           </div>
         )}
       </div>
@@ -655,7 +644,7 @@ const ImageToTextExtractor = () => {
           </DialogDescription>
           
           <div className="space-y-4">
-            {currentCropImage && (
+            {image && (
               <div className="flex justify-center">
                 <div 
                   ref={setImageContainerRef}
@@ -666,7 +655,7 @@ const ImageToTextExtractor = () => {
                 >
                   <img 
                     ref={imageRef}
-                    src={currentCropImage} 
+                    src={image.url} 
                     alt="Crop preview"
                     className="max-w-full max-h-96 object-contain block select-none"
                     draggable={false}
