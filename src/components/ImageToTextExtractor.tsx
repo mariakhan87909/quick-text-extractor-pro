@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -263,31 +262,32 @@ const ImageToTextExtractor = () => {
             {images.map((image, index) => (
               <Card key={index} className="p-6">
                 <div className="space-y-4">
-                  {/* Image Display */}
-                  <div className="flex justify-center">
-                    <div className="relative border rounded-lg overflow-hidden">
+                  {/* Small Image Preview */}
+                  <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
+                    <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img 
                         src={image.url} 
                         alt={`Uploaded ${index + 1}`}
-                        className="max-w-full max-h-64 object-contain"
+                        className="w-16 h-16 object-cover"
                       />
                     </div>
-                  </div>
-
-                  {/* Image Info and Actions */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <FileImage className="h-5 w-5 text-muted-foreground" />
-                      <span className="text-sm font-medium">{image.file.name}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center space-x-2">
+                        <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <span className="text-sm font-medium truncate">{image.file.name}</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                      </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex space-x-2 flex-shrink-0">
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={() => openCropModal(image.url, index)}
                       >
                         <Crop className="h-4 w-4 mr-1" />
-                        Crop Image
+                        Crop
                       </Button>
                       <Button 
                         variant="outline" 
