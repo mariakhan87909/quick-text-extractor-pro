@@ -564,22 +564,46 @@ const ImageToTextExtractor = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2 flex-shrink-0">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={openCropModal}
-                    >
-                      <Crop className="h-4 w-4 mr-1" />
-                      Crop
-                    </Button>
+                    {/* Show Crop button only if no text has been extracted yet */}
+                    {!image.text && !image.isProcessing && (
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={openCropModal}
+                        className="hidden xs:inline-flex"
+                      >
+                        <Crop className="h-4 w-4 mr-1" />
+                        Crop
+                      </Button>
+                    )}
+                    {/* Mobile version - icon only */}
+                    {!image.text && !image.isProcessing && (
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={openCropModal}
+                        className="xs:hidden"
+                      >
+                        <Crop className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button 
                       variant="outline" 
                       size="sm"
                       onClick={startOver}
-                      className="text-red-600 hover:text-red-700"
+                      className="text-red-600 hover:text-red-700 hidden xs:inline-flex"
                     >
                       <RotateCcw className="h-4 w-4 mr-1" />
                       Start Over
+                    </Button>
+                    {/* Mobile version - icon only */}
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={startOver}
+                      className="text-red-600 hover:text-red-700 xs:hidden"
+                    >
+                      <RotateCcw className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -594,7 +618,8 @@ const ImageToTextExtractor = () => {
                   </div>
                 )}
                 
-                <div className="flex justify-center mb-4">
+                {/* Convert button moved to the right side */}
+                <div className="flex justify-end mb-4">
                   <Button
                     onClick={extractText}
                     disabled={image.isProcessing}
@@ -603,10 +628,13 @@ const ImageToTextExtractor = () => {
                     {image.isProcessing ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Processing...
+                        <span className="hidden xs:inline">Processing...</span>
                       </>
                     ) : (
-                      'Convert'
+                      <>
+                        <span className="hidden xs:inline">Convert</span>
+                        <span className="xs:hidden">Convert</span>
+                      </>
                     )}
                   </Button>
                 </div>
@@ -622,6 +650,7 @@ const ImageToTextExtractor = () => {
                               variant="outline" 
                               size="sm" 
                               onClick={() => copyToClipboard(image.text)}
+                              className="hidden xs:inline-flex"
                             >
                               <Copy className="mr-2 h-4 w-4" />
                               Copy
@@ -631,9 +660,39 @@ const ImageToTextExtractor = () => {
                             <p>Copied!</p>
                           </TooltipContent>
                         </Tooltip>
-                        <Button variant="outline" size="sm" onClick={() => downloadText(image.text)}>
+                        {/* Mobile version - icon only */}
+                        <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                          <TooltipTrigger asChild>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => copyToClipboard(image.text)}
+                              className="xs:hidden"
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="bg-green-600 text-white">
+                            <p>Copied!</p>
+                          </TooltipContent>
+                        </Tooltip>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => downloadText(image.text)}
+                          className="hidden xs:inline-flex"
+                        >
                           <Download className="mr-2 h-4 w-4" />
                           Download
+                        </Button>
+                        {/* Mobile version - icon only */}
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => downloadText(image.text)}
+                          className="xs:hidden"
+                        >
+                          <Download className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
