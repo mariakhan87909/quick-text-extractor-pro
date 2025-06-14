@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -197,86 +198,119 @@ const ImageToTextExtractor = () => {
     setProgress(0);
 
     let progressInterval: NodeJS.Timeout | null = null;
+    let timeoutId: NodeJS.Timeout | null = null;
 
     try {
       // Start progress animation
       progressInterval = setInterval(() => {
         setProgress(prev => {
-          if (prev >= 80) {
-            return 80; // Stop at 80% until API responds
+          if (prev >= 90) {
+            return 90; // Stop at 90% until API responds
           }
-          return prev + 10;
+          return prev + 5;
         });
-      }, 200);
+      }, 300);
 
       console.log('Preparing FormData for OCR API...');
+      
+      // Create a timeout promise
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error('OCR request timed out after 30 seconds'));
+        }, 30000); // 30 second timeout
+      });
+
+      // Prepare form data with optimized settings
       const formData = new FormData();
       formData.append('file', image.file);
       formData.append('apikey', 'helloworld');
       formData.append('language', 'eng');
       formData.append('isOverlayRequired', 'false');
-      formData.append('OCREngine', '2');
+      formData.append('OCREngine', '2'); // Use engine 2 for better accuracy
+      formData.append('detectOrientation', 'true');
+      formData.append('isTable', 'true');
+      formData.append('scale', 'true');
       
       console.log('Sending request to OCR.space API...');
       
-      const response = await fetch('https://api.ocr.space/parse/image', {
+      // Create the fetch promise
+      const fetchPromise = fetch('https://api.ocr.space/parse/image', {
         method: 'POST',
-        body: formData
+        body: formData,
+        signal: AbortController ? new AbortController().signal : undefined
       });
       
+      // Race between fetch and timeout
+      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+      
+      // Clear timeout if request completed
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+      
       console.log('OCR API response status:', response.status);
-      console.log('OCR API response headers:', response.headers);
       
       if (!response.ok) {
         throw new Error(`OCR API returned status ${response.status}: ${response.statusText}`);
       }
       
       const result = await response.json();
-      console.log('Complete OCR API result:', JSON.stringify(result, null, 2));
+      console.log('OCR API result received');
       
-      // Clear progress interval and set to 90%
+      // Clear progress interval and set to 95%
       if (progressInterval) {
         clearInterval(progressInterval);
         progressInterval = null;
       }
-      setProgress(90);
+      setProgress(95);
       
       let extractedText = '';
       
-      // Check for API errors first
-      if (result.IsErroredOnProcessing) {
+      // Enhanced error checking
+      if (result.IsErroredOnProcessing === true) {
         console.error('OCR API processing error:', result.ErrorMessage);
-        throw new Error(result.ErrorMessage?.join(', ') || 'OCR processing failed');
+        const errorMessages = Array.isArray(result.ErrorMessage) 
+          ? result.ErrorMessage.join(', ') 
+          : result.ErrorMessage || 'Unknown processing error';
+        throw new Error(errorMessages);
       }
       
-      // Check for parsed results
+      // Process results with better validation
       if (result.ParsedResults && Array.isArray(result.ParsedResults) && result.ParsedResults.length > 0) {
         const parsedResult = result.ParsedResults[0];
-        console.log('First parsed result:', parsedResult);
+        console.log('Processing parsed result...');
         
-        if (parsedResult.ErrorMessage) {
+        if (parsedResult.ErrorMessage && parsedResult.ErrorMessage.trim() !== '') {
           console.error('Parse error:', parsedResult.ErrorMessage);
           throw new Error(parsedResult.ErrorMessage);
         }
         
-        extractedText = parsedResult.ParsedText || '';
-        console.log('Raw extracted text:', extractedText);
-        
-        // Clean up the text
-        extractedText = extractedText
-          .replace(/\r\n/g, '\n')
-          .replace(/\r/g, '\n')
-          .trim();
-        
-        if (!extractedText || extractedText === '') {
-          extractedText = 'No text detected in the image.';
+        if (parsedResult.ParsedText !== undefined && parsedResult.ParsedText !== null) {
+          extractedText = parsedResult.ParsedText.toString();
+          
+          // Clean up the text more thoroughly
+          extractedText = extractedText
+            .replace(/\r\n/g, '\n')
+            .replace(/\r/g, '\n')
+            .replace(/\n{3,}/g, '\n\n') // Replace multiple newlines with double newlines
+            .trim();
+          
+          console.log('Text extracted successfully, length:', extractedText.length);
+          
+          if (extractedText === '' || extractedText.length === 0) {
+            extractedText = 'No text detected in the image. The image might be too blurry, low quality, or contain no readable text.';
+          }
+        } else {
+          console.warn('ParsedText is null or undefined');
+          extractedText = 'No text detected in the image. Please try with a clearer image or different format.';
         }
       } else {
         console.warn('No ParsedResults found in API response');
-        extractedText = 'No text detected in the image.';
+        extractedText = 'No text detected in the image. Please ensure the image contains readable text and try again.';
       }
 
-      console.log('Final extracted text:', extractedText);
+      console.log('Final extracted text preview:', extractedText.substring(0, 100) + '...');
       
       // Complete progress
       setProgress(100);
@@ -288,24 +322,35 @@ const ImageToTextExtractor = () => {
         isProcessing: false 
       } : null);
       
+      // Show success toast
+      toast({
+        title: "Text extraction completed",
+        description: `Successfully extracted ${extractedText.length} characters from the image.`,
+        variant: "default"
+      });
+      
       // Reset progress after a short delay
       setTimeout(() => {
         setProgress(0);
-      }, 1000);
+      }, 2000);
       
     } catch (error) {
       console.error('OCR Error details:', error);
       
-      // Clear progress interval if it exists
+      // Clear intervals and timeouts
       if (progressInterval) {
         clearInterval(progressInterval);
         progressInterval = null;
       }
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
       
       setProgress(0);
       
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-      const fallbackText = `Error extracting text: ${errorMessage}`;
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred during text extraction';
+      const fallbackText = `Error extracting text: ${errorMessage}\n\nPlease try:\n- Using a higher quality image\n- Ensuring the image contains clear, readable text\n- Checking your internet connection\n- Trying again in a few moments`;
       
       console.log('Setting error text:', fallbackText);
       
