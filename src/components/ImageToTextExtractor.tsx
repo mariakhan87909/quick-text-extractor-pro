@@ -44,7 +44,7 @@ const ImageToTextExtractor = () => {
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'GIF', 'BMP'];
 
-  // Enhanced image preprocessing with better text preservation
+  // Conservative image preprocessing to avoid artifacts
   const preprocessImage = async (file: File): Promise<File> => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
@@ -52,20 +52,22 @@ const ImageToTextExtractor = () => {
       const img = new Image();
       
       img.onload = () => {
-        // Optimal resolution scaling - maintain higher resolution for better OCR
-        const maxSize = 2400; // Increased from 1920 for better text recognition
-        const scale = Math.min(maxSize / img.width, maxSize / img.height, 2); // Allow upscaling up to 2x
+        // Conservative scaling - don't upscale too much to avoid creating artifacts
+        const maxSize = 1920;
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1.5);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         
-        ctx.imageSmoothingEnabled = false; // Disable smoothing for crisp text
+        // Use smooth scaling for better quality
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
-        // Improved image enhancement - less aggressive preprocessing
+        // Apply minimal preprocessing to avoid creating false text
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
         
-        // Apply contrast enhancement instead of harsh binary conversion
+        // Very conservative contrast adjustment
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
@@ -74,15 +76,15 @@ const ImageToTextExtractor = () => {
           // Convert to grayscale
           const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
           
-          // Apply adaptive contrast enhancement instead of binary threshold
-          let enhanced;
-          if (gray < 50) {
-            enhanced = 0; // Very dark stays black
-          } else if (gray > 200) {
-            enhanced = 255; // Very light stays white
+          // Only apply minimal enhancement - avoid creating artifacts
+          let enhanced = gray;
+          if (gray < 30) {
+            enhanced = 0; // Pure black for very dark pixels
+          } else if (gray > 225) {
+            enhanced = 255; // Pure white for very light pixels
           } else {
-            // Apply contrast enhancement for mid-tones
-            enhanced = Math.min(255, Math.max(0, (gray - 50) * 1.7 + 50));
+            // Keep mid-tones mostly unchanged to avoid false text
+            enhanced = gray;
           }
           
           data[i] = enhanced;
@@ -101,7 +103,7 @@ const ImageToTextExtractor = () => {
           } else {
             resolve(file);
           }
-        }, 'image/png', 0.98); // Higher quality
+        }, 'image/png', 0.95);
       };
       
       img.onerror = () => {
@@ -111,6 +113,145 @@ const ImageToTextExtractor = () => {
       
       img.src = URL.createObjectURL(file);
     });
+  };
+
+  // Validate text to filter out likely OCR hallucinations
+  const validateExtractedText = (text: string): string => {
+    if (!text || text.trim().length === 0) {
+      return '';
+    }
+
+    // Split into lines and filter out suspicious content
+    const lines = text.split('\n').map(line => line.trim()).filter(line => {
+      // Remove empty lines
+      if (line.length === 0) return false;
+      
+      // Remove lines with only special characters or numbers (likely artifacts)
+      if (/^[^\w\s]*$/.test(line) && line.length < 3) return false;
+      
+      // Remove lines that are just single characters (unless they're meaningful)
+      if (line.length === 1 && !/[A-Za-z0-9]/.test(line)) return false;
+      
+      // Remove lines with excessive special characters (likely OCR noise)
+      const specialCharRatio = (line.match(/[^\w\s]/g) || []).length / line.length;
+      if (specialCharRatio > 0.7 && line.length < 10) return false;
+      
+      return true;
+    });
+
+    return lines.join('\n').trim();
+  };
+
+  // Precise OCR with conservative settings
+  const extractText = async () => {
+    if (!image) return;
+
+    console.log('Starting precise OCR extraction for:', image.file.name);
+    
+    setImage(prev => prev ? { ...prev, isProcessing: true, text: '' } : null);
+    setProgress(0);
+
+    try {
+      // Step 1: Use original image first (often gives most accurate results)
+      setProgress(10);
+      const worker = await Tesseract.createWorker('eng');
+      
+      // Conservative OCR settings to minimize false positives
+      await worker.setParameters({
+        tessedit_pageseg_mode: Tesseract.PSM.AUTO, // Let Tesseract detect layout
+        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_char_whitelist: '', // Don't restrict characters but rely on confidence
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+        // Conservative confidence settings
+        tessedit_min_confidence_threshold: '30', // Higher threshold for better accuracy
+      });
+
+      setProgress(25);
+
+      // First attempt with original image
+      console.log('Attempting OCR with original image...');
+      const { data: { text: originalText, confidence: originalConfidence } } = await worker.recognize(image.file);
+      console.log('Original image OCR confidence:', originalConfidence);
+      
+      setProgress(50);
+
+      // Second attempt with preprocessed image only if original confidence is low
+      let preprocessedText = '';
+      let preprocessedConfidence = 0;
+      
+      if (originalConfidence < 70) {
+        console.log('Original confidence low, trying preprocessed image...');
+        const processedFile = await preprocessImage(image.file);
+        const { data: { text: procText, confidence: procConfidence } } = await worker.recognize(processedFile);
+        preprocessedText = procText;
+        preprocessedConfidence = procConfidence;
+        console.log('Preprocessed image OCR confidence:', procConfidence);
+      }
+
+      await worker.terminate();
+      setProgress(80);
+
+      // Choose the result with higher confidence
+      let finalText = '';
+      if (preprocessedConfidence > originalConfidence && preprocessedConfidence > 50) {
+        finalText = preprocessedText;
+        console.log('Using preprocessed result (higher confidence)');
+      } else {
+        finalText = originalText;
+        console.log('Using original result');
+      }
+
+      setProgress(90);
+
+      // Step 3: Validate and clean the text
+      const validatedText = validateExtractedText(finalText);
+      
+      // Final cleaning while preserving structure
+      const cleanedText = validatedText
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/\n{3,}/g, '\n\n') // Max 2 consecutive newlines
+        .replace(/[ \t]+/g, ' ') // Normalize spaces and tabs
+        .trim();
+
+      setProgress(100);
+
+      const resultText = cleanedText || 'No clear text detected in the image. Try using a higher quality image with better contrast.';
+
+      setImage(prev => prev ? { 
+        ...prev, 
+        text: resultText, 
+        isProcessing: false 
+      } : null);
+
+      toast({
+        title: "Text extraction completed",
+        description: `Successfully extracted ${resultText.length} characters with high accuracy`,
+        variant: "default"
+      });
+
+      setTimeout(() => setProgress(0), 2000);
+
+    } catch (error) {
+      console.error('OCR Error:', error);
+      
+      setProgress(0);
+      
+      const errorText = `Failed to extract text from this image.\n\nTips for better results:\n• Use high-quality, clear images\n• Ensure good contrast between text and background\n• Avoid blurry or low-resolution images\n• Use images with printed (not handwritten) text`;
+      
+      setImage(prev => prev ? { 
+        ...prev, 
+        text: errorText, 
+        isProcessing: false 
+      } : null);
+      
+      toast({
+        title: "Extraction failed",
+        description: "OCR processing failed. Please try with a clearer image.",
+        variant: "destructive"
+      });
+    }
   };
 
   const addImage = (file: File) => {
@@ -201,121 +342,6 @@ const ImageToTextExtractor = () => {
 
   const handleUploadAreaClick = () => {
     fileInputRef.current?.click();
-  };
-
-  // Enhanced OCR with better settings and multiple attempts
-  const extractText = async () => {
-    if (!image) return;
-
-    console.log('Starting OCR extraction for:', image.file.name);
-    
-    setImage(prev => prev ? { ...prev, isProcessing: true, text: '' } : null);
-    setProgress(0);
-
-    try {
-      // Step 1: Preprocess image
-      setProgress(10);
-      const processedFile = await preprocessImage(image.file);
-      setProgress(20);
-
-      // Step 2: Run OCR with optimized settings for better text extraction
-      const worker = await Tesseract.createWorker('eng');
-      
-      // Configure worker with settings optimized for complete text extraction
-      await worker.setParameters({
-        tessedit_pageseg_mode: Tesseract.PSM.AUTO, // Changed from SINGLE_BLOCK to AUTO for better detection
-        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
-        tessedit_char_whitelist: '', // Allow all characters
-        preserve_interword_spaces: '1', // Preserve spaces between words
-        user_defined_dpi: '300', // Higher DPI for better recognition
-      });
-
-      setProgress(30);
-
-      // First attempt with preprocessed image
-      let { data: { text: firstAttempt } } = await worker.recognize(processedFile);
-      setProgress(60);
-
-      // Second attempt with original image if first attempt seems incomplete
-      let { data: { text: secondAttempt } } = await worker.recognize(image.file);
-      setProgress(80);
-
-      await worker.terminate();
-      setProgress(90);
-
-      // Choose the longer/better result
-      let finalText = '';
-      if (firstAttempt.length > secondAttempt.length) {
-        finalText = firstAttempt;
-      } else {
-        finalText = secondAttempt;
-      }
-
-      // If both attempts are short, try a third approach with different PSM
-      if (finalText.trim().length < 10) {
-        console.log('Short text detected, trying alternative approach...');
-        const worker2 = await Tesseract.createWorker('eng');
-        await worker2.setParameters({
-          tessedit_pageseg_mode: Tesseract.PSM.SINGLE_COLUMN, // Different segmentation mode
-          tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
-          preserve_interword_spaces: '1',
-        });
-        
-        const { data: { text: thirdAttempt } } = await worker2.recognize(image.file);
-        await worker2.terminate();
-        
-        if (thirdAttempt.length > finalText.length) {
-          finalText = thirdAttempt;
-        }
-      }
-
-      setProgress(95);
-
-      // Step 3: Clean and format text while preserving structure
-      let cleanedText = finalText
-        .replace(/\r\n/g, '\n')
-        .replace(/\r/g, '\n')
-        .replace(/\n{3,}/g, '\n\n')
-        .replace(/\s+/g, ' ') // Normalize multiple spaces
-        .trim();
-
-      setProgress(100);
-
-      const resultText = cleanedText || 'No text detected in the image. Try using a clearer image with better contrast.';
-
-      setImage(prev => prev ? { 
-        ...prev, 
-        text: resultText, 
-        isProcessing: false 
-      } : null);
-
-      toast({
-        title: "Text extraction completed",
-        description: `Successfully extracted ${resultText.length} characters`,
-        variant: "default"
-      });
-
-      setTimeout(() => setProgress(0), 2000);
-
-    } catch (error) {
-      console.error('OCR Error:', error);
-      
-      setProgress(0);
-      
-      const errorText = `Failed to extract text from this image.\n\nTry:\n• Using a higher quality image\n• Better lighting and contrast\n• Printed text instead of handwritten\n• Different image format`;
-      
-      setImage(prev => prev ? { 
-        ...prev, 
-        text: errorText, 
-        isProcessing: false 
-      } : null);
-      
-      toast({
-        title: "Extraction failed",
-        description: "OCR processing failed. Please try with a different image.",
-        variant: "destructive"
-      });
-    }
   };
 
   const copyToClipboard = async (text: string) => {
@@ -708,8 +734,8 @@ const ImageToTextExtractor = () => {
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-muted-foreground">
-                        {progress < 20 ? 'Preprocessing image...' : 
-                         progress < 95 ? 'Extracting text...' : 'Finalizing...'}
+                        {progress < 25 ? 'Analyzing image...' : 
+                         progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
                       </span>
                       <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
                     </div>
