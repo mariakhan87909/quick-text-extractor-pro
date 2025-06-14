@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -33,8 +32,8 @@ const ImageToTextExtractor = () => {
       } : null);
 
       toast({
-        title: "Text extraction completed",
-        description: `Successfully extracted ${resultText.length} characters with high accuracy`,
+        title: "Text extracted successfully",
+        description: `${resultText.length} characters extracted`,
         variant: "default"
       });
 
@@ -45,7 +44,7 @@ const ImageToTextExtractor = () => {
       
       setProgress(0);
       
-      const errorText = `Failed to extract text from this image.\n\nTips for better results:\n• Use high-quality, clear images\n• Ensure good contrast between text and background\n• Avoid blurry or low-resolution images\n• Use images with printed (not handwritten) text`;
+      const errorText = `Text extraction failed. Try using a clearer image with better contrast.`;
       
       setImage(prev => prev ? { 
         ...prev, 
@@ -55,7 +54,7 @@ const ImageToTextExtractor = () => {
       
       toast({
         title: "Extraction failed",
-        description: "OCR processing failed. Please try with a clearer image.",
+        description: "Please try with a clearer image",
         variant: "destructive"
       });
     }
@@ -68,7 +67,7 @@ const ImageToTextExtractor = () => {
     if (!file.type.startsWith('image/')) {
       toast({
         title: "Invalid file type",
-        description: "Please select an image file (JPG, PNG, GIF, etc.)",
+        description: "Please select an image file",
         variant: "destructive"
       });
       return;
@@ -103,8 +102,8 @@ const ImageToTextExtractor = () => {
       setProgress(0);
       
       toast({
-        title: "Image uploaded successfully",
-        description: `${file.name} is ready for text extraction`,
+        title: "Image uploaded",
+        description: `${file.name} ready for extraction`,
         variant: "default"
       });
       
@@ -114,7 +113,7 @@ const ImageToTextExtractor = () => {
       console.error('Error uploading image:', error);
       toast({
         title: "Upload failed",
-        description: "Failed to upload image. Please try again.",
+        description: "Please try again",
         variant: "destructive"
       });
     }
@@ -128,14 +127,12 @@ const ImageToTextExtractor = () => {
         setTimeout(() => setShowCopyTooltip(false), 2000);
         toast({
           title: "Copied to clipboard",
-          description: "Text has been copied successfully",
           variant: "default"
         });
       } catch (error) {
         console.error('Copy failed:', error);
         toast({
           title: "Copy failed",
-          description: "Unable to copy text to clipboard",
           variant: "destructive"
         });
       }
@@ -157,14 +154,12 @@ const ImageToTextExtractor = () => {
         
         toast({
           title: "Download started",
-          description: "Text file download has started",
           variant: "default"
         });
       } catch (error) {
         console.error('Download failed:', error);
         toast({
           title: "Download failed",
-          description: "Unable to download text file",
           variant: "destructive"
         });
       }
