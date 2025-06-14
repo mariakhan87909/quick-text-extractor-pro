@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Twitter, Facebook, Linkedin, Mail } from 'lucide-react';
+import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -41,17 +41,20 @@ const Footer = () => {
             <h3 className="font-semibold text-foreground mb-4">Quick Links</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Home className="h-4 w-4 mr-2" />
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Star className="h-4 w-4 mr-2" />
                   Features
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Info className="h-4 w-4 mr-2" />
                   About Us
                 </Link>
               </li>
@@ -63,17 +66,20 @@ const Footer = () => {
             <h3 className="font-semibold text-foreground mb-4">Support</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Phone className="h-4 w-4 mr-2" />
                   Contact
                 </Link>
               </li>
               <li>
-                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Shield className="h-4 w-4 mr-2" />
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                <a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <Info className="h-4 w-4 mr-2" />
                   FAQ
                 </a>
               </li>

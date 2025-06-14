@@ -1,6 +1,6 @@
 
 import React, { useState, useRef } from 'react';
-import { Upload, FileImage, Download, Copy, Trash2, Loader2 } from 'lucide-react';
+import { Upload, FileImage, Download, Copy, Trash2, Loader2, Crop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,9 +33,7 @@ const ImageToTextExtractor = () => {
         isProcessing: false
       };
       setImages(prev => [...prev, newImage]);
-      if (images.length === 0) {
-        setSelectedImageIndex(0);
-      }
+      setSelectedImageIndex(images.length);
     } else {
       toast({
         title: "Invalid file type",
@@ -183,6 +181,14 @@ const ImageToTextExtractor = () => {
     }
   };
 
+  const cropImage = (index: number) => {
+    // Placeholder for crop functionality
+    toast({
+      title: "Crop functionality",
+      description: "Crop feature will be implemented soon!"
+    });
+  };
+
   const clearAll = () => {
     setImages([]);
     setSelectedImageIndex(null);
@@ -216,65 +222,19 @@ const ImageToTextExtractor = () => {
           onDragOver={handleDragOver}
           onClick={handleUploadAreaClick}
         >
-          {currentImage ? (
-            <div className="space-y-4">
-              <img
-                src={currentImage.url}
-                alt="Preview"
-                className="max-w-full max-h-64 mx-auto rounded-lg shadow-md"
-              />
-              <p className="text-muted-foreground">
-                {currentImage.file.name} ({((currentImage.file.size || 0) / 1024 / 1024).toFixed(2)} MB)
+          <div className="space-y-4">
+            <div className="group-hover:scale-110 transition-transform duration-200">
+              <Upload className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
+            </div>
+            <div>
+              <p className="text-xl font-semibold group-hover:text-primary transition-colors duration-200">
+                Drag & Drop the Images
               </p>
-              
-              {/* Image thumbnails */}
-              {images.length > 1 && (
-                <div className="flex flex-wrap gap-2 justify-center mt-4">
-                  {images.map((img, index) => (
-                    <div
-                      key={index}
-                      className={`relative cursor-pointer border-2 rounded-lg overflow-hidden ${
-                        selectedImageIndex === index ? 'border-primary' : 'border-border'
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedImageIndex(index);
-                      }}
-                    >
-                      <img
-                        src={img.url}
-                        alt={`Thumbnail ${index + 1}`}
-                        className="w-16 h-16 object-cover"
-                      />
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeImage(index);
-                        }}
-                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <p className="text-muted-foreground mt-2">
+                Or Paste here!
+              </p>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="group-hover:scale-110 transition-transform duration-200">
-                <Upload className="mx-auto h-16 w-16 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
-              </div>
-              <div>
-                <p className="text-xl font-semibold group-hover:text-primary transition-colors duration-200">
-                  Click to upload or drag and drop
-                </p>
-                <p className="text-muted-foreground mt-2">
-                  Select an image file to extract text from it
-                </p>
-              </div>
-            </div>
-          )}
+          </div>
           
           <input
             ref={fileInputRef}
@@ -284,89 +244,121 @@ const ImageToTextExtractor = () => {
             className="hidden"
           />
           
-          {!currentImage && (
-            <div className="flex justify-center mt-6">
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-                className="px-8 bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                <Upload className="mr-2 h-4 w-4" />
-                Choose File
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {currentImage && (
-          <div className="mt-6">
-            {/* Progress Bar */}
-            {currentImage.isProcessing && (
-              <div className="mb-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-muted-foreground">Processing...</span>
-                  <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
-                </div>
-                <Progress value={progress} className="w-full" />
-              </div>
-            )}
-            
-            <div className="flex justify-center space-x-4">
-              <Button
-                onClick={() => selectedImageIndex !== null && extractText(selectedImageIndex)}
-                disabled={currentImage.isProcessing}
-                className="px-8"
-              >
-                {currentImage.isProcessing ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  'Extract Text'
-                )}
-              </Button>
-              
-              <Button variant="outline" onClick={clearAll}>
-                <Trash2 className="mr-2 h-4 w-4" />
-                Clear All
-              </Button>
-            </div>
+          <div className="flex justify-center mt-6">
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                fileInputRef.current?.click();
+              }}
+              className="px-8 bg-black hover:bg-gray-800 text-white"
+            >
+              Upload
+            </Button>
           </div>
-        )}
+        </div>
       </Card>
 
-      {/* Extracted Text Section */}
-      {currentImage?.text && (
+      {/* Uploaded Images Display */}
+      {images.length > 0 && (
         <Card className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold">Extracted Text</h2>
-            <div className="flex space-x-2">
-              <Button variant="outline" size="sm" onClick={() => copyToClipboard(currentImage.text)}>
-                <Copy className="mr-2 h-4 w-4" />
-                Copy
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => downloadText(currentImage.text, selectedImageIndex || 0)}>
-                <Download className="mr-2 h-4 w-4" />
-                Download
-              </Button>
-            </div>
+          <div className="space-y-4">
+            {images.map((image, index) => (
+              <div key={index} className="border rounded-lg p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-3">
+                    <FileImage className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-sm font-medium">{image.file.name}</span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => cropImage(index)}
+                    >
+                      <Crop className="h-4 w-4 mr-1" />
+                      Crop Image
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => removeImage(index)}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+                
+                {/* Progress Bar */}
+                {image.isProcessing && (
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-muted-foreground">Processing...</span>
+                      <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+                    </div>
+                    <Progress value={progress} className="w-full" />
+                  </div>
+                )}
+                
+                <div className="flex justify-center mb-4">
+                  <Button
+                    onClick={() => extractText(index)}
+                    disabled={image.isProcessing}
+                    className="px-8 bg-black hover:bg-gray-800 text-white"
+                  >
+                    {image.isProcessing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      'Convert'
+                    )}
+                  </Button>
+                </div>
+
+                {/* Extracted Text for this image */}
+                {image.text && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-semibold">Extracted Text</h3>
+                      <div className="flex space-x-2">
+                        <Button variant="outline" size="sm" onClick={() => copyToClipboard(image.text)}>
+                          <Copy className="mr-2 h-4 w-4" />
+                          Copy
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => downloadText(image.text, index)}>
+                          <Download className="mr-2 h-4 w-4" />
+                          Download
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <Textarea
+                      value={image.text}
+                      onChange={(e) => {
+                        setImages(prev => prev.map((img, idx) => 
+                          idx === index ? { ...img, text: e.target.value } : img
+                        ));
+                      }}
+                      className="min-h-[200px] font-mono text-sm"
+                      placeholder="Extracted text will appear here..."
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+            
+            {images.length > 0 && (
+              <div className="flex justify-center mt-4">
+                <Button variant="outline" onClick={clearAll}>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Clear All
+                </Button>
+              </div>
+            )}
           </div>
-          
-          <Textarea
-            value={currentImage.text}
-            onChange={(e) => {
-              if (selectedImageIndex !== null) {
-                setImages(prev => prev.map((img, idx) => 
-                  idx === selectedImageIndex ? { ...img, text: e.target.value } : img
-                ));
-              }
-            }}
-            className="min-h-[200px] font-mono text-sm"
-            placeholder="Extracted text will appear here..."
-          />
         </Card>
       )}
     </div>
