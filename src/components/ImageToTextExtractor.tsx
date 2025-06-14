@@ -42,7 +42,7 @@ const ImageToTextExtractor = () => {
   const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'GIF', 'BMP'];
+  const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
 
   // Conservative image preprocessing to avoid artifacts
   const preprocessImage = async (file: File): Promise<File> => {
@@ -464,15 +464,18 @@ const ImageToTextExtractor = () => {
     setIsResizing(false);
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>, handle?: string) => {
+  // Enhanced mouse/touch event handlers for better mobile support
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, handle?: string) => {
     e.preventDefault();
     e.stopPropagation();
     
     if (!imageContainerRef) return;
     
     const rect = imageContainerRef.getBoundingClientRect();
-    const startX = e.clientX - rect.left;
-    const startY = e.clientY - rect.top;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    const startX = clientX - rect.left;
+    const startY = clientY - rect.top;
     
     if (handle) {
       setIsResizing(true);
@@ -486,7 +489,7 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!imageContainerRef || (!isDragging && !isResizing)) return;
     
     const rect = imageContainerRef.getBoundingClientRect();
@@ -546,7 +549,7 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const handleMouseUp = () => {
+  const handlePointerUp = () => {
     setIsDragging(false);
     setIsResizing(false);
     setResizeHandle('');
@@ -778,8 +781,6 @@ const ImageToTextExtractor = () => {
                   </div>
                 </div>
                 
-                {/* ... keep existing code (progress bar, convert button, extracted text sections) */}
-                
                 {image.isProcessing && (
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
@@ -886,10 +887,10 @@ const ImageToTextExtractor = () => {
               <div className="flex justify-center">
                 <div 
                   ref={setImageContainerRef}
-                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block select-none"
-                  onMouseMove={handleMouseMove}
-                  onMouseUp={handleMouseUp}
-                  onMouseLeave={handleMouseUp}
+                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block select-none touch-none"
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                  onPointerLeave={handlePointerUp}
                 >
                   <img 
                     ref={imageRef}
@@ -900,32 +901,37 @@ const ImageToTextExtractor = () => {
                   />
                   
                   <div 
-                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none"
+                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none touch-none"
                     style={{
                       left: cropArea.x,
                       top: cropArea.y,
                       width: cropArea.width,
                       height: cropArea.height,
                     }}
-                    onMouseDown={(e) => handleMouseDown(e)}
+                    onPointerDown={(e) => handlePointerDown(e)}
                   >
                     <div className="absolute inset-0 border border-white/50"></div>
                     
+                    {/* Enhanced corner handles for better mobile support */}
                     <div 
-                      className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600"
-                      onMouseDown={(e) => handleMouseDown(e, 'nw')}
+                      className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600 touch-none"
+                      style={{ borderRadius: '50%' }}
+                      onPointerDown={(e) => handlePointerDown(e, 'nw')}
                     ></div>
                     <div 
-                      className="absolute -top-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-ne-resize hover:bg-blue-600"
-                      onMouseDown={(e) => handleMouseDown(e, 'ne')}
+                      className="absolute -top-3 -right-3 w-6 h-6 bg-blue-500 border-2 border-white cursor-ne-resize hover:bg-blue-600 touch-none"
+                      style={{ borderRadius: '50%' }}
+                      onPointerDown={(e) => handlePointerDown(e, 'ne')}
                     ></div>
                     <div 
-                      className="absolute -bottom-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-sw-resize hover:bg-blue-600"
-                      onMouseDown={(e) => handleMouseDown(e, 'sw')}
+                      className="absolute -bottom-3 -left-3 w-6 h-6 bg-blue-500 border-2 border-white cursor-sw-resize hover:bg-blue-600 touch-none"
+                      style={{ borderRadius: '50%' }}
+                      onPointerDown={(e) => handlePointerDown(e, 'sw')}
                     ></div>
                     <div 
-                      className="absolute -bottom-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-se-resize hover:bg-blue-600"
-                      onMouseDown={(e) => handleMouseDown(e, 'se')}
+                      className="absolute -bottom-3 -right-3 w-6 h-6 bg-blue-500 border-2 border-white cursor-se-resize hover:bg-blue-600 touch-none"
+                      style={{ borderRadius: '50%' }}
+                      onPointerDown={(e) => handlePointerDown(e, 'se')}
                     ></div>
                   </div>
                 </div>
