@@ -89,12 +89,11 @@ const ImageToTextExtractor = () => {
     if (file) {
       console.log('File selected:', file.name);
       addImage(file);
+      // Reset the input value to allow selecting the same file again
+      event.target.value = '';
     } else {
       console.log('No file selected');
     }
-    
-    // Reset the input value to allow selecting the same file again
-    event.target.value = '';
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
@@ -525,7 +524,6 @@ const ImageToTextExtractor = () => {
               accept="image/*"
               onChange={handleImageSelect}
               className="hidden"
-              key={Date.now()} // Force re-render to ensure clean state
             />
             
             <div className="flex justify-center mt-6">
