@@ -524,7 +524,13 @@ const ImageToTextExtractor = () => {
             const croppedUrl = URL.createObjectURL(blob);
             URL.revokeObjectURL(image.url);
             
-            setImage({ file: croppedFile, url: croppedUrl, text: '', isProcessing: false });
+            setImage({ 
+              file: croppedFile, 
+              url: croppedUrl, 
+              text: '', 
+              isProcessing: false, 
+              uploadTime: Date.now() 
+            });
 
             toast({
               title: "Success",
