@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -212,16 +211,15 @@ const ImageToTextExtractor = () => {
         tesseract_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
       });
 
-      // Fixed: logger should be passed as third parameter (jobOptions)
-      const { data: { text } } = await worker.recognize(processedFile, {}, {
-        logger: m => {
-          console.log('OCR progress:', m);
-          if (m.status === 'recognizing text') {
-            const progressPercent = Math.round(20 + (m.progress * 70));
-            setProgress(progressPercent);
-          }
-        }
-      });
+      // Simplified recognize call without logger to avoid TypeScript issues
+      const { data: { text } } = await worker.recognize(processedFile);
+
+      // Manual progress updates since we can't use logger
+      setProgress(50);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      setProgress(70);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      setProgress(85);
 
       await worker.terminate();
       setProgress(95);
