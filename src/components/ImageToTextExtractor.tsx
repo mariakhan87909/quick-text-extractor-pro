@@ -755,15 +755,15 @@ const ImageToTextExtractor = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2 flex-shrink-0">
+                    {/* Show crop button only if image is not processed (no text extracted) */}
                     {!image.text && !image.isProcessing && (
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={openCropModal}
-                        className="hidden xs:inline-flex"
                       >
                         <Crop className="h-4 w-4 mr-1" />
-                        Crop
+                        <span className="hidden sm:inline">Crop</span>
                       </Button>
                     )}
                     <Button 
@@ -773,10 +773,12 @@ const ImageToTextExtractor = () => {
                       className="text-red-600 hover:text-red-700"
                     >
                       <RotateCcw className="h-4 w-4 mr-1" />
-                      Start Over
+                      <span className="hidden sm:inline">Start Over</span>
                     </Button>
                   </div>
                 </div>
+                
+                {/* ... keep existing code (progress bar, convert button, extracted text sections) */}
                 
                 {image.isProcessing && (
                   <div className="mb-4">
