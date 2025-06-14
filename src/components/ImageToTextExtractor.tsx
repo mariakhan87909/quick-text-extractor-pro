@@ -1,5 +1,6 @@
+
 import React, { useState, useRef } from 'react';
-import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb, Trash2 } from 'lucide-react';
+import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,11 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ImageFile {
-  id: string;
   file: File;
   url: string;
   text: string;
-  originalText: string;
   isProcessing: boolean;
 }
 
@@ -26,7 +25,7 @@ interface CropArea {
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
-  const [batchProgress, setBatchProgress] = useState<{ [key: string]: number }>({});
+  const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentCropImage, setCurrentCropImage] = useState<string>('');
   const [currentCropIndex, setCurrentCropIndex] = useState<number>(-1);
@@ -37,11 +36,9 @@ const ImageToTextExtractor = () => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const [showCopyTooltip, setShowCopyTooltip] = useState<{ [key: number]: boolean }>({});
-  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const textareaRefs = useRef<{ [key: number]: HTMLTextAreaElement | null }>({});
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
@@ -50,11 +47,9 @@ const ImageToTextExtractor = () => {
     if (file.type.startsWith('image/')) {
       const url = URL.createObjectURL(file);
       const newImage: ImageFile = {
-        id: Date.now().toString() + Math.random(),
         file,
         url,
         text: '',
-        originalText: '',
         isProcessing: false
       };
       setImages(prev => [...prev, newImage]);
@@ -67,14 +62,10 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const handleMultipleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      Array.from(files).forEach(file => addImage(file));
-      toast({
-        title: "Images added",
-        description: `${files.length} image(s) added for processing.`
-      });
+  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      addImage(file);
     }
   };
 
@@ -84,11 +75,8 @@ const ImageToTextExtractor = () => {
     
     const files = event.dataTransfer.files;
     if (files.length > 0) {
-      Array.from(files).forEach(file => addImage(file));
-      toast({
-        title: "Images added",
-        description: `${files.length} image(s) added for processing.`
-      });
+      const file = files[0];
+      addImage(file);
     }
   };
 
@@ -104,22 +92,20 @@ const ImageToTextExtractor = () => {
   const extractText = async (imageIndex: number) => {
     if (imageIndex < 0 || imageIndex >= images.length) return;
 
-    const imageId = images[imageIndex].id;
     setImages(prev => prev.map((img, idx) => 
       idx === imageIndex ? { ...img, isProcessing: true } : img
     ));
     
-    setBatchProgress(prev => ({ ...prev, [imageId]: 0 }));
+    setProgress(0);
 
     try {
       const progressInterval = setInterval(() => {
-        setBatchProgress(prev => {
-          const currentProgress = prev[imageId] || 0;
-          if (currentProgress >= 90) {
+        setProgress(prev => {
+          if (prev >= 90) {
             clearInterval(progressInterval);
-            return { ...prev, [imageId]: 90 };
+            return 90;
           }
-          return { ...prev, [imageId]: currentProgress + 10 };
+          return prev + 10;
         });
       }, 200);
 
@@ -128,7 +114,6 @@ const ImageToTextExtractor = () => {
       formData.append('apikey', 'helloworld');
       formData.append('language', 'eng');
       formData.append('isOverlayRequired', 'false');
-      formData.append('detectOrientation', 'true');
       
       const response = await fetch('https://api.ocr.space/parse/image', {
         method: 'POST',
@@ -150,35 +135,22 @@ const ImageToTextExtractor = () => {
       }
 
       clearInterval(progressInterval);
-      setBatchProgress(prev => ({ ...prev, [imageId]: 100 }));
+      setProgress(100);
       
       setTimeout(() => {
         setImages(prev => prev.map((img, idx) => 
-          idx === imageIndex ? { 
-            ...img, 
-            text: extractedText,
-            originalText: extractedText,
-            isProcessing: false
-          } : img
+          idx === imageIndex ? { ...img, text: extractedText, isProcessing: false } : img
         ));
-        setBatchProgress(prev => {
-          const newProgress = { ...prev };
-          delete newProgress[imageId];
-          return newProgress;
-        });
+        setProgress(0);
       }, 500);
       
       toast({
         title: "Text extraction completed",
-        description: "Text extracted successfully."
+        description: "Text has been successfully extracted from your image."
       });
     } catch (error) {
       console.error('OCR Error:', error);
-      setBatchProgress(prev => {
-        const newProgress = { ...prev };
-        delete newProgress[imageId];
-        return newProgress;
-      });
+      setProgress(0);
       setImages(prev => prev.map((img, idx) => 
         idx === imageIndex ? { ...img, text: 'Unable to extract text from this image.', isProcessing: false } : img
       ));
@@ -188,70 +160,6 @@ const ImageToTextExtractor = () => {
         variant: "destructive"
       });
     }
-  };
-
-  const applyTextFormatting = (index: number, format: 'bold' | 'italic' | 'bullets') => {
-    const textarea = textareaRefs.current[index];
-    if (!textarea) {
-      toast({
-        title: "Please select text",
-        description: "Click on the text area and select the text you want to format.",
-        variant: "default"
-      });
-      return;
-    }
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = textarea.value.substring(start, end);
-    
-    if (selectedText.length === 0) {
-      toast({
-        title: "Please select text",
-        description: "Highlight the text you want to format before clicking the formatting button.",
-        variant: "default"
-      });
-      return;
-    }
-
-    let formattedText = '';
-    const beforeText = textarea.value.substring(0, start);
-    const afterText = textarea.value.substring(end);
-
-    switch (format) {
-      case 'bold':
-        formattedText = `**${selectedText}**`;
-        break;
-      case 'italic':
-        formattedText = `*${selectedText}*`;
-        break;
-      case 'bullets':
-        const lines = selectedText.split('\n');
-        formattedText = lines.map(line => line.trim() ? `• ${line}` : line).join('\n');
-        break;
-      default:
-        formattedText = selectedText;
-    }
-
-    const newText = beforeText + formattedText + afterText;
-    setImages(prev => prev.map((img, idx) => 
-      idx === index ? { ...img, text: newText } : img
-    ));
-
-    // Set cursor position after formatting
-    setTimeout(() => {
-      if (textarea) {
-        const newCursorPos = start + formattedText.length;
-        textarea.setSelectionRange(newCursorPos, newCursorPos);
-        textarea.focus();
-      }
-    }, 0);
-  };
-
-  const resetText = (index: number) => {
-    setImages(prev => prev.map((img, idx) => 
-      idx === index ? { ...img, text: img.originalText } : img
-    ));
   };
 
   const copyToClipboard = async (text: string, index: number) => {
@@ -351,23 +259,23 @@ const ImageToTextExtractor = () => {
         let newArea = { ...prev };
         
         switch (resizeHandle) {
-          case 'se':
+          case 'se': // bottom-right
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'sw':
+          case 'sw': // bottom-left
             const newWidth = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = newWidth;
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'ne':
+          case 'ne': // top-right
             const newHeight = Math.max(50, prev.y + prev.height - currentY);
             newArea.y = Math.max(0, currentY);
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = newHeight;
             break;
-          case 'nw':
+          case 'nw': // top-left
             const newW = Math.max(50, prev.x + prev.width - currentX);
             const newH = Math.max(50, prev.y + prev.height - currentY);
             newArea.x = Math.max(0, currentX);
@@ -377,6 +285,7 @@ const ImageToTextExtractor = () => {
             break;
         }
         
+        // Constrain to image bounds
         const maxX = rect.width - newArea.width;
         const maxY = rect.height - newArea.height;
         newArea.x = Math.max(0, Math.min(newArea.x, maxX));
@@ -456,7 +365,7 @@ const ImageToTextExtractor = () => {
             
             setImages(prev => prev.map((img, idx) => 
               idx === currentCropIndex 
-                ? { ...img, file: croppedFile, url: croppedUrl, text: '', originalText: '' }
+                ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
                 : img
             ));
 
@@ -487,10 +396,10 @@ const ImageToTextExtractor = () => {
 
   return (
     <TooltipProvider>
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Image Upload Section */}
         <Card className="p-6">
-          <h2 className="text-2xl font-semibold mb-6 text-center">Upload Your Images</h2>
+          <h2 className="text-2xl font-semibold mb-6 text-center">Upload Your Image</h2>
           
           <div
             className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 hover:bg-muted/30 transition-all duration-200 cursor-pointer group"
@@ -508,10 +417,10 @@ const ImageToTextExtractor = () => {
               </div>
               <div>
                 <p className="text-xl font-semibold group-hover:text-primary transition-colors duration-200">
-                  Drag & Drop Multiple Images
+                  Drag & Drop the Images
                 </p>
                 <p className="text-muted-foreground mt-2">
-                  Or click to browse and select multiple files
+                  Or Paste here!
                 </p>
               </div>
             </div>
@@ -520,8 +429,7 @@ const ImageToTextExtractor = () => {
               ref={fileInputRef}
               type="file"
               accept="image/*"
-              multiple
-              onChange={handleMultipleImageSelect}
+              onChange={handleImageSelect}
               className="hidden"
             />
             
@@ -533,16 +441,20 @@ const ImageToTextExtractor = () => {
                 }}
                 className="px-8 bg-blue-600 hover:bg-blue-700 text-white"
               >
-                Choose Files
+                Choose File
               </Button>
             </div>
           </div>
 
+          {/* Supported Files Display - Moved below input box */}
           <div className="mt-4 text-center">
             <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
             <div className="flex flex-wrap justify-center gap-2">
               {supportedFormats.map((format, index) => (
-                <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
+                <span 
+                  key={index}
+                  className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
+                >
                   {format}
                 </span>
               ))}
@@ -554,7 +466,7 @@ const ImageToTextExtractor = () => {
         {images.length > 0 && (
           <div className="space-y-6">
             {images.map((image, index) => (
-              <Card key={image.id} className="p-6">
+              <Card key={index} className="p-6">
                 <div className="space-y-4">
                   <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
@@ -588,21 +500,19 @@ const ImageToTextExtractor = () => {
                         onClick={() => startOver(index)}
                         className="text-red-600 hover:text-red-700"
                       >
-                        <Trash2 className="h-4 w-4 mr-1" />
-                        Remove
+                        <RotateCcw className="h-4 w-4 mr-1" />
+                        Start Over
                       </Button>
                     </div>
                   </div>
                   
-                  {(image.isProcessing || batchProgress[image.id]) && (
+                  {image.isProcessing && (
                     <div className="mb-4">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-muted-foreground">Processing...</span>
-                        <span className="text-sm font-medium text-muted-foreground">
-                          {batchProgress[image.id] || 0}%
-                        </span>
+                        <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
                       </div>
-                      <Progress value={batchProgress[image.id] || 0} className="w-full" />
+                      <Progress value={progress} className="w-full" />
                     </div>
                   )}
                   
@@ -624,10 +534,10 @@ const ImageToTextExtractor = () => {
                   </div>
 
                   {image.text && (
-                    <div className="mt-4 space-y-4">
-                      <div className="flex items-center justify-between">
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between mb-2">
                         <h3 className="font-semibold">Extracted Text</h3>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex space-x-2">
                           <Tooltip open={showCopyTooltip[index]} onOpenChange={() => {}}>
                             <TooltipTrigger asChild>
                               <Button 
@@ -643,57 +553,14 @@ const ImageToTextExtractor = () => {
                               <p>Copied!</p>
                             </TooltipContent>
                           </Tooltip>
-                          
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={() => downloadText(image.text, index)}
-                          >
+                          <Button variant="outline" size="sm" onClick={() => downloadText(image.text, index)}>
                             <Download className="mr-2 h-4 w-4" />
                             Download
                           </Button>
                         </div>
                       </div>
-
-                      {/* Text Enhancement Tools */}
-                      <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyTextFormatting(index, 'bold')}
-                          title="Select text first, then click to make it bold"
-                        >
-                          <strong>B</strong>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyTextFormatting(index, 'italic')}
-                          title="Select text first, then click to make it italic"
-                        >
-                          <em>I</em>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyTextFormatting(index, 'bullets')}
-                          title="Select text first, then click to add bullet points"
-                        >
-                          • List
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => resetText(index)}
-                          title="Reset to original extracted text"
-                        >
-                          <RotateCcw className="h-4 w-4 mr-1" />
-                          Reset
-                        </Button>
-                      </div>
                       
                       <Textarea
-                        ref={(el) => {textareaRefs.current[index] = el}}
                         value={image.text}
                         onChange={(e) => {
                           setImages(prev => prev.map((img, idx) => 
@@ -710,92 +577,100 @@ const ImageToTextExtractor = () => {
             ))}
           </div>
         )}
+      </div>
 
-        {/* Crop Modal */}
-        <Dialog open={cropModalOpen} onOpenChange={setCropModalOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
-            <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" size="sm" onClick={closeCropModal}>
-                  <X className="h-4 w-4 mr-1" />
-                  Back
-                </Button>
-              </div>
-              <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-yellow-50 px-3 py-1 rounded">
-                <Lightbulb className="h-4 w-4" />
-                <span>Drag to move, corners to resize</span>
-              </div>
-            </DialogHeader>
-            <DialogDescription className="sr-only">
-              Crop the selected image by dragging the selection area and resizing using corner handles
-            </DialogDescription>
-            
-            <div className="space-y-4">
-              {currentCropImage && (
-                <div className="flex justify-center">
+      {/* Crop Modal */}
+      <Dialog open={cropModalOpen} onOpenChange={setCropModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+          <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="sm" onClick={closeCropModal}>
+                <X className="h-4 w-4 mr-1" />
+                Back
+              </Button>
+            </div>
+            <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-yellow-50 px-3 py-1 rounded">
+              <Lightbulb className="h-4 w-4" />
+              <span>Drag to move, corners to resize</span>
+            </div>
+          </DialogHeader>
+          <DialogDescription className="sr-only">
+            Crop the selected image by dragging the selection area and resizing using corner handles
+          </DialogDescription>
+          
+          <div className="space-y-4">
+            {currentCropImage && (
+              <div className="flex justify-center">
+                <div 
+                  ref={setImageContainerRef}
+                  className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block select-none"
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={handleMouseUp}
+                  onMouseLeave={handleMouseUp}
+                >
+                  <img 
+                    ref={imageRef}
+                    src={currentCropImage} 
+                    alt="Crop preview"
+                    className="max-w-full max-h-96 object-contain block select-none"
+                    draggable={false}
+                  />
+                  
+                  {/* Crop selection overlay */}
                   <div 
-                    ref={setImageContainerRef}
-                    className="relative border-2 border-dashed border-blue-300 rounded-lg overflow-hidden inline-block select-none"
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseUp}
+                    className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none"
+                    style={{
+                      left: cropArea.x,
+                      top: cropArea.y,
+                      width: cropArea.width,
+                      height: cropArea.height,
+                    }}
+                    onMouseDown={(e) => handleMouseDown(e)}
                   >
-                    <img 
-                      ref={imageRef}
-                      src={currentCropImage} 
-                      alt="Crop preview"
-                      className="max-w-full max-h-96 object-contain block select-none"
-                      draggable={false}
-                    />
+                    <div className="absolute inset-0 border border-white/50"></div>
                     
+                    {/* Resize handles */}
                     <div 
-                      className="absolute border-2 border-blue-500 bg-blue-500/20 cursor-move select-none"
-                      style={{
-                        left: cropArea.x,
-                        top: cropArea.y,
-                        width: cropArea.width,
-                        height: cropArea.height,
-                      }}
-                      onMouseDown={(e) => handleMouseDown(e)}
-                    >
-                      <div className="absolute inset-0 border border-white/50"></div>
-                      
-                      <div 
-                        className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600"
-                        onMouseDown={(e) => handleMouseDown(e, 'nw')}
-                      ></div>
-                      <div 
-                        className="absolute -top-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-ne-resize hover:bg-blue-600"
-                        onMouseDown={(e) => handleMouseDown(e, 'ne')}
-                      ></div>
-                      <div 
-                        className="absolute -bottom-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-sw-resize hover:bg-blue-600"
-                        onMouseDown={(e) => handleMouseDown(e, 'sw')}
-                      ></div>
-                      <div 
-                        className="absolute -bottom-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-se-resize hover:bg-blue-600"
-                        onMouseDown={(e) => handleMouseDown(e, 'se')}
-                      ></div>
-                    </div>
+                      className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-nw-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'nw')}
+                    ></div>
+                    <div 
+                      className="absolute -top-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-ne-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'ne')}
+                    ></div>
+                    <div 
+                      className="absolute -bottom-2 -left-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-sw-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'sw')}
+                    ></div>
+                    <div 
+                      className="absolute -bottom-2 -right-2 w-4 h-4 bg-blue-500 border-2 border-white cursor-se-resize hover:bg-blue-600"
+                      onMouseDown={(e) => handleMouseDown(e, 'se')}
+                    ></div>
                   </div>
                 </div>
-              )}
-              
-              <div className="flex justify-center space-x-4">
-                <Button variant="outline" onClick={closeCropModal}>
-                  Cancel
-                </Button>
-                <Button onClick={applyCrop} className="px-8 bg-black hover:bg-gray-800 text-white">
-                  Crop Image
-                </Button>
               </div>
-            </div>
+            )}
             
-            <canvas ref={canvasRef} className="hidden" />
-          </DialogContent>
-        </Dialog>
-      </div>
+            <div className="flex justify-center space-x-4">
+              <Button
+                variant="outline"
+                onClick={closeCropModal}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={applyCrop}
+                className="px-8 bg-black hover:bg-gray-800 text-white"
+              >
+                Crop Image
+              </Button>
+            </div>
+          </div>
+          
+          <canvas ref={canvasRef} className="hidden" />
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 };
