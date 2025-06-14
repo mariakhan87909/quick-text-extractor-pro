@@ -54,6 +54,8 @@ const ImageToTextExtractor = () => {
   }, [images.length]);
 
   const addImage = (file: File) => {
+    console.log('Attempting to add image:', file.name, file.type, file.size);
+    
     if (file.type.startsWith('image/')) {
       const url = URL.createObjectURL(file);
       const newImage: ImageFile = {
@@ -62,8 +64,17 @@ const ImageToTextExtractor = () => {
         text: '',
         isProcessing: false
       };
-      setImages(prev => [...prev, newImage]);
+      setImages(prev => {
+        console.log('Adding image to state, current count:', prev.length);
+        return [...prev, newImage];
+      });
+      
+      toast({
+        title: "Image uploaded successfully",
+        description: `${file.name} has been uploaded and is ready for processing.`
+      });
     } else {
+      console.error('Invalid file type:', file.type);
       toast({
         title: "Invalid file type",
         description: "Please select an image file (JPG, PNG, GIF, etc.)",
@@ -73,19 +84,28 @@ const ImageToTextExtractor = () => {
   };
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('File input change event triggered');
     const file = event.target.files?.[0];
     if (file) {
+      console.log('File selected:', file.name);
       addImage(file);
+    } else {
+      console.log('No file selected');
     }
+    
+    // Reset the input value to allow selecting the same file again
+    event.target.value = '';
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
     
+    console.log('Drop event triggered');
     const files = event.dataTransfer.files;
     if (files.length > 0) {
       const file = files[0];
+      console.log('File dropped:', file.name);
       addImage(file);
     }
   };
@@ -95,8 +115,27 @@ const ImageToTextExtractor = () => {
     event.stopPropagation();
   };
 
-  const handleUploadAreaClick = () => {
-    fileInputRef.current?.click();
+  const triggerFileInput = () => {
+    console.log('Triggering file input click');
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    } else {
+      console.error('File input ref is null');
+    }
+  };
+
+  const handleUploadAreaClick = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    console.log('Upload area clicked');
+    triggerFileInput();
+  };
+
+  const handleChooseFileClick = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    console.log('Choose file button clicked');
+    triggerFileInput();
   };
 
   const extractText = async (imageIndex: number) => {
@@ -486,14 +525,13 @@ const ImageToTextExtractor = () => {
               accept="image/*"
               onChange={handleImageSelect}
               className="hidden"
+              key={Date.now()} // Force re-render to ensure clean state
             />
             
             <div className="flex justify-center mt-6">
               <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
+                type="button"
+                onClick={handleChooseFileClick}
                 className="px-8 bg-blue-600 hover:bg-blue-700 text-white"
               >
                 Choose File
