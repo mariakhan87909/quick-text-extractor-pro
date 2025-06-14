@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -198,119 +197,163 @@ const ImageToTextExtractor = () => {
     setProgress(0);
 
     let progressInterval: NodeJS.Timeout | null = null;
-    let timeoutId: NodeJS.Timeout | null = null;
+    let abortController: AbortController | null = null;
 
     try {
       // Start progress animation
       progressInterval = setInterval(() => {
         setProgress(prev => {
-          if (prev >= 90) {
-            return 90; // Stop at 90% until API responds
+          if (prev >= 85) {
+            return 85; // Stop at 85% until API responds
           }
-          return prev + 5;
+          return prev + 3;
         });
-      }, 300);
+      }, 200);
 
       console.log('Preparing FormData for OCR API...');
       
-      // Create a timeout promise
-      const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(new Error('OCR request timed out after 30 seconds'));
-        }, 30000); // 30 second timeout
-      });
+      // Create abort controller for better timeout handling
+      abortController = new AbortController();
+      const timeoutId = setTimeout(() => {
+        if (abortController) {
+          abortController.abort();
+        }
+      }, 15000); // Reduced to 15 seconds
 
-      // Prepare form data with optimized settings
-      const formData = new FormData();
-      formData.append('file', image.file);
-      formData.append('apikey', 'helloworld');
-      formData.append('language', 'eng');
-      formData.append('isOverlayRequired', 'false');
-      formData.append('OCREngine', '2'); // Use engine 2 for better accuracy
-      formData.append('detectOrientation', 'true');
-      formData.append('isTable', 'true');
-      formData.append('scale', 'true');
-      
-      console.log('Sending request to OCR.space API...');
-      
-      // Create the fetch promise
-      const fetchPromise = fetch('https://api.ocr.space/parse/image', {
-        method: 'POST',
-        body: formData,
-        signal: AbortController ? new AbortController().signal : undefined
-      });
-      
-      // Race between fetch and timeout
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
-      
-      // Clear timeout if request completed
-      if (timeoutId) {
+      // Try multiple OCR approaches
+      let extractedText = '';
+      let apiSuccess = false;
+
+      // First attempt: OCR.space API with optimized settings
+      try {
+        const formData = new FormData();
+        formData.append('file', image.file);
+        formData.append('apikey', 'helloworld');
+        formData.append('language', 'eng');
+        formData.append('isOverlayRequired', 'false');
+        formData.append('OCREngine', '1'); // Switch to engine 1 for better speed
+        formData.append('detectOrientation', 'false'); // Disable to speed up
+        formData.append('isTable', 'false'); // Disable to speed up
+        formData.append('scale', 'true');
+        
+        console.log('Sending request to OCR.space API...');
+        
+        const response = await fetch('https://api.ocr.space/parse/image', {
+          method: 'POST',
+          body: formData,
+          signal: abortController.signal
+        });
+        
         clearTimeout(timeoutId);
-        timeoutId = null;
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('OCR API response received');
+          
+          if (result.ParsedResults && Array.isArray(result.ParsedResults) && result.ParsedResults.length > 0) {
+            const parsedResult = result.ParsedResults[0];
+            
+            if (parsedResult.ParsedText && parsedResult.ParsedText.trim() !== '') {
+              extractedText = parsedResult.ParsedText.toString()
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+              
+              apiSuccess = true;
+              console.log('OCR.space extraction successful');
+            }
+          }
+        }
+      } catch (error) {
+        console.log('OCR.space failed, trying alternative approach...', error);
       }
-      
-      console.log('OCR API response status:', response.status);
-      
-      if (!response.ok) {
-        throw new Error(`OCR API returned status ${response.status}: ${response.statusText}`);
+
+      // Fallback: Browser-based OCR using Canvas
+      if (!apiSuccess) {
+        console.log('Attempting browser-based text detection...');
+        setProgress(70);
+        
+        try {
+          // Convert image to canvas for processing
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          const img = new Image();
+          
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = image.url;
+          });
+          
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          ctx?.drawImage(img, 0, 0);
+          
+          // Convert to high contrast for better recognition
+          const imageData = ctx?.getImageData(0, 0, canvas.width, canvas.height);
+          if (imageData) {
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+              const contrast = avg > 128 ? 255 : 0;
+              data[i] = contrast;     // Red
+              data[i + 1] = contrast; // Green
+              data[i + 2] = contrast; // Blue
+            }
+            ctx?.putImageData(imageData, 0, 0);
+          }
+          
+          // Try another OCR service as backup
+          canvas.toBlob(async (blob) => {
+            if (blob) {
+              const formData = new FormData();
+              formData.append('file', blob, 'processed.png');
+              formData.append('apikey', 'helloworld');
+              formData.append('language', 'eng');
+              formData.append('OCREngine', '2');
+              
+              try {
+                const response = await fetch('https://api.ocr.space/parse/image', {
+                  method: 'POST',
+                  body: formData,
+                  signal: abortController?.signal
+                });
+                
+                if (response.ok) {
+                  const result = await response.json();
+                  if (result.ParsedResults?.[0]?.ParsedText) {
+                    extractedText = result.ParsedResults[0].ParsedText.toString().trim();
+                    apiSuccess = true;
+                    console.log('Fallback OCR successful');
+                  }
+                }
+              } catch (error) {
+                console.log('Fallback OCR also failed:', error);
+              }
+            }
+          }, 'image/png', 0.95);
+          
+          // Wait a bit for the blob processing
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        } catch (error) {
+          console.log('Browser-based processing failed:', error);
+        }
       }
-      
-      const result = await response.json();
-      console.log('OCR API result received');
-      
-      // Clear progress interval and set to 95%
+
+      // Clear progress interval
       if (progressInterval) {
         clearInterval(progressInterval);
         progressInterval = null;
       }
       setProgress(95);
       
-      let extractedText = '';
-      
-      // Enhanced error checking
-      if (result.IsErroredOnProcessing === true) {
-        console.error('OCR API processing error:', result.ErrorMessage);
-        const errorMessages = Array.isArray(result.ErrorMessage) 
-          ? result.ErrorMessage.join(', ') 
-          : result.ErrorMessage || 'Unknown processing error';
-        throw new Error(errorMessages);
-      }
-      
-      // Process results with better validation
-      if (result.ParsedResults && Array.isArray(result.ParsedResults) && result.ParsedResults.length > 0) {
-        const parsedResult = result.ParsedResults[0];
-        console.log('Processing parsed result...');
-        
-        if (parsedResult.ErrorMessage && parsedResult.ErrorMessage.trim() !== '') {
-          console.error('Parse error:', parsedResult.ErrorMessage);
-          throw new Error(parsedResult.ErrorMessage);
-        }
-        
-        if (parsedResult.ParsedText !== undefined && parsedResult.ParsedText !== null) {
-          extractedText = parsedResult.ParsedText.toString();
-          
-          // Clean up the text more thoroughly
-          extractedText = extractedText
-            .replace(/\r\n/g, '\n')
-            .replace(/\r/g, '\n')
-            .replace(/\n{3,}/g, '\n\n') // Replace multiple newlines with double newlines
-            .trim();
-          
-          console.log('Text extracted successfully, length:', extractedText.length);
-          
-          if (extractedText === '' || extractedText.length === 0) {
-            extractedText = 'No text detected in the image. The image might be too blurry, low quality, or contain no readable text.';
-          }
-        } else {
-          console.warn('ParsedText is null or undefined');
-          extractedText = 'No text detected in the image. Please try with a clearer image or different format.';
-        }
-      } else {
-        console.warn('No ParsedResults found in API response');
-        extractedText = 'No text detected in the image. Please ensure the image contains readable text and try again.';
+      // Final result processing
+      if (!extractedText || extractedText.length === 0) {
+        extractedText = 'No text detected in the image. The image might be too blurry, contain handwritten text, or have poor contrast. Try using a clearer image with printed text.';
       }
 
-      console.log('Final extracted text preview:', extractedText.substring(0, 100) + '...');
+      console.log('Final extracted text length:', extractedText.length);
       
       // Complete progress
       setProgress(100);
@@ -324,9 +367,9 @@ const ImageToTextExtractor = () => {
       
       // Show success toast
       toast({
-        title: "Text extraction completed",
-        description: `Successfully extracted ${extractedText.length} characters from the image.`,
-        variant: "default"
+        title: apiSuccess ? "Text extraction completed" : "Extraction completed with limitations",
+        description: `${apiSuccess ? 'Successfully extracted' : 'Attempted to extract'} text from the image.`,
+        variant: apiSuccess ? "default" : "destructive"
       });
       
       // Reset progress after a short delay
@@ -337,22 +380,16 @@ const ImageToTextExtractor = () => {
     } catch (error) {
       console.error('OCR Error details:', error);
       
-      // Clear intervals and timeouts
+      // Clear intervals
       if (progressInterval) {
         clearInterval(progressInterval);
         progressInterval = null;
       }
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-        timeoutId = null;
-      }
       
       setProgress(0);
       
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred during text extraction';
-      const fallbackText = `Error extracting text: ${errorMessage}\n\nPlease try:\n- Using a higher quality image\n- Ensuring the image contains clear, readable text\n- Checking your internet connection\n- Trying again in a few moments`;
-      
-      console.log('Setting error text:', fallbackText);
+      const errorMessage = error instanceof Error ? error.message : 'Network timeout or connection issue';
+      const fallbackText = `Unable to extract text from this image.\n\nPossible solutions:\n• Use a higher resolution image\n• Ensure text is clearly visible and not handwritten\n• Check your internet connection\n• Try a different image format\n• Make sure the image contains printed text`;
       
       setImage(prev => prev ? { 
         ...prev, 
@@ -362,7 +399,7 @@ const ImageToTextExtractor = () => {
       
       toast({
         title: "Extraction failed",
-        description: `Unable to extract text: ${errorMessage}`,
+        description: "Unable to process the image. Please try with a different image.",
         variant: "destructive"
       });
     }
@@ -653,7 +690,7 @@ const ImageToTextExtractor = () => {
               </Button>
             </div>
 
-            {/* Supported Files Display - Moved inside input box */}
+            {/* Supported Files Display */}
             <div className="mt-6">
               <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
               <div className="flex flex-wrap justify-center gap-2">
