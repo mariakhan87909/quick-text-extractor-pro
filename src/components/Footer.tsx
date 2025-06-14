@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star } from 'lucide-react';
+import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star, BookOpen } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -50,6 +50,12 @@ const Footer = () => {
                 <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
                   <Star className="h-4 w-4 mr-2" />
                   Features
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors flex items-center">
+                  <BookOpen className="h-4 w-4 mr-2" />
+                  Blog
                 </Link>
               </li>
               <li>
