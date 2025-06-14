@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -610,7 +609,7 @@ const ImageToTextExtractor = () => {
             </div>
 
             {/* Supported Files Display - Moved inside input box */}
-            <div className="mt-6 pt-4 border-t border-gray-200">
+            <div className="mt-6">
               <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {supportedFormats.map((format, index) => (
