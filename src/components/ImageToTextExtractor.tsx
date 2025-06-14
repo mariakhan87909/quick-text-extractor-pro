@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ImageFile {
   file: File;
@@ -34,6 +34,7 @@ const ImageToTextExtractor = () => {
   const [resizeHandle, setResizeHandle] = useState<string>('');
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
+  const [showCopyTooltip, setShowCopyTooltip] = useState<{ [key: number]: boolean }>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -160,10 +161,14 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const copyToClipboard = async (text: string) => {
+  const copyToClipboard = async (text: string, index: number) => {
     if (text) {
       try {
         await navigator.clipboard.writeText(text);
+        setShowCopyTooltip(prev => ({ ...prev, [index]: true }));
+        setTimeout(() => {
+          setShowCopyTooltip(prev => ({ ...prev, [index]: false }));
+        }, 2000);
         toast({
           title: "Copied to clipboard",
           description: "The extracted text has been copied to your clipboard."
@@ -389,7 +394,7 @@ const ImageToTextExtractor = () => {
   };
 
   return (
-    <>
+    <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Image Upload Section */}
         <Card className="p-6 relative">
@@ -525,10 +530,21 @@ const ImageToTextExtractor = () => {
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="font-semibold">Extracted Text</h3>
                         <div className="flex space-x-2">
-                          <Button variant="outline" size="sm" onClick={() => copyToClipboard(image.text)}>
-                            <Copy className="mr-2 h-4 w-4" />
-                            Copy
-                          </Button>
+                          <Tooltip open={showCopyTooltip[index]} onOpenChange={() => {}}>
+                            <TooltipTrigger asChild>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={() => copyToClipboard(image.text, index)}
+                              >
+                                <Copy className="mr-2 h-4 w-4" />
+                                Copy
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" className="bg-green-600 text-white">
+                              <p>Copied!</p>
+                            </TooltipContent>
+                          </Tooltip>
                           <Button variant="outline" size="sm" onClick={() => downloadText(image.text, index)}>
                             <Download className="mr-2 h-4 w-4" />
                             Download
@@ -647,7 +663,7 @@ const ImageToTextExtractor = () => {
           <canvas ref={canvasRef} className="hidden" />
         </DialogContent>
       </Dialog>
-    </>
+    </TooltipProvider>
   );
 };
 
