@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X } from 'lucide-react';
+import { FileText, Menu, X, Home, Star, BookOpen, Info, Phone } from 'lucide-react';
 import { useState } from 'react';
 
 const Header = () => {
@@ -9,32 +9,57 @@ const Header = () => {
 
   return (
     <header className="bg-white shadow-sm border-b border-border">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+      <div className="container mx-auto px-2 sm:px-4">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <div className="bg-primary text-primary-foreground rounded-lg p-2">
-              <FileText className="h-6 w-6" />
+          <Link to="/" className="flex items-center space-x-1 sm:space-x-2">
+            <div className="bg-primary text-primary-foreground rounded-lg p-1.5 sm:p-2">
+              <FileText className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
-            <span className="text-xl font-bold text-foreground">ImageToText Pro</span>
+            <span className="text-sm sm:text-xl font-bold text-foreground hidden xs:block">ImageToText Pro</span>
+            <span className="text-xs font-bold text-foreground block xs:hidden">ITP</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="text-foreground hover:text-primary transition-colors">
-              Home
+          <nav className="hidden lg:flex items-center space-x-8">
+            <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Home className="h-4 w-4" />
+              <span>Home</span>
             </Link>
-            <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors">
-              Features
+            <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Star className="h-4 w-4" />
+              <span>Features</span>
             </Link>
-            <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
-              About
+            <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Info className="h-4 w-4" />
+              <span>About</span>
             </Link>
-            <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors">
-              Privacy
+            <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <BookOpen className="h-4 w-4" />
+              <span>Privacy</span>
             </Link>
-            <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-              Contact
+            <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Phone className="h-4 w-4" />
+              <span>Contact</span>
+            </Link>
+          </nav>
+
+          {/* Tablet Navigation - Icons only */}
+          <nav className="hidden md:flex lg:hidden items-center space-x-4">
+            <Link to="/" className="text-foreground hover:text-primary transition-colors p-2" title="Home">
+              <Home className="h-5 w-5" />
+            </Link>
+            <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors p-2" title="Features">
+              <Star className="h-5 w-5" />
+            </Link>
+            <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors p-2" title="About">
+              <Info className="h-5 w-5" />
+            </Link>
+            <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors p-2" title="Privacy">
+              <BookOpen className="h-5 w-5" />
+            </Link>
+            <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors p-2" title="Contact">
+              <Phone className="h-5 w-5" />
             </Link>
           </nav>
 
@@ -43,7 +68,7 @@ const Header = () => {
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="md:hidden p-2 rounded-md hover:bg-accent"
           >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
@@ -53,38 +78,43 @@ const Header = () => {
             <nav className="flex flex-col space-y-4">
               <Link
                 to="/"
-                className="text-foreground hover:text-primary transition-colors"
+                className="text-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Home
+                <Home className="h-5 w-5" />
+                <span>Home</span>
               </Link>
               <Link
                 to="/features"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Features
+                <Star className="h-5 w-5" />
+                <span>Features</span>
               </Link>
               <Link
                 to="/about"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                About
+                <Info className="h-5 w-5" />
+                <span>About</span>
               </Link>
               <Link
                 to="/privacy"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Privacy
+                <BookOpen className="h-5 w-5" />
+                <span>Privacy</span>
               </Link>
               <Link
                 to="/contact"
-                className="text-muted-foreground hover:text-primary transition-colors"
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Contact
+                <Phone className="h-5 w-5" />
+                <span>Contact</span>
               </Link>
             </nav>
           </div>

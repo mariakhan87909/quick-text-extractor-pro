@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -13,12 +12,12 @@ const Index = () => {
       
       <main>
         {/* Hero Section */}
-        <section className="container mx-auto px-4 py-16">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
+        <section className="container mx-auto px-2 sm:px-4 py-8 sm:py-16">
+          <div className="text-center mb-8 sm:mb-12">
+            <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold text-foreground mb-4 sm:mb-6 px-2">
               Advanced <span className="text-primary">Image to Text</span> Extractor
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            <p className="text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4">
               Extract text from images, documents, and photos with our AI-powered OCR technology. 
               Fast, accurate, and secure text recognition for all your needs.
             </p>
@@ -29,13 +28,13 @@ const Index = () => {
         </section>
 
         {/* What is Image to Text Converter Section */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">
+        <section className="py-8 sm:py-16">
+          <div className="container mx-auto px-2 sm:px-4">
+            <div className="max-w-4xl mx-auto px-2 sm:px-0">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4 sm:mb-6">
                 What is an image to text converter?
               </h2>
-              <div className="space-y-4 text-lg text-muted-foreground">
+              <div className="space-y-3 sm:space-y-4 text-sm sm:text-lg text-muted-foreground">
                 <p>
                   An Image to Text Converter is an online OCR <span className="text-primary">(Optical character recognition)</span> tool that extracts
                   text from images and converts it into editable text. This means you can easily copy, paste, and
@@ -54,85 +53,85 @@ const Index = () => {
         </section>
 
         {/* Use Cases Section */}
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+        <section className="bg-muted/30 py-8 sm:py-16">
+          <div className="container mx-auto px-2 sm:px-4">
+            <div className="text-center mb-8 sm:mb-12">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 px-2">
                 Who can use our picture to text converter?
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
                 Businesses, Educational institutions, Data entry professionals, can convert image to text 10x faster
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 max-w-6xl mx-auto">
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <Building className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <Building className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Business automation</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Business automation</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Our image to text converter improves business automation by transforming documents into editable, searchable data. It reduces human labor, improves document storage, and enhances invoice, report, and presentation processing.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <Newspaper className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <Newspaper className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Newspaper media</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Newspaper media</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Say goodbye to manual transcription! Convert printed articles, images, and clippings into digital text quickly with our picture to text tool. Digitizing newspaper articles and photographs allows you to share content instantly on social media and WhatsApp.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <DollarSign className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Finance Sector</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Finance Sector</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Financial professionals and accountants can automate the most time-consuming task of data entry using our text extractor from image. It saves your time and also minimizes the risks of human errors associated with manual data entry.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <GraduationCap className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Education</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Education</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     This photo to text converter is essential for students, instructors, and researchers since it converts scanned textbooks into editable Word files, speeds up grading by digitizing handwritten test responses, and makes it easier to digitize and analyze academic content.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <Heart className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <Heart className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Health Sector</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Health Sector</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     From medical records to health insurance forms, medical organizations handle vast amounts of paperwork. Our OCR based text extractor allows you to digitize patient data, diagnoses, treatment histories, and insurance payments.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-                    <MapPin className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                    <MapPin className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3">Travelers</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Travelers</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Our photo to text converter tool is a valuable companion for travelers, providing a matchless text extraction from images while on the move. Whether you are capturing foreign signs, important documents, or menus, jpgtotext.com ensures you can quickly extract text from images. So get yourself equipped with the best companion for travels.
                   </p>
                 </CardContent>
@@ -142,85 +141,85 @@ const Index = () => {
         </section>
 
         {/* Features Section */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+        <section className="py-8 sm:py-16">
+          <div className="container mx-auto px-2 sm:px-4">
+            <div className="text-center mb-8 sm:mb-12">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 px-2">
                 Why Choose Our OCR Tool?
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
                 Powered by advanced AI algorithms for superior text extraction accuracy
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <Zap className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Zap className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Lightning Fast</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Lightning Fast</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Extract text from images in seconds with our optimized AI processing pipeline.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <FileText className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">High Accuracy</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">High Accuracy</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Advanced OCR technology ensures precise text recognition from complex images.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <Shield className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Secure & Private</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Secure & Private</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Your images are processed locally and never stored on our servers.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <Globe className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Globe className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Multi-Language</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Multi-Language</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Supports text extraction in multiple languages and character sets.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <Download className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Download className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Export Options</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Export Options</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Download extracted text as TXT files or copy directly to clipboard.
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <Smartphone className="h-8 w-8 text-primary" />
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Smartphone className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Mobile Friendly</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Mobile Friendly</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">
                     Works perfectly on all devices - desktop, tablet, and mobile.
                   </p>
                 </CardContent>
@@ -230,44 +229,44 @@ const Index = () => {
         </section>
 
         {/* How it Works Section */}
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+        <section className="bg-muted/30 py-8 sm:py-16">
+          <div className="container mx-auto px-2 sm:px-4">
+            <div className="text-center mb-8 sm:mb-12">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 px-2">
                 How It Works
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
                 Simple 3-step process to extract text from any image
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-              <div className="text-center">
-                <div className="bg-primary text-primary-foreground rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto">
+              <div className="text-center px-4">
+                <div className="bg-primary text-primary-foreground rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mx-auto mb-3 sm:mb-4 text-lg sm:text-xl font-bold">
                   1
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Upload Image</h3>
-                <p className="text-muted-foreground">
+                <h3 className="text-lg sm:text-xl font-semibold mb-2">Upload Image</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Upload your image by dragging and dropping or clicking to browse files.
                 </p>
               </div>
 
-              <div className="text-center">
-                <div className="bg-primary text-primary-foreground rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+              <div className="text-center px-4">
+                <div className="bg-primary text-primary-foreground rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mx-auto mb-3 sm:mb-4 text-lg sm:text-xl font-bold">
                   2
                 </div>
-                <h3 className="text-xl font-semibold mb-2">AI Processing</h3>
-                <p className="text-muted-foreground">
+                <h3 className="text-lg sm:text-xl font-semibold mb-2">AI Processing</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Our advanced AI analyzes your image and extracts all readable text.
                 </p>
               </div>
 
-              <div className="text-center">
-                <div className="bg-primary text-primary-foreground rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+              <div className="text-center px-4">
+                <div className="bg-primary text-primary-foreground rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mx-auto mb-3 sm:mb-4 text-lg sm:text-xl font-bold">
                   3
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Get Results</h3>
-                <p className="text-muted-foreground">
+                <h3 className="text-lg sm:text-xl font-semibold mb-2">Get Results</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Copy, edit, or download the extracted text in various formats.
                 </p>
               </div>
