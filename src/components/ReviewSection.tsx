@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,16 +10,46 @@ interface ReviewSectionProps {
   className?: string;
 }
 
+// Type definition for a review
+interface Review {
+  rating: number;
+  text: string;
+  date: Date;
+}
+
 const ReviewSection = ({ className }: ReviewSectionProps) => {
   const [userRating, setUserRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [reviewText, setReviewText] = useState<string>('');
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const { toast } = useToast();
 
-  // Mock data - in a real app, this would come from your backend
-  const totalReviews = 5659;
-  const averageRating = 4.7;
+  // Load stored reviews from localStorage on component mount
+  useEffect(() => {
+    try {
+      const storedReviews = localStorage.getItem('appReviews');
+      if (storedReviews) {
+        const parsedReviews = JSON.parse(storedReviews);
+        // Convert string dates back to Date objects
+        const reviewsWithDates = parsedReviews.map((review: any) => ({
+          ...review,
+          date: new Date(review.date)
+        }));
+        setReviews(reviewsWithDates);
+      }
+    } catch (error) {
+      console.error('Error loading reviews from localStorage:', error);
+    }
+  }, []);
+
+  // Calculate average rating from all reviews
+  const averageRating = reviews.length > 0 
+    ? parseFloat((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1))
+    : 0;
+
+  // Total number of reviews
+  const totalReviews = reviews.length;
 
   const handleStarClick = (rating: number) => {
     setUserRating(rating);
@@ -43,8 +73,23 @@ const ReviewSection = ({ className }: ReviewSectionProps) => {
       return;
     }
 
-    // In a real app, you would send this data to your backend
-    console.log('Submitting review:', { rating: userRating, text: reviewText });
+    // Create new review
+    const newReview: Review = {
+      rating: userRating,
+      text: reviewText,
+      date: new Date()
+    };
+
+    // Add review to state
+    const updatedReviews = [...reviews, newReview];
+    setReviews(updatedReviews);
+
+    // Save to localStorage
+    try {
+      localStorage.setItem('appReviews', JSON.stringify(updatedReviews));
+    } catch (error) {
+      console.error('Error saving reviews to localStorage:', error);
+    }
     
     setHasSubmitted(true);
     toast({
@@ -94,7 +139,7 @@ const ReviewSection = ({ className }: ReviewSectionProps) => {
             "operatingSystem": "Web Browser",
             "aggregateRating": {
               "@type": "AggregateRating",
-              "ratingValue": averageRating,
+              "ratingValue": averageRating || 5, // Default to 5 if no reviews yet
               "reviewCount": totalReviews,
               "bestRating": 5,
               "worstRating": 1
@@ -144,16 +189,18 @@ const ReviewSection = ({ className }: ReviewSectionProps) => {
               </div>
             )}
 
-            {/* Overall Rating Display */}
-            <div className="mt-8 pt-6 border-t border-border">
-              <div className="flex justify-center items-center space-x-2 mb-2">
-                {renderStars(averageRating)}
-                <span className="text-lg font-semibold ml-2">{averageRating}</span>
+            {/* Only show overall rating if there are reviews */}
+            {totalReviews > 0 && (
+              <div className="mt-8 pt-6 border-t border-border">
+                <div className="flex justify-center items-center space-x-2 mb-2">
+                  {renderStars(averageRating)}
+                  <span className="text-lg font-semibold ml-2">{averageRating}</span>
+                </div>
+                <p className="text-muted-foreground">
+                  ({totalReviews.toLocaleString()} {totalReviews === 1 ? 'review' : 'reviews'})
+                </p>
               </div>
-              <p className="text-muted-foreground">
-                ({totalReviews.toLocaleString()} reviews)
-              </p>
-            </div>
+            )}
           </div>
         </CardContent>
       </Card>
