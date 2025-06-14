@@ -14,6 +14,7 @@ interface ImageFile {
   url: string;
   text: string;
   isProcessing: boolean;
+  uploadTime: number;
 }
 
 interface CropArea {
@@ -38,9 +39,76 @@ const ImageToTextExtractor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const uploadedImageRef = useRef<HTMLDivElement>(null);
+  const cleanupTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const cacheCleanupTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'HEIC'];
+
+  // Auto cleanup function for images older than 5 minutes
+  const cleanupOldImages = () => {
+    if (image && Date.now() - image.uploadTime > 5 * 60 * 1000) { // 5 minutes
+      console.log('Auto-cleaning up old image:', image.file.name);
+      if (image.url) {
+        URL.revokeObjectURL(image.url);
+      }
+      setImage(null);
+      toast({
+        title: "Image cleaned up",
+        description: "Image was automatically removed to save storage space.",
+        variant: "default"
+      });
+    }
+  };
+
+  // Clear browser cache function
+  const clearCache = () => {
+    try {
+      // Clear various browser caches
+      if ('caches' in window) {
+        caches.keys().then(names => {
+          names.forEach(name => {
+            caches.delete(name);
+          });
+        });
+      }
+      
+      // Clear session storage
+      sessionStorage.clear();
+      
+      console.log('Cache cleared automatically');
+      
+      toast({
+        title: "Cache cleared",
+        description: "Browser cache cleared to free up space.",
+        variant: "default"
+      });
+    } catch (error) {
+      console.error('Error clearing cache:', error);
+    }
+  };
+
+  // Set up automatic cleanup timers
+  useEffect(() => {
+    // Set up image cleanup timer (check every minute)
+    const imageCleanupInterval = setInterval(cleanupOldImages, 60 * 1000);
+    
+    // Set up cache cleanup timer (every hour)
+    const cacheCleanupInterval = setInterval(clearCache, 60 * 60 * 1000);
+    
+    // Store timer refs
+    cleanupTimerRef.current = imageCleanupInterval;
+    cacheCleanupTimerRef.current = cacheCleanupInterval;
+    
+    return () => {
+      if (cleanupTimerRef.current) {
+        clearInterval(cleanupTimerRef.current);
+      }
+      if (cacheCleanupTimerRef.current) {
+        clearInterval(cacheCleanupTimerRef.current);
+      }
+    };
+  }, []);
 
   // Auto-scroll to uploaded image when a new image is added
   useEffect(() => {
@@ -51,6 +119,21 @@ const ImageToTextExtractor = () => {
       });
     }
   }, [image]);
+
+  // Cleanup on component unmount
+  useEffect(() => {
+    return () => {
+      if (image?.url) {
+        URL.revokeObjectURL(image.url);
+      }
+      if (cleanupTimerRef.current) {
+        clearInterval(cleanupTimerRef.current);
+      }
+      if (cacheCleanupTimerRef.current) {
+        clearInterval(cacheCleanupTimerRef.current);
+      }
+    };
+  }, []);
 
   const addImage = (file: File) => {
     if (file.type.startsWith('image/')) {
@@ -64,7 +147,8 @@ const ImageToTextExtractor = () => {
         file,
         url,
         text: '',
-        isProcessing: false
+        isProcessing: false,
+        uploadTime: Date.now()
       };
       setImage(newImage);
     } else {
