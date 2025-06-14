@@ -40,13 +40,11 @@ const ImageToTextExtractor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const uploadedImageRef = useRef<HTMLDivElement>(null);
-  const cleanupTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const cacheCleanupTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'HEIC'];
+  const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'GIF', 'BMP'];
 
-  // Advanced image preprocessing function
+  // Enhanced image preprocessing
   const preprocessImage = async (file: File): Promise<File> => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
@@ -54,45 +52,30 @@ const ImageToTextExtractor = () => {
       const img = new Image();
       
       img.onload = () => {
-        // Set canvas size with optimal resolution
-        const scale = Math.min(2048 / img.width, 2048 / img.height, 2);
+        // Optimal resolution scaling
+        const maxSize = 1920;
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         
-        // Enable image smoothing for better quality
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        
-        // Draw image with scaling
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
-        // Get image data for processing
+        // Apply image enhancement
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
         
-        // Advanced image enhancement
         for (let i = 0; i < data.length; i += 4) {
-          // Convert to grayscale with weighted average
           const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-          
-          // Apply contrast enhancement
-          const contrast = 1.5;
-          const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
-          const enhancedGray = Math.min(255, Math.max(0, factor * (gray - 128) + 128));
-          
-          // Apply sharpening threshold
-          const threshold = enhancedGray > 128 ? 255 : 0;
-          
-          data[i] = threshold;     // R
-          data[i + 1] = threshold; // G
-          data[i + 2] = threshold; // B
-          // Alpha stays the same
+          const enhanced = gray > 128 ? 255 : 0;
+          data[i] = enhanced;
+          data[i + 1] = enhanced;
+          data[i + 2] = enhanced;
         }
         
-        // Put processed data back
         ctx.putImageData(imageData, 0, 0);
         
-        // Convert to blob and create new file
         canvas.toBlob((blob) => {
           if (blob) {
             const processedFile = new File([blob], `processed-${file.name}`, {
@@ -105,92 +88,40 @@ const ImageToTextExtractor = () => {
         }, 'image/png', 0.95);
       };
       
+      img.onerror = () => {
+        console.log('Image preprocessing failed, using original file');
+        resolve(file);
+      };
+      
       img.src = URL.createObjectURL(file);
     });
   };
 
-  // Auto cleanup function for images older than 5 minutes
-  const cleanupOldImages = () => {
-    if (image && Date.now() - image.uploadTime > 5 * 60 * 1000) {
-      console.log('Auto-cleaning up old image:', image.file.name);
-      if (image.url) {
-        URL.revokeObjectURL(image.url);
-      }
-      setImage(null);
-      toast({
-        title: "Image cleaned up",
-        description: "Image was automatically removed to save storage space.",
-        variant: "default"
-      });
-    }
-  };
-
-  // Clear browser cache function
-  const clearCache = () => {
-    try {
-      if ('caches' in window) {
-        caches.keys().then(names => {
-          names.forEach(name => {
-            caches.delete(name);
-          });
-        });
-      }
-      sessionStorage.clear();
-      console.log('Cache cleared automatically');
-      toast({
-        title: "Cache cleared",
-        description: "Browser cache cleared to free up space.",
-        variant: "default"
-      });
-    } catch (error) {
-      console.error('Error clearing cache:', error);
-    }
-  };
-
-  // Set up automatic cleanup timers
-  useEffect(() => {
-    const imageCleanupInterval = setInterval(cleanupOldImages, 60 * 1000);
-    const cacheCleanupInterval = setInterval(clearCache, 60 * 60 * 1000);
-    cleanupTimerRef.current = imageCleanupInterval;
-    cacheCleanupTimerRef.current = cacheCleanupInterval;
-    
-    return () => {
-      if (cleanupTimerRef.current) {
-        clearInterval(cleanupTimerRef.current);
-      }
-      if (cacheCleanupTimerRef.current) {
-        clearInterval(cacheCleanupTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Auto-scroll to uploaded image when a new image is added
-  useEffect(() => {
-    if (image && uploadedImageRef.current) {
-      uploadedImageRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
-      });
-    }
-  }, [image]);
-
-  // Cleanup on component unmount
-  useEffect(() => {
-    return () => {
-      if (image?.url) {
-        URL.revokeObjectURL(image.url);
-      }
-      if (cleanupTimerRef.current) {
-        clearInterval(cleanupTimerRef.current);
-      }
-      if (cacheCleanupTimerRef.current) {
-        clearInterval(cacheCleanupTimerRef.current);
-      }
-    };
-  }, []);
-
   const addImage = (file: File) => {
-    if (file.type.startsWith('image/')) {
+    console.log('Adding image:', file.name, 'Size:', file.size, 'Type:', file.type);
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select an image file (JPG, PNG, GIF, etc.)",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image smaller than 10MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Clean up previous image
       if (image?.url) {
         URL.revokeObjectURL(image.url);
       }
@@ -203,11 +134,23 @@ const ImageToTextExtractor = () => {
         isProcessing: false,
         uploadTime: Date.now()
       };
+      
       setImage(newImage);
-    } else {
+      setProgress(0);
+      
       toast({
-        title: "Invalid file type",
-        description: "Please select an image file (JPG, PNG, GIF, etc.)",
+        title: "Image uploaded successfully",
+        description: `${file.name} is ready for text extraction`,
+        variant: "default"
+      });
+      
+      console.log('Image uploaded successfully:', file.name);
+      
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload image. Please try again.",
         variant: "destructive"
       });
     }
@@ -217,6 +160,10 @@ const ImageToTextExtractor = () => {
     const file = event.target.files?.[0];
     if (file) {
       addImage(file);
+    }
+    // Reset input value to allow re-upload of same file
+    if (event.target) {
+      event.target.value = '';
     }
   };
 
@@ -240,87 +187,53 @@ const ImageToTextExtractor = () => {
     fileInputRef.current?.click();
   };
 
-  // Enhanced OCR extraction with multiple approaches
+  // Enhanced OCR with better error handling
   const extractText = async () => {
     if (!image) return;
 
-    console.log('Starting advanced OCR extraction for:', image.file.name);
+    console.log('Starting OCR extraction for:', image.file.name);
     
     setImage(prev => prev ? { ...prev, isProcessing: true, text: '' } : null);
     setProgress(0);
 
     try {
-      // Step 1: Preprocess image for better OCR
+      // Step 1: Preprocess image
       setProgress(10);
       const processedFile = await preprocessImage(image.file);
-      
       setProgress(20);
-      console.log('Image preprocessing completed');
 
       // Step 2: Run OCR with optimized settings
-      const { data: { text } } = await Tesseract.recognize(
-        processedFile,
-        'eng',
-        {
-          logger: m => {
-            console.log('Tesseract progress:', m);
-            if (m.status === 'recognizing text') {
-              const progressPercent = Math.round(20 + (m.progress * 70)); // 20-90%
-              setProgress(progressPercent);
-            }
-          },
-          tessedit_char_whitelist: '',
-          tessedit_pageseg_mode: '6', // Uniform block of text
-          tessedit_ocr_engine_mode: '1', // Neural nets LSTM only
-          preserve_interword_spaces: '1',
-        }
-      );
+      const worker = await Tesseract.createWorker('eng');
+      
+      // Configure worker with proper parameters
+      await worker.setParameters({
+        tessedit_pageseg_mode: '6',
+        tessedit_ocr_engine_mode: '1',
+      });
 
+      const { data: { text } } = await worker.recognize(processedFile, {
+        logger: m => {
+          console.log('OCR progress:', m);
+          if (m.status === 'recognizing text') {
+            const progressPercent = Math.round(20 + (m.progress * 70));
+            setProgress(progressPercent);
+          }
+        }
+      });
+
+      await worker.terminate();
       setProgress(95);
 
-      // Step 3: Enhanced text cleaning and formatting
+      // Step 3: Clean and format text
       let cleanedText = text
         .replace(/\r\n/g, '\n')
         .replace(/\r/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
-        .replace(/[^\x00-\x7F]/g, '') // Remove non-ASCII characters that might be OCR artifacts
-        .replace(/\s+/g, ' ') // Normalize whitespace
-        .replace(/\n\s+/g, '\n') // Remove leading spaces on new lines
         .trim();
-
-      // If initial OCR didn't work well, try alternative approach
-      if (!cleanedText || cleanedText.length < 10) {
-        console.log('Trying alternative OCR approach...');
-        setProgress(50);
-        
-        const { data: { text: altText } } = await Tesseract.recognize(
-          processedFile,
-          'eng',
-          {
-            logger: m => {
-              if (m.status === 'recognizing text') {
-                const progressPercent = Math.round(50 + (m.progress * 40));
-                setProgress(progressPercent);
-              }
-            },
-            tessedit_pageseg_mode: '3', // Fully automatic page segmentation
-            tessedit_ocr_engine_mode: '2', // Legacy + LSTM engines
-            preserve_interword_spaces: '1',
-          }
-        );
-
-        if (altText && altText.length > cleanedText.length) {
-          cleanedText = altText
-            .replace(/\r\n/g, '\n')
-            .replace(/\r/g, '\n')
-            .replace(/\n{3,}/g, '\n\n')
-            .trim();
-        }
-      }
 
       setProgress(100);
 
-      const finalText = cleanedText || 'No text detected in the image. The image might be too blurry, contain handwritten text, or have poor contrast. Try using a clearer image with printed text.';
+      const finalText = cleanedText || 'No text detected in the image. Try using a clearer image with better contrast.';
 
       setImage(prev => prev ? { 
         ...prev, 
@@ -330,32 +243,28 @@ const ImageToTextExtractor = () => {
 
       toast({
         title: "Text extraction completed",
-        description: `Successfully extracted ${finalText.length} characters from the image.`,
+        description: `Successfully extracted ${finalText.length} characters`,
         variant: "default"
       });
 
-      console.log('OCR extraction completed successfully');
-      
-      setTimeout(() => {
-        setProgress(0);
-      }, 2000);
+      setTimeout(() => setProgress(0), 2000);
 
     } catch (error) {
       console.error('OCR Error:', error);
       
       setProgress(0);
       
-      const fallbackText = `Unable to extract text from this image.\n\nPossible solutions:\n• Use a higher resolution image\n• Ensure text is clearly visible and not handwritten\n• Try a different image format\n• Make sure the image contains printed text`;
+      const errorText = `Failed to extract text from this image.\n\nTry:\n• Using a higher quality image\n• Better lighting and contrast\n• Printed text instead of handwritten\n• Different image format`;
       
       setImage(prev => prev ? { 
         ...prev, 
-        text: fallbackText, 
+        text: errorText, 
         isProcessing: false 
       } : null);
       
       toast({
         title: "Extraction failed",
-        description: "Unable to process the image. Please try with a different image.",
+        description: "OCR processing failed. Please try with a different image.",
         variant: "destructive"
       });
     }
@@ -366,26 +275,49 @@ const ImageToTextExtractor = () => {
       try {
         await navigator.clipboard.writeText(text);
         setShowCopyTooltip(true);
-        setTimeout(() => {
-          setShowCopyTooltip(false);
-        }, 2000);
+        setTimeout(() => setShowCopyTooltip(false), 2000);
+        toast({
+          title: "Copied to clipboard",
+          description: "Text has been copied successfully",
+          variant: "default"
+        });
       } catch (error) {
         console.error('Copy failed:', error);
+        toast({
+          title: "Copy failed",
+          description: "Unable to copy text to clipboard",
+          variant: "destructive"
+        });
       }
     }
   };
 
   const downloadText = (text: string) => {
     if (text) {
-      const blob = new Blob([text], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `extracted-text.txt`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try {
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `extracted-text-${Date.now()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        toast({
+          title: "Download started",
+          description: "Text file download has started",
+          variant: "default"
+        });
+      } catch (error) {
+        console.error('Download failed:', error);
+        toast({
+          title: "Download failed",
+          description: "Unable to download text file",
+          variant: "destructive"
+        });
+      }
     }
   };
 
@@ -592,6 +524,25 @@ const ImageToTextExtractor = () => {
     }
   };
 
+  // Auto-scroll to uploaded image
+  useEffect(() => {
+    if (image && uploadedImageRef.current) {
+      uploadedImageRef.current.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+      });
+    }
+  }, [image]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (image?.url) {
+        URL.revokeObjectURL(image.url);
+      }
+    };
+  }, []);
+
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
@@ -618,7 +569,7 @@ const ImageToTextExtractor = () => {
                   Drag & Drop the Images
                 </p>
                 <p className="text-muted-foreground mt-2">
-                  Or Paste here!
+                  Or Click to Browse!
                 </p>
               </div>
             </div>
@@ -693,32 +644,14 @@ const ImageToTextExtractor = () => {
                         Crop
                       </Button>
                     )}
-                    {!image.text && !image.isProcessing && (
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={openCropModal}
-                        className="xs:hidden"
-                      >
-                        <Crop className="h-4 w-4" />
-                      </Button>
-                    )}
                     <Button 
                       variant="outline" 
                       size="sm"
                       onClick={startOver}
-                      className="text-red-600 hover:text-red-700 hidden xs:inline-flex"
+                      className="text-red-600 hover:text-red-700"
                     >
                       <RotateCcw className="h-4 w-4 mr-1" />
                       Start Over
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={startOver}
-                      className="text-red-600 hover:text-red-700 xs:hidden"
-                    >
-                      <RotateCcw className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -745,13 +678,10 @@ const ImageToTextExtractor = () => {
                     {image.isProcessing ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        <span className="hidden xs:inline">Processing...</span>
+                        Processing...
                       </>
                     ) : (
-                      <>
-                        <span className="hidden xs:inline">Convert</span>
-                        <span className="xs:hidden">Convert</span>
-                      </>
+                      'Convert to Text'
                     )}
                   </Button>
                 </div>
@@ -767,7 +697,6 @@ const ImageToTextExtractor = () => {
                               variant="outline" 
                               size="sm" 
                               onClick={() => copyToClipboard(image.text)}
-                              className="hidden xs:inline-flex"
                             >
                               <Copy className="mr-2 h-4 w-4" />
                               Copy
@@ -777,37 +706,13 @@ const ImageToTextExtractor = () => {
                             <p>Copied!</p>
                           </TooltipContent>
                         </Tooltip>
-                        <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
-                          <TooltipTrigger asChild>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              onClick={() => copyToClipboard(image.text)}
-                              className="xs:hidden"
-                            >
-                              <Copy className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="bg-green-600 text-white">
-                            <p>Copied!</p>
-                          </TooltipContent>
-                        </Tooltip>
                         <Button 
                           variant="outline" 
                           size="sm" 
                           onClick={() => downloadText(image.text)}
-                          className="hidden xs:inline-flex"
                         >
                           <Download className="mr-2 h-4 w-4" />
                           Download
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => downloadText(image.text)}
-                          className="xs:hidden"
-                        >
-                          <Download className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
