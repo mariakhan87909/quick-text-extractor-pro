@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import ReviewSection from '@/components/ReviewSection';
 
 interface ImageFile {
   file: File;
@@ -619,6 +620,11 @@ const ImageToTextExtractor = () => {
                 )}
               </div>
             </Card>
+
+            {/* Review Section - Added below the output */}
+            {image.text && !image.isProcessing && (
+              <ReviewSection className="mt-6" />
+            )}
           </div>
         )}
       </div>
