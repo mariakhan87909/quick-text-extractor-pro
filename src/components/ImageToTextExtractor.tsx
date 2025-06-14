@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,7 @@ interface ImageFile {
   file: File;
   url: string;
   text: string;
-  originalText: string; // Store original text for reset functionality
+  originalText: string;
   isProcessing: boolean;
 }
 
@@ -27,7 +26,6 @@ interface CropArea {
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
-  const [progress, setProgress] = useState<number>(0);
   const [batchProgress, setBatchProgress] = useState<{ [key: string]: number }>({});
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentCropImage, setCurrentCropImage] = useState<string>('');
@@ -43,6 +41,7 @@ const ImageToTextExtractor = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const textareaRefs = useRef<{ [key: number]: HTMLTextAreaElement | null }>({});
   const { toast } = useToast();
 
   const supportedFormats = ['PNG', 'JPG', 'JPEG', 'JFIF', 'WEBP', 'BMP', 'HEIC'];
@@ -158,7 +157,7 @@ const ImageToTextExtractor = () => {
           idx === imageIndex ? { 
             ...img, 
             text: extractedText,
-            originalText: extractedText, // Store original for reset
+            originalText: extractedText,
             isProcessing: false
           } : img
         ));
@@ -191,19 +190,62 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  // Text formatting functions
-  const formatText = (text: string, format: 'bold' | 'italic' | 'bullets') => {
-    const lines = text.split('\n');
+  const applyTextFormatting = (index: number, format: 'bold' | 'italic' | 'bullets') => {
+    const textarea = textareaRefs.current[index];
+    if (!textarea) {
+      toast({
+        title: "Please select text",
+        description: "Click on the text area and select the text you want to format.",
+        variant: "default"
+      });
+      return;
+    }
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = textarea.value.substring(start, end);
+    
+    if (selectedText.length === 0) {
+      toast({
+        title: "Please select text",
+        description: "Highlight the text you want to format before clicking the formatting button.",
+        variant: "default"
+      });
+      return;
+    }
+
+    let formattedText = '';
+    const beforeText = textarea.value.substring(0, start);
+    const afterText = textarea.value.substring(end);
+
     switch (format) {
       case 'bold':
-        return `**${text}**`;
+        formattedText = `**${selectedText}**`;
+        break;
       case 'italic':
-        return `*${text}*`;
+        formattedText = `*${selectedText}*`;
+        break;
       case 'bullets':
-        return lines.map(line => line.trim() ? `• ${line}` : line).join('\n');
+        const lines = selectedText.split('\n');
+        formattedText = lines.map(line => line.trim() ? `• ${line}` : line).join('\n');
+        break;
       default:
-        return text;
+        formattedText = selectedText;
     }
+
+    const newText = beforeText + formattedText + afterText;
+    setImages(prev => prev.map((img, idx) => 
+      idx === index ? { ...img, text: newText } : img
+    ));
+
+    // Set cursor position after formatting
+    setTimeout(() => {
+      if (textarea) {
+        const newCursorPos = start + formattedText.length;
+        textarea.setSelectionRange(newCursorPos, newCursorPos);
+        textarea.focus();
+      }
+    }, 0);
   };
 
   const resetText = (index: number) => {
@@ -309,23 +351,23 @@ const ImageToTextExtractor = () => {
         let newArea = { ...prev };
         
         switch (resizeHandle) {
-          case 'se': // bottom-right
+          case 'se':
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'sw': // bottom-left
+          case 'sw':
             const newWidth = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = newWidth;
             newArea.height = Math.max(50, currentY - prev.y);
             break;
-          case 'ne': // top-right
+          case 'ne':
             const newHeight = Math.max(50, prev.y + prev.height - currentY);
             newArea.y = Math.max(0, currentY);
             newArea.width = Math.max(50, currentX - prev.x);
             newArea.height = newHeight;
             break;
-          case 'nw': // top-left
+          case 'nw':
             const newW = Math.max(50, prev.x + prev.width - currentX);
             const newH = Math.max(50, prev.y + prev.height - currentY);
             newArea.x = Math.max(0, currentX);
@@ -335,7 +377,6 @@ const ImageToTextExtractor = () => {
             break;
         }
         
-        // Constrain to image bounds
         const maxX = rect.width - newArea.width;
         const maxY = rect.height - newArea.height;
         newArea.x = Math.max(0, Math.min(newArea.x, maxX));
@@ -614,41 +655,29 @@ const ImageToTextExtractor = () => {
                         </div>
                       </div>
 
-                      {/* Simple Text Enhancement Tools */}
+                      {/* Text Enhancement Tools */}
                       <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg">
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => {
-                            const formatted = formatText(image.text, 'bold');
-                            setImages(prev => prev.map((img, idx) => 
-                              idx === index ? { ...img, text: formatted } : img
-                            ));
-                          }}
+                          onClick={() => applyTextFormatting(index, 'bold')}
+                          title="Select text first, then click to make it bold"
                         >
                           <strong>B</strong>
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => {
-                            const formatted = formatText(image.text, 'italic');
-                            setImages(prev => prev.map((img, idx) => 
-                              idx === index ? { ...img, text: formatted } : img
-                            ));
-                          }}
+                          onClick={() => applyTextFormatting(index, 'italic')}
+                          title="Select text first, then click to make it italic"
                         >
                           <em>I</em>
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => {
-                            const formatted = formatText(image.text, 'bullets');
-                            setImages(prev => prev.map((img, idx) => 
-                              idx === index ? { ...img, text: formatted } : img
-                            ));
-                          }}
+                          onClick={() => applyTextFormatting(index, 'bullets')}
+                          title="Select text first, then click to add bullet points"
                         >
                           • List
                         </Button>
@@ -656,6 +685,7 @@ const ImageToTextExtractor = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => resetText(index)}
+                          title="Reset to original extracted text"
                         >
                           <RotateCcw className="h-4 w-4 mr-1" />
                           Reset
@@ -663,6 +693,7 @@ const ImageToTextExtractor = () => {
                       </div>
                       
                       <Textarea
+                        ref={(el) => {textareaRefs.current[index] = el}}
                         value={image.text}
                         onChange={(e) => {
                           setImages(prev => prev.map((img, idx) => 
