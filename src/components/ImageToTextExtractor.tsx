@@ -205,13 +205,14 @@ const ImageToTextExtractor = () => {
       // Step 2: Run OCR with optimized settings
       const worker = await Tesseract.createWorker('eng');
       
-      // Configure worker with proper parameters
+      // Configure worker with proper parameters (fixed: use numbers instead of strings)
       await worker.setParameters({
-        tessedit_pageseg_mode: '6',
-        tessedit_ocr_engine_mode: '1',
+        tessedit_pageseg_mode: 6,  // Changed from "6" to 6
+        tessedit_ocr_engine_mode: 1,  // Changed from "1" to 1
       });
 
-      const { data: { text } } = await worker.recognize(processedFile, {
+      // Fixed: logger should be passed as second parameter, not in options
+      const { data: { text } } = await worker.recognize(processedFile, {}, {
         logger: m => {
           console.log('OCR progress:', m);
           if (m.status === 'recognizing text') {
