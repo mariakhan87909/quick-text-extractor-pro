@@ -1,3 +1,4 @@
+
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -397,16 +398,8 @@ const ImageToTextExtractor = () => {
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Image Upload Section */}
-        <Card className="p-6 relative">
-          <div className="absolute top-4 left-4 bg-black text-white px-3 py-1 rounded text-xs font-medium z-10">
-            Files Supported: {supportedFormats.slice(0, 4).join(' | ')}
-          </div>
-          
-          <div className="absolute top-4 right-4 bg-black text-white px-3 py-1 rounded text-xs font-medium z-10">
-            {supportedFormats.slice(4).join(' | ')}
-          </div>
-
-          <h2 className="text-2xl font-semibold mb-6 text-center mt-8">Upload Your Image</h2>
+        <Card className="p-6">
+          <h2 className="text-2xl font-semibold mb-6 text-center">Upload Your Image</h2>
           
           <div
             className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 hover:bg-muted/30 transition-all duration-200 cursor-pointer group"
@@ -450,6 +443,21 @@ const ImageToTextExtractor = () => {
               >
                 Choose File
               </Button>
+            </div>
+          </div>
+
+          {/* Supported Files Display - Moved below input box */}
+          <div className="mt-4 text-center">
+            <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {supportedFormats.map((format, index) => (
+                <span 
+                  key={index}
+                  className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
+                >
+                  {format}
+                </span>
+              ))}
             </div>
           </div>
         </Card>
