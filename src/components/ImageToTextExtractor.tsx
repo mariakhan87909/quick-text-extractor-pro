@@ -1,3 +1,4 @@
+
 import React, { useState, useRef } from 'react';
 import { Upload, FileImage, Download, Copy, RotateCcw, Loader2, Crop, X, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -203,12 +204,16 @@ const ImageToTextExtractor = () => {
   };
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
     setIsDragging(true);
     const rect = e.currentTarget.getBoundingClientRect();
-    setDragStart({
-      x: e.clientX - rect.left - cropArea.x,
-      y: e.clientY - rect.top - cropArea.y
-    });
+    const parentRect = e.currentTarget.parentElement?.getBoundingClientRect();
+    if (parentRect) {
+      setDragStart({
+        x: e.clientX - parentRect.left - cropArea.x,
+        y: e.clientY - parentRect.top - cropArea.y
+      });
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -218,10 +223,14 @@ const ImageToTextExtractor = () => {
     const newX = e.clientX - rect.left - dragStart.x;
     const newY = e.clientY - rect.top - dragStart.y;
     
+    // Constrain the crop area within the image bounds
+    const maxX = rect.width - cropArea.width;
+    const maxY = rect.height - cropArea.height;
+    
     setCropArea(prev => ({
       ...prev,
-      x: Math.max(0, Math.min(newX, rect.width - prev.width)),
-      y: Math.max(0, Math.min(newY, rect.height - prev.height))
+      x: Math.max(0, Math.min(newX, maxX)),
+      y: Math.max(0, Math.min(newY, maxY))
     }));
   };
 
@@ -230,60 +239,111 @@ const ImageToTextExtractor = () => {
   };
 
   const applyCrop = () => {
-    if (!imageRef.current || !canvasRef.current || currentCropIndex === -1) return;
+    if (!imageRef.current || !canvasRef.current || currentCropIndex === -1) {
+      toast({
+        title: "Error",
+        description: "Unable to crop image. Please try again.",
+        variant: "destructive"
+      });
+      return;
+    }
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const img = imageRef.current;
 
-    if (!ctx) return;
+    if (!ctx) {
+      toast({
+        title: "Error",
+        description: "Canvas not supported in your browser.",
+        variant: "destructive"
+      });
+      return;
+    }
 
-    // Calculate scale factors
-    const imgDisplayRect = img.getBoundingClientRect();
-    const scaleX = img.naturalWidth / imgDisplayRect.width;
-    const scaleY = img.naturalHeight / imgDisplayRect.height;
-
-    // Set canvas size to crop area
-    canvas.width = cropArea.width * scaleX;
-    canvas.height = cropArea.height * scaleY;
-
-    // Draw cropped image
-    ctx.drawImage(
-      img,
-      cropArea.x * scaleX,
-      cropArea.y * scaleY,
-      cropArea.width * scaleX,
-      cropArea.height * scaleY,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-
-    // Convert canvas to blob and create new file
-    canvas.toBlob((blob) => {
-      if (blob) {
-        const croppedFile = new File([blob], `cropped-${images[currentCropIndex].file.name}`, {
-          type: 'image/png'
-        });
+    // Wait for image to load completely
+    const processImage = () => {
+      try {
+        // Get the container dimensions
+        const containerRect = img.getBoundingClientRect();
         
-        const croppedUrl = URL.createObjectURL(blob);
-        
-        // Update the image in the array
-        setImages(prev => prev.map((img, idx) => 
-          idx === currentCropIndex 
-            ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
-            : img
-        ));
+        // Calculate scale factors between displayed image and natural image
+        const scaleX = img.naturalWidth / containerRect.width;
+        const scaleY = img.naturalHeight / containerRect.height;
 
+        // Calculate the actual crop dimensions
+        const actualCropX = cropArea.x * scaleX;
+        const actualCropY = cropArea.y * scaleY;
+        const actualCropWidth = cropArea.width * scaleX;
+        const actualCropHeight = cropArea.height * scaleY;
+
+        // Set canvas size to crop area
+        canvas.width = actualCropWidth;
+        canvas.height = actualCropHeight;
+
+        // Draw cropped portion of the image
+        ctx.drawImage(
+          img,
+          actualCropX,
+          actualCropY,
+          actualCropWidth,
+          actualCropHeight,
+          0,
+          0,
+          actualCropWidth,
+          actualCropHeight
+        );
+
+        // Convert canvas to blob and create new file
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const originalFile = images[currentCropIndex].file;
+            const croppedFile = new File([blob], `cropped-${originalFile.name}`, {
+              type: 'image/png'
+            });
+            
+            const croppedUrl = URL.createObjectURL(blob);
+            
+            // Clean up old URL
+            URL.revokeObjectURL(images[currentCropIndex].url);
+            
+            // Update the image in the array
+            setImages(prev => prev.map((img, idx) => 
+              idx === currentCropIndex 
+                ? { ...img, file: croppedFile, url: croppedUrl, text: '' }
+                : img
+            ));
+
+            toast({
+              title: "Success",
+              description: "Image has been cropped successfully."
+            });
+            
+            closeCropModal();
+          } else {
+            toast({
+              title: "Error",
+              description: "Failed to crop image. Please try again.",
+              variant: "destructive"
+            });
+          }
+        }, 'image/png', 0.95);
+      } catch (error) {
+        console.error('Crop error:', error);
         toast({
-          title: "Image Cropped",
-          description: "Image has been cropped successfully."
+          title: "Error",
+          description: "Failed to crop image. Please try again.",
+          variant: "destructive"
         });
-        
-        closeCropModal();
       }
-    }, 'image/png');
+    };
+
+    // Ensure image is loaded before processing
+    if (img.complete && img.naturalWidth > 0) {
+      processImage();
+    } else {
+      img.onload = processImage;
+    }
   };
 
   return (
@@ -479,6 +539,7 @@ const ImageToTextExtractor = () => {
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}
                   onMouseLeave={handleMouseUp}
+                  style={{ userSelect: 'none' }}
                 >
                   <img 
                     ref={imageRef}
@@ -486,6 +547,7 @@ const ImageToTextExtractor = () => {
                     alt="Crop preview"
                     className="max-w-full max-h-96 object-contain block"
                     draggable={false}
+                    style={{ userSelect: 'none' }}
                   />
                   {/* Crop selection overlay */}
                   <div 
@@ -494,11 +556,17 @@ const ImageToTextExtractor = () => {
                       left: cropArea.x,
                       top: cropArea.y,
                       width: cropArea.width,
-                      height: cropArea.height
+                      height: cropArea.height,
+                      userSelect: 'none'
                     }}
                     onMouseDown={handleMouseDown}
                   >
                     <div className="absolute inset-0 border border-white/50"></div>
+                    {/* Corner resize handles */}
+                    <div className="absolute -top-1 -left-1 w-3 h-3 bg-blue-500 border border-white"></div>
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 border border-white"></div>
+                    <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-blue-500 border border-white"></div>
+                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-blue-500 border border-white"></div>
                   </div>
                 </div>
               </div>
