@@ -44,24 +44,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
 
   return (
     <div
-      className="border-2 border-dashed border-gray-300 hover:border-red-500 rounded-lg p-6 text-center hover:bg-muted/30 transition-all duration-200 cursor-pointer group w-full max-w-2xl mx-auto"
+      className="border-2 border-dashed border-gray-300 hover:border-red-500 rounded-lg p-4 text-center hover:bg-muted/30 transition-all duration-200 cursor-pointer group w-full max-w-4xl mx-auto"
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       onClick={handleUploadAreaClick}
     >
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="group-hover:scale-110 transition-transform duration-200">
           <img 
             src="/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png" 
             alt="Upload files"
-            className="mx-auto h-16 w-16 object-contain opacity-70 group-hover:opacity-100 transition-opacity duration-200"
+            className="mx-auto h-12 w-12 object-contain opacity-70 group-hover:opacity-100 transition-opacity duration-200"
           />
         </div>
         <div>
-          <p className="text-xl font-semibold group-hover:text-primary transition-colors duration-200">
+          <p className="text-lg font-semibold group-hover:text-primary transition-colors duration-200">
             Drag & Drop the Images
           </p>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-muted-foreground mt-1">
             Or Paste here!
           </p>
         </div>
@@ -75,7 +75,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
         className="hidden"
       />
       
-      <div className="flex justify-center mt-6">
+      <div className="flex justify-center mt-4">
         <Button
           onClick={(e) => {
             e.stopPropagation();
@@ -87,7 +87,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
         </Button>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
         <div className="flex flex-wrap justify-center gap-2">
           {supportedFormats.map((format, index) => (
