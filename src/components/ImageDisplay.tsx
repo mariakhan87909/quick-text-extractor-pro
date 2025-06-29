@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { FileImage, Download, Copy, RotateCcw, Loader2, Crop } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,7 +15,7 @@ interface ImageDisplayProps {
   onExtractText: () => void;
   onCopyText: (text: string) => void;
   onDownloadText: (text: string) => void;
-  onStartOver: () => void;
+  onRemove: () => void;
   onOpenCrop: () => void;
   onTextChange: (text: string) => void;
 }
@@ -27,14 +27,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onExtractText,
   onCopyText,
   onDownloadText,
-  onStartOver,
+  onRemove,
   onOpenCrop,
   onTextChange
 }) => {
   return (
     <Card className="p-6">
       <div className="space-y-4">
-        <div className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg border">
+        <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
           <div className="relative border rounded overflow-hidden flex-shrink-0">
             <img 
               src={image.url} 
@@ -66,11 +66,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <Button 
               variant="outline" 
               size="sm"
-              onClick={onStartOver}
+              onClick={onRemove}
               className="text-red-600 hover:text-red-700"
             >
-              <RotateCcw className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Start Over</span>
+              <Trash2 className="h-4 w-4 mr-1" />
+              <span className="hidden sm:inline">Remove</span>
             </Button>
           </div>
         </div>
