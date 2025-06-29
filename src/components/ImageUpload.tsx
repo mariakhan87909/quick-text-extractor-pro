@@ -44,10 +44,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
 
   return (
     <Card className="p-6">
-      <h2 className="text-2xl font-semibold mb-6 text-center">Upload Your Image</h2>
-      
       <div
-        className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-red-500 hover:bg-muted/30 transition-all duration-200 cursor-pointer group"
+        className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-red-500 hover:bg-muted/30 transition-all duration-200 cursor-pointer group w-full max-w-2xl mx-auto"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onClick={handleUploadAreaClick}
