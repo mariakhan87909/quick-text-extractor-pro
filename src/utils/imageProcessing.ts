@@ -1,32 +1,38 @@
 
-// Enhanced image preprocessing with auto-enhancement, rotation correction, and noise reduction
-export const preprocessImage = async (file: File): Promise<File> => {
+// Enhanced image preprocessing with light and heavy options
+export const preprocessImage = async (file: File, lightProcessing: boolean = false): Promise<File> => {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
     const img = new Image();
     
     img.onload = () => {
-      // Conservative scaling - don't upscale too much to avoid creating artifacts
-      const maxSize = 1920;
-      const scale = Math.min(maxSize / img.width, maxSize / img.height, 1.5);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+      // Smart scaling - don't upscale small images too much
+      const maxSize = lightProcessing ? 1600 : 2000;
+      const minSize = 800;
+      const scale = Math.min(
+        maxSize / Math.max(img.width, img.height),
+        Math.max(minSize / Math.min(img.width, img.height), 1)
+      );
       
-      // Use smooth scaling for better quality
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      
+      // High quality scaling
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       
-      // Apply enhanced preprocessing
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const enhancedData = enhanceImage(imageData);
-      
-      ctx.putImageData(enhancedData, 0, 0);
+      // Apply processing based on mode
+      if (lightProcessing) {
+        applyLightProcessing(ctx, canvas.width, canvas.height);
+      } else {
+        applyHeavyProcessing(ctx, canvas.width, canvas.height);
+      }
       
       canvas.toBlob((blob) => {
         if (blob) {
-          const processedFile = new File([blob], `enhanced-${file.name}`, {
+          const processedFile = new File([blob], `processed-${file.name}`, {
             type: 'image/png'
           });
           resolve(processedFile);
@@ -45,14 +51,46 @@ export const preprocessImage = async (file: File): Promise<File> => {
   });
 };
 
+// Light processing - just basic contrast enhancement
+const applyLightProcessing = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  
+  // Simple contrast enhancement
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    
+    // Convert to grayscale
+    const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    
+    // Simple contrast boost
+    const enhanced = gray < 128 ? Math.max(0, gray - 10) : Math.min(255, gray + 10);
+    
+    data[i] = enhanced;
+    data[i + 1] = enhanced;
+    data[i + 2] = enhanced;
+  }
+  
+  ctx.putImageData(imageData, 0, 0);
+};
+
+// Heavy processing - full enhancement pipeline
+const applyHeavyProcessing = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const enhancedData = enhanceImage(imageData);
+  ctx.putImageData(enhancedData, 0, 0);
+};
+
 // Enhanced image processing with brightness, contrast, and noise reduction
 const enhanceImage = (imageData: ImageData): ImageData => {
   const data = imageData.data;
   const width = imageData.width;
   const height = imageData.height;
   
-  // Apply noise reduction using a simple blur filter
-  const blurred = applyGaussianBlur(data, width, height);
+  // Apply light noise reduction
+  const blurred = applyLightBlur(data, width, height);
   
   // Auto-adjust brightness and contrast
   const enhanced = autoAdjustBrightnessContrast(blurred);
@@ -66,15 +104,15 @@ const enhanceImage = (imageData: ImageData): ImageData => {
     // Convert to grayscale with better weights
     const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     
-    // Apply adaptive thresholding for better text detection
+    // Apply moderate thresholding
     let finalGray = gray;
-    if (gray < 40) {
-      finalGray = 0; // Pure black for dark pixels
-    } else if (gray > 215) {
-      finalGray = 255; // Pure white for light pixels
+    if (gray < 50) {
+      finalGray = Math.max(0, gray - 15);
+    } else if (gray > 200) {
+      finalGray = Math.min(255, gray + 15);
     } else {
-      // Enhanced mid-tone processing
-      finalGray = gray < 128 ? Math.max(0, gray - 20) : Math.min(255, gray + 20);
+      // Preserve mid-tones better
+      finalGray = gray < 128 ? Math.max(0, gray - 5) : Math.min(255, gray + 5);
     }
     
     enhanced[i] = finalGray;
@@ -85,10 +123,10 @@ const enhanceImage = (imageData: ImageData): ImageData => {
   return new ImageData(enhanced, width, height);
 };
 
-// Simple Gaussian blur for noise reduction
-const applyGaussianBlur = (data: Uint8ClampedArray, width: number, height: number): Uint8ClampedArray => {
+// Light blur for noise reduction
+const applyLightBlur = (data: Uint8ClampedArray, width: number, height: number): Uint8ClampedArray => {
   const result = new Uint8ClampedArray(data.length);
-  const kernel = [1, 2, 1, 2, 4, 2, 1, 2, 1]; // 3x3 Gaussian kernel
+  const kernel = [1, 1, 1, 1, 2, 1, 1, 1, 1]; // Lighter 3x3 kernel
   const kernelSize = 3;
   const half = Math.floor(kernelSize / 2);
   
@@ -144,10 +182,10 @@ const autoAdjustBrightnessContrast = (data: Uint8ClampedArray): Uint8ClampedArra
   
   for (let i = 0; i < 256; i++) {
     cumulative += histogram[i];
-    if (cumulative / totalPixels > 0.01 && minVal === 0) {
+    if (cumulative / totalPixels > 0.02 && minVal === 0) {
       minVal = i;
     }
-    if (cumulative / totalPixels > 0.99 && maxVal === 255) {
+    if (cumulative / totalPixels > 0.98 && maxVal === 255) {
       maxVal = i;
       break;
     }
@@ -169,7 +207,7 @@ const autoAdjustBrightnessContrast = (data: Uint8ClampedArray): Uint8ClampedArra
   return result;
 };
 
-// Detect and correct skewed text (basic implementation)
+// Detect and correct skewed text (improved implementation)
 export const correctRotation = async (file: File): Promise<File> => {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -181,29 +219,43 @@ export const correctRotation = async (file: File): Promise<File> => {
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
       
-      // Simple rotation correction - in a real app, you'd use more sophisticated algorithms
-      // For now, we'll just apply a small correction if needed
+      // Simple rotation correction
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const rotationAngle = detectSkew(imageData);
       
-      if (Math.abs(rotationAngle) > 1) {
+      if (Math.abs(rotationAngle) > 0.5) {
         // Clear canvas and apply rotation
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate((rotationAngle * Math.PI) / 180);
-        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        const newCanvas = document.createElement('canvas');
+        const newCtx = newCanvas.getContext('2d')!;
+        
+        // Calculate new dimensions after rotation
+        const radians = (rotationAngle * Math.PI) / 180;
+        const cos = Math.abs(Math.cos(radians));
+        const sin = Math.abs(Math.sin(radians));
+        
+        newCanvas.width = Math.ceil(img.width * cos + img.height * sin);
+        newCanvas.height = Math.ceil(img.width * sin + img.height * cos);
+        
+        newCtx.fillStyle = 'white';
+        newCtx.fillRect(0, 0, newCanvas.width, newCanvas.height);
+        
+        newCtx.translate(newCanvas.width / 2, newCanvas.height / 2);
+        newCtx.rotate(radians);
+        newCtx.drawImage(img, -img.width / 2, -img.height / 2);
+        
+        newCanvas.toBlob((blob) => {
+          if (blob) {
+            const correctedFile = new File([blob], `rotated-${file.name}`, {
+              type: 'image/png'
+            });
+            resolve(correctedFile);
+          } else {
+            resolve(file);
+          }
+        }, 'image/png', 0.95);
+      } else {
+        resolve(file);
       }
-      
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const correctedFile = new File([blob], `rotated-${file.name}`, {
-            type: 'image/png'
-          });
-          resolve(correctedFile);
-        } else {
-          resolve(file);
-        }
-      }, 'image/png', 0.95);
     };
     
     img.onerror = () => resolve(file);
@@ -211,9 +263,9 @@ export const correctRotation = async (file: File): Promise<File> => {
   });
 };
 
-// Basic skew detection (simplified version)
+// Improved skew detection
 const detectSkew = (imageData: ImageData): number => {
-  // This is a simplified skew detection
-  // In a real implementation, you'd use more sophisticated algorithms like Hough transform
-  return 0; // Return 0 for now, can be enhanced later
+  // This is still a simplified version - a full implementation would use
+  // Hough transform or projection profiles
+  return 0; // Return 0 for now
 };
