@@ -12,7 +12,7 @@ import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2 } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2 } from 'lucide-react';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -276,66 +276,136 @@ const ImageToTextExtractor = () => {
         {/* Image Upload Section */}
         <ImageUpload onImageSelect={addImage} />
 
-        {/* Batch Controls and Processing State */}
+        {/* Uploaded Images - Batch View for Multiple Images */}
         {images.length > 1 && (
-          <Card className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-4">
-                <Button
-                  variant="outline"
-                  onClick={startOver}
-                  disabled={hasProcessingImages}
-                >
-                  Clear All
-                </Button>
-                <Button
-                  onClick={() => extractText()}
-                  disabled={hasProcessingImages || !hasUnprocessedImages}
-                  className="bg-black hover:bg-gray-800 text-white"
-                >
-                  {hasProcessingImages ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    'Convert'
-                  )}
-                </Button>
-              </div>
-              
-              {hasProcessedImages && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const allText = images.map((img, index) => 
-                      `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                    ).join('');
-                    downloadText(allText, 'batch-extracted-text.txt');
-                  }}
-                >
-                  Download All ({images.filter(img => img.text).length})
-                </Button>
-              )}
-            </div>
-
-            {/* Global Progress Bar for Batch Processing */}
-            {(batchProcessing || hasProcessingImages) && (
-              <div className="mb-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-muted-foreground">
-                    Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
-                  </span>
-                  <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
+          <div ref={uploadedImageRef} className="space-y-4">
+            <Card className="p-4">
+              <div className="space-y-4">
+                {/* Batch Header */}
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-lg">
+                    Uploaded Images ({images.length})
+                  </h3>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={startOver}
+                      variant="outline"
+                      size="sm"
+                      disabled={hasProcessingImages}
+                    >
+                      Clear All
+                    </Button>
+                    <Button
+                      onClick={() => extractText()}
+                      disabled={hasProcessingImages || !hasUnprocessedImages}
+                      className="bg-black hover:bg-gray-800 text-white"
+                      size="sm"
+                    >
+                      {hasProcessingImages ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Converting...
+                        </>
+                      ) : (
+                        'Convert'
+                      )}
+                    </Button>
+                  </div>
                 </div>
-                <Progress value={progress} className="w-full" />
+
+                {/* Global Progress Bar for Batch Processing */}
+                {(batchProcessing || hasProcessingImages) && (
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
+                      </span>
+                      <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
+                    </div>
+                    <Progress value={progress} className="w-full" />
+                  </div>
+                )}
+
+                {/* Compact Image List */}
+                <div className="space-y-2">
+                  {images.map((image) => (
+                    <div key={image.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+                      <div className="flex items-center space-x-3">
+                        <div className="relative border rounded overflow-hidden flex-shrink-0">
+                          <img 
+                            src={image.url} 
+                            alt="Uploaded"
+                            className="w-10 h-10 object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2">
+                            <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                            <span className="text-sm font-medium truncate">{image.file.name}</span>
+                            {image.isProcessing && (
+                              <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                            )}
+                            {image.text && !image.isProcessing && (
+                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                                Completed
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2 flex-shrink-0">
+                        {!image.text && !image.isProcessing && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => openCropModal(image)}
+                          >
+                            <Crop className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => removeImage(image.id)}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Download All Button */}
+                {hasProcessedImages && (
+                  <div className="flex justify-end pt-4 border-t">
+                    <Button
+                      onClick={() => {
+                        const allText = images.map((img, index) => 
+                          `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                        ).join('');
+                        downloadText(allText, 'batch-extracted-text.txt');
+                      }}
+                      className="bg-green-600 hover:bg-green-700 text-white"
+                    >
+                      Download All ({images.filter(img => img.text).length})
+                    </Button>
+                  </div>
+                )}
               </div>
+            </Card>
+
+            {hasProcessedImages && (
+              <ReviewSection className="mt-6" />
             )}
-          </Card>
+          </div>
         )}
 
-        {/* Uploaded Images Display */}
-        {images.length > 0 && (
+        {/* Single Image View */}
+        {images.length === 1 && (
           <div ref={uploadedImageRef} className="space-y-6">
             {images.map((image) => (
               <ImageDisplay
