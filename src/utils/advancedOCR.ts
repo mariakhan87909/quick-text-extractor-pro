@@ -18,8 +18,18 @@ export const enhancedTextExtraction = async (imageFile: File): Promise<string> =
     // Clean up the URL
     URL.revokeObjectURL(imageUrl);
     
-    if (result && result.length > 0) {
-      return result[0].generated_text || '';
+    // Handle different output formats
+    if (result) {
+      if (Array.isArray(result) && result.length > 0) {
+        // Handle array output
+        const firstResult = result[0];
+        return firstResult.generated_text || firstResult.text || String(firstResult) || '';
+      } else if (typeof result === 'object' && result !== null) {
+        // Handle single object output
+        return (result as any).generated_text || (result as any).text || String(result) || '';
+      } else if (typeof result === 'string') {
+        return result;
+      }
     }
     
     return '';

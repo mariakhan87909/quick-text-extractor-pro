@@ -84,8 +84,8 @@ const performAdvancedTesseractOCR = async (
     {
       name: 'Auto Detection',
       settings: {
-        tessedit_pageseg_mode: Tesseract.PSM.AUTO,
-        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_pageseg_mode: '3', // AUTO
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
         tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
@@ -97,8 +97,8 @@ const performAdvancedTesseractOCR = async (
     {
       name: 'Single Block',
       settings: {
-        tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
-        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_pageseg_mode: '6', // SINGLE_BLOCK
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
         tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
@@ -107,8 +107,8 @@ const performAdvancedTesseractOCR = async (
     {
       name: 'Sparse Text',
       settings: {
-        tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
-        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_pageseg_mode: '11', // SPARSE_TEXT
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
         tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
@@ -162,14 +162,10 @@ const performSingleOCR = async (
   try {
     await worker.setParameters(settings);
     
-    const { data: { text, confidence } } = await worker.recognize(file, {
-      logger: (m) => {
-        if (m.status === 'recognizing text') {
-          const currentProgress = startProgress + (m.progress * (endProgress - startProgress));
-          onProgress(currentProgress);
-        }
-      }
-    });
+    const { data: { text, confidence } } = await worker.recognize(file);
+    
+    // Simulate progress updates
+    onProgress(endProgress);
     
     await worker.terminate();
     return { text: text || '', confidence: confidence || 0 };
