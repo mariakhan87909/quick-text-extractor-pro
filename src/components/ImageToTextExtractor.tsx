@@ -9,6 +9,10 @@ import BatchControls from '@/components/BatchControls';
 import ThemeToggle from '@/components/ThemeToggle';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
 import { ImageFile } from '@/types/ImageTypes';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Loader2 } from 'lucide-react';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -16,6 +20,7 @@ const ImageToTextExtractor = () => {
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentImageForCrop, setCurrentImageForCrop] = useState<ImageFile | null>(null);
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
+  const [batchProcessing, setBatchProcessing] = useState(false);
   const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -23,6 +28,11 @@ const ImageToTextExtractor = () => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
     
     if (imagesToProcess.length === 0) return;
+
+    // Set batch processing state if processing multiple images
+    if (imagesToProcess.length > 1) {
+      setBatchProcessing(true);
+    }
 
     // Update processing state
     setImages(prev => prev.map(img => 
@@ -73,6 +83,7 @@ const ImageToTextExtractor = () => {
     }
 
     setProgress(100);
+    setBatchProcessing(false);
     setTimeout(() => setProgress(0), 2000);
   };
 
@@ -196,6 +207,7 @@ const ImageToTextExtractor = () => {
     });
     setImages([]);
     setProgress(0);
+    setBatchProcessing(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -251,6 +263,11 @@ const ImageToTextExtractor = () => {
     };
   }, []);
 
+  // Check if any images are processing
+  const hasProcessingImages = images.some(img => img.isProcessing);
+  const hasUnprocessedImages = images.some(img => !img.text && !img.isProcessing);
+  const hasProcessedImages = images.some(img => img.text && !img.isProcessing);
+
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
@@ -259,19 +276,62 @@ const ImageToTextExtractor = () => {
         {/* Image Upload Section */}
         <ImageUpload onImageSelect={addImage} />
 
-        {/* Batch Controls */}
+        {/* Batch Controls and Processing State */}
         {images.length > 1 && (
-          <BatchControls
-            images={images}
-            onExtractAll={() => extractText()}
-            onClearAll={startOver}
-            onDownloadAll={() => {
-              const allText = images.map((img, index) => 
-                `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-              ).join('');
-              downloadText(allText, 'batch-extracted-text.txt');
-            }}
-          />
+          <Card className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-4">
+                <Button
+                  variant="outline"
+                  onClick={startOver}
+                  disabled={hasProcessingImages}
+                >
+                  Clear All
+                </Button>
+                <Button
+                  onClick={() => extractText()}
+                  disabled={hasProcessingImages || !hasUnprocessedImages}
+                  className="bg-black hover:bg-gray-800 text-white"
+                >
+                  {hasProcessingImages ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Convert'
+                  )}
+                </Button>
+              </div>
+              
+              {hasProcessedImages && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const allText = images.map((img, index) => 
+                      `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                    ).join('');
+                    downloadText(allText, 'batch-extracted-text.txt');
+                  }}
+                >
+                  Download All ({images.filter(img => img.text).length})
+                </Button>
+              )}
+            </div>
+
+            {/* Global Progress Bar for Batch Processing */}
+            {(batchProcessing || hasProcessingImages) && (
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
+                  </span>
+                  <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
+                </div>
+                <Progress value={progress} className="w-full" />
+              </div>
+            )}
+          </Card>
         )}
 
         {/* Uploaded Images Display */}
@@ -292,7 +352,7 @@ const ImageToTextExtractor = () => {
               />
             ))}
 
-            {images.some(img => img.text && !img.isProcessing) && (
+            {hasProcessedImages && (
               <ReviewSection className="mt-6" />
             )}
           </div>
