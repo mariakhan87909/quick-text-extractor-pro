@@ -12,7 +12,8 @@ import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, FileImage, Crop, Trash2 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand } from 'lucide-react';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -310,6 +311,20 @@ const ImageToTextExtractor = () => {
                         'Convert'
                       )}
                     </Button>
+                    {hasProcessedImages && (
+                      <Button
+                        onClick={() => {
+                          const allText = images.map((img, index) => 
+                            `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                          ).join('');
+                          downloadText(allText, 'batch-extracted-text.txt');
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                        size="sm"
+                      >
+                        Download All ({images.filter(img => img.text).length})
+                      </Button>
+                    )}
                   </div>
                 </div>
 
@@ -326,75 +341,98 @@ const ImageToTextExtractor = () => {
                   </div>
                 )}
 
-                {/* Compact Image List */}
-                <div className="space-y-2">
+                {/* Images with Output Boxes */}
+                <div className="space-y-4">
                   {images.map((image) => (
-                    <div key={image.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-                      <div className="flex items-center space-x-3">
-                        <div className="relative border rounded overflow-hidden flex-shrink-0">
-                          <img 
-                            src={image.url} 
-                            alt="Uploaded"
-                            className="w-10 h-10 object-cover"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2">
-                            <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                            <span className="text-sm font-medium truncate">{image.file.name}</span>
-                            {image.isProcessing && (
-                              <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                            )}
-                            {image.text && !image.isProcessing && (
-                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                                Completed
-                              </span>
-                            )}
+                    <div key={image.id} className="space-y-3">
+                      {/* Image Row */}
+                      <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+                        <div className="flex items-center space-x-3">
+                          <div className="relative border rounded overflow-hidden flex-shrink-0">
+                            <img 
+                              src={image.url} 
+                              alt="Uploaded"
+                              className="w-10 h-10 object-cover"
+                            />
                           </div>
-                          <div className="text-xs text-muted-foreground">
-                            {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2">
+                              <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                              <span className="text-sm font-medium truncate">{image.file.name}</span>
+                              {image.isProcessing && (
+                                <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                              )}
+                              {image.text && !image.isProcessing && (
+                                <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                                  Completed
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex space-x-2 flex-shrink-0">
-                        {!image.text && !image.isProcessing && (
+                        <div className="flex space-x-2 flex-shrink-0">
+                          {!image.text && !image.isProcessing && (
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => openCropModal(image)}
+                            >
+                              <Crop className="h-4 w-4" />
+                            </Button>
+                          )}
                           <Button 
                             variant="outline" 
                             size="sm"
-                            onClick={() => openCropModal(image)}
+                            onClick={() => removeImage(image.id)}
+                            className="text-red-600 hover:text-red-700"
                           >
-                            <Crop className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
-                        )}
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => removeImage(image.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </div>
                       </div>
+
+                      {/* Output Box */}
+                      {image.text && (
+                        <Card className="p-4">
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm font-medium text-muted-foreground">
+                                {image.file.name}
+                              </span>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => copyToClipboard(image.text)}
+                                >
+                                  <Copy className="h-4 w-4 mr-1" />
+                                  Copy
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
+                                >
+                                  <Download className="h-4 w-4 mr-1" />
+                                  Download
+                                </Button>
+                              </div>
+                            </div>
+                            <Textarea
+                              value={image.text}
+                              onChange={(e) => handleTextChange(image.id, e.target.value)}
+                              className="min-h-[150px] font-mono text-sm"
+                              placeholder="Extracted text will appear here..."
+                            />
+                          </div>
+                        </Card>
+                      )}
                     </div>
                   ))}
                 </div>
-
-                {/* Download All Button */}
-                {hasProcessedImages && (
-                  <div className="flex justify-end pt-4 border-t">
-                    <Button
-                      onClick={() => {
-                        const allText = images.map((img, index) => 
-                          `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                        ).join('');
-                        downloadText(allText, 'batch-extracted-text.txt');
-                      }}
-                      className="bg-green-600 hover:bg-green-700 text-white"
-                    >
-                      Download All ({images.filter(img => img.text).length})
-                    </Button>
-                  </div>
-                )}
               </div>
             </Card>
 
