@@ -1,117 +1,182 @@
 
 import Tesseract from 'tesseract.js';
-import { preprocessImage } from './imageProcessing';
 import { validateExtractedText } from './textValidation';
+import { enhancedTextExtraction } from './advancedOCR';
 
-// Precise OCR with conservative settings
+// Advanced OCR with multiple extraction strategies including AI models
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting precise OCR extraction for:', file.name);
+  console.log('Starting advanced multi-strategy OCR extraction for:', file.name);
   
-  onProgress(10);
-  const worker = await Tesseract.createWorker('eng');
+  onProgress(5);
   
-  // Enhanced OCR settings for better accuracy
-  await worker.setParameters({
-    tessedit_pageseg_mode: Tesseract.PSM.AUTO_OSD, // Auto-detect orientation and script
-    tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
-    tessedit_char_whitelist: '', // Allow all characters
-    preserve_interword_spaces: '1',
-    user_defined_dpi: '300',
-    // Better confidence and quality settings
-    tessedit_min_confidence_threshold: '20', // Lower threshold for more text
-    tessedit_write_images: '0',
-    textord_really_old_xheight: '1',
-    textord_min_xheight: '10',
-    // Improve word recognition
-    classify_enable_learning: '1',
-    classify_enable_adaptive_matcher: '1',
-  });
-
-  onProgress(25);
-
   try {
-    // First attempt with original image
-    console.log('Attempting OCR with original image...');
-    const { data: { text: originalText, confidence: originalConfidence } } = await worker.recognize(file);
-    console.log('Original image OCR confidence:', originalConfidence);
+    // Strategy 1: Primary Tesseract OCR with optimized settings
+    console.log('Running primary OCR extraction...');
+    const primaryResult = await performAdvancedTesseractOCR(file, onProgress, 5, 70);
     
-    onProgress(50);
-
-    // Second attempt with lightly preprocessed image (only if confidence is very low)
-    let preprocessedText = '';
-    let preprocessedConfidence = 0;
+    onProgress(75);
     
-    if (originalConfidence < 60) {
-      console.log('Original confidence low, trying lightly preprocessed image...');
-      const processedFile = await preprocessImage(file, true); // Light preprocessing
-      const { data: { text: procText, confidence: procConfidence } } = await worker.recognize(processedFile);
-      preprocessedText = procText;
-      preprocessedConfidence = procConfidence;
-      console.log('Preprocessed image OCR confidence:', procConfidence);
+    // Strategy 2: Enhanced AI-based extraction as supplement
+    console.log('Running enhanced AI extraction...');
+    let enhancedText = '';
+    try {
+      enhancedText = await enhancedTextExtraction(file);
+      console.log('Enhanced extraction result length:', enhancedText.length);
+    } catch (error) {
+      console.log('Enhanced extraction not available:', error);
     }
-
-    onProgress(70);
-
-    // Third attempt with heavily preprocessed image (only if both above failed)
-    let heavyProcessedText = '';
-    let heavyProcessedConfidence = 0;
     
-    if (originalConfidence < 40 && preprocessedConfidence < 50) {
-      console.log('Both attempts low confidence, trying heavy preprocessing...');
-      const heavyProcessedFile = await preprocessImage(file, false); // Heavy preprocessing
-      const { data: { text: heavyText, confidence: heavyConfidence } } = await worker.recognize(heavyProcessedFile);
-      heavyProcessedText = heavyText;
-      heavyProcessedConfidence = heavyConfidence;
-      console.log('Heavy preprocessed image OCR confidence:', heavyConfidence);
-    }
-
-    await worker.terminate();
     onProgress(85);
-
-    // Choose the best result
-    let finalText = originalText;
-    let bestConfidence = originalConfidence;
     
-    if (preprocessedConfidence > bestConfidence) {
-      finalText = preprocessedText;
-      bestConfidence = preprocessedConfidence;
-      console.log('Using preprocessed result (confidence:', preprocessedConfidence, ')');
+    // Combine and validate results
+    let finalText = primaryResult.text;
+    
+    // If primary OCR has low confidence, try to supplement with enhanced text
+    if (primaryResult.confidence < 60 && enhancedText.length > 0) {
+      console.log('Low confidence OCR, supplementing with enhanced text...');
+      finalText = finalText.length > enhancedText.length ? finalText : enhancedText;
     }
     
-    if (heavyProcessedConfidence > bestConfidence) {
-      finalText = heavyProcessedText;
-      bestConfidence = heavyProcessedConfidence;
-      console.log('Using heavy preprocessed result (confidence:', heavyProcessedConfidence, ')');
-    } else {
-      console.log('Using best result with confidence:', bestConfidence);
-    }
-
-    onProgress(90);
-
-    // Validate and clean the text with minimal processing
+    // Advanced text validation and cleaning
     const validatedText = validateExtractedText(finalText);
     
-    // Very light cleaning to preserve text structure
+    onProgress(95);
+    
+    // Final text processing with better preservation
     const cleanedText = validatedText
       .replace(/\r\n/g, '\n')
       .replace(/\r/g, '\n')
-      .replace(/\n{4,}/g, '\n\n\n') // Max 3 consecutive newlines
-      .replace(/[ \t]+/g, ' ') // Normalize spaces and tabs
+      .replace(/\n{4,}/g, '\n\n\n') // Allow up to 3 consecutive newlines
+      .replace(/[ \t]+/g, ' ') // Normalize horizontal spacing
+      .replace(/^\s+|\s+$/gm, '') // Trim each line but preserve structure
       .trim();
 
     onProgress(100);
 
     console.log('Final extracted text length:', cleanedText.length);
-    console.log('Final confidence:', bestConfidence);
+    console.log('Primary OCR confidence:', primaryResult.confidence);
 
-    return cleanedText || 'No clear text detected in the image. Try using a higher quality image with better contrast.';
+    if (cleanedText.length === 0) {
+      return 'No text could be detected in this image. Please ensure the image contains clear, readable text with good contrast and lighting.';
+    }
+
+    return cleanedText;
     
   } catch (error) {
-    console.error('OCR extraction failed:', error);
+    console.error('Complete OCR extraction failed:', error);
+    throw new Error('Text extraction failed. Please try again with a clearer image.');
+  }
+};
+
+// Advanced Tesseract OCR with multiple attempts
+const performAdvancedTesseractOCR = async (
+  file: File,
+  onProgress: (progress: number) => void,
+  startProgress: number,
+  endProgress: number
+): Promise<{ text: string; confidence: number }> => {
+  
+  // Try multiple OCR configurations for best results
+  const ocrConfigs = [
+    {
+      name: 'Auto Detection',
+      settings: {
+        tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+        tessedit_write_images: '0',
+        tessedit_create_hocr: '0',
+        tessedit_create_tsv: '0',
+      }
+    },
+    {
+      name: 'Single Block',
+      settings: {
+        tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
+        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+      }
+    },
+    {
+      name: 'Sparse Text',
+      settings: {
+        tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
+        tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+      }
+    }
+  ];
+
+  let bestResult = { text: '', confidence: 0 };
+  const progressStep = (endProgress - startProgress) / ocrConfigs.length;
+
+  for (let i = 0; i < ocrConfigs.length; i++) {
+    const config = ocrConfigs[i];
+    const configStartProgress = startProgress + (i * progressStep);
+    const configEndProgress = startProgress + ((i + 1) * progressStep);
+    
+    console.log(`Trying OCR config: ${config.name}`);
+    
+    try {
+      const result = await performSingleOCR(file, config.settings, onProgress, configStartProgress, configEndProgress);
+      
+      if (result.confidence > bestResult.confidence || 
+          (result.confidence > 50 && result.text.length > bestResult.text.length)) {
+        bestResult = result;
+        console.log(`Better result with ${config.name}: confidence ${result.confidence}`);
+      }
+      
+      // If we get very good confidence, we can stop early
+      if (result.confidence > 85) {
+        console.log('High confidence achieved, stopping early');
+        break;
+      }
+      
+    } catch (error) {
+      console.error(`OCR config ${config.name} failed:`, error);
+    }
+  }
+
+  return bestResult;
+};
+
+// Perform single OCR attempt with specific settings
+const performSingleOCR = async (
+  file: File,
+  settings: Record<string, string>,
+  onProgress: (progress: number) => void,
+  startProgress: number,
+  endProgress: number
+): Promise<{ text: string; confidence: number }> => {
+  const worker = await Tesseract.createWorker('eng');
+  
+  try {
+    await worker.setParameters(settings);
+    
+    const { data: { text, confidence } } = await worker.recognize(file, {
+      logger: (m) => {
+        if (m.status === 'recognizing text') {
+          const currentProgress = startProgress + (m.progress * (endProgress - startProgress));
+          onProgress(currentProgress);
+        }
+      }
+    });
+    
     await worker.terminate();
-    throw error;
+    return { text: text || '', confidence: confidence || 0 };
+    
+  } catch (error) {
+    await worker.terminate();
+    console.error('Single OCR attempt failed:', error);
+    return { text: '', confidence: 0 };
   }
 };

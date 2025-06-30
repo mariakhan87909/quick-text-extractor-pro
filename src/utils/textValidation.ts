@@ -1,52 +1,50 @@
-// Minimal text validation to preserve more text
+// Advanced text validation that preserves maximum text while removing noise
 export const validateExtractedText = (text: string): string => {
   if (!text || text.trim().length === 0) {
     return '';
   }
 
-  // Function to check if a character is an emoji
-  const isEmoji = (char: string): boolean => {
-    const codePoint = char.codePointAt(0);
-    if (!codePoint) return false;
-    
-    // Only remove obvious emojis, keep special characters that might be text
-    return (
-      // Emoticons
-      (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
-      // Miscellaneous Symbols and Pictographs
-      (codePoint >= 0x1F300 && codePoint <= 0x1F5FF) ||
-      // Transport and Map Symbols
-      (codePoint >= 0x1F680 && codePoint <= 0x1F6FF) ||
-      // Additional Emoticons
-      (codePoint >= 0x1F900 && codePoint <= 0x1F9FF)
-    );
-  };
+  // Remove obvious OCR artifacts while preserving real text
+  let cleanedText = text
+    // Remove excessive whitespace but preserve paragraph breaks
+    .replace(/[ \t]{3,}/g, ' ')
+    // Remove single characters on their own lines (likely noise)
+    .replace(/\n[^\w\s\n]\n/g, '\n')
+    // Remove lines with only special characters (3+ chars of non-alphanumeric)
+    .replace(/\n[^\w\s]{3,}\n/g, '\n')
+    // Clean up obvious OCR mistakes like multiple dots or dashes
+    .replace(/\.{4,}/g, '...')
+    .replace(/-{4,}/g, '---')
+    // Remove standalone underscores or similar
+    .replace(/\n_{2,}\n/g, '\n');
 
-  // Remove emojis from text
-  const removeEmojis = (str: string): string => {
-    return Array.from(str).filter(char => !isEmoji(char)).join('');
-  };
+  // Split into lines and filter more intelligently
+  const lines = cleanedText.split('\n').map(line => {
+    const trimmed = line.trim();
+    
+    // Keep empty lines for paragraph breaks
+    if (trimmed.length === 0) return line;
+    
+    // Remove lines that are clearly OCR noise:
+    // - Single character lines that aren't letters or numbers
+    if (trimmed.length === 1 && !/[a-zA-Z0-9]/.test(trimmed)) return '';
+    
+    // - Lines with >80% special characters (but allow mathematical text)
+    const specialCharCount = (trimmed.match(/[^\w\s.,!?;:()\-'"]/g) || []).length;
+    const specialRatio = specialCharCount / trimmed.length;
+    if (specialRatio > 0.8 && trimmed.length > 2) return '';
+    
+    // - Very short lines with random characters
+    if (trimmed.length <= 3 && !/^[a-zA-Z0-9.,!?]{1,3}$/.test(trimmed)) return '';
+    
+    return line;
+  });
 
-  // Split into lines and process each line with minimal filtering
-  const lines = text.split('\n').map(line => {
-    // Remove emojis first
-    let cleanLine = removeEmojis(line.trim());
-    
-    // Remove empty lines after emoji removal
-    if (cleanLine.length === 0) return '';
-    
-    // Only remove lines that are clearly OCR noise (very restrictive)
-    if (cleanLine.length === 1 && /[^\w\s\p{P}]/u.test(cleanLine)) return '';
-    
-    // Remove lines with excessive special characters but be more permissive
-    const specialCharRatio = (cleanLine.match(/[^\w\s\p{P}]/gu) || []).length / cleanLine.length;
-    if (specialCharRatio > 0.9 && cleanLine.length < 5) return '';
-    
-    return cleanLine;
-  }).filter(line => line.length > 0);
+  // Rejoin and clean up excessive line breaks
+  const result = lines
+    .join('\n')
+    .replace(/\n{4,}/g, '\n\n\n') // Max 3 consecutive newlines
+    .trim();
 
-  const result = lines.join('\n').trim();
-  
-  // Final cleanup - remove any remaining obvious emoji sequences
-  return removeEmojis(result);
+  return result;
 };

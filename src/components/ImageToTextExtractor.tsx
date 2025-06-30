@@ -5,13 +5,10 @@ import ReviewSection from '@/components/ReviewSection';
 import ImageUpload from '@/components/ImageUpload';
 import ImageDisplay from '@/components/ImageDisplay';
 import CropModal from '@/components/CropModal';
-import ProcessingOptions from '@/components/ProcessingOptions';
 import BatchControls from '@/components/BatchControls';
 import ThemeToggle from '@/components/ThemeToggle';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
-import { correctRotation, preprocessImage } from '@/utils/imageProcessing';
-import { detectTables, tableToCSV } from '@/utils/tableDetection';
-import { ImageFile, ProcessingOptions as ProcessingOptionsType } from '@/types/ImageTypes';
+import { ImageFile } from '@/types/ImageTypes';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -19,12 +16,6 @@ const ImageToTextExtractor = () => {
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentImageForCrop, setCurrentImageForCrop] = useState<ImageFile | null>(null);
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
-  const [processingOptions, setProcessingOptions] = useState<ProcessingOptionsType>({
-    enhanceImage: true,
-    correctRotation: true,
-    reduceNoise: true,
-    detectTables: false
-  });
   const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -45,44 +36,20 @@ const ImageToTextExtractor = () => {
       setProgress((i / imagesToProcess.length) * 100);
 
       try {
-        let fileToProcess = image.file;
-
-        // Apply processing options
-        if (processingOptions.correctRotation) {
-          fileToProcess = await correctRotation(fileToProcess);
-        }
-
-        if (processingOptions.enhanceImage || processingOptions.reduceNoise) {
-          fileToProcess = await preprocessImage(fileToProcess);
-        }
-
-        const resultText = await extractTextFromImage(fileToProcess, (imgProgress) => {
+        const resultText = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(totalProgress);
         });
 
-        let finalText = resultText;
-
-        // Detect tables if option is enabled
-        if (processingOptions.detectTables && resultText) {
-          const tables = detectTables(resultText);
-          if (tables.length > 0) {
-            const tableInfo = tables.map((table, index) => 
-              `\n--- Table ${index + 1} (${table.rows}x${table.cols}) ---\n${tableToCSV(table)}`
-            ).join('\n');
-            finalText = resultText + '\n\n=== DETECTED TABLES ===' + tableInfo;
-          }
-        }
-
         setImages(prev => prev.map(img => 
           img.id === image.id 
-            ? { ...img, text: finalText, isProcessing: false }
+            ? { ...img, text: resultText, isProcessing: false }
             : img
         ));
 
         toast({
           title: "Text extracted successfully",
-          description: `${finalText.length} characters extracted from ${image.file.name}`,
+          description: `${resultText.length} characters extracted from ${image.file.name}`,
           variant: "default"
         });
 
@@ -291,12 +258,6 @@ const ImageToTextExtractor = () => {
         
         {/* Image Upload Section */}
         <ImageUpload onImageSelect={addImage} />
-
-        {/* Processing Options */}
-        <ProcessingOptions 
-          options={processingOptions}
-          onChange={setProcessingOptions}
-        />
 
         {/* Batch Controls */}
         {images.length > 1 && (
