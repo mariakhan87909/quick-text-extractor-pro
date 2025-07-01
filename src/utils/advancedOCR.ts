@@ -1,20 +1,19 @@
-
-import { pipeline, PipelineType } from '@huggingface/transformers';
+import { pipeline } from '@huggingface/transformers';
 
 // Enhanced OCR using multiple AI models as fallback
 export const enhancedTextExtraction = async (imageFile: File): Promise<string> => {
   try {
     console.log('Attempting advanced AI OCR extraction...');
     
-    // Try multiple model approaches with proper typing
+    // Try multiple model approaches with simplified implementation
     const modelOptions = [
       {
-        task: 'image-to-text' as PipelineType,
+        task: 'image-to-text',
         model: 'nlpconnect/vit-gpt2-image-captioning',
         name: 'Vision Transformer + GPT-2'
       },
       {
-        task: 'image-to-text' as PipelineType,
+        task: 'image-to-text',
         model: 'microsoft/trocr-base-printed', 
         name: 'TrOCR Base'
       }
@@ -24,10 +23,8 @@ export const enhancedTextExtraction = async (imageFile: File): Promise<string> =
       try {
         console.log(`Trying ${option.name}...`);
         
-        // Create pipeline for the specific model
-        const processor = await pipeline(option.task, option.model, {
-          device: 'webgpu' // Use WebGPU for better performance if available
-        });
+        // Create pipeline with simplified parameters
+        const processor = await pipeline(option.task, option.model);
         
         // Convert file to image URL
         const imageUrl = URL.createObjectURL(imageFile);

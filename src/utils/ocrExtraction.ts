@@ -203,13 +203,13 @@ const performAdvancedSingleOCR = async (
     // Use confidence from the main data object
     let confidence = data.confidence || 0;
     
-    // Try to get word-level confidence if available from symbols
-    if (data.symbols && data.symbols.length > 0) {
-      const symbolConfidences = data.symbols
-        .map(symbol => symbol.confidence)
+    // Try to get paragraph-level confidence if available
+    if (data.paragraphs && data.paragraphs.length > 0) {
+      const paragraphConfidences = data.paragraphs
+        .map(paragraph => paragraph.confidence)
         .filter(conf => conf > 0);
-      if (symbolConfidences.length > 0) {
-        confidence = symbolConfidences.reduce((sum, conf) => sum + conf, 0) / symbolConfidences.length;
+      if (paragraphConfidences.length > 0) {
+        confidence = paragraphConfidences.reduce((sum, conf) => sum + conf, 0) / paragraphConfidences.length;
       }
     }
     
