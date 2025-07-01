@@ -200,12 +200,16 @@ const performAdvancedSingleOCR = async (
       extractedText = extractTextFromHOCR(data.hocr);
     }
     
-    // Use word-level confidence if available
+    // Use confidence from the main data object
     let confidence = data.confidence || 0;
-    if (data.words && data.words.length > 0) {
-      const wordConfidences = data.words.map(word => word.confidence).filter(conf => conf > 0);
-      if (wordConfidences.length > 0) {
-        confidence = wordConfidences.reduce((sum, conf) => sum + conf, 0) / wordConfidences.length;
+    
+    // Try to get word-level confidence if available from symbols
+    if (data.symbols && data.symbols.length > 0) {
+      const symbolConfidences = data.symbols
+        .map(symbol => symbol.confidence)
+        .filter(conf => conf > 0);
+      if (symbolConfidences.length > 0) {
+        confidence = symbolConfidences.reduce((sum, conf) => sum + conf, 0) / symbolConfidences.length;
       }
     }
     
