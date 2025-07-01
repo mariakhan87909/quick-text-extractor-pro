@@ -1,4 +1,3 @@
-
 import Tesseract from 'tesseract.js';
 import { validateExtractedText } from './textValidation';
 import { enhancedTextExtraction } from './advancedOCR';
@@ -201,17 +200,7 @@ const performAdvancedSingleOCR = async (
     }
     
     // Use confidence from the main data object
-    let confidence = data.confidence || 0;
-    
-    // Try to get paragraph-level confidence if available
-    if (data.paragraphs && data.paragraphs.length > 0) {
-      const paragraphConfidences = data.paragraphs
-        .map(paragraph => paragraph.confidence)
-        .filter(conf => conf > 0);
-      if (paragraphConfidences.length > 0) {
-        confidence = paragraphConfidences.reduce((sum, conf) => sum + conf, 0) / paragraphConfidences.length;
-      }
-    }
+    const confidence = data.confidence || 0;
     
     onProgress(endProgress);
     
