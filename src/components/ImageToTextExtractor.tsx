@@ -360,9 +360,18 @@ const ImageToTextExtractor = () => {
                         <Card className="p-4">
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                              <span className="text-sm font-medium text-muted-foreground">
-                                {image.file.name}
-                              </span>
+                              <div className="flex items-center space-x-3">
+                                <div className="relative border rounded overflow-hidden flex-shrink-0">
+                                  <img 
+                                    src={image.url} 
+                                    alt="Uploaded"
+                                    className="w-8 h-8 object-cover"
+                                  />
+                                </div>
+                                <span className="text-sm font-medium text-muted-foreground">
+                                  {image.file.name}
+                                </span>
+                              </div>
                               <div className="flex space-x-2">
                                 <Button
                                   variant="outline"
