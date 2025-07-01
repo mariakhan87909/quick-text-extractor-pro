@@ -2,8 +2,9 @@
 import Tesseract from 'tesseract.js';
 import { validateExtractedText } from './textValidation';
 import { enhancedTextExtraction } from './advancedOCR';
+import { preprocessImage, correctRotation } from './imageProcessing';
 
-// Advanced OCR with multiple extraction strategies including AI models
+// Advanced OCR with multiple extraction strategies and preprocessing
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
@@ -13,51 +14,49 @@ export const extractTextFromImage = async (
   onProgress(5);
   
   try {
-    // Strategy 1: Primary Tesseract OCR with optimized settings
-    console.log('Running primary OCR extraction...');
-    const primaryResult = await performAdvancedTesseractOCR(file, onProgress, 5, 70);
+    // Step 1: Advanced image preprocessing
+    console.log('Preprocessing image for optimal OCR...');
+    const preprocessedFile = await preprocessImage(file, false); // Use heavy processing
+    onProgress(15);
     
-    onProgress(75);
+    // Step 2: Rotation correction
+    console.log('Correcting image rotation...');
+    const correctedFile = await correctRotation(preprocessedFile);
+    onProgress(25);
     
-    // Strategy 2: Enhanced AI-based extraction as supplement
+    // Step 3: Multiple OCR strategies with the preprocessed image
+    console.log('Running multiple OCR strategies...');
+    const ocrResults = await performMultipleOCRStrategies(correctedFile, onProgress, 25, 80);
+    
+    onProgress(85);
+    
+    // Step 4: Enhanced AI-based extraction as supplement
     console.log('Running enhanced AI extraction...');
     let enhancedText = '';
     try {
-      enhancedText = await enhancedTextExtraction(file);
+      enhancedText = await enhancedTextExtraction(correctedFile);
       console.log('Enhanced extraction result length:', enhancedText.length);
     } catch (error) {
       console.log('Enhanced extraction not available:', error);
     }
     
-    onProgress(85);
+    onProgress(90);
     
-    // Combine and validate results
-    let finalText = primaryResult.text;
+    // Step 5: Intelligent result combination
+    const finalText = combineResults(ocrResults, enhancedText);
     
-    // If primary OCR has low confidence, try to supplement with enhanced text
-    if (primaryResult.confidence < 60 && enhancedText.length > 0) {
-      console.log('Low confidence OCR, supplementing with enhanced text...');
-      finalText = finalText.length > enhancedText.length ? finalText : enhancedText;
-    }
-    
-    // Advanced text validation and cleaning
+    // Step 6: Advanced text validation and cleaning
     const validatedText = validateExtractedText(finalText);
     
     onProgress(95);
     
-    // Final text processing with better preservation
-    const cleanedText = validatedText
-      .replace(/\r\n/g, '\n')
-      .replace(/\r/g, '\n')
-      .replace(/\n{4,}/g, '\n\n\n') // Allow up to 3 consecutive newlines
-      .replace(/[ \t]+/g, ' ') // Normalize horizontal spacing
-      .replace(/^\s+|\s+$/gm, '') // Trim each line but preserve structure
-      .trim();
+    // Step 7: Final text processing with structure preservation
+    const cleanedText = preserveTextStructure(validatedText);
 
     onProgress(100);
 
     console.log('Final extracted text length:', cleanedText.length);
-    console.log('Primary OCR confidence:', primaryResult.confidence);
+    console.log('Best OCR confidence:', Math.max(...ocrResults.map(r => r.confidence)));
 
     if (cleanedText.length === 0) {
       return 'No text could be detected in this image. Please ensure the image contains clear, readable text with good contrast and lighting.';
@@ -71,18 +70,30 @@ export const extractTextFromImage = async (
   }
 };
 
-// Advanced Tesseract OCR with multiple attempts
-const performAdvancedTesseractOCR = async (
+// Enhanced multiple OCR strategies with different configurations
+const performMultipleOCRStrategies = async (
   file: File,
   onProgress: (progress: number) => void,
   startProgress: number,
   endProgress: number
-): Promise<{ text: string; confidence: number }> => {
+): Promise<Array<{ text: string; confidence: number; method: string }>> => {
   
-  // Try multiple OCR configurations for best results
   const ocrConfigs = [
     {
-      name: 'Auto Detection',
+      name: 'High Precision Text',
+      settings: {
+        tessedit_pageseg_mode: '1', // Single text block
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+        tessedit_write_images: '0',
+        tessedit_create_hocr: '1', // Enable HOCR for better structure
+        tessedit_create_tsv: '1', // Enable TSV for detailed analysis
+      }
+    },
+    {
+      name: 'Document Analysis',
       settings: {
         tessedit_pageseg_mode: '3', // AUTO
         tessedit_ocr_engine_mode: '1', // LSTM_ONLY
@@ -90,14 +101,24 @@ const performAdvancedTesseractOCR = async (
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
         tessedit_write_images: '0',
-        tessedit_create_hocr: '0',
-        tessedit_create_tsv: '0',
+        tessedit_create_hocr: '1',
       }
     },
     {
-      name: 'Single Block',
+      name: 'Single Column Text',
       settings: {
-        tessedit_pageseg_mode: '6', // SINGLE_BLOCK
+        tessedit_pageseg_mode: '4', // Single column
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+        tessedit_write_images: '0',
+      }
+    },
+    {
+      name: 'Single Block Vertical',
+      settings: {
+        tessedit_pageseg_mode: '5', // Single vertical block
         tessedit_ocr_engine_mode: '1', // LSTM_ONLY
         tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
@@ -105,7 +126,17 @@ const performAdvancedTesseractOCR = async (
       }
     },
     {
-      name: 'Sparse Text',
+      name: 'Single Uniform Block',
+      settings: {
+        tessedit_pageseg_mode: '6', // Single uniform block
+        tessedit_ocr_engine_mode: '1', // LSTM_ONLY
+        tessedit_char_whitelist: '',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+      }
+    },
+    {
+      name: 'Sparse Text Detection',
       settings: {
         tessedit_pageseg_mode: '11', // SPARSE_TEXT
         tessedit_ocr_engine_mode: '1', // LSTM_ONLY
@@ -116,7 +147,7 @@ const performAdvancedTesseractOCR = async (
     }
   ];
 
-  let bestResult = { text: '', confidence: 0 };
+  const results: Array<{ text: string; confidence: number; method: string }> = [];
   const progressStep = (endProgress - startProgress) / ocrConfigs.length;
 
   for (let i = 0; i < ocrConfigs.length; i++) {
@@ -124,21 +155,18 @@ const performAdvancedTesseractOCR = async (
     const configStartProgress = startProgress + (i * progressStep);
     const configEndProgress = startProgress + ((i + 1) * progressStep);
     
-    console.log(`Trying OCR config: ${config.name}`);
+    console.log(`Trying advanced OCR config: ${config.name}`);
     
     try {
-      const result = await performSingleOCR(file, config.settings, onProgress, configStartProgress, configEndProgress);
+      const result = await performAdvancedSingleOCR(file, config.settings, onProgress, configStartProgress, configEndProgress);
       
-      if (result.confidence > bestResult.confidence || 
-          (result.confidence > 50 && result.text.length > bestResult.text.length)) {
-        bestResult = result;
-        console.log(`Better result with ${config.name}: confidence ${result.confidence}`);
-      }
-      
-      // If we get very good confidence, we can stop early
-      if (result.confidence > 85) {
-        console.log('High confidence achieved, stopping early');
-        break;
+      if (result.text && result.text.length > 0) {
+        results.push({
+          text: result.text,
+          confidence: result.confidence,
+          method: config.name
+        });
+        console.log(`${config.name} result: confidence ${result.confidence}, length ${result.text.length}`);
       }
       
     } catch (error) {
@@ -146,11 +174,11 @@ const performAdvancedTesseractOCR = async (
     }
   }
 
-  return bestResult;
+  return results;
 };
 
-// Perform single OCR attempt with specific settings
-const performSingleOCR = async (
+// Enhanced single OCR with better error handling and structure preservation
+const performAdvancedSingleOCR = async (
   file: File,
   settings: Record<string, string>,
   onProgress: (progress: number) => void,
@@ -162,17 +190,121 @@ const performSingleOCR = async (
   try {
     await worker.setParameters(settings);
     
-    const { data: { text, confidence } } = await worker.recognize(file);
+    const { data } = await worker.recognize(file);
     
-    // Simulate progress updates
+    // Extract text with better structure preservation
+    let extractedText = data.text || '';
+    
+    // If HOCR is available, use it for better structure
+    if (data.hocr) {
+      extractedText = extractTextFromHOCR(data.hocr);
+    }
+    
+    // Use word-level confidence if available
+    let confidence = data.confidence || 0;
+    if (data.words && data.words.length > 0) {
+      const wordConfidences = data.words.map(word => word.confidence).filter(conf => conf > 0);
+      if (wordConfidences.length > 0) {
+        confidence = wordConfidences.reduce((sum, conf) => sum + conf, 0) / wordConfidences.length;
+      }
+    }
+    
     onProgress(endProgress);
     
     await worker.terminate();
-    return { text: text || '', confidence: confidence || 0 };
+    return { text: extractedText, confidence: confidence };
     
   } catch (error) {
     await worker.terminate();
-    console.error('Single OCR attempt failed:', error);
+    console.error('Advanced single OCR attempt failed:', error);
     return { text: '', confidence: 0 };
   }
+};
+
+// Extract structured text from HOCR
+const extractTextFromHOCR = (hocr: string): string => {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(hocr, 'text/html');
+    
+    // Extract text line by line to preserve structure
+    const lines = doc.querySelectorAll('.ocr_line');
+    const extractedLines: string[] = [];
+    
+    lines.forEach(line => {
+      const words = line.querySelectorAll('.ocrx_word');
+      const lineText = Array.from(words).map(word => word.textContent?.trim()).filter(text => text).join(' ');
+      if (lineText) {
+        extractedLines.push(lineText);
+      }
+    });
+    
+    return extractedLines.join('\n');
+  } catch (error) {
+    console.error('HOCR parsing failed:', error);
+    return '';
+  }
+};
+
+// Intelligent result combination
+const combineResults = (
+  ocrResults: Array<{ text: string; confidence: number; method: string }>,
+  enhancedText: string
+): string => {
+  if (ocrResults.length === 0) return enhancedText;
+  
+  // Sort by confidence
+  const sortedResults = ocrResults.sort((a, b) => b.confidence - a.confidence);
+  
+  // If the best result has high confidence, use it
+  if (sortedResults[0].confidence > 85) {
+    console.log(`Using high-confidence result from ${sortedResults[0].method}`);
+    return sortedResults[0].text;
+  }
+  
+  // If multiple results have similar confidence, combine them intelligently
+  const goodResults = sortedResults.filter(result => result.confidence > 60);
+  if (goodResults.length > 1) {
+    console.log('Combining multiple good results...');
+    return findBestCombinedText(goodResults);
+  }
+  
+  // Use the best single result
+  return sortedResults[0].text || enhancedText;
+};
+
+// Find the best combined text from multiple results
+const findBestCombinedText = (results: Array<{ text: string; confidence: number; method: string }>): string => {
+  // Simple approach: use the longest text with decent confidence
+  const bestResult = results.reduce((best, current) => {
+    const bestScore = best.confidence * Math.log(best.text.length + 1);
+    const currentScore = current.confidence * Math.log(current.text.length + 1);
+    return currentScore > bestScore ? current : best;
+  });
+  
+  return bestResult.text;
+};
+
+// Preserve text structure and formatting
+const preserveTextStructure = (text: string): string => {
+  if (!text || text.trim().length === 0) {
+    return '';
+  }
+
+  // Advanced text cleaning that preserves structure
+  let cleanedText = text
+    // Normalize line endings
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    // Remove excessive spacing but preserve intentional formatting
+    .replace(/[ \t]{2,}/g, ' ')
+    // Clean up line breaks - allow up to 2 consecutive newlines for paragraph breaks
+    .replace(/\n{3,}/g, '\n\n')
+    // Remove trailing spaces from lines
+    .replace(/[ \t]+$/gm, '')
+    // Remove leading spaces from lines but preserve indentation structure
+    .replace(/^[ \t]+/gm, (match) => match.length > 4 ? '    ' : '')
+    .trim();
+
+    return cleanedText;
 };
