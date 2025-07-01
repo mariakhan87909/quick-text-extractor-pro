@@ -1,6 +1,6 @@
 
-import React from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop } from 'lucide-react';
+import React, { useState } from 'react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,6 +31,12 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onOpenCrop,
   onTextChange
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const toggleExpand = () => {
+    setIsExpanded(!isExpanded);
+  };
+
   return (
     <Card className="p-6">
       <div className="space-y-4">
@@ -110,6 +116,23 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold">Extracted Text</h3>
               <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleExpand}
+                >
+                  {isExpanded ? (
+                    <>
+                      <Shrink className="mr-2 h-4 w-4" />
+                      Shrink
+                    </>
+                  ) : (
+                    <>
+                      <Expand className="mr-2 h-4 w-4" />
+                      Expand
+                    </>
+                  )}
+                </Button>
                 <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                   <TooltipTrigger asChild>
                     <Button 
@@ -139,7 +162,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <Textarea
               value={image.text}
               onChange={(e) => onTextChange(e.target.value)}
-              className="min-h-[200px] font-mono text-sm"
+              className={`font-mono text-sm transition-all duration-300 ${
+                isExpanded ? 'min-h-[400px]' : 'min-h-[200px]'
+              }`}
               placeholder="Extracted text will appear here..."
             />
           </div>

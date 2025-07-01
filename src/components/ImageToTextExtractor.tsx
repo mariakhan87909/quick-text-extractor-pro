@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -14,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink } from 'lucide-react';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -23,8 +22,21 @@ const ImageToTextExtractor = () => {
   const [currentImageForCrop, setCurrentImageForCrop] = useState<ImageFile | null>(null);
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
   const [batchProcessing, setBatchProcessing] = useState(false);
+  const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const uploadedImageRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  const toggleExpand = (imageId: string) => {
+    setExpandedImages(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(imageId)) {
+        newSet.delete(imageId);
+      } else {
+        newSet.add(imageId);
+      }
+      return newSet;
+    });
+  };
 
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
@@ -210,6 +222,7 @@ const ImageToTextExtractor = () => {
     setImages([]);
     setProgress(0);
     setBatchProcessing(false);
+    setExpandedImages(new Set());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -385,6 +398,23 @@ const ImageToTextExtractor = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
+                                onClick={() => toggleExpand(image.id)}
+                              >
+                                {expandedImages.has(image.id) ? (
+                                  <>
+                                    <Shrink className="h-4 w-4 mr-1" />
+                                    Shrink
+                                  </>
+                                ) : (
+                                  <>
+                                    <Expand className="h-4 w-4 mr-1" />
+                                    Expand
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => copyToClipboard(image.text)}
                               >
                                 <Copy className="h-4 w-4 mr-1" />
@@ -403,7 +433,9 @@ const ImageToTextExtractor = () => {
                           <Textarea
                             value={image.text}
                             onChange={(e) => handleTextChange(image.id, e.target.value)}
-                            className="min-h-[150px] font-mono text-sm"
+                            className={`font-mono text-sm transition-all duration-300 ${
+                              expandedImages.has(image.id) ? 'min-h-[400px]' : 'min-h-[150px]'
+                            }`}
                             placeholder="Extracted text will appear here..."
                           />
                         </div>
