@@ -12,7 +12,7 @@ const ThemeToggle: React.FC = () => {
       variant="outline"
       size="sm"
       onClick={toggleTheme}
-      className="fixed top-20 right-4 z-50"
+      className="fixed top-4 right-16 z-50 md:top-20 md:right-4"
     >
       {theme === 'light' ? (
         <Moon className="h-4 w-4" />
