@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -306,230 +307,229 @@ const ImageToTextExtractor = () => {
       <div className="max-w-4xl mx-auto space-y-6">
         <ThemeToggle />
         
-        {/* Image Upload Section */}
+        {/* Image Upload Section - Always visible */}
         <ImageUpload onImageSelect={addImage} />
 
-        {/* Uploaded Images - Batch View for Multiple Images */}
-        {images.length > 1 && (
-          <div ref={uploadedImageRef} className="space-y-4">
-            <Card className="p-4">
-              <div className="space-y-4">
-                {/* Batch Header */}
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-lg">
-                    Uploaded Images ({images.length})
-                  </h3>
-                </div>
-
-                {/* Global Progress Bar for Batch Processing */}
-                {(batchProcessing || hasProcessingImages) && (
-                  <div className="mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-muted-foreground">
-                        Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
-                      </span>
-                      <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
-                    </div>
-                    <Progress value={progress} className="w-full" />
+        {/* Uploaded Images - Show below upload box */}
+        {images.length > 0 && (
+          <div className="space-y-4">
+            {/* Batch View for Multiple Images */}
+            {images.length > 1 && (
+              <Card className="p-4">
+                <div className="space-y-4">
+                  {/* Batch Header */}
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-lg">
+                      Uploaded Images ({images.length})
+                    </h3>
                   </div>
-                )}
 
-                {/* Images with Output Boxes - Only show if not all processed */}
-                {!allImagesProcessed && (
-                  <div className="space-y-4">
-                    {images.map((image) => (
-                      <div key={image.id} className="space-y-3">
-                        {/* Image Row */}
-                        <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-                          <div className="flex items-center space-x-3">
-                            <div className="relative border rounded overflow-hidden flex-shrink-0">
-                              <img 
-                                src={image.url} 
-                                alt="Uploaded"
-                                className="w-10 h-10 object-cover"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center space-x-2">
-                                <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                                <span className="text-sm font-medium truncate">{image.file.name}</span>
-                                {image.isProcessing && (
-                                  <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                                )}
-                                {image.text && !image.isProcessing && (
-                                  <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                                    Completed
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {(image.file.size / (1024 * 1024)).toFixed(2)} MB
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex space-x-2 flex-shrink-0">
-                            {!image.text && !image.isProcessing && (
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => openCropModal(image)}
-                              >
-                                <Crop className="h-4 w-4" />
-                              </Button>
-                            )}
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => removeImage(image.id)}
-                              className="text-red-600 hover:text-red-700"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
+                  {/* Global Progress Bar for Batch Processing */}
+                  {(batchProcessing || hasProcessingImages) && (
+                    <div className="mb-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
+                        </span>
+                        <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <Progress value={progress} className="w-full" />
+                    </div>
+                  )}
 
-                {/* Output Boxes - Show processed images */}
-                {hasProcessedImages && (
-                  <div className="space-y-4">
-                    {images.filter(img => img.text).map((image) => (
-                      <Card key={image.id} className="p-4">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
+                  {/* Images with Output Boxes - Only show if not all processed */}
+                  {!allImagesProcessed && (
+                    <div className="space-y-4">
+                      {images.map((image) => (
+                        <div key={image.id} className="space-y-3">
+                          {/* Image Row */}
+                          <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
                             <div className="flex items-center space-x-3">
                               <div className="relative border rounded overflow-hidden flex-shrink-0">
                                 <img 
                                   src={image.url} 
                                   alt="Uploaded"
-                                  className="w-8 h-8 object-cover"
+                                  className="w-10 h-10 object-cover"
                                 />
                               </div>
-                              <span className="text-sm font-medium text-muted-foreground">
-                                {image.file.name}
-                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center space-x-2">
+                                  <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                  <span className="text-sm font-medium truncate">{image.file.name}</span>
+                                  {image.isProcessing && (
+                                    <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                                  )}
+                                  {image.text && !image.isProcessing && (
+                                    <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                                      Completed
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                                </div>
+                              </div>
                             </div>
-                            <div className="flex space-x-2">
-                              <Button
-                                variant="outline"
+                            <div className="flex space-x-2 flex-shrink-0">
+                              {!image.text && !image.isProcessing && (
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => openCropModal(image)}
+                                >
+                                  <Crop className="h-4 w-4" />
+                                </Button>
+                              )}
+                              <Button 
+                                variant="outline" 
                                 size="sm"
-                                onClick={() => toggleExpand(image.id)}
+                                onClick={() => removeImage(image.id)}
+                                className="text-red-600 hover:text-red-700"
                               >
-                                {expandedImages.has(image.id) ? (
-                                  <>
-                                    <Shrink className="h-4 w-4" />
-                                    <span className="hidden sm:inline ml-1">Shrink</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Expand className="h-4 w-4" />
-                                    <span className="hidden sm:inline ml-1">Expand</span>
-                                  </>
-                                )}
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => copyToClipboard(image.text)}
-                              >
-                                <Copy className="h-4 w-4" />
-                                <span className="hidden sm:inline ml-1">Copy</span>
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
-                              >
-                                <Download className="h-4 w-4" />
-                                <span className="hidden sm:inline ml-1">Download</span>
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
                           </div>
-                          <Textarea
-                            value={image.text}
-                            onChange={(e) => handleTextChange(image.id, e.target.value)}
-                            style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)) }}
-                            className="font-mono text-sm transition-all duration-300 resize-none"
-                            placeholder="Extracted text will appear here..."
-                          />
                         </div>
-                      </Card>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  )}
 
-                {/* Batch Control Buttons - Moved to bottom */}
-                <div className="flex items-center justify-between pt-4 border-t">
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={startOver}
-                      variant="outline"
-                      size="sm"
-                      disabled={hasProcessingImages}
-                    >
-                      Clear All
-                    </Button>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => extractText()}
-                      disabled={hasProcessingImages || !hasUnprocessedImages}
-                      className="bg-black hover:bg-gray-800 text-white"
-                      size="sm"
-                    >
-                      {hasProcessingImages ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Converting...
-                        </>
-                      ) : (
-                        'Convert'
-                      )}
-                    </Button>
-                    {hasProcessedImages && (
+                  {/* Output Boxes - Show processed images */}
+                  {hasProcessedImages && (
+                    <div className="space-y-4">
+                      {images.filter(img => img.text).map((image) => (
+                        <Card key={image.id} className="p-4">
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <div className="relative border rounded overflow-hidden flex-shrink-0">
+                                  <img 
+                                    src={image.url} 
+                                    alt="Uploaded"
+                                    className="w-8 h-8 object-cover"
+                                  />
+                                </div>
+                                <span className="text-sm font-medium text-muted-foreground">
+                                  {image.file.name}
+                                </span>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => toggleExpand(image.id)}
+                                >
+                                  {expandedImages.has(image.id) ? (
+                                    <>
+                                      <Shrink className="h-4 w-4" />
+                                      <span className="hidden sm:inline ml-1">Shrink</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Expand className="h-4 w-4" />
+                                      <span className="hidden sm:inline ml-1">Expand</span>
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => copyToClipboard(image.text)}
+                                >
+                                  <Copy className="h-4 w-4" />
+                                  <span className="hidden sm:inline ml-1">Copy</span>
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
+                                >
+                                  <Download className="h-4 w-4" />
+                                  <span className="hidden sm:inline ml-1">Download</span>
+                                </Button>
+                              </div>
+                            </div>
+                            <Textarea
+                              value={image.text}
+                              onChange={(e) => handleTextChange(image.id, e.target.value)}
+                              style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)) }}
+                              className="font-mono text-sm transition-all duration-300 resize-none"
+                              placeholder="Extracted text will appear here..."
+                            />
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Batch Control Buttons - Moved to bottom */}
+                  <div className="flex items-center justify-between pt-4 border-t">
+                    <div className="flex gap-2">
                       <Button
-                        onClick={() => {
-                          const allText = images.map((img, index) => 
-                            `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                          ).join('');
-                          downloadText(allText, 'batch-extracted-text.txt');
-                        }}
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        onClick={startOver}
+                        variant="outline"
+                        size="sm"
+                        disabled={hasProcessingImages}
+                      >
+                        Clear All
+                      </Button>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => extractText()}
+                        disabled={hasProcessingImages || !hasUnprocessedImages}
+                        className="bg-black hover:bg-gray-800 text-white"
                         size="sm"
                       >
-                        Download All ({images.filter(img => img.text).length})
+                        {hasProcessingImages ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Converting...
+                          </>
+                        ) : (
+                          'Convert'
+                        )}
                       </Button>
-                    )}
+                      {hasProcessedImages && (
+                        <Button
+                          onClick={() => {
+                            const allText = images.map((img, index) => 
+                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                            ).join('');
+                            downloadText(allText, 'batch-extracted-text.txt');
+                          }}
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                          size="sm"
+                        >
+                          Download All ({images.filter(img => img.text).length})
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Card>
-
-            {hasProcessedImages && (
-              <ReviewSection className="mt-6" />
+              </Card>
             )}
-          </div>
-        )}
 
-        {/* Single Image View */}
-        {images.length === 1 && (
-          <div ref={uploadedImageRef} className="space-y-6">
-            {images.map((image) => (
-              <ImageDisplay
-                key={image.id}
-                image={image}
-                progress={progress}
-                showCopyTooltip={showCopyTooltip}
-                onExtractText={() => extractText(image.id)}
-                onCopyText={copyToClipboard}
-                onDownloadText={(text) => downloadText(text, `${image.file.name}-text.txt`)}
-                onRemove={() => removeImage(image.id)}
-                onOpenCrop={() => openCropModal(image)}
-                onTextChange={(text) => handleTextChange(image.id, text)}
-              />
-            ))}
+            {/* Single Image View */}
+            {images.length === 1 && (
+              <div className="space-y-6">
+                {images.map((image) => (
+                  <ImageDisplay
+                    key={image.id}
+                    image={image}
+                    progress={progress}
+                    showCopyTooltip={showCopyTooltip}
+                    onExtractText={() => extractText(image.id)}
+                    onCopyText={copyToClipboard}
+                    onDownloadText={(text) => downloadText(text, `${image.file.name}-text.txt`)}
+                    onRemove={() => removeImage(image.id)}
+                    onOpenCrop={() => openCropModal(image)}
+                    onTextChange={(text) => handleTextChange(image.id, text)}
+                  />
+                ))}
+              </div>
+            )}
 
             {hasProcessedImages && (
               <ReviewSection className="mt-6" />
