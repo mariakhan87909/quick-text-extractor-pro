@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -32,9 +32,30 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onTextChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const toggleExpand = () => {
     setIsExpanded(!isExpanded);
+  };
+
+  // Auto-resize textarea based on content
+  const calculateTextareaHeight = () => {
+    if (!image.text) return '200px';
+    
+    const lineHeight = 20; // approximate line height
+    const padding = 24; // padding top + bottom
+    const lines = image.text.split('\n').length;
+    const wordsPerLine = 80; // approximate characters per line
+    const estimatedLines = Math.max(lines, Math.ceil(image.text.length / wordsPerLine));
+    
+    if (isExpanded) {
+      // When expanded, size based on content with reasonable limits
+      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 300), 800);
+      return `${expandedHeight}px`;
+    } else {
+      // Default collapsed size
+      return '200px';
+    }
   };
 
   return (
@@ -123,13 +144,13 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 >
                   {isExpanded ? (
                     <>
-                      <Shrink className="mr-2 h-4 w-4" />
-                      Shrink
+                      <Shrink className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Shrink</span>
                     </>
                   ) : (
                     <>
-                      <Expand className="mr-2 h-4 w-4" />
-                      Expand
+                      <Expand className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Expand</span>
                     </>
                   )}
                 </Button>
@@ -140,8 +161,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       size="sm" 
                       onClick={() => onCopyText(image.text)}
                     >
-                      <Copy className="mr-2 h-4 w-4" />
-                      Copy
+                      <Copy className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Copy</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="bg-green-600 text-white">
@@ -153,18 +174,18 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   size="sm" 
                   onClick={() => onDownloadText(image.text)}
                 >
-                  <Download className="mr-2 h-4 w-4" />
-                  Download
+                  <Download className="h-4 w-4" />
+                  <span className="hidden sm:inline ml-2">Download</span>
                 </Button>
               </div>
             </div>
             
             <Textarea
+              ref={textareaRef}
               value={image.text}
               onChange={(e) => onTextChange(e.target.value)}
-              className={`font-mono text-sm transition-all duration-300 ${
-                isExpanded ? 'min-h-[400px]' : 'min-h-[200px]'
-              }`}
+              style={{ height: calculateTextareaHeight() }}
+              className="font-mono text-sm transition-all duration-300 resize-none"
               placeholder="Extracted text will appear here..."
             />
           </div>

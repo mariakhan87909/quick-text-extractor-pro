@@ -38,6 +38,23 @@ const ImageToTextExtractor = () => {
     });
   };
 
+  const calculateTextareaHeight = (text: string, isExpanded: boolean) => {
+    if (!text) return '150px';
+    
+    const lineHeight = 20;
+    const padding = 24;
+    const lines = text.split('\n').length;
+    const wordsPerLine = 80;
+    const estimatedLines = Math.max(lines, Math.ceil(text.length / wordsPerLine));
+    
+    if (isExpanded) {
+      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 300), 600);
+      return `${expandedHeight}px`;
+    } else {
+      return '150px';
+    }
+  };
+
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
     
@@ -402,13 +419,13 @@ const ImageToTextExtractor = () => {
                               >
                                 {expandedImages.has(image.id) ? (
                                   <>
-                                    <Shrink className="h-4 w-4 mr-1" />
-                                    Shrink
+                                    <Shrink className="h-4 w-4" />
+                                    <span className="hidden sm:inline ml-1">Shrink</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Expand className="h-4 w-4 mr-1" />
-                                    Expand
+                                    <Expand className="h-4 w-4" />
+                                    <span className="hidden sm:inline ml-1">Expand</span>
                                   </>
                                 )}
                               </Button>
@@ -417,25 +434,24 @@ const ImageToTextExtractor = () => {
                                 size="sm"
                                 onClick={() => copyToClipboard(image.text)}
                               >
-                                <Copy className="h-4 w-4 mr-1" />
-                                Copy
+                                <Copy className="h-4 w-4" />
+                                <span className="hidden sm:inline ml-1">Copy</span>
                               </Button>
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
                               >
-                                <Download className="h-4 w-4 mr-1" />
-                                Download
+                                <Download className="h-4 w-4" />
+                                <span className="hidden sm:inline ml-1">Download</span>
                               </Button>
                             </div>
                           </div>
                           <Textarea
                             value={image.text}
                             onChange={(e) => handleTextChange(image.id, e.target.value)}
-                            className={`font-mono text-sm transition-all duration-300 ${
-                              expandedImages.has(image.id) ? 'min-h-[400px]' : 'min-h-[150px]'
-                            }`}
+                            style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)) }}
+                            className="font-mono text-sm transition-all duration-300 resize-none"
                             placeholder="Extracted text will appear here..."
                           />
                         </div>
