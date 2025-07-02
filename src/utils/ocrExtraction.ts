@@ -10,24 +10,24 @@ export const extractTextFromImage = async (
 ): Promise<string> => {
   console.log('Starting enhanced multi-strategy OCR extraction for:', file.name);
   
-  onProgress(5);
+  onProgress(Math.round(5));
   
   try {
     // Step 1: Advanced image preprocessing with heavy processing
     console.log('Applying advanced image preprocessing...');
     const preprocessedFile = await preprocessImage(file, false); // Use heavy processing
-    onProgress(15);
+    onProgress(Math.round(15));
     
     // Step 2: Rotation correction
     console.log('Correcting image rotation and skew...');
     const correctedFile = await correctRotation(preprocessedFile);
-    onProgress(25);
+    onProgress(Math.round(25));
     
     // Step 3: Multiple OCR strategies with enhanced configurations
     console.log('Running multiple advanced OCR strategies...');
     const ocrResults = await performAdvancedOCRStrategies(correctedFile, onProgress, 25, 85);
     
-    onProgress(90);
+    onProgress(Math.round(90));
     
     // Step 4: Enhanced AI-based extraction as supplement
     console.log('Running enhanced AI extraction...');
@@ -48,7 +48,7 @@ export const extractTextFromImage = async (
     // Step 7: Final text processing with advanced cleaning
     const cleanedText = advancedTextCleaning(validatedText);
 
-    onProgress(100);
+    onProgress(Math.round(100));
 
     console.log('Final extracted text length:', cleanedText.length);
     console.log('Best OCR confidence:', Math.max(...ocrResults.map(r => r.confidence)));
@@ -176,10 +176,10 @@ const performAdvancedOCRStrategies = async (
       if (result.text && result.text.length > 0) {
         results.push({
           text: result.text,
-          confidence: result.confidence,
+          confidence: Math.round(result.confidence),
           method: config.name
         });
-        console.log(`${config.name} - confidence: ${result.confidence.toFixed(2)}%, length: ${result.text.length}`);
+        console.log(`${config.name} - confidence: ${Math.round(result.confidence)}%, length: ${result.text.length}`);
       }
       
     } catch (error) {
@@ -232,7 +232,7 @@ const performSingleAdvancedOCR = async (
     
     const finalConfidence = Math.min(100, Math.max(0, adjustedConfidence));
     
-    onProgress(endProgress);
+    onProgress(Math.round(endProgress));
     
     await worker.terminate();
     return { text: extractedText, confidence: finalConfidence };

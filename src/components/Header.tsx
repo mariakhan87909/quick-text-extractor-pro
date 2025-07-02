@@ -3,12 +3,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Menu, X, Home, Star, Info } from 'lucide-react';
 import { useState } from 'react';
+import ThemeToggle from './ThemeToggle';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white shadow-sm border-b border-border">
+    <header className="bg-white dark:bg-gray-900 shadow-sm border-b border-border">
       <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
@@ -21,20 +22,23 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
-              <Home className="h-4 w-4" />
-              <span>Home</span>
-            </Link>
-            <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-              <Star className="h-4 w-4" />
-              <span>Features</span>
-            </Link>
-            <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-              <Info className="h-4 w-4" />
-              <span>About</span>
-            </Link>
-          </nav>
+          <div className="hidden md:flex items-center space-x-8">
+            <nav className="flex items-center space-x-8">
+              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <Home className="h-4 w-4" />
+                <span>Home</span>
+              </Link>
+              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <Star className="h-4 w-4" />
+                <span>Features</span>
+              </Link>
+              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <Info className="h-4 w-4" />
+                <span>About</span>
+              </Link>
+            </nav>
+            <ThemeToggle />
+          </div>
 
           {/* Mobile Menu Button */}
           <button
