@@ -26,7 +26,7 @@ const ImageToTextExtractor = () => {
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const toggleExpand = (imageId: string) => {
+  const toggleExpanded = (imageId: string) => {
     setExpandedImages(prev => {
       const newSet = new Set(prev);
       if (newSet.has(imageId)) {
@@ -348,13 +348,6 @@ const ImageToTextExtractor = () => {
                     </>
                   )}
 
-                  {/* Batch Header */}
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-lg">
-                      Uploaded Images ({images.length})
-                    </h3>
-                  </div>
-
                   {/* Global Progress Bar for Batch Processing */}
                   {(batchProcessing || hasProcessingImages) && (
                     <div className="mb-4">
@@ -449,7 +442,7 @@ const ImageToTextExtractor = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => toggleExpand(image.id)}
+                                  onClick={() => toggleExpanded(image.id)}
                                 >
                                   {expandedImages.has(image.id) ? (
                                     <>
