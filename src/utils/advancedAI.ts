@@ -9,7 +9,6 @@ const initializeOCRPipeline = async () => {
   if (!ocrPipeline) {
     try {
       console.log('Initializing AI OCR pipeline...');
-      // Use a lightweight vision model for text extraction
       ocrPipeline = await pipeline(
         'image-to-text',
         'Xenova/trocr-base-printed',
@@ -66,7 +65,8 @@ export const aiOCRExtraction = async (file: File): Promise<string> => {
   try {
     const pipeline = await initializeOCRPipeline();
     if (!pipeline) {
-      throw new Error('AI OCR pipeline not available');
+      console.log('AI OCR pipeline not available, skipping');
+      return '';
     }
 
     console.log('Running AI-powered OCR extraction...');
@@ -90,7 +90,8 @@ export const visionBasedExtraction = async (file: File): Promise<string> => {
   try {
     const pipeline = await initializeVisionPipeline();
     if (!pipeline) {
-      throw new Error('Vision pipeline not available');
+      console.log('Vision pipeline not available, skipping');
+      return '';
     }
 
     console.log('Running vision-based text extraction...');
@@ -149,30 +150,41 @@ export const multiModalExtraction = async (file: File): Promise<string> => {
   
   const results: string[] = [];
   
-  // Try AI OCR
+  // Try AI OCR with timeout
   try {
-    const aiOCRText = await aiOCRExtraction(file);
+    const aiOCRPromise = aiOCRExtraction(file);
+    const timeoutPromise = new Promise<string>((_, reject) => 
+      setTimeout(() => reject(new Error('AI OCR timeout')), 30000)
+    );
+    
+    const aiOCRText = await Promise.race([aiOCRPromise, timeoutPromise]);
     if (aiOCRText && aiOCRText.length > 0) {
       results.push(aiOCRText);
       console.log('AI OCR result added');
     }
   } catch (error) {
-    console.log('AI OCR failed:', error);
+    console.log('AI OCR failed or timed out:', error);
   }
   
-  // Try vision-based extraction
+  // Try vision-based extraction with timeout
   try {
-    const visionText = await visionBasedExtraction(file);
+    const visionPromise = visionBasedExtraction(file);
+    const timeoutPromise = new Promise<string>((_, reject) => 
+      setTimeout(() => reject(new Error('Vision extraction timeout')), 30000)
+    );
+    
+    const visionText = await Promise.race([visionPromise, timeoutPromise]);
     if (visionText && visionText.length > 0) {
       results.push(visionText);
       console.log('Vision-based result added');
     }
   } catch (error) {
-    console.log('Vision-based extraction failed:', error);
+    console.log('Vision-based extraction failed or timed out:', error);
   }
   
   // Combine and return best result
   if (results.length === 0) {
+    console.log('No AI extraction results available');
     return '';
   }
   

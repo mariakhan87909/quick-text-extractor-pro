@@ -10,55 +10,51 @@ export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting AI-enhanced OCR extraction for:', file.name);
+  console.log('Starting enhanced OCR extraction for:', file.name);
   
-  onProgress(Math.round(5));
+  onProgress(5);
   
   try {
     // Step 1: Advanced preprocessing
     console.log('Applying advanced preprocessing...');
     const preprocessedFile = await preprocessImage(file, false);
-    onProgress(Math.round(10));
+    onProgress(10);
     
     // Step 2: Rotation correction
     console.log('Correcting image orientation...');
     const correctedFile = await correctRotation(preprocessedFile);
-    onProgress(Math.round(15));
+    onProgress(15);
     
-    // Step 3: Multi-modal AI extraction (new approach)
+    // Step 3: Multi-modal AI extraction (non-blocking)
     console.log('Running multi-modal AI extraction...');
     let aiExtractedText = '';
     try {
-      aiExtractedText = await multiModalExtraction(correctedFile);
-      onProgress(Math.round(35));
+      const aiPromise = multiModalExtraction(correctedFile);
+      const timeoutPromise = new Promise<string>((resolve) => 
+        setTimeout(() => resolve(''), 25000) // 25 second timeout
+      );
+      
+      aiExtractedText = await Promise.race([aiPromise, timeoutPromise]);
+      onProgress(35);
     } catch (error) {
-      console.log('Multi-modal AI extraction failed:', error);
+      console.log('Multi-modal AI extraction failed, continuing with traditional OCR:', error);
+      onProgress(35);
     }
     
-    // Step 4: Traditional OCR with multiple strategies
+    // Step 4: Traditional OCR with multiple strategies (always run)
     console.log('Running enhanced Tesseract OCR strategies...');
-    const ocrResults = await performEnhancedOCR(correctedFile, onProgress, 35, 75);
+    const ocrResults = await performEnhancedOCR(correctedFile, onProgress, 35, 85);
     
-    // Step 5: Legacy enhanced extraction
-    console.log('Running legacy enhanced extraction...');
-    let legacyEnhancedText = '';
-    try {
-      legacyEnhancedText = await enhancedTextExtraction(correctedFile);
-      onProgress(Math.round(85));
-    } catch (error) {
-      console.log('Legacy enhanced extraction failed:', error);
-    }
+    // Step 5: Intelligent result combination
+    const finalText = intelligentResultCombination(ocrResults, aiExtractedText);
     
-    // Step 6: Intelligent result combination
-    const finalText = intelligentResultCombination(ocrResults, aiExtractedText, legacyEnhancedText);
-    
-    // Step 7: Final validation and cleaning
+    // Step 6: Final validation and cleaning
     const validatedText = validateExtractedText(finalText);
     const cleanedText = advancedTextCleaning(validatedText);
 
-    onProgress(Math.round(100));
+    onProgress(100);
 
-    console.log('AI-enhanced OCR completed - text length:', cleanedText.length);
+    console.log('Enhanced OCR completed - text length:', cleanedText.length);
     console.log('Best confidence achieved:', Math.max(...ocrResults.map(r => r.confidence)));
 
     if (cleanedText.length === 0) {
@@ -68,7 +64,7 @@ export const extractTextFromImage = async (
     return cleanedText;
     
   } catch (error) {
-    console.error('AI-enhanced OCR extraction failed:', error);
+    console.error('Enhanced OCR extraction failed:', error);
     throw new Error('Text extraction failed. Please try again with a clearer image or different cropping.');
   }
 };
@@ -83,7 +79,7 @@ const performEnhancedOCR = async (
   
   const enhancedConfigs = [
     {
-      name: 'AI-Optimized Digit Recognition',
+      name: 'Digit-Optimized Recognition',
       settings: {
         tessedit_pageseg_mode: '8',
         tessedit_ocr_engine_mode: '1',
@@ -91,25 +87,19 @@ const performEnhancedOCR = async (
         preserve_interword_spaces: '1',
         user_defined_dpi: '450',
         classify_bln_numeric_mode: '1',
-        numeric_punctuation: '.,:-',
         tessedit_zero_rejection: '0',
-        classify_enable_learning: '1',
-        classify_enable_adaptive_matcher: '1'
+        classify_enable_learning: '1'
       }
     },
     {
-      name: 'Complex Document Specialist',
+      name: 'Complex Document Handler',
       settings: {
         tessedit_pageseg_mode: '3',
         tessedit_ocr_engine_mode: '1',
-        tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
         user_defined_dpi: '400',
         textord_heavy_nr: '1',
-        textord_noise_area_ratio: '0.3',
-        classify_enable_learning: '1',
-        tessedit_zero_rejection: '0',
-        textord_tabfind_find_tables: '1'
+        tessedit_zero_rejection: '0'
       }
     },
     {
@@ -117,26 +107,10 @@ const performEnhancedOCR = async (
       settings: {
         tessedit_pageseg_mode: '6',
         tessedit_ocr_engine_mode: '1',
-        tessedit_char_whitelist: '',
         preserve_interword_spaces: '1',
         user_defined_dpi: '500',
         classify_bln_numeric_mode: '1',
-        tessedit_zero_rejection: '0',
-        textord_noise_area_ratio: '0.2',
-        classify_enable_adaptive_matcher: '1'
-      }
-    },
-    {
-      name: 'Sparse Text Handler',
-      settings: {
-        tessedit_pageseg_mode: '11',
-        tessedit_ocr_engine_mode: '1',
-        tessedit_char_whitelist: '',
-        preserve_interword_spaces: '1',
-        user_defined_dpi: '350',
-        textord_heavy_nr: '0',
-        tessedit_zero_rejection: '0',
-        textord_noise_area_ratio: '0.5'
+        tessedit_zero_rejection: '0'
       }
     }
   ];
@@ -157,7 +131,7 @@ const performEnhancedOCR = async (
       if (result.text && result.text.length > 0) {
         results.push({
           text: result.text,
-          confidence: Math.round(result.confidence),
+          confidence: result.confidence,
           method: config.name
         });
         console.log(`${config.name} - confidence: ${Math.round(result.confidence)}%, length: ${result.text.length}`);
@@ -191,20 +165,12 @@ const performSingleEnhancedOCR = async (
     // Apply comprehensive digit and character corrections
     extractedText = applyComprehensiveCorrections(extractedText);
     
-    // Enhanced structure extraction
-    if (data.hocr) {
-      const hocrText = extractEnhancedTextFromHOCR(data.hocr);
-      if (hocrText && hocrText.length > extractedText.length * 0.8) {
-        extractedText = hocrText;
-      }
-    }
-    
     // Enhanced confidence calculation
     const baseConfidence = data.confidence || 0;
     const qualityBonus = calculateTextQualityBonus(extractedText);
     const finalConfidence = Math.min(100, Math.max(0, baseConfidence + qualityBonus));
     
-    onProgress(Math.round(endProgress));
+    onProgress(endProgress);
     
     await worker.terminate();
     return { text: extractedText, confidence: finalConfidence };
@@ -219,7 +185,7 @@ const performSingleEnhancedOCR = async (
 // Comprehensive character corrections including common OCR mistakes
 const applyComprehensiveCorrections = (text: string): string => {
   return text
-    // Digit corrections
+    // Digit corrections - fix common misrecognitions
     .replace(/(?<![a-zA-Z])[oO0](?=\d|$|\s)/g, '0')
     .replace(/(?<=\d|^|\s)[oO](?=\d|$|\s)/g, '0')
     .replace(/(?<![a-zA-Z])[lI|1](?=\d|$|\s)/g, '1')
@@ -244,70 +210,7 @@ const applyComprehensiveCorrections = (text: string): string => {
     .replace(/rn/g, 'm')
     .replace(/\|\/\|/g, 'M')
     .replace(/\|\||ll/g, 'H')
-    .replace(/c\|/g, 'd')
-    .replace(/\)\(/g, 'o');
-};
-
-// Enhanced HOCR extraction with better structure preservation
-const extractEnhancedTextFromHOCR = (hocr: string): string => {
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(hocr, 'text/html');
-    
-    const paragraphs = doc.querySelectorAll('.ocr_par');
-    const extractedParagraphs: string[] = [];
-    
-    if (paragraphs.length > 0) {
-      paragraphs.forEach(paragraph => {
-        const lines = paragraph.querySelectorAll('.ocr_line');
-        const paragraphLines: string[] = [];
-        
-        lines.forEach(line => {
-          const words = line.querySelectorAll('.ocrx_word');
-          const lineText = Array.from(words)
-            .map(word => {
-              let wordText = word.textContent?.trim() || '';
-              return applyComprehensiveCorrections(wordText);
-            })
-            .filter(text => text && text.length > 0)
-            .join(' ');
-          
-          if (lineText) {
-            paragraphLines.push(lineText);
-          }
-        });
-        
-        if (paragraphLines.length > 0) {
-          extractedParagraphs.push(paragraphLines.join('\n'));
-        }
-      });
-    } else {
-      const lines = doc.querySelectorAll('.ocr_line');
-      const extractedLines: string[] = [];
-      
-      lines.forEach(line => {
-        const words = line.querySelectorAll('.ocrx_word');
-        const lineText = Array.from(words)
-          .map(word => {
-            let wordText = word.textContent?.trim() || '';
-            return applyComprehensiveCorrections(wordText);
-          })
-          .filter(text => text && text.length > 0)
-          .join(' ');
-        
-        if (lineText) {
-          extractedLines.push(lineText);
-        }
-      });
-      
-      return extractedLines.join('\n');
-    }
-    
-    return extractedParagraphs.join('\n\n');
-  } catch (error) {
-    console.error('Enhanced HOCR parsing failed:', error);
-    return '';
-  }
+    .replace(/c\|/g, 'd');
 };
 
 // Calculate text quality bonus for confidence adjustment
@@ -334,11 +237,10 @@ const calculateTextQualityBonus = (text: string): number => {
   return Math.min(20, bonus);
 };
 
-// Intelligent combination of all extraction results
+// Intelligent combination of extraction results
 const intelligentResultCombination = (
   ocrResults: Array<{ text: string; confidence: number; method: string }>,
-  aiText: string,
-  legacyText: string
+  aiText: string
 ): string => {
   const allResults: Array<{ text: string; score: number; source: string }> = [];
   
@@ -362,16 +264,6 @@ const intelligentResultCombination = (
       text: aiText,
       score: aiScore,
       source: 'AI Multi-Modal'
-    });
-  }
-  
-  // Add legacy result
-  if (legacyText && legacyText.length > 0) {
-    const legacyScore = 75 + calculateTextQualityBonus(legacyText);
-    allResults.push({
-      text: legacyText,
-      score: legacyScore,
-      source: 'Legacy Enhanced'
     });
   }
   
