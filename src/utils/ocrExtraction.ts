@@ -46,6 +46,44 @@ export const extractTextFromImage = async (
   }
 };
 
+// Enhanced character correction with context awareness
+const smartCharacterCorrection = (text: string): string => {
+  console.log('Applying smart character corrections...');
+  
+  return text
+    // Fix common OCR errors with context checking
+    .replace(/\b([Tt])0\b/g, 'to')  // Fix "T0" -> "to"
+    .replace(/\b([Tt])he\b/g, 'the') // Ensure "the" is lowercase
+    .replace(/\b([Ff])0r\b/g, 'for') // Fix "f0r" -> "for"
+    .replace(/\b([Aa])nd\b/g, 'and') // Fix common "and" variations
+    .replace(/\b([Oo])f\b/g, 'of')   // Fix "0f" -> "of"
+    .replace(/\b([Ii])n\b/g, 'in')   // Fix "1n" -> "in"
+    .replace(/\b([Ii])s\b/g, 'is')   // Fix "1s" -> "is"
+    .replace(/\b([Ii])t\b/g, 'it')   // Fix "1t" -> "it"
+    
+    // Fix digit-letter confusion in words (not numbers)
+    .replace(/([a-zA-Z])6([a-zA-Z])/g, '$1G$2')  // G mistaken as 6 in words
+    .replace(/([a-zA-Z])5([a-zA-Z])/g, '$1S$2')  // S mistaken as 5 in words
+    .replace(/([a-zA-Z])0([a-zA-Z])/g, '$1O$2')  // O mistaken as 0 in words
+    .replace(/([a-zA-Z])1([a-zA-Z])/g, '$1l$2')  // l mistaken as 1 in words
+    .replace(/([a-zA-Z])8([a-zA-Z])/g, '$1B$2')  // B mistaken as 8 in words
+    .replace(/([a-zA-Z])2([a-zA-Z])/g, '$1Z$2')  // Z mistaken as 2 in words
+    
+    // Fix at word boundaries
+    .replace(/\b6([a-zA-Z]+)/g, 'G$1')   // 6 at start of word -> G
+    .replace(/\b5([a-zA-Z]+)/g, 'S$1')   // 5 at start of word -> S
+    .replace(/([a-zA-Z]+)6\b/g, '$1G')   // 6 at end of word -> G
+    .replace(/([a-zA-Z]+)5\b/g, '$1S')   // 5 at end of word -> S
+    
+    // Fix standalone misrecognitions
+    .replace(/\b6\b(?=\s+[a-zA-Z])/g, 'G') // Standalone 6 before words
+    .replace(/\b5\b(?=\s+[a-zA-Z])/g, 'S') // Standalone 5 before words
+    
+    // Clean up extra spaces
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
 // Specialized OCR strategies for better digit and text recognition
 const performSpecializedOCR = async (
   file: File,
@@ -56,19 +94,23 @@ const performSpecializedOCR = async (
   
   const ocrConfigs = [
     {
-      name: 'Digit-First Recognition',
+      name: 'Text-Focused Mode',
       settings: {
         tessedit_pageseg_mode: '6', // Uniform block of text
         tessedit_ocr_engine_mode: '1', // Neural nets LSTM
         tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[]{}+-=/*%@#$^&*_|\\~`"\' \n\t',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
-        classify_bln_numeric_mode: '1',
-        tessedit_unrej_any_wd: '1'
+        classify_bln_numeric_mode: '0', // Disable numeric mode for better text
+        tessedit_unrej_any_wd: '1',
+        load_system_dawg: '1',
+        load_freq_dawg: '1',
+        load_unambig_dawg: '1',
+        load_punc_dawg: '1'
       }
     },
     {
-      name: 'Clean Text Mode',
+      name: 'Digit-Aware Mode',
       settings: {
         tessedit_pageseg_mode: '3', // Fully automatic page segmentation
         tessedit_ocr_engine_mode: '1',
@@ -110,7 +152,7 @@ const performSpecializedOCR = async (
   return results;
 };
 
-// Clean OCR execution with better digit handling
+// Clean OCR execution with better character handling
 const performCleanOCR = async (
   file: File,
   settings: Record<string, string>
@@ -124,8 +166,8 @@ const performCleanOCR = async (
     
     let extractedText = data.text || '';
     
-    // Apply aggressive digit corrections first
-    extractedText = fixDigitRecognition(extractedText);
+    // Apply smart character corrections first
+    extractedText = smartCharacterCorrection(extractedText);
     
     // Remove obvious OCR hallucinations
     extractedText = removeHallucinations(extractedText);
@@ -143,65 +185,6 @@ const performCleanOCR = async (
     console.error('Clean OCR failed:', error);
     return { text: '', confidence: 0 };
   }
-};
-
-// Aggressive digit recognition fixes
-const fixDigitRecognition = (text: string): string => {
-  return text
-    // Fix common digit misrecognitions in sequence
-    .replace(/[oO0]/g, (match, offset, string) => {
-      // Check if surrounded by digits or at word boundaries
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '0';
-      }
-      return match;
-    })
-    .replace(/[lI|1]/g, (match, offset, string) => {
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '1';
-      }
-      return match;
-    })
-    .replace(/[S5]/g, (match, offset, string) => {
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '5';
-      }
-      return match;
-    })
-    .replace(/[G6]/g, (match, offset, string) => {
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '6';
-      }
-      return match;
-    })
-    .replace(/[Z2]/g, (match, offset, string) => {
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '2';
-      }
-      return match;
-    })
-    .replace(/[B8]/g, (match, offset, string) => {
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
-        return '8';
-      }
-      return match;
-    })
-    // Fix common character combinations
-    .replace(/rn/g, 'm')
-    .replace(/\|\/\|/g, 'M')
-    .replace(/\|\|/g, 'll');
 };
 
 // Remove OCR hallucinations and artifacts
@@ -226,21 +209,21 @@ const removeHallucinations = (text: string): string => {
 const assessTextQuality = (text: string): number => {
   let score = 50; // Base score
   
-  // Bonus for having digits
-  const digitCount = (text.match(/\d/g) || []).length;
-  score += Math.min(20, digitCount * 2);
+  // Bonus for having digits in proper context
+  const digitMatches = text.match(/\b\d+\b/g) || [];
+  score += Math.min(20, digitMatches.length * 3);
   
-  // Bonus for having letters
-  const letterCount = (text.match(/[a-zA-Z]/g) || []).length;
-  score += Math.min(20, letterCount);
+  // Bonus for having complete words
+  const wordMatches = text.match(/\b[a-zA-Z]{2,}\b/g) || [];
+  score += Math.min(25, wordMatches.length * 2);
   
-  // Penalty for too many special characters
-  const specialCount = (text.match(/[^\w\s.,!?;:()\-'"]/g) || []).length;
-  score -= Math.min(30, specialCount * 3);
+  // Penalty for too many isolated digits/letters
+  const isolatedChars = text.match(/\b[a-zA-Z0-9]\b/g) || [];
+  score -= Math.min(20, isolatedChars.length * 2);
   
-  // Bonus for structure
+  // Bonus for proper sentence structure
+  if (/[.!?]/.test(text)) score += 10;
   if (text.includes('\n')) score += 5;
-  if (/[.,;:!?]/.test(text)) score += 5;
   
   // Penalty for very short or very long text without structure
   if (text.length < 5) score -= 20;
@@ -258,7 +241,8 @@ const selectCleanestResult = (
   // Score each result
   const scoredResults = results.map(result => {
     const qualityScore = assessTextQuality(result.text);
-    const finalScore = (result.confidence * 0.7) + (qualityScore * 0.3);
+    const textLengthScore = Math.min(100, Math.max(0, result.text.length * 2));
+    const finalScore = (result.confidence * 0.5) + (qualityScore * 0.3) + (textLengthScore * 0.2);
     
     return {
       ...result,

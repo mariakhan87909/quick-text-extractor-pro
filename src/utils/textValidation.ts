@@ -1,18 +1,18 @@
-// Enhanced text validation with strict hallucination removal
+// Enhanced text validation with better character recognition fixes
 export const validateExtractedText = (text: string): string => {
   if (!text || text.trim().length === 0) {
     return '';
   }
 
-  // First pass - remove obvious OCR artifacts
-  let cleanedText = text
+  // Apply context-aware character fixes first
+  let cleanedText = applyContextualFixes(text);
+
+  // Then apply general cleaning
+  cleanedText = cleanedText
     // Remove lines that are just symbols or artifacts
     .replace(/^[^\w\s.,!?;:()\-'"]+$/gm, '')
     // Remove single character noise lines
     .replace(/^\s*[^\w\s\n.,!?]\s*$/gm, '')
-    // Fix obvious OCR character mistakes in context
-    .replace(/\|(?=\w)/g, 'l') // | before letters should be l
-    .replace(/(?<=\w)\|/g, 'l') // | after letters should be l
     // Clean up spacing
     .replace(/[ \t]{2,}/g, ' ');
 
@@ -60,6 +60,56 @@ export const validateExtractedText = (text: string): string => {
     .trim();
 
   return result;
+};
+
+// Context-aware character fixes
+const applyContextualFixes = (text: string): string => {
+  console.log('Applying contextual character fixes...');
+  
+  return text
+    // Fix common word patterns first
+    .replace(/\bT0\b/g, 'to')
+    .replace(/\bt0\b/g, 'to')
+    .replace(/\bTh3\b/g, 'The')
+    .replace(/\bth3\b/g, 'the')
+    .replace(/\bF0r\b/g, 'For')
+    .replace(/\bf0r\b/g, 'for')
+    .replace(/\bAnd\b/g, 'and')
+    .replace(/\b0f\b/g, 'of')
+    .replace(/\bOf\b/g, 'of')
+    .replace(/\b1n\b/g, 'in')
+    .replace(/\bIn\b/g, 'in')
+    .replace(/\b1s\b/g, 'is')
+    .replace(/\bIs\b/g, 'is')
+    .replace(/\b1t\b/g, 'it')
+    .replace(/\bIt\b/g, 'it')
+    
+    // Fix letter-digit confusion in word contexts
+    .replace(/\b([A-Za-z]+)6([A-Za-z]+)\b/g, '$1G$2')  // G as 6 in words
+    .replace(/\b([A-Za-z]+)5([A-Za-z]+)\b/g, '$1S$2')  // S as 5 in words
+    .replace(/\b([A-Za-z]+)0([A-Za-z]+)\b/g, '$1O$2')  // O as 0 in words
+    .replace(/\b([A-Za-z]+)1([A-Za-z]+)\b/g, '$1l$2')  // l as 1 in words
+    .replace(/\b([A-Za-z]+)8([A-Za-z]+)\b/g, '$1B$2')  // B as 8 in words
+    .replace(/\b([A-Za-z]+)2([A-Za-z]+)\b/g, '$1Z$2')  // Z as 2 in words
+    
+    // Fix at word boundaries - starting with digit but should be letter
+    .replace(/\b6([a-z]{2,})\b/g, 'G$1')   // 6 at start -> G
+    .replace(/\b5([a-z]{2,})\b/g, 'S$1')   // 5 at start -> S
+    .replace(/\b0([a-z]{2,})\b/g, 'O$1')   // 0 at start -> O
+    .replace(/\b1([a-z]{2,})\b/g, 'l$1')   // 1 at start -> l
+    .replace(/\b8([a-z]{2,})\b/g, 'B$1')   // 8 at start -> B
+    .replace(/\b2([a-z]{2,})\b/g, 'Z$1')   // 2 at start -> Z
+    
+    // Fix at word boundaries - ending with digit but should be letter
+    .replace(/\b([a-z]{2,})6\b/g, '$1G')   // 6 at end -> G
+    .replace(/\b([a-z]{2,})5\b/g, '$1S')   // 5 at end -> S
+    .replace(/\b([a-z]{2,})0\b/g, '$1O')   // 0 at end -> O
+    .replace(/\b([a-z]{2,})1\b/g, '$1l')   // 1 at end -> l
+    .replace(/\b([a-z]{2,})8\b/g, '$1B')   // 8 at end -> B
+    .replace(/\b([a-z]{2,})2\b/g, '$1Z')   // 2 at end -> Z
+    
+    // Clean up multiple spaces
+    .replace(/\s+/g, ' ');
 };
 
 // Advanced word-level validation
