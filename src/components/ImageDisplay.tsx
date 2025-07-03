@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,6 +17,7 @@ interface ImageDisplayProps {
   onRemove: () => void;
   onOpenCrop: () => void;
   onTextChange: (text: string) => void;
+  onStartOver?: () => void;
 }
 
 const ImageDisplay: React.FC<ImageDisplayProps> = ({
@@ -28,7 +29,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onDownloadText,
   onRemove,
   onOpenCrop,
-  onTextChange
+  onTextChange,
+  onStartOver
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -112,6 +114,21 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
+            {/* Start Over Button - Added above the text area */}
+            {onStartOver && (
+              <div className="flex justify-start mb-4">
+                <Button
+                  onClick={onStartOver}
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Start Over</span>
+                </Button>
+              </div>
+            )}
+
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
                 {/* Small image preview with filename */}

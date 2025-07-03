@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -541,6 +540,7 @@ const ImageToTextExtractor = () => {
                     onRemove={() => removeImage(image.id)}
                     onOpenCrop={() => openCropModal(image)}
                     onTextChange={(text) => handleTextChange(image.id, text)}
+                    onStartOver={startOver}
                   />
                 ))}
               </div>
