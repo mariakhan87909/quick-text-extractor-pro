@@ -1,18 +1,18 @@
-// Enhanced text validation with better character recognition fixes
+// Enhanced text validation with better character recognition
 export const validateExtractedText = (text: string): string => {
   if (!text || text.trim().length === 0) {
     return '';
   }
 
-  // Apply context-aware character fixes first
-  let cleanedText = applyContextualFixes(text);
+  // Apply enhanced contextual fixes
+  let cleanedText = applyEnhancedContextualFixes(text);
 
-  // Then apply general cleaning
+  // Apply general cleaning
   cleanedText = cleanedText
     // Remove lines that are just symbols or artifacts
     .replace(/^[^\w\s.,!?;:()\-'"]+$/gm, '')
-    // Remove single character noise lines
-    .replace(/^\s*[^\w\s\n.,!?]\s*$/gm, '')
+    // Remove single character noise lines (but keep meaningful punctuation)
+    .replace(/^\s*[^\w\s\n.,!?;:()\-'"]\s*$/gm, '')
     // Clean up spacing
     .replace(/[ \t]{2,}/g, ' ');
 
@@ -23,19 +23,22 @@ export const validateExtractedText = (text: string): string => {
     // Keep empty lines for structure
     if (line.length === 0) return true;
     
-    // Remove very short lines with only symbols
+    // Remove very short lines with only symbols (but keep single letters/numbers)
     if (line.length <= 2 && !/^[a-zA-Z0-9.,!?\-()'"]+$/.test(line)) {
       return false;
     }
     
-    // Remove lines that are mostly special characters (but keep math/code)
+    // Keep lines with reasonable alphanumeric content
     const alphanumericCount = (line.match(/[a-zA-Z0-9]/g) || []).length;
     const totalCount = line.length;
     const alphanumericRatio = alphanumericCount / totalCount;
     
-    if (alphanumericRatio < 0.3 && totalCount > 2) {
-      // But keep if it looks like mathematical expressions
-      if (!/[+\-*/=<>{}[\]()]/g.test(line)) {
+    // More lenient ratio for short lines
+    const minRatio = line.length <= 5 ? 0.2 : 0.3;
+    
+    if (alphanumericRatio < minRatio && totalCount > 2) {
+      // But keep if it looks like meaningful content
+      if (!/[+\-*/=<>{}[\]().,!?;:]/.test(line)) {
         return false;
       }
     }
@@ -44,7 +47,7 @@ export const validateExtractedText = (text: string): string => {
     if (/^(.)\1{3,}$/.test(line)) return false;
     
     // Remove lines that are just random symbols
-    if (/^[^\w\s]{2,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
+    if (/^[^\w\s]{3,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
       return false;
     }
     
@@ -62,27 +65,36 @@ export const validateExtractedText = (text: string): string => {
   return result;
 };
 
-// Context-aware character fixes
-const applyContextualFixes = (text: string): string => {
-  console.log('Applying contextual character fixes...');
+// Enhanced contextual character fixes
+const applyEnhancedContextualFixes = (text: string): string => {
+  console.log('Applying enhanced contextual character fixes...');
   
   return text
-    // Fix common word patterns first
-    .replace(/\bT0\b/g, 'to')
-    .replace(/\bt0\b/g, 'to')
+    // Fix common word patterns with better context awareness
+    .replace(/\b([Tt])0\b/g, 'to')
+    .replace(/\bt0\b/gi, 'to')
+    .replace(/\b([Tt])he\b/g, 'the')
     .replace(/\bTh3\b/g, 'The')
     .replace(/\bth3\b/g, 'the')
-    .replace(/\bF0r\b/g, 'For')
-    .replace(/\bf0r\b/g, 'for')
-    .replace(/\bAnd\b/g, 'and')
-    .replace(/\b0f\b/g, 'of')
+    .replace(/\b([Ff])0r\b/g, 'for')
+    .replace(/\bf0r\b/gi, 'for')
+    .replace(/\b([Aa])nd\b/g, 'and')
+    .replace(/\b0f\b/gi, 'of')
     .replace(/\bOf\b/g, 'of')
-    .replace(/\b1n\b/g, 'in')
+    .replace(/\b1n\b/gi, 'in')
     .replace(/\bIn\b/g, 'in')
-    .replace(/\b1s\b/g, 'is')
+    .replace(/\b1s\b/gi, 'is')
     .replace(/\bIs\b/g, 'is')
-    .replace(/\b1t\b/g, 'it')
+    .replace(/\b1t\b/gi, 'it')
     .replace(/\bIt\b/g, 'it')
+    .replace(/\b([Ww])1th\b/g, '$1ith')
+    
+    // Fix specific banking/financial terms
+    .replace(/\b([Bb])ank\b/g, 'Bank')
+    .replace(/\b([Uu])BL\b/g, 'UBL')
+    .replace(/\b([Aa])ccount\b/g, 'Account')
+    .replace(/\b([Nn])umber\b/g, 'Number')
+    .replace(/\b([Bb])alance\b/g, 'Balance')
     
     // Fix letter-digit confusion in word contexts
     .replace(/\b([A-Za-z]+)6([A-Za-z]+)\b/g, '$1G$2')  // G as 6 in words
@@ -108,11 +120,18 @@ const applyContextualFixes = (text: string): string => {
     .replace(/\b([a-z]{2,})8\b/g, '$1B')   // 8 at end -> B
     .replace(/\b([a-z]{2,})2\b/g, '$1Z')   // 2 at end -> Z
     
+    // Fix isolated character mistakes
+    .replace(/\b6\b(?=\s+[a-zA-Z])/g, 'G') // Standalone 6 before words
+    .replace(/\b5\b(?=\s+[a-zA-Z])/g, 'S') // Standalone 5 before words
+    .replace(/\b0\b(?=\s+[a-zA-Z])/g, 'O') // Standalone 0 before words
+    .replace(/\b1\b(?=\s+[a-zA-Z])/g, 'l') // Standalone 1 before words
+    
     // Clean up multiple spaces
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .trim();
 };
 
-// Advanced word-level validation
+// Enhanced word-level validation
 export const validateWords = (words: string[]): string[] => {
   return words.filter(word => {
     const trimmed = word.trim();
@@ -127,8 +146,8 @@ export const validateWords = (words: string[]): string[] => {
     const alphanumericCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
     const alphanumericRatio = alphanumericCount / trimmed.length;
     
-    // Keep words with at least 40% alphanumeric content (stricter)
-    return alphanumericRatio >= 0.4;
+    // Keep words with at least 30% alphanumeric content
+    return alphanumericRatio >= 0.3;
   });
 };
 
@@ -145,7 +164,7 @@ export const analyzeTextStructure = (text: string): {
   const hasHeaders = lines.some(line => line.toUpperCase() === line && line.length > 3);
   const hasNumbers = lines.some(line => /\b\d+\b/.test(line));
   
-  // Calculate confidence based on text consistency and cleanliness
+  // Calculate confidence based on text consistency and quality
   const avgLineLength = lines.reduce((sum, line) => sum + line.length, 0) / (lines.length || 1);
   const lengthVariance = lines.reduce((sum, line) => sum + Math.pow(line.length - avgLineLength, 2), 0) / (lines.length || 1);
   
