@@ -306,22 +306,6 @@ const ImageToTextExtractor = () => {
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Start Over Button - Show only when there are images */}
-        {images.length > 0 && (
-          <div className="flex justify-start">
-            <Button
-              onClick={startOver}
-              variant="outline"
-              size="sm"
-              disabled={hasProcessingImages}
-              className="flex items-center space-x-2"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>Start Over</span>
-            </Button>
-          </div>
-        )}
-
         {/* Image Upload Section - Always visible */}
         <ImageUpload onImageSelect={addImage} />
 
@@ -336,7 +320,7 @@ const ImageToTextExtractor = () => {
                   {hasProcessedImages && (
                     <>
                       <Separator className="mb-4" />
-                      <div className="flex justify-between items-center">
+                      <div className="flex justify-between items-center mb-6">
                         <Button
                           onClick={startOver}
                           variant="outline"
