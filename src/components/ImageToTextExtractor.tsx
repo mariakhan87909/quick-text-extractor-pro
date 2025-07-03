@@ -318,34 +318,31 @@ const ImageToTextExtractor = () => {
                 <div className="space-y-4">
                   {/* Start Over and Download All buttons at top when images are processed */}
                   {hasProcessedImages && (
-                    <>
-                      <Separator className="mb-4" />
-                      <div className="flex justify-between items-center mb-8">
-                        <Button
-                          onClick={startOver}
-                          variant="outline"
-                          size="sm"
-                          disabled={hasProcessingImages}
-                          className="flex items-center space-x-2"
-                        >
-                          <RotateCcw className="h-4 w-4" />
-                          <span>Start Over</span>
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            const allText = images.map((img, index) => 
-                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                            ).join('');
-                            downloadText(allText, 'batch-extracted-text.txt');
-                          }}
-                          className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2"
-                          size="sm"
-                        >
-                          <Download className="h-4 w-4" />
-                          <span>Download All ({images.filter(img => img.text).length})</span>
-                        </Button>
-                      </div>
-                    </>
+                    <div className="flex justify-between items-center mb-8">
+                      <Button
+                        onClick={startOver}
+                        variant="outline"
+                        size="sm"
+                        disabled={hasProcessingImages}
+                        className="flex items-center space-x-2"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        <span>Start Over</span>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          const allText = images.map((img, index) => 
+                            `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                          ).join('');
+                          downloadText(allText, 'batch-extracted-text.txt');
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2"
+                        size="sm"
+                      >
+                        <Download className="h-4 w-4" />
+                        <span>Download All ({images.filter(img => img.text).length})</span>
+                      </Button>
+                    </div>
                   )}
 
                   {/* Global Progress Bar for Batch Processing */}
@@ -489,7 +486,7 @@ const ImageToTextExtractor = () => {
 
                   {/* Batch Control Buttons - Show both Convert and Clear All when not processed */}
                   {!hasProcessedImages && (
-                    <div ref={convertButtonRef} className="flex items-center justify-between pt-4 border-t">
+                    <div ref={convertButtonRef} className="flex items-center justify-between pt-4">
                       <Button
                         onClick={startOver}
                         variant="outline"
