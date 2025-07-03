@@ -39,18 +39,32 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const calculateHeight = () => {
     if (!image.text) return 'h-32';
     
-    if (isExpanded) return 'h-96';
-    
     const lineCount = image.text.split('\n').length;
     const charCount = image.text.length;
     
-    // Estimate height based on content
-    if (charCount < 100) return 'h-20';
-    if (charCount < 300) return 'h-32';
-    if (charCount < 600) return 'h-40';
-    if (lineCount > 10 || charCount > 1000) return 'h-48';
+    // Estimate if text fits in default box (roughly 8 lines)
+    const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
+    const textFitsInBox = estimatedLines <= 8;
     
-    return 'h-36';
+    if (isExpanded) {
+      if (textFitsInBox) {
+        // If text already fits, expand just slightly
+        return 'h-40';
+      } else {
+        // If text is long, expand to show reasonable coverage
+        const expandedHeight = Math.min(estimatedLines * 1.5, 20);
+        if (expandedHeight <= 12) return 'h-48';
+        if (expandedHeight <= 16) return 'h-64';
+        return 'h-80';
+      }
+    } else {
+      // Default collapsed state
+      if (charCount < 100) return 'h-20';
+      if (charCount < 300) return 'h-32';
+      if (charCount < 600) return 'h-40';
+      if (lineCount > 10 || charCount > 1000) return 'h-48';
+      return 'h-36';
+    }
   };
 
   const toggleExpand = () => {
