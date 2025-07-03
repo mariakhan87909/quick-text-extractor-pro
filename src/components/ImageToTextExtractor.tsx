@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -7,7 +6,6 @@ import ImageUpload from '@/components/ImageUpload';
 import ImageDisplay from '@/components/ImageDisplay';
 import CropModal from '@/components/CropModal';
 import BatchControls from '@/components/BatchControls';
-import ThemeToggle from '@/components/ThemeToggle';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
 import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
@@ -24,7 +22,7 @@ const ImageToTextExtractor = () => {
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
-  const uploadedImageRef = useRef<HTMLDivElement>(null);
+  const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const toggleExpand = (imageId: string) => {
@@ -275,13 +273,15 @@ const ImageToTextExtractor = () => {
     ));
   };
 
-  // Auto-scroll to uploaded images
+  // Modified auto-scroll to scroll to convert button area
   useEffect(() => {
-    if (images.length > 0 && uploadedImageRef.current) {
-      uploadedImageRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
-      });
+    if (images.length > 0 && convertButtonRef.current) {
+      setTimeout(() => {
+        convertButtonRef.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }, 300);
     }
   }, [images.length]);
 
@@ -305,8 +305,6 @@ const ImageToTextExtractor = () => {
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
-        <ThemeToggle />
-        
         {/* Image Upload Section - Always visible */}
         <ImageUpload onImageSelect={addImage} />
 
@@ -463,8 +461,8 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch Control Buttons - Moved to bottom */}
-                  <div className="flex items-center justify-between pt-4 border-t">
+                  {/* Batch Control Buttons - Moved to bottom with ref for scrolling */}
+                  <div ref={convertButtonRef} className="flex items-center justify-between pt-4 border-t">
                     <div className="flex gap-2">
                       <Button
                         onClick={startOver}
@@ -513,7 +511,7 @@ const ImageToTextExtractor = () => {
 
             {/* Single Image View */}
             {images.length === 1 && (
-              <div className="space-y-6">
+              <div className="space-y-6" ref={convertButtonRef}>
                 {images.map((image) => (
                   <ImageDisplay
                     key={image.id}
