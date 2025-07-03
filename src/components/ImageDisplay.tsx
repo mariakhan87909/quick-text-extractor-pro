@@ -45,12 +45,12 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     const charCount = image.text.length;
     
     // Estimate height based on content
-    if (charCount < 100) return 'h-20';
-    if (charCount < 300) return 'h-32';
-    if (charCount < 600) return 'h-40';
-    if (lineCount > 10 || charCount > 1000) return 'h-48';
+    if (charCount < 100) return 'h-16';
+    if (charCount < 300) return 'h-20';
+    if (charCount < 600) return 'h-24';
+    if (lineCount > 10 || charCount > 1000) return 'h-32';
     
-    return 'h-36';
+    return 'h-28';
   };
 
   const toggleExpand = () => {
@@ -139,9 +139,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
-            {/* Start Over Button - Moved higher with reduced margin */}
+            {/* Start Over Button - Moved even higher with minimal margin */}
             {onStartOver && (
-              <div className="flex justify-start mb-2">
+              <div className="flex justify-start mb-1">
                 <Button
                   onClick={onStartOver}
                   variant="outline"
