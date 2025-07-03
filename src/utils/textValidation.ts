@@ -1,62 +1,60 @@
-// Enhanced text validation with advanced structure preservation
+// Enhanced text validation with strict hallucination removal
 export const validateExtractedText = (text: string): string => {
   if (!text || text.trim().length === 0) {
     return '';
   }
 
-  // Advanced text cleaning with intelligent noise detection
+  // First pass - remove obvious OCR artifacts
   let cleanedText = text
-    // Fix common OCR character mistakes
-    .replace(/[|]/g, 'l') // Common OCR mistake: | for l
-    .replace(/[0]/g, 'O') // In text context, 0 might be O
-    .replace(/[5]/g, 'S') // In text context, 5 might be S
-    // Remove obvious OCR artifacts while preserving real text
-    .replace(/[ \t]{3,}/g, ' ')
-    // Remove single characters on their own lines that are likely noise
-    .replace(/\n[^\w\s\n.,!?;:()\-'"]\n/g, '\n')
-    // Remove lines with only special characters and numbers (likely artifacts)
-    .replace(/^\s*[^\w\s]{2,}\s*$/gm, '')
-    // Clean up obvious OCR mistakes like multiple dots or dashes
-    .replace(/\.{4,}/g, '...')
-    .replace(/-{4,}/g, '---')
-    .replace(/_{3,}/g, '___');
+    // Remove lines that are just symbols or artifacts
+    .replace(/^[^\w\s.,!?;:()\-'"]+$/gm, '')
+    // Remove single character noise lines
+    .replace(/^\s*[^\w\s\n.,!?]\s*$/gm, '')
+    // Fix obvious OCR character mistakes in context
+    .replace(/\|(?=\w)/g, 'l') // | before letters should be l
+    .replace(/(?<=\w)\|/g, 'l') // | after letters should be l
+    // Clean up spacing
+    .replace(/[ \t]{2,}/g, ' ');
 
-  // Split into lines and apply intelligent filtering
-  const lines = cleanedText.split('\n').map(line => {
-    const trimmed = line.trim();
+  // Split into lines for intelligent filtering
+  const lines = cleanedText.split('\n').map(line => line.trim());
+  
+  const filteredLines = lines.filter(line => {
+    // Keep empty lines for structure
+    if (line.length === 0) return true;
     
-    // Keep empty lines for paragraph structure
-    if (trimmed.length === 0) return line;
+    // Remove very short lines with only symbols
+    if (line.length <= 2 && !/^[a-zA-Z0-9.,!?\-()'"]+$/.test(line)) {
+      return false;
+    }
     
-    // Advanced noise detection
+    // Remove lines that are mostly special characters (but keep math/code)
+    const alphanumericCount = (line.match(/[a-zA-Z0-9]/g) || []).length;
+    const totalCount = line.length;
+    const alphanumericRatio = alphanumericCount / totalCount;
     
-    // Remove single character lines that aren't meaningful
-    if (trimmed.length === 1 && !/[a-zA-Z0-9.,!?]/.test(trimmed)) return '';
-    
-    // Remove lines that are mostly special characters (but preserve mathematical expressions)
-    const specialCharCount = (trimmed.match(/[^\w\s.,!?;:()\-'"/\\+=*%&@#$]/g) || []).length;
-    const specialRatio = specialCharCount / trimmed.length;
-    if (specialRatio > 0.7 && trimmed.length > 3) {
-      // But keep if it looks like a mathematical expression or code
-      if (!/[+\-*/=<>{}[\]()]/g.test(trimmed)) {
-        return '';
+    if (alphanumericRatio < 0.3 && totalCount > 2) {
+      // But keep if it looks like mathematical expressions
+      if (!/[+\-*/=<>{}[\]()]/g.test(line)) {
+        return false;
       }
     }
     
-    // Remove very short lines with random characters (but keep meaningful short text)
-    if (trimmed.length <= 2 && !/^[a-zA-Z0-9.,!?\-()'"]+$/.test(trimmed)) return '';
+    // Remove lines with repeated characters (likely artifacts)
+    if (/^(.)\1{3,}$/.test(line)) return false;
     
-    // Remove lines that are just repeated characters
-    if (/^(.)\1{4,}$/.test(trimmed)) return '';
+    // Remove lines that are just random symbols
+    if (/^[^\w\s]{2,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
+      return false;
+    }
     
-    // Clean up spacing within the line
-    return line.replace(/\s{2,}/g, ' ');
+    return true;
   });
 
-  // Rejoin and clean up excessive line breaks
-  const result = lines
+  // Rejoin and final cleanup
+  const result = filteredLines
     .join('\n')
-    .replace(/\n{4,}/g, '\n\n\n') // Max 3 consecutive newlines
+    .replace(/\n{3,}/g, '\n\n') // Max 2 consecutive newlines
     .replace(/^\n+/, '') // Remove leading newlines
     .replace(/\n+$/, '') // Remove trailing newlines
     .trim();
@@ -72,19 +70,19 @@ export const validateWords = (words: string[]): string[] => {
     // Keep empty strings for spacing
     if (trimmed.length === 0) return true;
     
-    // Remove single character noise
-    if (trimmed.length === 1 && !/[a-zA-Z0-9]/.test(trimmed)) return false;
+    // Remove single character noise (except meaningful ones)
+    if (trimmed.length === 1 && !/[a-zA-Z0-9.,!?]/.test(trimmed)) return false;
     
     // Remove words that are mostly special characters
     const alphanumericCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
     const alphanumericRatio = alphanumericCount / trimmed.length;
     
-    // Keep words with at least 30% alphanumeric content
-    return alphanumericRatio >= 0.3;
+    // Keep words with at least 40% alphanumeric content (stricter)
+    return alphanumericRatio >= 0.4;
   });
 };
 
-// Text structure analysis
+// Enhanced text structure analysis
 export const analyzeTextStructure = (text: string): {
   hasColumns: boolean;
   hasHeaders: boolean;
@@ -97,15 +95,22 @@ export const analyzeTextStructure = (text: string): {
   const hasHeaders = lines.some(line => line.toUpperCase() === line && line.length > 3);
   const hasNumbers = lines.some(line => /\b\d+\b/.test(line));
   
-  // Calculate confidence based on text consistency
-  const avgLineLength = lines.reduce((sum, line) => sum + line.length, 0) / lines.length;
-  const lengthVariance = lines.reduce((sum, line) => sum + Math.pow(line.length - avgLineLength, 2), 0) / lines.length;
-  const confidence = Math.max(0, 100 - (lengthVariance / avgLineLength) * 10);
+  // Calculate confidence based on text consistency and cleanliness
+  const avgLineLength = lines.reduce((sum, line) => sum + line.length, 0) / (lines.length || 1);
+  const lengthVariance = lines.reduce((sum, line) => sum + Math.pow(line.length - avgLineLength, 2), 0) / (lines.length || 1);
+  
+  // Factor in content quality
+  const totalChars = text.length;
+  const alphanumericChars = (text.match(/[a-zA-Z0-9]/g) || []).length;
+  const contentQuality = totalChars > 0 ? (alphanumericChars / totalChars) * 100 : 0;
+  
+  const structureScore = Math.max(0, 100 - (lengthVariance / Math.max(avgLineLength, 1)) * 10);
+  const confidence = Math.min(100, (structureScore * 0.6) + (contentQuality * 0.4));
   
   return {
     hasColumns,
     hasHeaders,
     hasNumbers,
-    confidence: Math.min(100, confidence)
+    confidence: Math.max(0, confidence)
   };
 };

@@ -4,7 +4,7 @@ import { validateExtractedText } from './textValidation';
 import { multiModalExtraction } from './advancedAI';
 import { preprocessImage, correctRotation } from './imageProcessing';
 
-// Optimized OCR with faster processing and better results
+// Optimized OCR with better digit recognition and cleaner output
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
@@ -14,91 +14,84 @@ export const extractTextFromImage = async (
   onProgress(5);
   
   try {
-    // Step 1: Light preprocessing for speed
-    console.log('Applying light preprocessing...');
-    const preprocessedFile = await preprocessImage(file, true); // Light processing
+    // Step 1: Light preprocessing for better digit recognition
+    console.log('Applying preprocessing for digit clarity...');
+    const preprocessedFile = await preprocessImage(file, true);
     onProgress(15);
     
-    // Step 2: Parallel processing - AI and traditional OCR
-    console.log('Running parallel extraction...');
-    const [aiResult, ocrResults] = await Promise.all([
-      // AI extraction with timeout
-      Promise.race([
-        multiModalExtraction(preprocessedFile),
-        new Promise<string>(resolve => setTimeout(() => resolve(''), 10000))
-      ]),
-      // Fast OCR strategies
-      performOptimizedOCR(preprocessedFile, onProgress, 15, 85)
-    ]);
+    // Step 2: Multiple OCR strategies focused on accuracy
+    console.log('Running specialized OCR strategies...');
+    const ocrResults = await performSpecializedOCR(preprocessedFile, onProgress, 15, 85);
     
     onProgress(90);
     
-    // Step 3: Intelligent result selection
-    const finalText = selectBestResult(ocrResults, aiResult);
-    
-    // Step 4: Final validation and cleaning
-    const validatedText = validateExtractedText(finalText);
-    const cleanedText = quickTextCleaning(validatedText);
+    // Step 3: Clean and validate results
+    const bestResult = selectCleanestResult(ocrResults);
+    const cleanedText = aggressiveTextCleaning(bestResult);
+    const validatedText = validateExtractedText(cleanedText);
 
     onProgress(100);
 
-    console.log('Optimized OCR completed - text length:', cleanedText.length);
+    console.log('OCR completed - cleaned text length:', validatedText.length);
 
-    if (cleanedText.length === 0) {
-      return 'No text could be detected in this image. Please ensure the image contains clear, readable text.';
+    if (validatedText.length === 0) {
+      return 'No clear text could be detected. Please ensure the image contains readable text.';
     }
 
-    return cleanedText;
+    return validatedText;
     
   } catch (error) {
-    console.error('Optimized OCR extraction failed:', error);
-    throw new Error('Text extraction failed. Please try again with a clearer image.');
+    console.error('OCR extraction failed:', error);
+    throw new Error('Text extraction failed. Please try with a clearer image.');
   }
 };
 
-// Optimized OCR with focused strategies
-const performOptimizedOCR = async (
+// Specialized OCR strategies for better digit and text recognition
+const performSpecializedOCR = async (
   file: File,
   onProgress: (progress: number) => void,
   startProgress: number,
   endProgress: number
 ): Promise<Array<{ text: string; confidence: number; method: string }>> => {
   
-  const fastConfigs = [
+  const ocrConfigs = [
     {
-      name: 'High-Speed Mixed Content',
+      name: 'Digit-First Recognition',
       settings: {
-        tessedit_pageseg_mode: '6',
-        tessedit_ocr_engine_mode: '1',
+        tessedit_pageseg_mode: '6', // Uniform block of text
+        tessedit_ocr_engine_mode: '1', // Neural nets LSTM
         tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[]{}+-=/*%@#$^&*_|\\~`"\' \n\t',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
-        classify_bln_numeric_mode: '1'
+        classify_bln_numeric_mode: '1',
+        tessedit_unrej_any_wd: '1'
       }
     },
     {
-      name: 'Digit-Optimized Fast',
+      name: 'Clean Text Mode',
       settings: {
-        tessedit_pageseg_mode: '8',
+        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
         tessedit_ocr_engine_mode: '1',
         tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;: ',
         user_defined_dpi: '300',
-        classify_bln_numeric_mode: '1'
+        classify_bln_numeric_mode: '1',
+        load_system_dawg: '0',
+        load_freq_dawg: '0'
       }
     }
   ];
 
   const results: Array<{ text: string; confidence: number; method: string }> = [];
-  const progressStep = (endProgress - startProgress) / fastConfigs.length;
+  const progressStep = (endProgress - startProgress) / ocrConfigs.length;
 
-  for (let i = 0; i < fastConfigs.length; i++) {
-    const config = fastConfigs[i];
+  for (let i = 0; i < ocrConfigs.length; i++) {
+    const config = ocrConfigs[i];
     const configProgress = startProgress + ((i + 1) * progressStep);
     
     try {
-      const result = await performSingleOCR(file, config.settings);
+      const result = await performCleanOCR(file, config.settings);
       
-      if (result.text && result.text.length > 0) {
+      if (result.text && result.text.trim().length > 0) {
         results.push({
           text: result.text,
           confidence: result.confidence,
@@ -117,8 +110,8 @@ const performOptimizedOCR = async (
   return results;
 };
 
-// Single OCR execution optimized for speed
-const performSingleOCR = async (
+// Clean OCR execution with better digit handling
+const performCleanOCR = async (
   file: File,
   settings: Record<string, string>
 ): Promise<{ text: string; confidence: number }> => {
@@ -131,106 +124,174 @@ const performSingleOCR = async (
     
     let extractedText = data.text || '';
     
-    // Fast character corrections
-    extractedText = applyFastCorrections(extractedText);
+    // Apply aggressive digit corrections first
+    extractedText = fixDigitRecognition(extractedText);
     
-    // Enhanced confidence calculation
+    // Remove obvious OCR hallucinations
+    extractedText = removeHallucinations(extractedText);
+    
+    // Calculate better confidence based on text quality
     const baseConfidence = data.confidence || 0;
-    const qualityBonus = calculateTextQuality(extractedText);
-    const finalConfidence = Math.min(100, Math.max(0, baseConfidence + qualityBonus));
+    const qualityScore = assessTextQuality(extractedText);
+    const finalConfidence = Math.min(100, Math.max(0, baseConfidence * (qualityScore / 100)));
     
     await worker.terminate();
     return { text: extractedText, confidence: finalConfidence };
     
   } catch (error) {
     await worker.terminate();
-    console.error('OCR attempt failed:', error);
+    console.error('Clean OCR failed:', error);
     return { text: '', confidence: 0 };
   }
 };
 
-// Fast character corrections for common OCR mistakes
-const applyFastCorrections = (text: string): string => {
+// Aggressive digit recognition fixes
+const fixDigitRecognition = (text: string): string => {
   return text
-    // Common digit corrections
-    .replace(/(?<![a-zA-Z])[oO0](?=\d|$|\s)/g, '0')
-    .replace(/(?<=\d|^|\s)[oO](?=\d|$|\s)/g, '0')
-    .replace(/(?<![a-zA-Z])[lI|1](?=\d|$|\s)/g, '1')
-    .replace(/(?<=\d|^|\s)[lI|](?=\d|$|\s)/g, '1')
-    .replace(/(?<![a-zA-Z])[S5](?=\d|$|\s)/g, '5')
-    .replace(/(?<=\d|^|\s)[S](?=\d|$|\s)/g, '5')
-    .replace(/(?<![a-zA-Z])[G6](?=\d|$|\s)/g, '6')
-    .replace(/(?<=\d|^|\s)[G](?=\d|$|\s)/g, '6')
-    .replace(/(?<![a-zA-Z])[Z2](?=\d|$|\s)/g, '2')
-    .replace(/(?<=\d|^|\s)[Z](?=\d|$|\s)/g, '2')
-    // Common character fixes
+    // Fix common digit misrecognitions in sequence
+    .replace(/[oO0]/g, (match, offset, string) => {
+      // Check if surrounded by digits or at word boundaries
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '0';
+      }
+      return match;
+    })
+    .replace(/[lI|1]/g, (match, offset, string) => {
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '1';
+      }
+      return match;
+    })
+    .replace(/[S5]/g, (match, offset, string) => {
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '5';
+      }
+      return match;
+    })
+    .replace(/[G6]/g, (match, offset, string) => {
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '6';
+      }
+      return match;
+    })
+    .replace(/[Z2]/g, (match, offset, string) => {
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '2';
+      }
+      return match;
+    })
+    .replace(/[B8]/g, (match, offset, string) => {
+      const before = string[offset - 1];
+      const after = string[offset + 1];
+      if (/\d/.test(before) || /\d/.test(after) || /\s/.test(before) || /\s/.test(after)) {
+        return '8';
+      }
+      return match;
+    })
+    // Fix common character combinations
     .replace(/rn/g, 'm')
-    .replace(/\|\/\|/g, 'M');
+    .replace(/\|\/\|/g, 'M')
+    .replace(/\|\|/g, 'll');
 };
 
-// Quick text quality assessment
-const calculateTextQuality = (text: string): number => {
-  let bonus = 0;
+// Remove OCR hallucinations and artifacts
+const removeHallucinations = (text: string): string => {
+  return text
+    // Remove single random characters on their own lines
+    .replace(/^\s*[^\w\s\n.,!?;:()\-'"]\s*$/gm, '')
+    // Remove lines with mostly symbols
+    .replace(/^[^\w\s]{3,}$/gm, '')
+    // Remove obvious artifacts like repeated underscores or dots
+    .replace(/_{4,}/g, '')
+    .replace(/\.{4,}/g, '...')
+    .replace(/-{4,}/g, '---')
+    // Remove single characters that are likely noise
+    .replace(/\n[^\w\s\n]\n/g, '\n')
+    // Clean up excessive whitespace
+    .replace(/[ \t]{3,}/g, '  ')
+    .replace(/\n{3,}/g, '\n\n');
+};
+
+// Assess text quality for confidence calculation
+const assessTextQuality = (text: string): number => {
+  let score = 50; // Base score
   
-  // Digit accuracy bonus
+  // Bonus for having digits
   const digitCount = (text.match(/\d/g) || []).length;
-  if (digitCount > 0) bonus += Math.min(8, digitCount);
+  score += Math.min(20, digitCount * 2);
   
-  // Structure indicators
-  if (text.includes('\n')) bonus += 3;
-  if (/[.,;:!?]/.test(text)) bonus += 2;
-  if (text.length > 30) bonus += 3;
-  if (/\d{2,}/.test(text)) bonus += 4;
+  // Bonus for having letters
+  const letterCount = (text.match(/[a-zA-Z]/g) || []).length;
+  score += Math.min(20, letterCount);
   
-  return Math.min(15, bonus);
+  // Penalty for too many special characters
+  const specialCount = (text.match(/[^\w\s.,!?;:()\-'"]/g) || []).length;
+  score -= Math.min(30, specialCount * 3);
+  
+  // Bonus for structure
+  if (text.includes('\n')) score += 5;
+  if (/[.,;:!?]/.test(text)) score += 5;
+  
+  // Penalty for very short or very long text without structure
+  if (text.length < 5) score -= 20;
+  if (text.length > 500 && !text.includes('\n')) score -= 10;
+  
+  return Math.max(0, Math.min(100, score));
 };
 
-// Optimized result selection
-const selectBestResult = (
-  ocrResults: Array<{ text: string; confidence: number; method: string }>,
-  aiText: string
+// Select the cleanest result
+const selectCleanestResult = (
+  results: Array<{ text: string; confidence: number; method: string }>
 ): string => {
-  const allResults: Array<{ text: string; score: number; source: string }> = [];
+  if (results.length === 0) return '';
   
-  // Add OCR results
-  ocrResults.forEach(result => {
-    const score = result.confidence + calculateTextQuality(result.text);
-    allResults.push({
-      text: result.text,
-      score: score,
-      source: result.method
-    });
+  // Score each result
+  const scoredResults = results.map(result => {
+    const qualityScore = assessTextQuality(result.text);
+    const finalScore = (result.confidence * 0.7) + (qualityScore * 0.3);
+    
+    return {
+      ...result,
+      finalScore
+    };
   });
   
-  // Add AI result with priority for complex content
-  if (aiText && aiText.length > 0) {
-    const aiScore = 85 + calculateTextQuality(aiText);
-    allResults.push({
-      text: aiText,
-      score: aiScore,
-      source: 'AI OCR'
-    });
-  }
+  // Sort by final score
+  scoredResults.sort((a, b) => b.finalScore - a.finalScore);
   
-  if (allResults.length === 0) return '';
+  const bestResult = scoredResults[0];
+  console.log(`Selected result from ${bestResult.method} (score: ${bestResult.finalScore.toFixed(1)})`);
   
-  // Return highest scored result
-  allResults.sort((a, b) => b.score - a.score);
-  const bestResult = allResults[0];
-  
-  console.log(`Selected result from ${bestResult.source} (score: ${bestResult.score.toFixed(1)})`);
   return bestResult.text;
 };
 
-// Quick text cleaning
-const quickTextCleaning = (text: string): string => {
+// Aggressive text cleaning to remove unwanted additions
+const aggressiveTextCleaning = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
   return text
+    // Normalize line endings
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
-    .replace(/[ \t]{3,}/g, '  ')
-    .replace(/\n{4,}/g, '\n\n\n')
+    // Remove excessive spacing
+    .replace(/[ \t]{2,}/g, ' ')
+    // Remove excessive line breaks
+    .replace(/\n{3,}/g, '\n\n')
+    // Remove trailing spaces on lines
     .replace(/[ \t]+$/gm, '')
-    .trim();
+    // Remove leading/trailing whitespace
+    .trim()
+    // Remove empty lines at start and end
+    .replace(/^\n+/, '')
+    .replace(/\n+$/, '');
 };
