@@ -32,30 +32,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onTextChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const toggleExpand = () => {
     setIsExpanded(!isExpanded);
-  };
-
-  // Auto-resize textarea based on content
-  const calculateTextareaHeight = () => {
-    if (!image.text) return '200px';
-    
-    const lineHeight = 20; // approximate line height
-    const padding = 24; // padding top + bottom
-    const lines = image.text.split('\n').length;
-    const wordsPerLine = 80; // approximate characters per line
-    const estimatedLines = Math.max(lines, Math.ceil(image.text.length / wordsPerLine));
-    
-    if (isExpanded) {
-      // When expanded, size based on content with reasonable limits
-      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 300), 800);
-      return `${expandedHeight}px`;
-    } else {
-      // Default collapsed size
-      return '200px';
-    }
   };
 
   return (
@@ -135,7 +114,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
         {image.text && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold">Extracted Text</h3>
+              <h3 className="font-semibold">Extracted Image Preview</h3>
               <div className="flex items-center space-x-3">
                 <div className="flex space-x-2">
                   <Button
@@ -195,14 +174,16 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               </div>
             </div>
             
-            <Textarea
-              ref={textareaRef}
-              value={image.text}
-              onChange={(e) => onTextChange(e.target.value)}
-              style={{ height: calculateTextareaHeight() }}
-              className="font-mono text-sm transition-all duration-300 resize-none"
-              placeholder="Extracted text will appear here..."
-            />
+            {/* Replace textarea with image preview */}
+            <div className={`border rounded-lg overflow-hidden transition-all duration-300 ${
+              isExpanded ? 'h-96' : 'h-64'
+            }`}>
+              <img 
+                src={image.url} 
+                alt="Extracted content preview"
+                className="w-full h-full object-contain bg-gray-50 dark:bg-gray-800"
+              />
+            </div>
           </div>
         )}
       </div>
