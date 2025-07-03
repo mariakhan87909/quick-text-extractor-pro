@@ -133,23 +133,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center space-x-3">
-                <h3 className="font-semibold">Extracted Text</h3>
-                {/* Small image preview next to title */}
-                <div className="flex items-center space-x-2 pl-3 border-l">
-                  <div className="relative border rounded overflow-hidden flex-shrink-0">
-                    <img 
-                      src={image.url} 
-                      alt="Preview"
-                      className="w-8 h-8 object-cover"
-                    />
-                  </div>
-                  <span className="text-xs text-muted-foreground truncate max-w-24">
-                    {image.file.name}
-                  </span>
-                </div>
-              </div>
+            <div className="flex items-center justify-end mb-2">
               <div className="flex space-x-2">
                 <Button
                   variant="outline"
