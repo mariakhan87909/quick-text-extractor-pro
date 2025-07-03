@@ -139,9 +139,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
-            {/* Start Over Button - Moved even higher with minimal margin */}
+            {/* Start Over Button - Moved to the top with no bottom margin */}
             {onStartOver && (
-              <div className="flex justify-start mb-1">
+              <div className="flex justify-start">
                 <Button
                   onClick={onStartOver}
                   variant="outline"
