@@ -320,7 +320,7 @@ const ImageToTextExtractor = () => {
                   {hasProcessedImages && (
                     <>
                       <Separator className="mb-4" />
-                      <div className="flex justify-between items-center mb-6">
+                      <div className="flex justify-between items-center mb-8">
                         <Button
                           onClick={startOver}
                           variant="outline"
