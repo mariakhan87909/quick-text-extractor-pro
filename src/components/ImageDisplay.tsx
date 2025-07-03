@@ -35,6 +35,24 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
+  // Calculate dynamic height based on text content
+  const calculateHeight = () => {
+    if (!image.text) return 'h-32';
+    
+    if (isExpanded) return 'h-96';
+    
+    const lineCount = image.text.split('\n').length;
+    const charCount = image.text.length;
+    
+    // Estimate height based on content
+    if (charCount < 100) return 'h-20';
+    if (charCount < 300) return 'h-32';
+    if (charCount < 600) return 'h-40';
+    if (lineCount > 10 || charCount > 1000) return 'h-48';
+    
+    return 'h-36';
+  };
+
   const toggleExpand = () => {
     setIsExpanded(!isExpanded);
   };
@@ -197,9 +215,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <Textarea
               value={image.text}
               onChange={(e) => onTextChange(e.target.value)}
-              className={`font-mono text-sm transition-all duration-300 resize-none ${
-                isExpanded ? 'h-96' : 'h-64'
-              }`}
+              className={`font-mono text-sm transition-all duration-300 resize-none ${calculateHeight()}`}
               placeholder="Extracted text will appear here..."
             />
           </div>
