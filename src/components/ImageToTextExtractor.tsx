@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -506,9 +507,18 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch Control Buttons - Only show Convert button when not all processed */}
+                  {/* Batch Control Buttons - Show both Convert and Clear All when not processed */}
                   {!hasProcessedImages && (
-                    <div ref={convertButtonRef} className="flex items-center justify-center pt-4 border-t">
+                    <div ref={convertButtonRef} className="flex items-center justify-between pt-4 border-t">
+                      <Button
+                        onClick={startOver}
+                        variant="outline"
+                        size="sm"
+                        disabled={hasProcessingImages}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        Clear All
+                      </Button>
                       <Button
                         onClick={() => extractText()}
                         disabled={hasProcessingImages || !hasUnprocessedImages}
