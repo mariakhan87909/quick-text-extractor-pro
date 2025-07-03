@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,46 +42,49 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   return (
     <Card className="p-6">
       <div className="space-y-4">
-        <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-          <div className="relative border rounded overflow-hidden flex-shrink-0">
-            <img 
-              src={image.url} 
-              alt="Uploaded"
-              className="w-16 h-16 object-cover"
-            />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center space-x-2">
-              <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              <span className="text-sm font-medium truncate">{image.file.name}</span>
+        {/* Only show image preview section if text hasn't been extracted yet */}
+        {!image.text && (
+          <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+            <div className="relative border rounded overflow-hidden flex-shrink-0">
+              <img 
+                src={image.url} 
+                alt="Uploaded"
+                className="w-16 h-16 object-cover"
+              />
             </div>
-            <div className="text-xs text-muted-foreground mt-1">
-              {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center space-x-2">
+                <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <span className="text-sm font-medium truncate">{image.file.name}</span>
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+              </div>
             </div>
-          </div>
-          <div className="flex space-x-2 flex-shrink-0">
-            {/* Show crop button only if image is not processed (no text extracted) */}
-            {!image.text && !image.isProcessing && (
+            <div className="flex space-x-2 flex-shrink-0">
+              {/* Show crop button only if image is not processed (no text extracted) */}
+              {!image.text && !image.isProcessing && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={onOpenCrop}
+                >
+                  <Crop className="h-4 w-4 mr-1" />
+                  <span className="hidden sm:inline">Crop</span>
+                </Button>
+              )}
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={onOpenCrop}
+                onClick={onRemove}
+                className="text-red-600 hover:text-red-700"
               >
-                <Crop className="h-4 w-4 mr-1" />
-                <span className="hidden sm:inline">Crop</span>
+                <Trash2 className="h-4 w-4 mr-1" />
+                <span className="hidden sm:inline">Remove</span>
               </Button>
-            )}
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={onRemove}
-              className="text-red-600 hover:text-red-700"
-            >
-              <Trash2 className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Remove</span>
-            </Button>
+            </div>
           </div>
-        </div>
+        )}
         
         {image.isProcessing && (
           <div className="mb-4">
@@ -95,22 +99,25 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
           </div>
         )}
         
-        <div className="flex justify-end mb-4">
-          <Button
-            onClick={onExtractText}
-            disabled={image.isProcessing}
-            className="px-8 bg-black hover:bg-gray-800 text-white"
-          >
-            {image.isProcessing ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
-              </>
-            ) : (
-              'Convert to Text'
-            )}
-          </Button>
-        </div>
+        {/* Only show convert button if text hasn't been extracted */}
+        {!image.text && (
+          <div className="flex justify-end mb-4">
+            <Button
+              onClick={onExtractText}
+              disabled={image.isProcessing}
+              className="px-8 bg-black hover:bg-gray-800 text-white"
+            >
+              {image.isProcessing ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                'Convert to Text'
+              )}
+            </Button>
+          </div>
+        )}
 
         {image.text && (
           <div className="mt-4">
