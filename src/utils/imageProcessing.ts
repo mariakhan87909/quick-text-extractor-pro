@@ -1,4 +1,3 @@
-
 // Enhanced image preprocessing with advanced algorithms for better OCR
 export const preprocessImage = async (file: File, lightProcessing: boolean = false): Promise<File> => {
   return new Promise((resolve) => {
@@ -8,8 +7,8 @@ export const preprocessImage = async (file: File, lightProcessing: boolean = fal
     
     img.onload = () => {
       // Smart scaling with optimal resolution for OCR
-      const maxSize = lightProcessing ? 2000 : 2500; // Higher resolution for better OCR
-      const minSize = 1000; // Ensure minimum quality
+      const maxSize = lightProcessing ? 2000 : 2500;
+      const minSize = 1000;
       
       const scale = Math.min(
         maxSize / Math.max(img.width, img.height),
@@ -24,11 +23,11 @@ export const preprocessImage = async (file: File, lightProcessing: boolean = fal
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       
-      // Apply advanced processing pipeline
+      // Apply enhanced processing for low contrast text
       if (lightProcessing) {
-        applyLightProcessing(ctx, canvas.width, canvas.height);
+        applyLightContrastEnhancement(ctx, canvas.width, canvas.height);
       } else {
-        applyAdvancedProcessingPipeline(ctx, canvas.width, canvas.height);
+        applyAdvancedLowContrastProcessing(ctx, canvas.width, canvas.height);
       }
       
       canvas.toBlob((blob) => {
@@ -40,7 +39,7 @@ export const preprocessImage = async (file: File, lightProcessing: boolean = fal
         } else {
           resolve(file);
         }
-      }, 'image/png', 0.98); // Higher quality
+      }, 'image/png', 0.98);
     };
     
     img.onerror = () => {
@@ -52,39 +51,59 @@ export const preprocessImage = async (file: File, lightProcessing: boolean = fal
   });
 };
 
-// Light processing - basic enhancement
-const applyLightProcessing = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+// Light processing with focus on low contrast enhancement
+const applyLightContrastEnhancement = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
   const imageData = ctx.getImageData(0, 0, width, height);
-  const enhancedData = basicContrastEnhancement(imageData);
+  const enhancedData = enhanceContrastForLightText(imageData);
   ctx.putImageData(enhancedData, 0, 0);
 };
 
-// Advanced processing pipeline for optimal OCR results
-const applyAdvancedProcessingPipeline = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+// Advanced processing specifically for low contrast and light colored text
+const applyAdvancedLowContrastProcessing = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
   const imageData = ctx.getImageData(0, 0, width, height);
   
-  // Multi-stage enhancement pipeline
+  // Multi-stage enhancement pipeline optimized for light text
   let processedData = imageData;
   
-  // Stage 1: Noise reduction
-  processedData = advancedNoiseReduction(processedData);
+  // Stage 1: Enhance contrast specifically for light text
+  processedData = enhanceContrastForLightText(processedData);
   
-  // Stage 2: Contrast and brightness optimization
-  processedData = intelligentContrastAdjustment(processedData);
+  // Stage 2: Advanced histogram equalization
+  processedData = adaptiveHistogramEqualization(processedData);
   
-  // Stage 3: Sharpening for text clarity
-  processedData = textSharpening(processedData);
+  // Stage 3: Gamma correction for better visibility
+  processedData = gammaCorrection(processedData, 0.7); // Darken light areas
   
-  // Stage 4: Final binarization for OCR
-  processedData = adaptiveBinarization(processedData);
+  // Stage 4: Edge enhancement for text boundaries
+  processedData = enhanceTextEdges(processedData);
   
   ctx.putImageData(processedData, 0, 0);
 };
 
-// Basic contrast enhancement
-const basicContrastEnhancement = (imageData: ImageData): ImageData => {
+// Enhanced contrast specifically designed for light/faint text
+const enhanceContrastForLightText = (imageData: ImageData): ImageData => {
   const data = imageData.data;
   const result = new Uint8ClampedArray(data.length);
+  
+  // Build histogram to analyze brightness distribution
+  const histogram = new Array(256).fill(0);
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+    histogram[gray]++;
+  }
+  
+  // Find the dominant brightness range
+  let maxCount = 0;
+  let dominantBrightness = 128;
+  for (let i = 0; i < 256; i++) {
+    if (histogram[i] > maxCount) {
+      maxCount = histogram[i];
+      dominantBrightness = i;
+    }
+  }
+  
+  // Aggressive enhancement for light backgrounds
+  const isLightBackground = dominantBrightness > 180;
   
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i];
@@ -94,8 +113,22 @@ const basicContrastEnhancement = (imageData: ImageData): ImageData => {
     // Convert to grayscale
     const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     
-    // Apply basic contrast
-    const enhanced = gray < 128 ? Math.max(0, gray - 15) : Math.min(255, gray + 15);
+    let enhanced;
+    if (isLightBackground) {
+      // For light backgrounds, aggressively darken anything that's not white
+      if (gray < 240) {
+        // Darken non-white pixels significantly
+        enhanced = Math.max(0, gray - 80);
+      } else {
+        // Keep white pixels white
+        enhanced = 255;
+      }
+    } else {
+      // Standard contrast enhancement
+      const contrast = 1.8;
+      const brightness = -20;
+      enhanced = Math.max(0, Math.min(255, contrast * gray + brightness));
+    }
     
     result[i] = enhanced;
     result[i + 1] = enhanced;
@@ -106,69 +139,54 @@ const basicContrastEnhancement = (imageData: ImageData): ImageData => {
   return new ImageData(result, imageData.width, imageData.height);
 };
 
-// Advanced noise reduction with edge preservation
-const advancedNoiseReduction = (imageData: ImageData): ImageData => {
+// Adaptive histogram equalization for better local contrast
+const adaptiveHistogramEqualization = (imageData: ImageData): ImageData => {
   const data = imageData.data;
   const width = imageData.width;
   const height = imageData.height;
   const result = new Uint8ClampedArray(data.length);
   
-  // Bilateral filter-like approach for noise reduction while preserving edges
-  const sigma_d = 3; // Spatial sigma
-  const sigma_r = 30; // Range sigma
+  const tileSize = 64; // Size of local regions
   
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let totalWeight = 0;
-      let filteredR = 0, filteredG = 0, filteredB = 0;
+  for (let y = 0; y < height; y += tileSize) {
+    for (let x = 0; x < width; x += tileSize) {
+      const endY = Math.min(y + tileSize, height);
+      const endX = Math.min(x + tileSize, width);
       
-      const centerIdx = (y * width + x) * 4;
-      const centerR = data[centerIdx];
-      const centerG = data[centerIdx + 1];
-      const centerB = data[centerIdx + 2];
+      // Build local histogram
+      const localHistogram = new Array(256).fill(0);
+      let pixelCount = 0;
       
-      // Sample neighborhood
-      for (let dy = -2; dy <= 2; dy++) {
-        for (let dx = -2; dx <= 2; dx++) {
-          const ny = y + dy;
-          const nx = x + dx;
-          
-          if (ny >= 0 && ny < height && nx >= 0 && nx < width) {
-            const idx = (ny * width + nx) * 4;
-            const r = data[idx];
-            const g = data[idx + 1];
-            const b = data[idx + 2];
-            
-            // Spatial distance
-            const spatialDist = Math.sqrt(dx * dx + dy * dy);
-            
-            // Color distance
-            const colorDist = Math.sqrt(
-              Math.pow(r - centerR, 2) + Math.pow(g - centerG, 2) + Math.pow(b - centerB, 2)
-            );
-            
-            // Combined weight
-            const weight = Math.exp(-(spatialDist * spatialDist) / (2 * sigma_d * sigma_d)) *
-                          Math.exp(-(colorDist * colorDist) / (2 * sigma_r * sigma_r));
-            
-            filteredR += r * weight;
-            filteredG += g * weight;
-            filteredB += b * weight;
-            totalWeight += weight;
-          }
+      for (let ly = y; ly < endY; ly++) {
+        for (let lx = x; lx < endX; lx++) {
+          const idx = (ly * width + lx) * 4;
+          const gray = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
+          localHistogram[gray]++;
+          pixelCount++;
         }
       }
       
-      if (totalWeight > 0) {
-        result[centerIdx] = Math.round(filteredR / totalWeight);
-        result[centerIdx + 1] = Math.round(filteredG / totalWeight);
-        result[centerIdx + 2] = Math.round(filteredB / totalWeight);
-        result[centerIdx + 3] = data[centerIdx + 3];
-      } else {
-        result[centerIdx] = data[centerIdx];
-        result[centerIdx + 1] = data[centerIdx + 1];
-        result[centerIdx + 2] = data[centerIdx + 2];
-        result[centerIdx + 3] = data[centerIdx + 3];
+      // Create cumulative distribution function
+      const cdf = new Array(256);
+      cdf[0] = localHistogram[0];
+      for (let i = 1; i < 256; i++) {
+        cdf[i] = cdf[i - 1] + localHistogram[i];
+      }
+      
+      // Apply histogram equalization to this tile
+      for (let ly = y; ly < endY; ly++) {
+        for (let lx = x; lx < endX; lx++) {
+          const idx = (ly * width + lx) * 4;
+          const gray = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
+          
+          // Equalize
+          const equalized = Math.round((cdf[gray] / pixelCount) * 255);
+          
+          result[idx] = equalized;
+          result[idx + 1] = equalized;
+          result[idx + 2] = equalized;
+          result[idx + 3] = data[idx + 3];
+        }
       }
     }
   }
@@ -176,93 +194,72 @@ const advancedNoiseReduction = (imageData: ImageData): ImageData => {
   return new ImageData(result, width, height);
 };
 
-// Intelligent contrast adjustment based on histogram analysis
-const intelligentContrastAdjustment = (imageData: ImageData): ImageData => {
+// Gamma correction to adjust brightness
+const gammaCorrection = (imageData: ImageData, gamma: number): ImageData => {
   const data = imageData.data;
   const result = new Uint8ClampedArray(data.length);
   
-  // Build histogram
-  const histogram = new Array(256).fill(0);
-  for (let i = 0; i < data.length; i += 4) {
-    const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-    histogram[gray]++;
-  }
-  
-  // Find optimal stretch points (1% and 99% percentiles)
-  const totalPixels = data.length / 4;
-  let cumulative = 0;
-  let minVal = 0, maxVal = 255;
-  
+  // Pre-compute gamma correction lookup table
+  const gammaLUT = new Array(256);
   for (let i = 0; i < 256; i++) {
-    cumulative += histogram[i];
-    const percentile = cumulative / totalPixels;
-    
-    if (percentile >= 0.01 && minVal === 0) {
-      minVal = i;
-    }
-    if (percentile >= 0.99 && maxVal === 255) {
-      maxVal = i;
-      break;
-    }
+    gammaLUT[i] = Math.pow(i / 255, gamma) * 255;
   }
   
-  // Apply contrast stretch with gamma correction
-  const range = maxVal - minVal;
-  const gamma = 1.2; // Slight gamma correction for better text contrast
-  
-  if (range > 0) {
-    for (let i = 0; i < data.length; i += 4) {
-      for (let c = 0; c < 3; c++) {
-        let normalized = (data[i + c] - minVal) / range;
-        normalized = Math.pow(Math.max(0, Math.min(1, normalized)), 1 / gamma);
-        result[i + c] = Math.round(normalized * 255);
-      }
-      result[i + 3] = data[i + 3];
-    }
-  } else {
-    return imageData;
+  for (let i = 0; i < data.length; i += 4) {
+    result[i] = gammaLUT[data[i]];
+    result[i + 1] = gammaLUT[data[i + 1]];
+    result[i + 2] = gammaLUT[data[i + 2]];
+    result[i + 3] = data[i + 3];
   }
   
   return new ImageData(result, imageData.width, imageData.height);
 };
 
-// Text-specific sharpening filter
-const textSharpening = (imageData: ImageData): ImageData => {
+// Enhanced edge detection specifically for text
+const enhanceTextEdges = (imageData: ImageData): ImageData => {
   const data = imageData.data;
   const width = imageData.width;
   const height = imageData.height;
   const result = new Uint8ClampedArray(data.length);
   
-  // Unsharp mask for text enhancement
-  const kernel = [
-    0, -0.5, 0,
-    -0.5, 3, -0.5,
-    0, -0.5, 0
-  ];
+  // Sobel edge detection kernels
+  const sobelX = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+  const sobelY = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
   
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
-      for (let c = 0; c < 3; c++) {
-        let sum = 0;
-        
-        for (let ky = -1; ky <= 1; ky++) {
-          for (let kx = -1; kx <= 1; kx++) {
-            const idx = ((y + ky) * width + (x + kx)) * 4 + c;
-            const weight = kernel[(ky + 1) * 3 + (kx + 1)];
-            sum += data[idx] * weight;
-          }
+      let gx = 0, gy = 0;
+      
+      // Apply Sobel operators
+      for (let ky = -1; ky <= 1; ky++) {
+        for (let kx = -1; kx <= 1; kx++) {
+          const idx = ((y + ky) * width + (x + kx)) * 4;
+          const gray = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+          
+          const kernelIdx = (ky + 1) * 3 + (kx + 1);
+          gx += gray * sobelX[kernelIdx];
+          gy += gray * sobelY[kernelIdx];
         }
-        
-        const outputIdx = (y * width + x) * 4 + c;
-        result[outputIdx] = Math.max(0, Math.min(255, Math.round(sum)));
       }
       
-      const alphaIdx = (y * width + x) * 4 + 3;
-      result[alphaIdx] = data[alphaIdx];
+      // Calculate edge magnitude
+      const magnitude = Math.sqrt(gx * gx + gy * gy);
+      
+      // Original pixel
+      const originalIdx = (y * width + x) * 4;
+      const originalGray = (data[originalIdx] + data[originalIdx + 1] + data[originalIdx + 2]) / 3;
+      
+      // Enhance edges while preserving original brightness
+      const enhanced = Math.min(255, originalGray + magnitude * 0.3);
+      
+      result[originalIdx] = enhanced;
+      result[originalIdx + 1] = enhanced;
+      result[originalIdx + 2] = enhanced;
+      result[originalIdx + 3] = data[originalIdx + 3];
     }
   }
   
-  // Copy edges
+  // Copy edges without processing
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       if (y === 0 || y === height - 1 || x === 0 || x === width - 1) {
@@ -275,92 +272,6 @@ const textSharpening = (imageData: ImageData): ImageData => {
   }
   
   return new ImageData(result, width, height);
-};
-
-// Adaptive binarization for optimal OCR
-const adaptiveBinarization = (imageData: ImageData): ImageData => {
-  const data = imageData.data;
-  const width = imageData.width;
-  const height = imageData.height;
-  const result = new Uint8ClampedArray(data.length);
-  
-  // Calculate local thresholds using Otsu's method in blocks
-  const blockSize = 32;
-  
-  for (let y = 0; y < height; y += blockSize) {
-    for (let x = 0; x < width; x += blockSize) {
-      const endY = Math.min(y + blockSize, height);
-      const endX = Math.min(x + blockSize, width);
-      
-      // Calculate histogram for this block
-      const blockHistogram = new Array(256).fill(0);
-      let pixelCount = 0;
-      
-      for (let by = y; by < endY; by++) {
-        for (let bx = x; bx < endX; bx++) {
-          const idx = (by * width + bx) * 4;
-          const gray = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
-          blockHistogram[gray]++;
-          pixelCount++;
-        }
-      }
-      
-      // Find optimal threshold using Otsu's method
-      let threshold = otsuThreshold(blockHistogram, pixelCount);
-      
-      // Apply threshold to block
-      for (let by = y; by < endY; by++) {
-        for (let bx = x; bx < endX; bx++) {
-          const idx = (by * width + bx) * 4;
-          const gray = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
-          
-          const binaryValue = gray > threshold ? 255 : 0;
-          
-          result[idx] = binaryValue;
-          result[idx + 1] = binaryValue;
-          result[idx + 2] = binaryValue;
-          result[idx + 3] = data[idx + 3];
-        }
-      }
-    }
-  }
-  
-  return new ImageData(result, width, height);
-};
-
-// Otsu's thresholding algorithm
-const otsuThreshold = (histogram: number[], pixelCount: number): number => {
-  let sum = 0;
-  for (let i = 0; i < 256; i++) {
-    sum += i * histogram[i];
-  }
-  
-  let sumB = 0;
-  let wB = 0;
-  let wF = 0;
-  let maxVariance = 0;
-  let threshold = 0;
-  
-  for (let i = 0; i < 256; i++) {
-    wB += histogram[i];
-    if (wB === 0) continue;
-    
-    wF = pixelCount - wB;
-    if (wF === 0) break;
-    
-    sumB += i * histogram[i];
-    const mB = sumB / wB;
-    const mF = (sum - sumB) / wF;
-    
-    const betweenVariance = wB * wF * Math.pow(mB - mF, 2);
-    
-    if (betweenVariance > maxVariance) {
-      maxVariance = betweenVariance;
-      threshold = i;
-    }
-  }
-  
-  return threshold;
 };
 
 // Improved rotation correction with better skew detection
