@@ -32,9 +32,30 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onTextChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const toggleExpand = () => {
     setIsExpanded(!isExpanded);
+  };
+
+  // Auto-resize textarea based on content
+  const calculateTextareaHeight = () => {
+    if (!image.text) return '200px';
+    
+    const lineHeight = 20; // approximate line height
+    const padding = 24; // padding top + bottom
+    const lines = image.text.split('\n').length;
+    const wordsPerLine = 80; // approximate characters per line
+    const estimatedLines = Math.max(lines, Math.ceil(image.text.length / wordsPerLine));
+    
+    if (isExpanded) {
+      // When expanded, size based on content with reasonable limits
+      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 300), 800);
+      return `${expandedHeight}px`;
+    } else {
+      // Default collapsed size
+      return '200px';
+    }
   };
 
   return (
@@ -58,7 +79,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             </div>
           </div>
           <div className="flex space-x-2 flex-shrink-0">
-            {/* Show crop button only if image is not processed (no text extracted) */}
             {!image.text && !image.isProcessing && (
               <Button 
                 variant="outline" 
@@ -114,51 +134,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
         {image.text && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold">Extracted Image Preview</h3>
               <div className="flex items-center space-x-3">
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={toggleExpand}
-                  >
-                    {isExpanded ? (
-                      <>
-                        <Shrink className="h-4 w-4" />
-                        <span className="hidden sm:inline ml-2">Shrink</span>
-                      </>
-                    ) : (
-                      <>
-                        <Expand className="h-4 w-4" />
-                        <span className="hidden sm:inline ml-2">Expand</span>
-                      </>
-                    )}
-                  </Button>
-                  <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => onCopyText(image.text)}
-                      >
-                        <Copy className="h-4 w-4" />
-                        <span className="hidden sm:inline ml-2">Copy</span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-green-600 text-white">
-                      <p>Copied!</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => onDownloadText(image.text)}
-                  >
-                    <Download className="h-4 w-4" />
-                    <span className="hidden sm:inline ml-2">Download</span>
-                  </Button>
-                </div>
-                {/* Small image preview with filename */}
+                <h3 className="font-semibold">Extracted Text</h3>
+                {/* Small image preview next to title */}
                 <div className="flex items-center space-x-2 pl-3 border-l">
                   <div className="relative border rounded overflow-hidden flex-shrink-0">
                     <img 
@@ -172,18 +150,58 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </span>
                 </div>
               </div>
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleExpand}
+                >
+                  {isExpanded ? (
+                    <>
+                      <Shrink className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Shrink</span>
+                    </>
+                  ) : (
+                    <>
+                      <Expand className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Expand</span>
+                    </>
+                  )}
+                </Button>
+                <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => onCopyText(image.text)}
+                    >
+                      <Copy className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-2">Copy</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="bg-green-600 text-white">
+                    <p>Copied!</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => onDownloadText(image.text)}
+                >
+                  <Download className="h-4 w-4" />
+                  <span className="hidden sm:inline ml-2">Download</span>
+                </Button>
+              </div>
             </div>
             
-            {/* Replace textarea with image preview */}
-            <div className={`border rounded-lg overflow-hidden transition-all duration-300 ${
-              isExpanded ? 'h-96' : 'h-64'
-            }`}>
-              <img 
-                src={image.url} 
-                alt="Extracted content preview"
-                className="w-full h-full object-contain bg-gray-50 dark:bg-gray-800"
-              />
-            </div>
+            <Textarea
+              ref={textareaRef}
+              value={image.text}
+              onChange={(e) => onTextChange(e.target.value)}
+              style={{ height: calculateTextareaHeight() }}
+              className="font-mono text-sm transition-all duration-300 resize-none"
+              placeholder="Extracted text will appear here..."
+            />
           </div>
         )}
       </div>
