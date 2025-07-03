@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -305,6 +306,22 @@ const ImageToTextExtractor = () => {
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
+        {/* Start Over Button - Show only when there are images */}
+        {images.length > 0 && (
+          <div className="flex justify-start">
+            <Button
+              onClick={startOver}
+              variant="outline"
+              size="sm"
+              disabled={hasProcessingImages}
+              className="flex items-center space-x-2"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Start Over</span>
+            </Button>
+          </div>
+        )}
+
         {/* Image Upload Section - Always visible */}
         <ImageUpload onImageSelect={addImage} />
 
