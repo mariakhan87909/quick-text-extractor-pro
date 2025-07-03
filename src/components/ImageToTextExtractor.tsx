@@ -331,6 +331,35 @@ const ImageToTextExtractor = () => {
             {images.length > 1 && (
               <Card className="p-4">
                 <div className="space-y-4">
+                  {/* Start Over and Download All buttons at top when images are processed */}
+                  {hasProcessedImages && (
+                    <div className="flex justify-between items-center">
+                      <Button
+                        onClick={startOver}
+                        variant="outline"
+                        size="sm"
+                        disabled={hasProcessingImages}
+                        className="flex items-center space-x-2"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        <span>Start Over</span>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          const allText = images.map((img, index) => 
+                            `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                          ).join('');
+                          downloadText(allText, 'batch-extracted-text.txt');
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2"
+                        size="sm"
+                      >
+                        <Download className="h-4 w-4" />
+                        <span>Download All ({images.filter(img => img.text).length})</span>
+                      </Button>
+                    </div>
+                  )}
+
                   {/* Batch Header */}
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-lg">
@@ -477,19 +506,9 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch Control Buttons - Moved to bottom with ref for scrolling */}
-                  <div ref={convertButtonRef} className="flex items-center justify-between pt-4 border-t">
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={startOver}
-                        variant="outline"
-                        size="sm"
-                        disabled={hasProcessingImages}
-                      >
-                        Clear All
-                      </Button>
-                    </div>
-                    <div className="flex gap-2">
+                  {/* Batch Control Buttons - Only show Convert button when not all processed */}
+                  {!hasProcessedImages && (
+                    <div ref={convertButtonRef} className="flex items-center justify-center pt-4 border-t">
                       <Button
                         onClick={() => extractText()}
                         disabled={hasProcessingImages || !hasUnprocessedImages}
@@ -505,22 +524,8 @@ const ImageToTextExtractor = () => {
                           'Convert'
                         )}
                       </Button>
-                      {hasProcessedImages && (
-                        <Button
-                          onClick={() => {
-                            const allText = images.map((img, index) => 
-                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                            ).join('');
-                            downloadText(allText, 'batch-extracted-text.txt');
-                          }}
-                          className="bg-green-600 hover:bg-green-700 text-white"
-                          size="sm"
-                        >
-                          Download All ({images.filter(img => img.text).length})
-                        </Button>
-                      )}
                     </div>
-                  </div>
+                  )}
                 </div>
               </Card>
             )}
