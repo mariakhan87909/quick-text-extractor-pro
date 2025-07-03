@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
@@ -87,12 +86,6 @@ const ImageToTextExtractor = () => {
             ? { ...img, text: resultText, isProcessing: false }
             : img
         ));
-
-        toast({
-          title: "Text extracted successfully",
-          description: `${resultText.length} characters extracted from ${image.file.name}`,
-          variant: "default"
-        });
 
       } catch (error) {
         console.error('OCR Error:', error);
