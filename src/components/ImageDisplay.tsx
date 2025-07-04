@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -74,80 +74,93 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   return (
     <Card className="p-6">
       <div className="space-y-4">
-        {/* Only show image preview section if text hasn't been extracted yet */}
+        {/* Show card-style interface when text hasn't been extracted yet */}
         {!image.text && (
-          <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-            <div className="relative border rounded overflow-hidden flex-shrink-0">
-              <img 
-                src={image.url} 
-                alt="Uploaded"
-                className="w-16 h-16 object-cover"
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center space-x-2">
-                <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                <span className="text-sm font-medium truncate">{image.file.name}</span>
-              </div>
-              <div className="text-xs text-muted-foreground mt-1">
-                {(image.file.size / (1024 * 1024)).toFixed(2)} MB
-              </div>
-            </div>
-            <div className="flex space-x-2 flex-shrink-0">
-              {/* Show crop button only if image is not processed (no text extracted) */}
-              {!image.text && !image.isProcessing && (
+          <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-6">
+            <div className="space-y-4">
+              {/* File preview card */}
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between shadow-sm">
+                <div className="flex items-center space-x-3">
+                  <div className="relative border rounded overflow-hidden flex-shrink-0">
+                    <img 
+                      src={image.url} 
+                      alt="Uploaded"
+                      className="w-12 h-12 object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                      {image.file.name}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      {(image.file.size / (1024 * 1024)).toFixed(2)} MB
+                    </div>
+                  </div>
+                </div>
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   size="sm"
-                  onClick={onOpenCrop}
+                  onClick={onRemove}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 >
-                  <Crop className="h-4 w-4 mr-1" />
-                  <span className="hidden sm:inline">Crop</span>
+                  <X className="h-4 w-4" />
                 </Button>
+              </div>
+
+              {/* Processing progress */}
+              {image.isProcessing && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      {progress < 25 ? 'Analyzing image...' : 
+                       progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
+                    </span>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{progress}%</span>
+                  </div>
+                  <Progress value={progress} className="w-full" />
+                </div>
               )}
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={onRemove}
-                className="text-red-600 hover:text-red-700"
-              >
-                <Trash2 className="h-4 w-4 mr-1" />
-                <span className="hidden sm:inline">Remove</span>
-              </Button>
+
+              {/* Action buttons */}
+              <div className="flex items-center justify-between pt-2">
+                <div className="flex space-x-2">
+                  {!image.isProcessing && (
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={onOpenCrop}
+                      className="text-gray-600 dark:text-gray-300"
+                    >
+                      <Crop className="h-4 w-4 mr-1" />
+                      Crop
+                    </Button>
+                  )}
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={onRemove}
+                    className="text-red-600 hover:text-red-700"
+                  >
+                    Clear All
+                  </Button>
+                </div>
+                <Button
+                  onClick={onExtractText}
+                  disabled={image.isProcessing}
+                  className="px-6 bg-black hover:bg-gray-800 text-white"
+                  size="sm"
+                >
+                  {image.isProcessing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Convert'
+                  )}
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
-        
-        {image.isProcessing && (
-          <div className="mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-muted-foreground">
-                {progress < 25 ? 'Analyzing image...' : 
-                 progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
-              </span>
-              <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
-            </div>
-            <Progress value={progress} className="w-full" />
-          </div>
-        )}
-        
-        {/* Only show convert button if text hasn't been extracted */}
-        {!image.text && (
-          <div className="flex justify-end mb-4">
-            <Button
-              onClick={onExtractText}
-              disabled={image.isProcessing}
-              className="px-8 bg-black hover:bg-gray-800 text-white"
-            >
-              {image.isProcessing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                'Convert to Text'
-              )}
-            </Button>
           </div>
         )}
 
@@ -155,7 +168,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
           <div className="mt-4">
             {/* Start Over Button - Added above the text area */}
             {onStartOver && (
-              <div className="flex justify-start mb-4">
+              <div className="flex justify-start">
                 <Button
                   onClick={onStartOver}
                   variant="outline"
