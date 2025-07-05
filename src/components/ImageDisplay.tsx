@@ -48,28 +48,21 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     const lineCount = image.text.split('\n').length;
     const charCount = image.text.length;
     
-    // Estimate if text fits in default box (roughly 8 lines)
+    // Estimate lines based on character count (roughly 80 chars per line)
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
-    const textFitsInBox = estimatedLines <= 8;
     
     if (isExpanded) {
-      if (textFitsInBox) {
-        // If text already fits, expand just slightly
-        return 'h-40';
-      } else {
-        // If text is long, expand to show reasonable coverage
-        const expandedHeight = Math.min(estimatedLines * 1.5, 20);
-        if (expandedHeight <= 12) return 'h-48';
-        if (expandedHeight <= 16) return 'h-64';
-        return 'h-80';
-      }
+      // When expanded, show all content with reasonable limits
+      if (estimatedLines <= 5) return 'h-40';
+      if (estimatedLines <= 10) return 'h-60';
+      if (estimatedLines <= 15) return 'h-80';
+      if (estimatedLines <= 25) return 'h-96';
+      return 'h-[32rem]'; // Maximum height for very long text
     } else {
-      // Default collapsed state
+      // Collapsed state - show reasonable preview
       if (charCount < 100) return 'h-20';
       if (charCount < 300) return 'h-32';
-      if (charCount < 600) return 'h-40';
-      if (lineCount > 10 || charCount > 1000) return 'h-48';
-      return 'h-36';
+      return 'h-40';
     }
   };
 
@@ -206,6 +199,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={toggleExpand}
+                  className="touch-manipulation"
                 >
                   {isExpanded ? (
                     <>
