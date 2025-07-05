@@ -308,8 +308,12 @@ const ImageToTextExtractor = () => {
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Image Upload Section - Always visible */}
-        <ImageUpload onImageSelect={addImage} />
+        {/* Image Upload Section - Show full version when no images, minimal when images exist */}
+        {images.length === 0 ? (
+          <ImageUpload onImageSelect={addImage} />
+        ) : (
+          <ImageUpload onImageSelect={addImage} isMinimal={true} />
+        )}
 
         {/* Uploaded Images - Show below upload box */}
         {images.length > 0 && (

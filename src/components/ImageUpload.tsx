@@ -6,9 +6,10 @@ import { Upload, Paperclip } from 'lucide-react';
 
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
+  isMinimal?: boolean;
 }
 
-const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
+const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = false }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
 
@@ -42,6 +43,34 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
   const handleUploadAreaClick = () => {
     fileInputRef.current?.click();
   };
+
+  if (isMinimal) {
+    return (
+      <div className="w-full max-w-4xl mx-auto mb-4">
+        <div
+          className="bg-white border border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-4 text-center hover:bg-gray-50/30 transition-all duration-200 cursor-pointer group"
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onClick={handleUploadAreaClick}
+        >
+          <div className="flex items-center justify-center space-x-3">
+            <Upload className="h-5 w-5 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <p className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
+              Add more images or <span className="text-blue-500 font-semibold">Browse</span>
+            </p>
+          </div>
+          
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageSelect}
+            className="hidden"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-4xl mx-auto">
@@ -85,7 +114,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
           </Button>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-gray-200">
+        <div className="mt-4">
           <p className="text-sm text-gray-500 mb-3">Supported formats:</p>
           <div className="flex flex-wrap justify-center gap-2">
             {supportedFormats.map((format, index) => (
