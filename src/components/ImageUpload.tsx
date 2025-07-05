@@ -48,7 +48,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
     return (
       <div className="w-full max-w-4xl mx-auto mb-4">
         <div
-          className="bg-white border border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-4 text-center hover:bg-gray-50/30 transition-all duration-200 cursor-pointer group"
+          className="bg-white border border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-6 text-center hover:bg-gray-50/30 transition-all duration-200 cursor-pointer group"
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onClick={handleUploadAreaClick}
