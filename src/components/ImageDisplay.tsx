@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -52,12 +53,20 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
     
     if (isExpanded) {
-      // When expanded, show all content with reasonable limits
-      if (estimatedLines <= 5) return 'h-40';
-      if (estimatedLines <= 10) return 'h-60';
-      if (estimatedLines <= 15) return 'h-80';
-      if (estimatedLines <= 25) return 'h-96';
-      return 'h-[32rem]'; // Maximum height for very long text
+      // When expanded, calculate height to fit all content
+      const lineHeight = 24; // approximate line height in pixels
+      const padding = 24; // padding inside textarea
+      const calculatedHeight = (estimatedLines * lineHeight) + padding;
+      
+      // Convert to Tailwind classes based on calculated height
+      if (calculatedHeight <= 160) return 'h-40'; // 10rem
+      if (calculatedHeight <= 240) return 'h-60'; // 15rem
+      if (calculatedHeight <= 320) return 'h-80'; // 20rem
+      if (calculatedHeight <= 384) return 'h-96'; // 24rem
+      if (calculatedHeight <= 512) return 'h-[32rem]';
+      if (calculatedHeight <= 640) return 'h-[40rem]';
+      if (calculatedHeight <= 768) return 'h-[48rem]';
+      return 'h-[56rem]'; // Maximum reasonable height
     } else {
       // Collapsed state - show reasonable preview
       if (charCount < 100) return 'h-20';
