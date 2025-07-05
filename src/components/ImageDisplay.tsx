@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -36,6 +35,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
+
+  const truncateFilename = (filename: string, maxLength: number = 15) => {
+    if (filename.length <= maxLength) return filename;
+    return filename.substring(0, maxLength) + '...';
+  };
 
   // Calculate dynamic height based on text content
   const calculateHeight = () => {
@@ -92,7 +96,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                      {image.file.name}
+                      {truncateFilename(image.file.name)}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       {(image.file.size / (1024 * 1024)).toFixed(2)} MB
@@ -194,7 +198,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   />
                 </div>
                 <span className="text-sm text-muted-foreground truncate max-w-48">
-                  {image.file.name}
+                  {truncateFilename(image.file.name)}
                 </span>
               </div>
               <div className="flex space-x-2">
