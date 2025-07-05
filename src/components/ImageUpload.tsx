@@ -2,6 +2,7 @@
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Upload, Paperclip } from 'lucide-react';
 
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
@@ -43,61 +44,59 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
   };
 
   return (
-    <div
-      className="border-2 border-dashed border-gray-300 hover:border-red-500 rounded-lg p-4 text-center hover:bg-muted/30 transition-all duration-200 cursor-pointer group w-full max-w-4xl mx-auto"
-      onDrop={handleDrop}
-      onDragOver={handleDragOver}
-      onClick={handleUploadAreaClick}
-    >
-      <div className="space-y-3">
-        <div className="group-hover:scale-110 transition-transform duration-200">
-          <img 
-            src="/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png" 
-            alt="Upload files"
-            className="mx-auto h-12 w-12 object-contain opacity-70 group-hover:opacity-100 transition-opacity duration-200"
-          />
+    <div className="w-full max-w-4xl mx-auto">
+      <div
+        className="bg-white border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-8 text-center hover:bg-gray-50/50 transition-all duration-200 cursor-pointer group shadow-sm"
+        onDrop={handleDrop}
+        onDragOver={handleDragOver}
+        onClick={handleUploadAreaClick}
+      >
+        <div className="space-y-4">
+          <div className="group-hover:scale-105 transition-transform duration-200">
+            <Upload className="mx-auto h-12 w-12 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+          </div>
+          <div>
+            <p className="text-lg font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
+              Drag and drop images, <span className="text-blue-500 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+            </p>
+            <p className="text-gray-500 text-sm mt-2">
+              Upload your images to convert them to text
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="text-lg font-semibold group-hover:text-primary transition-colors duration-200">
-            Drag & Drop the Images
-          </p>
-          <p className="text-muted-foreground mt-1">
-            Or Paste here!
-          </p>
+        
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageSelect}
+          className="hidden"
+        />
+        
+        <div className="flex justify-center mt-6">
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }}
+            className="px-8 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm"
+          >
+            Browse Files
+          </Button>
         </div>
-      </div>
-      
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleImageSelect}
-        className="hidden"
-      />
-      
-      <div className="flex justify-center mt-4">
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
-            fileInputRef.current?.click();
-          }}
-          className="px-8 bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          Upload
-        </Button>
-      </div>
 
-      <div className="mt-4">
-        <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {supportedFormats.map((format, index) => (
-            <span 
-              key={index}
-              className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
-            >
-              {format}
-            </span>
-          ))}
+        <div className="mt-6 pt-4 border-t border-gray-200">
+          <p className="text-sm text-gray-500 mb-3">Supported formats:</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {supportedFormats.map((format, index) => (
+              <span 
+                key={index}
+                className="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs font-medium border"
+              >
+                {format}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
