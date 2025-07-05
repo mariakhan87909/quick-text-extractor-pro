@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { ImageFile } from '@/types/ImageTypes';
 
 interface ImageDisplayProps {
@@ -34,6 +35,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onStartOver
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const isMobile = useIsMobile();
 
   // Calculate dynamic height based on text content
   const calculateHeight = () => {
@@ -166,9 +168,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
-            {/* Start Over Button - Added above the text area */}
+            {/* Start Over Button */}
             {onStartOver && (
-              <div className="flex justify-start">
+              <div className="flex justify-start mb-4">
                 <Button
                   onClick={onStartOver}
                   variant="outline"
@@ -204,12 +206,12 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   {isExpanded ? (
                     <>
                       <Shrink className="h-4 w-4" />
-                      <span className="hidden sm:inline ml-2">Shrink</span>
+                      {!isMobile && <span className="ml-2">Shrink</span>}
                     </>
                   ) : (
                     <>
                       <Expand className="h-4 w-4" />
-                      <span className="hidden sm:inline ml-2">Expand</span>
+                      {!isMobile && <span className="ml-2">Expand</span>}
                     </>
                   )}
                 </Button>
@@ -221,7 +223,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       onClick={() => onCopyText(image.text)}
                     >
                       <Copy className="h-4 w-4" />
-                      <span className="hidden sm:inline ml-2">Copy</span>
+                      {!isMobile && <span className="ml-2">Copy</span>}
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="bg-green-600 text-white">
@@ -234,7 +236,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   onClick={() => onDownloadText(image.text)}
                 >
                   <Download className="h-4 w-4" />
-                  <span className="hidden sm:inline ml-2">Download</span>
+                  {!isMobile && <span className="ml-2">Download</span>}
                 </Button>
               </div>
             </div>

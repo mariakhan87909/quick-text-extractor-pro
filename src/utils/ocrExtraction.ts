@@ -1,4 +1,3 @@
-
 import Tesseract from 'tesseract.js';
 import { validateExtractedText } from './textValidation';
 import { preprocessImage } from './imageProcessing';
@@ -27,7 +26,8 @@ export const extractTextFromImage = async (
     // Step 3: Combine and clean results
     const bestResult = combineAndSelectBestResult(ocrResults);
     const cleanedText = enhancedTextCleaning(bestResult);
-    const validatedText = validateExtractedText(cleanedText);
+    const emojiFilteredText = removeEmojis(cleanedText);
+    const validatedText = validateExtractedText(emojiFilteredText);
 
     onProgress(100);
 
@@ -43,6 +43,14 @@ export const extractTextFromImage = async (
     console.error('OCR extraction failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');
   }
+};
+
+// Function to remove emojis from text
+const removeEmojis = (text: string): string => {
+  // Comprehensive emoji regex pattern
+  const emojiRegex = /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F900}-\u{1F9FF}]|[\u{1F018}-\u{1F270}]|[\u{238C}-\u{2454}]|[\u{20D0}-\u{20FF}]|[\u{FE00}-\u{FE0F}]|[\u{1F200}-\u{1F2FF}]|[\u{E000}-\u{F8FF}]/gu;
+  
+  return text.replace(emojiRegex, '').trim();
 };
 
 // Run multiple OCR strategies for better accuracy
