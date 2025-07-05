@@ -44,12 +44,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
 
   return (
     <div
-      className="border-2 border-dashed border-gray-300 hover:border-red-500 rounded-lg p-4 text-center hover:bg-muted/30 transition-all duration-200 cursor-pointer group w-full max-w-4xl mx-auto"
+      className="border-2 border-dashed border-gray-300 hover:border-red-500 rounded-lg p-8 text-center bg-white hover:bg-gray-50/50 transition-all duration-200 cursor-pointer group w-full max-w-4xl mx-auto shadow-sm"
+      style={{
+        background: 'linear-gradient(to bottom, #ffffff, #f8f9fa)',
+        borderStyle: 'dashed',
+        borderWidth: '2px',
+        borderColor: '#d1d5db'
+      }}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       onClick={handleUploadAreaClick}
     >
-      <div className="space-y-3">
+      <div className="space-y-4 bg-gray-50/30 rounded-lg p-6 border border-gray-100">
         <div className="group-hover:scale-110 transition-transform duration-200">
           <img 
             src="/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png" 
@@ -58,12 +64,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
           />
         </div>
         <div>
-          <p className="text-lg font-semibold group-hover:text-primary transition-colors duration-200">
-            Drag & Drop the Images
+          <p className="text-lg font-semibold group-hover:text-primary transition-colors duration-200 text-gray-700">
+            Drop, Upload or Paste Images
           </p>
-          <p className="text-muted-foreground mt-1">
-            Or Paste here!
+          <p className="text-muted-foreground mt-2 text-sm">
+            Supported formats: JPG, PNG, GIF, JFIF (JPEG), HEIC, PDF
           </p>
+        </div>
+        
+        <div className="flex justify-center mt-4">
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }}
+            className="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md text-sm font-medium"
+          >
+            📁 Browse
+          </Button>
         </div>
       </div>
       
@@ -74,31 +92,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect }) => {
         onChange={handleImageSelect}
         className="hidden"
       />
-      
-      <div className="flex justify-center mt-4">
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
-            fileInputRef.current?.click();
-          }}
-          className="px-8 bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          Upload
-        </Button>
-      </div>
 
       <div className="mt-4">
-        <p className="text-sm text-muted-foreground mb-2">Supported Files:</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {supportedFormats.map((format, index) => (
-            <span 
-              key={index}
-              className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs font-medium"
-            >
-              {format}
-            </span>
-          ))}
-        </div>
+        <p className="text-xs text-gray-500 italic">
+          *Your privacy is protected! No data is transmitted or stored.
+        </p>
       </div>
     </div>
   );
