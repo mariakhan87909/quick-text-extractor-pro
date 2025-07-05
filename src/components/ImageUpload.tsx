@@ -1,3 +1,4 @@
+
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -53,7 +54,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
           onClick={handleUploadAreaClick}
         >
           <div className="flex items-center justify-center space-x-3">
-            <Plus className="h-5 w-5 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <Upload className="h-5 w-5 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
             <p className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
               Add more images or <span className="text-blue-500 font-semibold">Browse</span>
             </p>
