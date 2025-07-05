@@ -48,15 +48,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
     return (
       <div className="w-full max-w-4xl mx-auto mb-4">
         <div
-          className="bg-white border border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-6 text-center hover:bg-gray-50/30 transition-all duration-200 cursor-pointer group"
+          className="bg-background border border-dashed border-border hover:border-blue-400 dark:hover:border-blue-500 rounded-lg p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group"
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onClick={handleUploadAreaClick}
         >
           <div className="flex items-center justify-center space-x-3">
-            <Upload className="h-5 w-5 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
-            <p className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
-              Add more images or <span className="text-blue-500 font-semibold">Browse</span>
+            <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+              Add more images or <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>
             </p>
           </div>
           
@@ -75,20 +75,20 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div
-        className="bg-white border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-lg p-8 text-center hover:bg-gray-50/50 transition-all duration-200 cursor-pointer group shadow-sm"
+        className="bg-background border-2 border-dashed border-border hover:border-blue-400 dark:hover:border-blue-500 rounded-lg p-8 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onClick={handleUploadAreaClick}
       >
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
-            <Upload className="mx-auto h-12 w-12 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <Upload className="mx-auto h-12 w-12 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
-            <p className="text-lg font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
-              Drag and drop images, <span className="text-blue-500 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+            <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
             </p>
-            <p className="text-gray-500 text-sm mt-2">
+            <p className="text-muted-foreground text-sm mt-2">
               Upload your images to convert them to text
             </p>
           </div>
@@ -108,19 +108,19 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
               e.stopPropagation();
               fileInputRef.current?.click();
             }}
-            className="px-8 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm"
+            className="px-8 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium rounded-md shadow-sm"
           >
             Browse Files
           </Button>
         </div>
 
         <div className="mt-4">
-          <p className="text-sm text-gray-500 mb-3">Supported formats:</p>
+          <p className="text-sm text-muted-foreground mb-3">Supported formats:</p>
           <div className="flex flex-wrap justify-center gap-2">
             {supportedFormats.map((format, index) => (
               <span 
                 key={index}
-                className="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs font-medium border"
+                className="bg-muted text-muted-foreground px-3 py-1 rounded-full text-xs font-medium border border-border"
               >
                 {format}
               </span>
