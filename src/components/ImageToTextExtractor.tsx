@@ -14,6 +14,7 @@ import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -25,6 +26,7 @@ const ImageToTextExtractor = () => {
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   const toggleExpanded = (imageId: string) => {
     setExpandedImages(prev => {
@@ -444,12 +446,12 @@ const ImageToTextExtractor = () => {
                                   {expandedImages.has(image.id) ? (
                                     <>
                                       <Shrink className="h-4 w-4" />
-                                      <span className="hidden sm:inline ml-1">Shrink</span>
+                                      {!isMobile && <span className="ml-1">Shrink</span>}
                                     </>
                                   ) : (
                                     <>
                                       <Expand className="h-4 w-4" />
-                                      <span className="hidden sm:inline ml-1">Expand</span>
+                                      {!isMobile && <span className="ml-1">Expand</span>}
                                     </>
                                   )}
                                 </Button>
@@ -459,7 +461,7 @@ const ImageToTextExtractor = () => {
                                   onClick={() => copyToClipboard(image.text)}
                                 >
                                   <Copy className="h-4 w-4" />
-                                  <span className="hidden sm:inline ml-1">Copy</span>
+                                  {!isMobile && <span className="ml-1">Copy</span>}
                                 </Button>
                                 <Button
                                   variant="outline"
@@ -467,7 +469,7 @@ const ImageToTextExtractor = () => {
                                   onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
                                 >
                                   <Download className="h-4 w-4" />
-                                  <span className="hidden sm:inline ml-1">Download</span>
+                                  {!isMobile && <span className="ml-1">Download</span>}
                                 </Button>
                               </div>
                             </div>
