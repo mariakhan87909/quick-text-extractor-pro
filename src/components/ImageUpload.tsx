@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus } from 'lucide-react';
+import { CloudUpload, Paperclip, Plus } from 'lucide-react';
 
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
@@ -54,7 +54,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
           onClick={handleUploadAreaClick}
         >
           <div className="flex items-center justify-center space-x-3">
-            <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <CloudUpload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
             <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
               Add more images or <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>
             </p>
@@ -82,11 +82,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
       >
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
-            <Upload className="mx-auto h-12 w-12 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <CloudUpload className="mx-auto h-12 w-12 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Upload className="inline h-4 w-4" />
+              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <CloudUpload className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload your images to convert them to text
