@@ -86,7 +86,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Upload className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload your images to convert them to text
