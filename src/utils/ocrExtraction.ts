@@ -67,7 +67,7 @@ const removeEmojis = (text: string): string => {
   return cleanedText.trim();
 };
 
-// Run multiple OCR strategies for better accuracy
+// Optimized OCR strategies for better speed and accuracy
 const runMultipleOCRStrategies = async (
   file: File,
   onProgress: (progress: number) => void,
@@ -75,6 +75,7 @@ const runMultipleOCRStrategies = async (
   endProgress: number
 ): Promise<Array<{ text: string; confidence: number; strategy: string }>> => {
   
+  // Reduced to 2 most effective strategies for speed
   const strategies = [
     {
       name: 'High-Accuracy Mode',
@@ -87,38 +88,26 @@ const runMultipleOCRStrategies = async (
         tessedit_unrej_any_wd: '1',
         load_system_dawg: '1',
         load_freq_dawg: '1',
-        load_unambig_dawg: '1',
         load_punc_dawg: '1',
-        load_number_dawg: '1'
+        load_number_dawg: '1',
+        // Improved accuracy settings
+        tessedit_enable_doc_dict: '1',
+        tessedit_enable_bigram_correction: '1',
+        tessedit_parallelize: '1'
       }
     },
     {
-      name: 'Single-Block Mode',
+      name: 'Adaptive Mode',
       config: {
-        tessedit_pageseg_mode: '6', // Uniform block of text
+        tessedit_pageseg_mode: '3', // Fully automatic page segmentation, but no OSD
         tessedit_ocr_engine_mode: '2', // Legacy + LSTM engines
-        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;: \n\t',
+        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[]{}+-=/*%@#$^&*_|\\~`"\' \n\t',
         user_defined_dpi: '300',
-        preserve_interword_spaces: '1'
-      }
-    },
-    {
-      name: 'Word-Level Mode',
-      config: {
-        tessedit_pageseg_mode: '8', // Treat the image as a single word
-        tessedit_ocr_engine_mode: '1',
-        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-        user_defined_dpi: '300'
-      }
-    },
-    {
-      name: 'Sparse-Text Mode',
-      config: {
-        tessedit_pageseg_mode: '11', // Sparse text, find as much text as possible
-        tessedit_ocr_engine_mode: '1',
-        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[] \n\t',
-        user_defined_dpi: '300',
-        preserve_interword_spaces: '1'
+        preserve_interword_spaces: '1',
+        // Enhanced for mixed content
+        textord_really_old_xheight: '1',
+        textord_min_linesize: '1.25',
+        tessedit_enable_dict_correction: '1'
       }
     }
   ];
@@ -126,33 +115,46 @@ const runMultipleOCRStrategies = async (
   const results: Array<{ text: string; confidence: number; strategy: string }> = [];
   const progressStep = (endProgress - startProgress) / strategies.length;
 
-  for (let i = 0; i < strategies.length; i++) {
-    const strategy = strategies[i];
-    const currentProgress = startProgress + ((i + 1) * progressStep);
+  // Run strategies in parallel for better speed
+  const strategyPromises = strategies.map(async (strategy, index) => {
+    const currentProgress = startProgress + ((index + 1) * progressStep);
     
     try {
       console.log(`Running ${strategy.name}...`);
       const result = await performOCRWithConfig(file, strategy.config);
       
       if (result.text && result.text.trim().length > 0) {
-        // Apply smart character corrections
-        const correctedText = applySmartCorrections(result.text);
+        // Apply enhanced character corrections
+        const correctedText = applyEnhancedCorrections(result.text);
         
-        results.push({
+        const strategyResult = {
           text: correctedText,
           confidence: result.confidence,
           strategy: strategy.name
-        });
+        };
         
         console.log(`${strategy.name} - confidence: ${Math.round(result.confidence)}%, length: ${correctedText.length}`);
+        onProgress(currentProgress);
+        return strategyResult;
       }
       
       onProgress(currentProgress);
+      return null;
       
     } catch (error) {
       console.error(`${strategy.name} failed:`, error);
+      onProgress(currentProgress);
+      return null;
     }
-  }
+  });
+
+  // Wait for all strategies to complete
+  const strategyResults = await Promise.all(strategyPromises);
+  
+  // Filter out null results
+  strategyResults.forEach(result => {
+    if (result) results.push(result);
+  });
 
   return results;
 };
@@ -182,8 +184,8 @@ const performOCRWithConfig = async (
   }
 };
 
-// Apply smart character corrections
-const applySmartCorrections = (text: string): string => {
+// Enhanced character corrections with better accuracy
+const applyEnhancedCorrections = (text: string): string => {
   return text
     // Fix common OCR character mistakes
     .replace(/\b([Tt])0\b/g, 'to')           // T0 -> to
@@ -198,53 +200,104 @@ const applySmartCorrections = (text: string): string => {
     .replace(/\b([Bb])ank\b/g, 'Bank')       // Fix Bank specifically
     .replace(/\b([Uu])BL\b/g, 'UBL')         // Fix UBL specifically
     
-    // Fix digit-letter confusion in words
+    // Enhanced digit-letter confusion fixes
     .replace(/([a-zA-Z])6([a-zA-Z])/g, '$1G$2')  // G as 6
     .replace(/([a-zA-Z])5([a-zA-Z])/g, '$1S$2')  // S as 5
     .replace(/([a-zA-Z])0([a-zA-Z])/g, '$1O$2')  // O as 0
     .replace(/([a-zA-Z])1([a-zA-Z])/g, '$1l$2')  // l as 1
     .replace(/([a-zA-Z])8([a-zA-Z])/g, '$1B$2')  // B as 8
     .replace(/([a-zA-Z])2([a-zA-Z])/g, '$1Z$2')  // Z as 2
+    .replace(/([a-zA-Z])7([a-zA-Z])/g, '$1T$2')  // T as 7
+    .replace(/([a-zA-Z])3([a-zA-Z])/g, '$1E$2')  // E as 3
     
     // Fix at word boundaries
     .replace(/\b6([a-zA-Z]{2,})/g, 'G$1')        // 6 at start -> G
     .replace(/\b5([a-zA-Z]{2,})/g, 'S$1')        // 5 at start -> S
     .replace(/\b0([a-zA-Z]{2,})/g, 'O$1')        // 0 at start -> O
-    .replace(/\b1([a-zA-Z]{2,})/g, 'l$1')        // 1 at start -> l
+    .replace(/\b1([a-zA-Z]{2,})/g, 'I$1')        // 1 at start -> I
     .replace(/([a-zA-Z]{2,})6\b/g, '$1G')        // 6 at end -> G
     .replace(/([a-zA-Z]{2,})5\b/g, '$1S')        // 5 at end -> S
     .replace(/([a-zA-Z]{2,})0\b/g, '$1O')        // 0 at end -> O
-    .replace(/([a-zA-Z]{2,})1\b/g, '$1l')        // 1 at end -> l
+    .replace(/([a-zA-Z]{2,})1\b/g, '$1I')        // 1 at end -> I
     
-    // Clean up multiple spaces
-    .replace(/\s+/g, ' ')
+    // Fix common word patterns
+    .replace(/\bth3\b/g, 'the')                  // th3 -> the
+    .replace(/\ban6\b/g, 'and')                  // an6 -> and
+    .replace(/\b0n\b/g, 'on')                    // 0n -> on
+    .replace(/\by0u\b/g, 'you')                  // y0u -> you
+    .replace(/\bc0m\b/g, 'com')                  // c0m -> com
+    .replace(/\bn0t\b/g, 'not')                  // n0t -> not
+    .replace(/\bb3\b/g, 'be')                    // b3 -> be
+    .replace(/\bh3\b/g, 'he')                    // h3 -> he
+    .replace(/\bw3\b/g, 'we')                    // w3 -> we
+    
+    // Clean up multiple spaces but preserve intentional spacing
+    .replace(/[ \t]{3,}/g, '  ')                 // Reduce excessive spaces to double
+    .replace(/([.!?])\s+([A-Z])/g, '$1\n$2')     // Add line breaks after sentences if followed by capital
     .trim();
 };
 
-// Combine results and select the best one
+// Keep original function for backward compatibility
+const applySmartCorrections = applyEnhancedCorrections;
+
+// Enhanced result combination with better scoring algorithm
 const combineAndSelectBestResult = (
   results: Array<{ text: string; confidence: number; strategy: string }>
 ): string => {
   if (results.length === 0) return '';
   
-  // Score each result based on multiple factors
+  // Enhanced scoring with multiple quality metrics
   const scoredResults = results.map(result => {
     const textLength = result.text.length;
     const wordCount = result.text.split(/\s+/).filter(word => word.length > 0).length;
+    const lineCount = result.text.split('\n').filter(line => line.trim().length > 0).length;
+    
+    // Quality metrics
     const alphanumericRatio = (result.text.match(/[a-zA-Z0-9]/g) || []).length / Math.max(textLength, 1);
+    const punctuationRatio = (result.text.match(/[.,!?;:()]/g) || []).length / Math.max(textLength, 1);
+    const spaceRatio = (result.text.match(/\s/g) || []).length / Math.max(textLength, 1);
+    const uppercaseRatio = (result.text.match(/[A-Z]/g) || []).length / Math.max(textLength, 1);
     
-    // Calculate composite score
-    const lengthScore = Math.min(100, textLength * 2);
-    const wordScore = Math.min(100, wordCount * 10);
-    const qualityScore = alphanumericRatio * 100;
-    const confidenceScore = result.confidence;
+    // Calculate composite scores
+    const lengthScore = Math.min(100, Math.sqrt(textLength) * 8); // Favor longer texts but with diminishing returns
+    const wordScore = Math.min(100, wordCount * 12); // More weight on word count
+    const lineScore = lineCount > 1 ? Math.min(50, lineCount * 8) : 0; // Bonus for multi-line text
     
-    const finalScore = (confidenceScore * 0.3) + (qualityScore * 0.3) + (lengthScore * 0.2) + (wordScore * 0.2);
+    // Quality score based on text characteristics
+    const qualityScore = (
+      alphanumericRatio * 60 + // Main content
+      Math.min(punctuationRatio * 200, 20) + // Reasonable punctuation
+      Math.min(spaceRatio * 300, 30) + // Good spacing
+      Math.min(uppercaseRatio * 100, 15) // Some capitals
+    );
+    
+    // Confidence weight (OCR confidence is important but not everything)
+    const confidenceScore = result.confidence * 0.8;
+    
+    // Strategy bonus (High-Accuracy Mode gets slight preference)
+    const strategyBonus = result.strategy === 'High-Accuracy Mode' ? 5 : 0;
+    
+    // Calculate final score with weighted components
+    const finalScore = (
+      confidenceScore * 0.25 +    // 25% confidence
+      qualityScore * 0.35 +       // 35% text quality  
+      lengthScore * 0.15 +        // 15% length
+      wordScore * 0.20 +          // 20% word count
+      lineScore * 0.05 +          // 5% line bonus
+      strategyBonus               // Small strategy bonus
+    );
     
     return {
       ...result,
       finalScore,
-      metrics: { textLength, wordCount, alphanumericRatio }
+      metrics: { 
+        textLength, 
+        wordCount, 
+        lineCount,
+        alphanumericRatio: Math.round(alphanumericRatio * 100),
+        qualityScore: Math.round(qualityScore),
+        confidenceScore: Math.round(confidenceScore)
+      }
     };
   });
   
@@ -252,8 +305,9 @@ const combineAndSelectBestResult = (
   scoredResults.sort((a, b) => b.finalScore - a.finalScore);
   
   const bestResult = scoredResults[0];
-  console.log(`Selected result from ${bestResult.strategy} (score: ${bestResult.finalScore.toFixed(1)})`);
-  console.log(`Metrics: length=${bestResult.metrics.textLength}, words=${bestResult.metrics.wordCount}, quality=${(bestResult.metrics.alphanumericRatio * 100).toFixed(1)}%`);
+  console.log(`✓ Selected: ${bestResult.strategy} (score: ${bestResult.finalScore.toFixed(1)})`);
+  console.log(`  Metrics: ${bestResult.metrics.textLength} chars, ${bestResult.metrics.wordCount} words, ${bestResult.metrics.lineCount} lines`);
+  console.log(`  Quality: ${bestResult.metrics.alphanumericRatio}% text, OCR: ${bestResult.metrics.confidenceScore}%`);
   
   return bestResult.text;
 };
