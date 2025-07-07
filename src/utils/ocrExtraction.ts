@@ -258,7 +258,7 @@ const combineAndSelectBestResult = (
   return bestResult.text;
 };
 
-// Enhanced text cleaning
+// Enhanced text cleaning - preserve original line structure
 const enhancedTextCleaning = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
@@ -267,20 +267,18 @@ const enhancedTextCleaning = (text: string): string => {
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     
-    // Remove obvious OCR artifacts
+    // Remove obvious OCR artifacts but preserve line structure
     .replace(/^[^\w\s\n.,!?;:()\-'"]+$/gm, '')     // Lines with only symbols
     .replace(/^\s*[^\w\s\n.,!?]\s*$/gm, '')       // Single character noise lines
     .replace(/_{4,}/g, '')                         // Long underscores
     .replace(/\.{4,}/g, '...')                     // Excessive dots
     .replace(/-{4,}/g, '---')                      // Excessive dashes
     
-    // Clean up spacing
+    // Clean up spacing but preserve line breaks
     .replace(/[ \t]{2,}/g, ' ')                    // Multiple spaces
-    .replace(/\n{3,}/g, '\n\n')                    // Excessive line breaks
+    .replace(/\n{4,}/g, '\n\n\n')                  // Only reduce excessive line breaks (4+ to 3)
     .replace(/[ \t]+$/gm, '')                      // Trailing spaces
     
-    // Remove leading/trailing whitespace
-    .trim()
-    .replace(/^\n+/, '')
-    .replace(/\n+$/, '');
+    // Remove leading/trailing whitespace but preserve internal structure
+    .trim();
 };
