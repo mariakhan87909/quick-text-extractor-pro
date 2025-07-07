@@ -61,8 +61,8 @@ const removeEmojis = (text: string): string => {
     .replace(zwjSequences, '')
     .replace(variationSelectors, '');
   
-  // Remove any remaining emoji-like characters (anything not in basic Latin, extended Latin, numbers, or common punctuation)
-  cleanedText = cleanedText.replace(/[^\u0000-\u007F\u0080-\u00FF\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F\s\n\r\t.,!?;:()\[\]{}"'`~@#$%^&*+=_|\\/<>-]/g, '');
+  // Don't filter characters - let OCR capture everything
+  // cleanedText = cleanedText.replace(/[^\u0000-\u007F\u0080-\u00FF\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F\s\n\r\t.,!?;:()\[\]{}"'`~@#$%^&*+=_|\\/<>-]/g, '');
   
   return cleanedText.trim();
 };
@@ -75,39 +75,49 @@ const runMultipleOCRStrategies = async (
   endProgress: number
 ): Promise<Array<{ text: string; confidence: number; strategy: string }>> => {
   
-  // Reduced to 2 most effective strategies for speed
+  // Expanded strategies for complete text capture
   const strategies = [
     {
-      name: 'High-Accuracy Mode',
+      name: 'Auto-Detection Mode',
       config: {
-        tessedit_pageseg_mode: '1', // Automatic page segmentation with OSD
+        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
         tessedit_ocr_engine_mode: '1', // Neural nets LSTM engine
-        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[]{}+-=/*%@#$^&*_|\\~`"\' \n\t',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300',
-        tessedit_unrej_any_wd: '1',
+        tessedit_enable_doc_dict: '1',
+        tessedit_enable_bigram_correction: '1',
         load_system_dawg: '1',
         load_freq_dawg: '1',
         load_punc_dawg: '1',
-        load_number_dawg: '1',
-        // Improved accuracy settings
-        tessedit_enable_doc_dict: '1',
-        tessedit_enable_bigram_correction: '1',
-        tessedit_parallelize: '1'
+        load_number_dawg: '1'
       }
     },
     {
-      name: 'Adaptive Mode',
+      name: 'Single-Block Mode',
       config: {
-        tessedit_pageseg_mode: '3', // Fully automatic page segmentation, but no OSD
+        tessedit_pageseg_mode: '6', // Uniform block of text
         tessedit_ocr_engine_mode: '2', // Legacy + LSTM engines
-        tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?;:()[]{}+-=/*%@#$^&*_|\\~`"\' \n\t',
-        user_defined_dpi: '300',
         preserve_interword_spaces: '1',
-        // Enhanced for mixed content
-        textord_really_old_xheight: '1',
-        textord_min_linesize: '1.25',
+        user_defined_dpi: '300'
+      }
+    },
+    {
+      name: 'Sparse-Text Mode', 
+      config: {
+        tessedit_pageseg_mode: '11', // Find as much text as possible
+        tessedit_ocr_engine_mode: '1',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
         tessedit_enable_dict_correction: '1'
+      }
+    },
+    {
+      name: 'Raw-Line Mode',
+      config: {
+        tessedit_pageseg_mode: '13', // Raw line, treat as single text line
+        tessedit_ocr_engine_mode: '1',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300'
       }
     }
   ];
