@@ -2,41 +2,41 @@ import Tesseract from 'tesseract.js';
 import { validateExtractedText } from './textValidation';
 import { preprocessImage } from './imageProcessing';
 
-// Conservative OCR with hallucination prevention
+// Simple, accurate OCR without aggressive processing
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting conservative OCR extraction for:', file.name);
+  console.log('Starting simple OCR extraction for:', file.name);
   
-  onProgress(5);
+  onProgress(10);
   
   try {
-    // Step 1: Preprocess image for better recognition
-    console.log('Preprocessing image for optimal OCR...');
-    const preprocessedFile = await preprocessImage(file, true);
-    onProgress(20);
+    // Skip preprocessing - use original image
+    console.log('Using original image for OCR...');
+    onProgress(25);
     
-    // Step 2: Run single best strategy to avoid hallucinations
-    console.log('Running conservative OCR strategy...');
-    const ocrResult = await runConservativeOCR(preprocessedFile, onProgress, 20, 80);
+    // Run basic OCR with minimal configuration
+    console.log('Running basic OCR...');
+    const ocrResult = await runBasicOCR(file, onProgress, 25, 85);
     
-    onProgress(85);
+    onProgress(90);
     
-    // Step 3: Apply strict validation to prevent hallucinations
-    const cleanedText = conservativeTextCleaning(ocrResult.text);
-    const validatedText = strictTextValidation(cleanedText);
+    // Minimal cleaning - only remove obvious artifacts
+    const cleanedText = minimalTextCleaning(ocrResult.text);
 
     onProgress(100);
 
-    console.log('OCR completed - final text length:', validatedText.length);
+    console.log('OCR completed');
+    console.log('Raw text length:', ocrResult.text.length);
+    console.log('Cleaned text length:', cleanedText.length);
     console.log('Confidence:', ocrResult.confidence);
 
-    if (validatedText.length === 0) {
+    if (cleanedText.length === 0) {
       return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
     }
 
-    return validatedText;
+    return cleanedText;
     
   } catch (error) {
     console.error('OCR extraction failed:', error);
@@ -64,6 +64,65 @@ const removeEmojis = (text: string): string => {
   // cleanedText = cleanedText.replace(/[^\u0000-\u007F\u0080-\u00FF\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F\s\n\r\t.,!?;:()\[\]{}"'`~@#$%^&*+=_|\\/<>-]/g, '');
   
   return cleanedText.trim();
+};
+
+// Basic OCR with minimal configuration
+const runBasicOCR = async (
+  file: File,
+  onProgress: (progress: number) => void,
+  startProgress: number,
+  endProgress: number
+): Promise<{ text: string; confidence: number }> => {
+  
+  try {
+    console.log('Running basic OCR with no preprocessing...');
+    onProgress(startProgress + 30);
+    
+    const worker = await Tesseract.createWorker('eng');
+    
+    // Absolutely minimal configuration - let Tesseract do its job
+    await worker.setParameters({
+      tessedit_pageseg_mode: Tesseract.PSM.AUTO, // Fully automatic page segmentation
+      tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY, // Neural nets LSTM engine only
+      preserve_interword_spaces: '1', // Keep spacing
+      user_defined_dpi: '300'
+      // NO character restrictions, NO corrections, NO dictionaries
+    });
+    
+    onProgress(startProgress + 50);
+    
+    const { data } = await worker.recognize(file);
+    
+    await worker.terminate();
+    
+    const extractedText = data.text || '';
+    const confidence = data.confidence || 0;
+    
+    console.log(`Basic OCR completed - confidence: ${Math.round(confidence)}%, raw length: ${extractedText.length}`);
+    
+    return { text: extractedText, confidence };
+    
+  } catch (error) {
+    console.error('Basic OCR failed:', error);
+    return { text: '', confidence: 0 };
+  }
+};
+
+// Minimal text cleaning - preserve everything meaningful
+const minimalTextCleaning = (text: string): string => {
+  if (!text || text.trim().length === 0) return '';
+
+  return text
+    // Only normalize line endings
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    
+    // Remove only the most obvious artifacts
+    .replace(/_{6,}/g, '') // Very long underscores only
+    .replace(/\.{6,}/g, '...') // Very excessive dots only
+    
+    // Keep all spacing and formatting as-is
+    .trim();
 };
 
 // Conservative OCR with single strategy to prevent hallucinations
