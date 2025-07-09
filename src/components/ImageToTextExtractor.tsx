@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import ApiKeySetup from '@/components/ApiKeySetup';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -308,6 +309,9 @@ const ImageToTextExtractor = () => {
   return (
     <TooltipProvider>
       <div className="max-w-4xl mx-auto space-y-6">
+        {/* API Key Setup */}
+        <ApiKeySetup />
+        
         {/* Image Upload Section - Show full version when no images, minimal when images exist */}
         {images.length === 0 ? (
           <ImageUpload onImageSelect={addImage} />
