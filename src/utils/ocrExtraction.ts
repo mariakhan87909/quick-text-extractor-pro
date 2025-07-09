@@ -2,12 +2,12 @@ import Tesseract from 'tesseract.js';
 import { validateExtractedText } from './textValidation';
 import { preprocessImage } from './imageProcessing';
 
-// Enhanced OCR with multiple strategies and better text detection
+// Conservative OCR with hallucination prevention
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting enhanced OCR extraction for:', file.name);
+  console.log('Starting conservative OCR extraction for:', file.name);
   
   onProgress(5);
   
@@ -15,23 +15,22 @@ export const extractTextFromImage = async (
     // Step 1: Preprocess image for better recognition
     console.log('Preprocessing image for optimal OCR...');
     const preprocessedFile = await preprocessImage(file, true);
-    onProgress(15);
+    onProgress(20);
     
-    // Step 2: Run multiple OCR strategies
-    console.log('Running multiple OCR strategies...');
-    const ocrResults = await runMultipleOCRStrategies(preprocessedFile, onProgress, 15, 85);
+    // Step 2: Run single best strategy to avoid hallucinations
+    console.log('Running conservative OCR strategy...');
+    const ocrResult = await runConservativeOCR(preprocessedFile, onProgress, 20, 80);
     
-    onProgress(90);
+    onProgress(85);
     
-    // Step 3: Combine and clean results
-    const bestResult = combineAndSelectBestResult(ocrResults);
-    const cleanedText = enhancedTextCleaning(bestResult);
-    const emojiFilteredText = removeEmojis(cleanedText);
-    const validatedText = validateExtractedText(emojiFilteredText);
+    // Step 3: Apply strict validation to prevent hallucinations
+    const cleanedText = conservativeTextCleaning(ocrResult.text);
+    const validatedText = strictTextValidation(cleanedText);
 
     onProgress(100);
 
     console.log('OCR completed - final text length:', validatedText.length);
+    console.log('Confidence:', ocrResult.confidence);
 
     if (validatedText.length === 0) {
       return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
@@ -65,6 +64,116 @@ const removeEmojis = (text: string): string => {
   // cleanedText = cleanedText.replace(/[^\u0000-\u007F\u0080-\u00FF\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F\s\n\r\t.,!?;:()\[\]{}"'`~@#$%^&*+=_|\\/<>-]/g, '');
   
   return cleanedText.trim();
+};
+
+// Conservative OCR with single strategy to prevent hallucinations
+const runConservativeOCR = async (
+  file: File,
+  onProgress: (progress: number) => void,
+  startProgress: number,
+  endProgress: number
+): Promise<{ text: string; confidence: number }> => {
+  
+  // Use only the most reliable strategy
+  const strategy = {
+    name: 'Conservative Mode',
+    config: {
+      tessedit_pageseg_mode: '3', // Fully automatic page segmentation
+      tessedit_ocr_engine_mode: '1', // Neural nets LSTM engine
+      preserve_interword_spaces: '1',
+      user_defined_dpi: '300',
+      // Conservative settings to prevent hallucinations
+      tessedit_char_blacklist: '~`@#$%^&*()_+=[]{}|\\:";\'<>?/',
+      tessedit_enable_doc_dict: '0', // Disable dictionary to avoid false words
+      tessedit_enable_bigram_correction: '0', // Disable auto-correction
+      load_system_dawg: '0', // Disable system dictionary
+      load_freq_dawg: '0', // Disable frequency dictionary
+      load_punc_dawg: '1', // Keep punctuation
+      load_number_dawg: '1', // Keep numbers
+      tessedit_unrej_any_wd: '0' // Don't accept uncertain words
+    }
+  };
+
+  try {
+    console.log(`Running ${strategy.name}...`);
+    onProgress(startProgress + 20);
+    
+    const result = await performOCRWithConfig(file, strategy.config);
+    
+    onProgress(endProgress);
+    
+    if (result.text && result.text.trim().length > 0) {
+      console.log(`${strategy.name} - confidence: ${Math.round(result.confidence)}%, length: ${result.text.length}`);
+      return {
+        text: result.text,
+        confidence: result.confidence
+      };
+    }
+    
+    return { text: '', confidence: 0 };
+    
+  } catch (error) {
+    console.error(`${strategy.name} failed:`, error);
+    return { text: '', confidence: 0 };
+  }
+};
+
+// Conservative text cleaning - minimal processing to preserve accuracy
+const conservativeTextCleaning = (text: string): string => {
+  if (!text || text.trim().length === 0) return '';
+
+  return text
+    // Only normalize line endings
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    
+    // Remove only obvious artifacts
+    .replace(/^[^\w\s\n.,!?;:()\-'"]+$/gm, '') // Lines with only symbols
+    .replace(/_{4,}/g, '') // Long underscores
+    .replace(/\.{4,}/g, '...') // Excessive dots
+    
+    // Minimal space cleanup
+    .replace(/[ \t]{3,}/g, ' ') // Only excessive spaces
+    .replace(/[ \t]+$/gm, '') // Trailing spaces
+    
+    .trim();
+};
+
+// Strict validation to prevent hallucinated text
+const strictTextValidation = (text: string): string => {
+  if (!text || text.trim().length === 0) return '';
+
+  const lines = text.split('\n').map(line => line.trim());
+  
+  const validLines = lines.filter(line => {
+    // Keep empty lines for structure
+    if (line.length === 0) return true;
+    
+    // Remove lines that are mostly non-alphanumeric (likely artifacts)
+    const alphanumericCount = (line.match(/[a-zA-Z0-9]/g) || []).length;
+    const totalCount = line.length;
+    const alphanumericRatio = alphanumericCount / totalCount;
+    
+    // Strict threshold - require at least 50% alphanumeric content
+    if (alphanumericRatio < 0.5 && totalCount > 2) {
+      return false;
+    }
+    
+    // Remove lines with repeated characters (artifacts)
+    if (/^(.)\1{3,}$/.test(line)) return false;
+    
+    // Remove lines that are just random symbols
+    if (/^[^\w\s]{2,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
+      return false;
+    }
+    
+    return true;
+  });
+
+  return validLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n') // Max 2 consecutive newlines
+    .trim();
 };
 
 // Optimized OCR strategies for better speed and accuracy
