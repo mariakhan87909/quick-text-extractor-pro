@@ -1,128 +1,42 @@
 import Tesseract from 'tesseract.js';
 
-// Google Cloud Vision API OCR extraction for high accuracy
+// Thorough OCR extraction with multiple strategies for complete text capture
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting Google Cloud Vision OCR extraction for:', file.name);
+  console.log('Starting thorough OCR extraction for:', file.name);
   
   onProgress(5);
   
   try {
-    // Try Google Cloud Vision API first
-    const googleResult = await extractWithGoogleVision(file, onProgress);
+    // Run multiple OCR strategies to capture all text
+    console.log('Running multiple OCR strategies for complete text capture...');
+    const results = await runMultipleOCRStrategies(file, onProgress, 10, 90);
     
-    if (googleResult && googleResult.length > 0) {
-      onProgress(100);
-      console.log('Google Vision OCR completed, extracted:', googleResult.length, 'characters');
-      return googleResult;
+    onProgress(95);
+    
+    // Select the best result that captured the most text
+    const bestResult = selectBestResult(results);
+    
+    // Clean text minimally to preserve URLs and special content
+    const cleanedText = preservativeTextCleaning(bestResult);
+
+    onProgress(100);
+
+    console.log('OCR completed with thorough extraction');
+    console.log('Best result length:', bestResult.length);
+    console.log('Final text length:', cleanedText.length);
+
+    if (cleanedText.length === 0) {
+      return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
     }
-    
-    // Fallback to Tesseract if Google Vision fails
-    console.log('Google Vision failed, falling back to Tesseract...');
-    return await extractWithTesseract(file, onProgress);
+
+    return cleanedText;
     
   } catch (error) {
     console.error('OCR extraction failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');
-  }
-};
-
-// Convert file to base64
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const result = reader.result as string;
-      // Remove data URL prefix (e.g., "data:image/jpeg;base64,")
-      const base64 = result.split(',')[1];
-      resolve(base64);
-    };
-    reader.onerror = reject;
-  });
-};
-
-// Google Cloud Vision API extraction
-const extractWithGoogleVision = async (
-  file: File,
-  onProgress: (progress: number) => void
-): Promise<string> => {
-  // Get API key from localStorage or environment
-  const apiKey = localStorage.getItem('google_vision_api_key');
-  
-  if (!apiKey) {
-    throw new Error('Google Vision API key not found. Please add your API key.');
-  }
-  
-  onProgress(20);
-  
-  // Convert file to base64
-  const base64 = await fileToBase64(file);
-  onProgress(40);
-  
-  const response = await fetch(`https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      requests: [
-        {
-          image: {
-            content: base64
-          },
-          features: [
-            {
-              type: 'TEXT_DETECTION',
-              maxResults: 1
-            }
-          ]
-        }
-      ]
-    })
-  });
-  
-  onProgress(80);
-  
-  if (!response.ok) {
-    throw new Error('Google Vision API request failed');
-  }
-  
-  const result = await response.json();
-  onProgress(90);
-  
-  if (result.responses?.[0]?.textAnnotations?.[0]?.description) {
-    return result.responses[0].textAnnotations[0].description;
-  }
-  
-  throw new Error('No text detected by Google Vision');
-};
-
-// Tesseract fallback extraction
-const extractWithTesseract = async (
-  file: File,
-  onProgress: (progress: number) => void
-): Promise<string> => {
-  const worker = await Tesseract.createWorker('eng');
-  
-  try {
-    await worker.setParameters({
-      tessedit_pageseg_mode: Tesseract.PSM.AUTO,
-      tessedit_ocr_engine_mode: Tesseract.OEM.LSTM_ONLY,
-      preserve_interword_spaces: '1',
-      user_defined_dpi: '300'
-    });
-    
-    const { data } = await worker.recognize(file);
-    
-    await worker.terminate();
-    return data.text || '';
-    
-  } catch (error) {
-    await worker.terminate();
-    throw error;
   }
 };
 
