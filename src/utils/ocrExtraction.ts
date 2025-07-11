@@ -1,240 +1,372 @@
 import Tesseract from 'tesseract.js';
 
-// Enhanced OCR extraction with image preprocessing for better accuracy
+// Ultra-precise OCR extraction with multiple preprocessing approaches
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting enhanced OCR extraction for:', file.name);
+  console.log('Starting ultra-precise OCR extraction for:', file.name);
   
-  onProgress(5);
+  onProgress(2);
   
   try {
-    // Preprocess image for better OCR accuracy
-    console.log('Preprocessing image for better text recognition...');
-    const preprocessedImage = await preprocessImageForOCR(file);
-    onProgress(20);
+    // Create multiple preprocessed versions of the image
+    console.log('Creating multiple enhanced image versions...');
+    const imageVariants = await createImageVariants(file);
+    onProgress(15);
     
-    // Run enhanced OCR strategies with preprocessed image
-    console.log('Running enhanced OCR strategies...');
-    const results = await runEnhancedOCRStrategies(preprocessedImage, onProgress, 20, 90);
+    // Run comprehensive OCR on all variants
+    console.log('Running comprehensive OCR analysis...');
+    const allResults = await runComprehensiveOCR(imageVariants, onProgress, 15, 85);
     
-    onProgress(95);
+    onProgress(90);
     
-    // Select and combine best results
-    const bestResult = selectAndCombineBestResults(results);
+    // Intelligently merge all results for maximum text capture
+    const mergedResult = intelligentResultMerging(allResults);
     
-    // Clean text while preserving structure
-    const cleanedText = intelligentTextCleaning(bestResult);
+    // Apply final text optimization
+    const optimizedText = finalTextOptimization(mergedResult);
 
     onProgress(100);
 
-    console.log('Enhanced OCR completed');
-    console.log('Best result length:', bestResult.length);
-    console.log('Final text length:', cleanedText.length);
+    console.log('Ultra-precise OCR completed');
+    console.log('Total extracted characters:', optimizedText.length);
+    console.log('Total strategies used:', allResults.length);
 
-    if (cleanedText.length === 0) {
+    if (optimizedText.length === 0) {
       return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
     }
 
-    return cleanedText;
+    return optimizedText;
     
   } catch (error) {
-    console.error('Enhanced OCR extraction failed:', error);
+    console.error('Ultra-precise OCR extraction failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');
   }
 };
 
-// Preprocess image for better OCR accuracy
-const preprocessImageForOCR = async (file: File): Promise<File> => {
-  return new Promise((resolve) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d')!;
-    const img = new Image();
-    
-    img.onload = () => {
-      // Set canvas size with higher resolution for better OCR
-      const scale = 2; // Increase resolution
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+// Create multiple optimized versions of the image for OCR
+const createImageVariants = async (file: File): Promise<File[]> => {
+  const variants: File[] = [file]; // Include original
+  
+  const createVariant = (
+    scale: number,
+    contrast: number,
+    brightness: number,
+    sharpen: boolean,
+    grayscale: boolean
+  ): Promise<File> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      const img = new Image();
       
-      // Apply image enhancements for better text recognition
-      ctx.scale(scale, scale);
-      ctx.imageSmoothingEnabled = false; // Preserve sharp edges
-      
-      // Draw image with contrast enhancement
-      ctx.filter = 'contrast(150%) brightness(110%) saturate(0%)'; // Convert to grayscale with high contrast
-      ctx.drawImage(img, 0, 0);
-      
-      // Convert back to file
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const enhancedFile = new File([blob], file.name, { type: 'image/png' });
-          resolve(enhancedFile);
-        } else {
-          resolve(file); // Fallback to original
+      img.onload = () => {
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        
+        ctx.scale(scale, scale);
+        ctx.imageSmoothingEnabled = !sharpen;
+        
+        let filter = `contrast(${contrast}%) brightness(${brightness}%)`;
+        if (grayscale) filter += ' saturate(0%)';
+        if (sharpen) filter += ' blur(0px)';
+        
+        ctx.filter = filter;
+        ctx.drawImage(img, 0, 0);
+        
+        // Additional sharpening if requested
+        if (sharpen) {
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const sharpened = applySharpenFilter(imageData);
+          ctx.putImageData(sharpened, 0, 0);
         }
-      }, 'image/png');
-    };
+        
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const variant = new File([blob], `variant_${Date.now()}.png`, { type: 'image/png' });
+            resolve(variant);
+          } else {
+            resolve(file);
+          }
+        }, 'image/png');
+      };
+      
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
+    });
+  };
+  
+  try {
+    // Create optimized variants for different text scenarios
+    const variantPromises = [
+      createVariant(3, 200, 120, true, true),   // High contrast, sharp, grayscale
+      createVariant(2.5, 180, 110, false, true), // Medium contrast, smooth, grayscale
+      createVariant(4, 250, 130, true, false),   // Ultra high contrast, sharp, color
+      createVariant(3.5, 160, 105, false, false), // Balanced, smooth, color
+      createVariant(2, 300, 140, true, true),    // Extreme contrast, sharp, grayscale
+    ];
     
-    img.onerror = () => resolve(file); // Fallback to original
-    img.src = URL.createObjectURL(file);
-  });
+    const generatedVariants = await Promise.all(variantPromises);
+    variants.push(...generatedVariants);
+    
+    console.log(`Created ${variants.length} image variants for OCR`);
+    return variants;
+    
+  } catch (error) {
+    console.error('Failed to create image variants:', error);
+    return [file]; // Fallback to original only
+  }
 };
 
-// Run enhanced OCR strategies with better configurations
-const runEnhancedOCRStrategies = async (
-  file: File,
+// Apply sharpening filter to image data
+const applySharpenFilter = (imageData: ImageData): ImageData => {
+  const data = imageData.data;
+  const width = imageData.width;
+  const height = imageData.height;
+  const output = new ImageData(width, height);
+  
+  // Sharpening kernel
+  const kernel = [
+    0, -1, 0,
+    -1, 5, -1,
+    0, -1, 0
+  ];
+  
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      for (let c = 0; c < 3; c++) { // RGB channels
+        let sum = 0;
+        for (let ky = -1; ky <= 1; ky++) {
+          for (let kx = -1; kx <= 1; kx++) {
+            const pixelIndex = ((y + ky) * width + (x + kx)) * 4 + c;
+            const kernelIndex = (ky + 1) * 3 + (kx + 1);
+            sum += data[pixelIndex] * kernel[kernelIndex];
+          }
+        }
+        const outputIndex = (y * width + x) * 4 + c;
+        output.data[outputIndex] = Math.min(255, Math.max(0, sum));
+      }
+      // Copy alpha channel
+      const alphaIndex = (y * width + x) * 4 + 3;
+      output.data[alphaIndex] = data[alphaIndex];
+    }
+  }
+  
+  return output;
+};
+
+// Run comprehensive OCR on all image variants
+const runComprehensiveOCR = async (
+  imageVariants: File[],
   onProgress: (progress: number) => void,
   startProgress: number,
   endProgress: number
-): Promise<Array<{ text: string; confidence: number; strategy: string }>> => {
+): Promise<Array<{ text: string; confidence: number; strategy: string; variant: number }>> => {
   
   const strategies = [
     {
-      name: 'High-DPI Auto Detection',
+      name: 'Ultra-Precise Auto',
       config: {
         tessedit_pageseg_mode: '3',
         tessedit_ocr_engine_mode: '1',
         preserve_interword_spaces: '1',
-        user_defined_dpi: '600', // Higher DPI for better accuracy
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?:;\'"-()[]{}@#$%^&*+=<>/\\|`~',
+        user_defined_dpi: '1200',
+        tessedit_char_whitelist: '',
         tessedit_enable_doc_dict: '0',
-        tessedit_enable_bigram_correction: '0',
-        classify_bln_numeric_mode: '0'
+        tessedit_enable_bigram_correction: '1',
+        classify_bln_numeric_mode: '0',
+        tessedit_make_boxfile: '0'
       }
     },
     {
-      name: 'Sparse Text Ultra-High DPI',
+      name: 'Document Analysis',
+      config: {
+        tessedit_pageseg_mode: '1',
+        tessedit_ocr_engine_mode: '2',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '800',
+        tessedit_char_whitelist: '',
+        load_system_dawg: '1',
+        load_freq_dawg: '1'
+      }
+    },
+    {
+      name: 'Sparse Text Maximum',
       config: {
         tessedit_pageseg_mode: '11',
         tessedit_ocr_engine_mode: '1',
         preserve_interword_spaces: '1',
-        user_defined_dpi: '800',
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?:;\'"-()[]{}@#$%^&*+=<>/\\|`~',
+        user_defined_dpi: '1000',
+        tessedit_char_whitelist: '',
         load_system_dawg: '0',
-        load_freq_dawg: '0'
+        load_freq_dawg: '0',
+        tessedit_enable_doc_dict: '0'
       }
     },
     {
-      name: 'Single Block Enhanced',
+      name: 'Single Block Maximum',
       config: {
         tessedit_pageseg_mode: '6',
-        tessedit_ocr_engine_mode: '2', // Combined engines
+        tessedit_ocr_engine_mode: '2',
         preserve_interword_spaces: '1',
-        user_defined_dpi: '400',
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?:;\'"-()[]{}@#$%^&*+=<>/\\|`~'
+        user_defined_dpi: '600',
+        tessedit_char_whitelist: ''
       }
     },
     {
-      name: 'Raw Line Detection',
+      name: 'Raw Line Maximum',
       config: {
         tessedit_pageseg_mode: '13',
         tessedit_ocr_engine_mode: '1',
         preserve_interword_spaces: '1',
-        user_defined_dpi: '500'
+        user_defined_dpi: '900',
+        tessedit_char_whitelist: ''
+      }
+    },
+    {
+      name: 'Word Spotting',
+      config: {
+        tessedit_pageseg_mode: '8',
+        tessedit_ocr_engine_mode: '1',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '700',
+        tessedit_char_whitelist: ''
       }
     }
   ];
 
-  const results: Array<{ text: string; confidence: number; strategy: string }> = [];
-  const progressStep = (endProgress - startProgress) / strategies.length;
+  const allResults: Array<{ text: string; confidence: number; strategy: string; variant: number }> = [];
+  const totalOperations = imageVariants.length * strategies.length;
+  const progressStep = (endProgress - startProgress) / totalOperations;
+  let currentOperation = 0;
 
-  for (let i = 0; i < strategies.length; i++) {
-    const strategy = strategies[i];
-    const currentProgress = startProgress + (i * progressStep);
+  for (let variantIndex = 0; variantIndex < imageVariants.length; variantIndex++) {
+    const variant = imageVariants[variantIndex];
     
-    try {
-      console.log(`Running ${strategy.name} (${i + 1}/${strategies.length})...`);
+    for (let strategyIndex = 0; strategyIndex < strategies.length; strategyIndex++) {
+      const strategy = strategies[strategyIndex];
+      const currentProgress = startProgress + (currentOperation * progressStep);
       
-      // Slow processing for accuracy
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const result = await performOCRWithConfig(file, strategy.config);
-      
-      if (result.text && result.text.trim().length > 0) {
-        const strategyResult = {
-          text: result.text,
-          confidence: result.confidence,
-          strategy: strategy.name
-        };
+      try {
+        console.log(`Processing variant ${variantIndex + 1}/${imageVariants.length} with ${strategy.name}...`);
         
-        console.log(`${strategy.name} - confidence: ${Math.round(result.confidence)}%, length: ${result.text.length}`);
-        console.log(`Preview: "${result.text.substring(0, 100)}..."`);
-        results.push(strategyResult);
+        const result = await performOCRWithConfig(variant, strategy.config);
+        
+        if (result.text && result.text.trim().length > 0) {
+          const strategyResult = {
+            text: result.text,
+            confidence: result.confidence,
+            strategy: `${strategy.name} (V${variantIndex + 1})`,
+            variant: variantIndex
+          };
+          
+          console.log(`${strategy.name} V${variantIndex + 1} - confidence: ${Math.round(result.confidence)}%, chars: ${result.text.length}`);
+          allResults.push(strategyResult);
+        }
+        
+        currentOperation++;
+        onProgress(currentProgress + progressStep);
+        
+      } catch (error) {
+        console.error(`${strategy.name} on variant ${variantIndex + 1} failed:`, error);
+        currentOperation++;
+        onProgress(currentProgress + progressStep);
       }
-      
-      onProgress(currentProgress + progressStep);
-      
-    } catch (error) {
-      console.error(`${strategy.name} failed:`, error);
-      onProgress(currentProgress + progressStep);
     }
   }
 
-  return results;
+  console.log(`Comprehensive OCR completed: ${allResults.length} successful extractions`);
+  return allResults;
 };
 
-// Select and combine best results for maximum text extraction
-const selectAndCombineBestResults = (
-  results: Array<{ text: string; confidence: number; strategy: string }>
+// Intelligently merge all OCR results for maximum text capture
+const intelligentResultMerging = (
+  results: Array<{ text: string; confidence: number; strategy: string; variant: number }>
 ): string => {
   if (results.length === 0) return '';
   
-  // Score results with enhanced metrics
-  const scoredResults = results.map(result => {
-    const textLength = result.text.length;
-    const wordCount = result.text.split(/\s+/).filter(word => word.length > 0).length;
-    const urlCount = (result.text.match(/https?:\/\/[^\s]+/g) || []).length;
-    const emailCount = (result.text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []).length;
-    const lineCount = result.text.split('\n').filter(line => line.trim().length > 0).length;
-    const capitalWords = (result.text.match(/[A-Z]{2,}/g) || []).length; // Count acronyms/titles
-    const numbers = (result.text.match(/\d+/g) || []).length;
-    
-    // Enhanced scoring that heavily favors accuracy and completeness
-    const score = (textLength * 3) + (wordCount * 15) + (urlCount * 200) + (emailCount * 100) + 
-                  (lineCount * 8) + (capitalWords * 25) + (numbers * 10) + (result.confidence * 2);
-    
-    return {
-      ...result,
-      score,
-      metrics: { textLength, wordCount, urlCount, emailCount, lineCount, capitalWords, numbers }
-    };
-  });
+  console.log(`Merging ${results.length} OCR results...`);
   
-  // Sort by score
-  scoredResults.sort((a, b) => b.score - a.score);
+  // Group results by similarity and merge intelligently
+  const textSections = new Map<string, { texts: string[], confidence: number, frequency: number }>();
   
-  // Try to combine the top 2 results for better coverage
-  if (scoredResults.length >= 2) {
-    const best = scoredResults[0];
-    const second = scoredResults[1];
+  // Split each result into lines and analyze
+  results.forEach(result => {
+    const lines = result.text.split('\n').map(line => line.trim()).filter(line => line.length > 2);
     
-    console.log(`✓ Top result: ${best.strategy} (score: ${best.score.toFixed(1)})`);
-    console.log(`✓ Second result: ${second.strategy} (score: ${second.score.toFixed(1)})`);
-    
-    // Combine unique lines from both results
-    const bestLines = new Set(best.text.split('\n').map(line => line.trim()).filter(line => line.length > 0));
-    const secondLines = second.text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
-    
-    // Add any unique content from second result
-    secondLines.forEach(line => {
-      if (!Array.from(bestLines).some(bestLine => 
-        bestLine.includes(line) || line.includes(bestLine) || 
-        levenshteinSimilarity(bestLine, line) > 0.8
-      )) {
-        bestLines.add(line);
+    lines.forEach(line => {
+      const normalizedLine = line.toLowerCase().replace(/[^\w\s]/g, '');
+      
+      // Find if this line is similar to any existing line
+      let foundSimilar = false;
+      for (const [key, data] of textSections) {
+        const normalizedKey = key.toLowerCase().replace(/[^\w\s]/g, '');
+        const similarity = levenshteinSimilarity(normalizedLine, normalizedKey);
+        
+        if (similarity > 0.7) { // Similar enough to be the same line
+          data.texts.push(line);
+          data.confidence = Math.max(data.confidence, result.confidence);
+          data.frequency++;
+          foundSimilar = true;
+          break;
+        }
+      }
+      
+      if (!foundSimilar) {
+        textSections.set(line, {
+          texts: [line],
+          confidence: result.confidence,
+          frequency: 1
+        });
       }
     });
+  });
+  
+  // Select the best version of each text section
+  const finalLines: string[] = [];
+  
+  for (const [originalLine, data] of textSections) {
+    // Choose the most frequent and highest confidence version
+    const bestText = data.texts
+      .sort((a, b) => {
+        // Prefer longer text with more characters
+        const lengthDiff = b.length - a.length;
+        if (Math.abs(lengthDiff) > 5) return lengthDiff;
+        
+        // If lengths are similar, prefer the one that appears more often
+        const aCount = data.texts.filter(t => t === a).length;
+        const bCount = data.texts.filter(t => t === b).length;
+        return bCount - aCount;
+      })[0];
     
-    return Array.from(bestLines).join('\n');
+    finalLines.push(bestText);
   }
   
-  const bestResult = scoredResults[0];
-  console.log(`✓ Selected: ${bestResult.strategy} (score: ${bestResult.score.toFixed(1)})`);
-  console.log(`  Text: ${bestResult.metrics.textLength} chars, ${bestResult.metrics.wordCount} words`);
+  // Sort lines by their original appearance order and confidence
+  const sortedLines = finalLines
+    .map(line => {
+      const section = textSections.get(line) || textSections.get(Array.from(textSections.keys()).find(key => 
+        textSections.get(key)?.texts.includes(line)
+      ) || '');
+      return {
+        text: line,
+        confidence: section?.confidence || 0,
+        frequency: section?.frequency || 0
+      };
+    })
+    .sort((a, b) => {
+      // Sort by confidence and frequency
+      const scoreA = a.confidence * 0.7 + a.frequency * 30;
+      const scoreB = b.confidence * 0.7 + b.frequency * 30;
+      return scoreB - scoreA;
+    })
+    .map(item => item.text);
   
-  return bestResult.text;
+  const mergedText = sortedLines.join('\n');
+  console.log(`✓ Merged into ${sortedLines.length} unique lines, ${mergedText.length} total characters`);
+  
+  return mergedText;
 };
 
 // Perform OCR with specific configuration
@@ -262,35 +394,53 @@ const performOCRWithConfig = async (
   }
 };
 
-// Intelligent text cleaning that preserves all important content
-const intelligentTextCleaning = (text: string): string => {
+// Final text optimization to fix OCR errors while preserving all content
+const finalTextOptimization = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
-  return text
+  let optimized = text
     // Normalize line endings
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     
-    // Fix common OCR character mistakes but preserve intentional formatting
-    .replace(/[|]/g, 'I') // Common OCR mistake: | instead of I
-    .replace(/0/g, (match, offset, string) => {
-      // Only replace 0 with O if it's clearly in a word context
-      const before = string[offset - 1];
-      const after = string[offset + 1];
-      if (before && after && /[a-zA-Z]/.test(before) && /[a-zA-Z]/.test(after)) {
-        return 'O';
+    // Fix common OCR character mistakes contextually
+    .replace(/(?<=[a-z])1(?=[a-z])/gi, 'l') // 1 between letters -> l
+    .replace(/(?<=[a-z])0(?=[a-z])/gi, 'o') // 0 between letters -> o
+    .replace(/(?<=\s)1(?=\s|$)/g, 'I') // standalone 1 -> I
+    .replace(/(?<=\s)0(?=\s|$)/g, 'O') // standalone 0 -> O
+    .replace(/\|(?=[a-z])/gi, 'I') // | before letters -> I
+    .replace(/(?<=[a-z])\|/gi, 'l') // | after letters -> l
+    
+    // Fix spacing around punctuation
+    .replace(/\s+([,.!?;:])/g, '$1') // Remove space before punctuation
+    .replace(/([,.!?;:])\s*(?=[A-Z])/g, '$1 ') // Ensure space after punctuation before capitals
+    
+    // Fix broken words (common OCR issue)
+    .replace(/\b(\w)\s+(\w)\b/g, (match, char1, char2) => {
+      // Only join single characters if they form common word patterns
+      if (char1.toLowerCase() === 'i' && /[ntsmf]/.test(char2.toLowerCase())) {
+        return char1 + char2; // "i n" -> "in", "i t" -> "it", etc.
       }
       return match;
     })
     
-    // Clean up only obvious artifacts while preserving intentional spacing
-    .replace(/_{5,}/g, '') // Very long underscores only
-    .replace(/\.{5,}/g, '...') // Very excessive dots only
-    .replace(/[ \t]{3,}/g, ' ') // Reduce excessive horizontal spacing
-    .replace(/\n{4,}/g, '\n\n\n') // Limit excessive line breaks
+    // Clean up excessive whitespace while preserving intentional formatting
+    .replace(/[ \t]{2,}/g, ' ') // Multiple spaces -> single space
+    .replace(/\n{3,}/g, '\n\n') // Excessive line breaks -> double line break
     
-    // Keep all URLs, emails, and special characters intact
+    // Preserve URLs, emails, and special formatting
+    .replace(/([a-zA-Z0-9._%+-]+)\s*@\s*([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, '$1@$2') // Fix broken emails
+    .replace(/(https?:\/\/)\s+/gi, '$1') // Fix broken URLs
+    .replace(/(\w)\s*\.\s*(\w)/g, '$1.$2') // Fix broken domains/extensions
+    
     .trim();
+
+  // Final pass: ensure proper capitalization at sentence starts
+  optimized = optimized.replace(/(^|[.!?]\s+)([a-z])/g, (match, prefix, letter) => {
+    return prefix + letter.toUpperCase();
+  });
+
+  return optimized;
 };
 
 // Calculate similarity between two strings for duplicate detection
