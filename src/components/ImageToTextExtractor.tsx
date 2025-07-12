@@ -81,7 +81,7 @@ const ImageToTextExtractor = () => {
       try {
         const resultText = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
-          setProgress(totalProgress);
+          setProgress(Math.round(totalProgress));
         });
 
         setImages(prev => prev.map(img => 
