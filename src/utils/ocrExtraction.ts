@@ -213,42 +213,44 @@ const runComprehensiveOCR = async (
   onProgress: (progress: number) => void,
   startProgress: number,
   endProgress: number
-): Promise<Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }>> => {
+): Promise<Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }>> => {
   
   const strategies = [
     {
-      name: 'Layout Preservation',
+      name: 'URL Detection Mode',
       config: {
-        tessedit_pageseg_mode: '1', // Automatic page segmentation with OSD
-        tessedit_ocr_engine_mode: '1', // Neural nets LSTM engine
-        preserve_interword_spaces: '1',
+        tessedit_pageseg_mode: '6', // Single uniform block
+        tessedit_ocr_engine_mode: '1', // Neural nets LSTM
         user_defined_dpi: '300',
-        textord_really_old_xheight: '1',
-        textord_min_linesize: '2.5'
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:?=&-_@#%+',
+        preserve_interword_spaces: '1'
+      },
+      preserveLayout: true,
+      isUrlMode: true
+    },
+    {
+      name: 'High DPI Text',
+      config: {
+        tessedit_pageseg_mode: '1',
+        tessedit_ocr_engine_mode: '1',
+        user_defined_dpi: '600', // Higher DPI for better dot detection
+        preserve_interword_spaces: '1'
       },
       preserveLayout: true
     },
     {
-      name: 'Document Structure',
+      name: 'Document Structure', 
       config: {
-        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
+        tessedit_pageseg_mode: '3',
         tessedit_ocr_engine_mode: '1',
         preserve_interword_spaces: '1',
         user_defined_dpi: '300'
       },
       preserveLayout: true
-    },
-    {
-      name: 'Text Block Detection',
-      config: {
-        tessedit_pageseg_mode: '6', // Single uniform block of text
-        tessedit_ocr_engine_mode: '1',
-        user_defined_dpi: '300'
-      }
     }
   ];
 
-  const allResults: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }> = [];
+  const allResults: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }> = [];
   const totalOperations = imageVariants.length * strategies.length;
   const progressStep = (endProgress - startProgress) / totalOperations;
   let currentOperation = 0;
@@ -264,14 +266,21 @@ const runComprehensiveOCR = async (
         const result = await performOCRWithConfig(variant, strategy.config, strategy.preserveLayout);
         
         if (result.text && result.text.trim().length > 0) {
+          let processedText = result.text;
+          
+          // Apply URL-specific corrections if this is URL mode
+          if (strategy.isUrlMode) {
+            processedText = fixUrlExtractionIssues(processedText);
+          }
+          
           allResults.push({
-            text: result.text,
+            text: processedText,
             confidence: result.confidence,
             source: `${variantName} - ${strategy.name}`,
             preserveLayout: strategy.preserveLayout
           });
           
-          console.log(`${variantName} ${strategy.name}: ${result.confidence}% confidence, ${result.text.length} chars`);
+          console.log(`${variantName} ${strategy.name}: ${result.confidence}% confidence, ${processedText.length} chars`);
         }
         
       } catch (error) {
@@ -289,7 +298,7 @@ const runComprehensiveOCR = async (
 
 // Intelligently combine multiple OCR results with layout preservation
 const combineResults = (
-  results: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }>
+  results: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }>
 ): string => {
   if (results.length === 0) return '';
   
@@ -414,11 +423,54 @@ const cleanupText = (text: string): string => {
 const cleanupTextPreserveLayout = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
-  return text
+  let cleaned = text
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .replace(/[ \t]{2,}/g, ' ') // Only reduce multiple spaces to single
     .replace(/\n{4,}/g, '\n\n\n') // Allow more line breaks
     .trim();
+    
+  // Fix common URL extraction issues
+  cleaned = fixUrlExtractionIssues(cleaned);
+  
+  return cleaned;
+};
+
+// Fix common URL extraction issues
+const fixUrlExtractionIssues = (text: string): string => {
+  if (!text) return '';
+  
+  let fixed = text;
+  
+  // Fix missing dots in common domains and file extensions
+  fixed = fixed.replace(/\b(www)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
+  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
+  fixed = fixed.replace(/\b(https?:\/\/[a-zA-Z0-9-]+)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
+  
+  // Fix missing dots in IP addresses
+  fixed = fixed.replace(/\b(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/g, '$1.$2.$3.$4');
+  
+  // Fix missing dots in version numbers
+  fixed = fixed.replace(/\b(v?\d+)\s+(\d+)\s+(\d+)\b/g, '$1.$2.$3');
+  
+  // Remove extra "I" at the beginning of URLs
+  fixed = fixed.replace(/\bI(https?:\/\/)/g, '$1');
+  fixed = fixed.replace(/\bI(www\.)/g, '$1');
+  fixed = fixed.replace(/\bI([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/g, '$1');
+  
+  // Fix broken URL protocols
+  fixed = fixed.replace(/\bhtps:\/\//g, 'https://');
+  fixed = fixed.replace(/\bhtp:\/\//g, 'http://');
+  fixed = fixed.replace(/\bhttps?:\s*\/\s*\//g, 'https://');
+  
+  // Fix common OCR mistakes in URLs
+  fixed = fixed.replace(/\b0([a-zA-Z])/g, 'o$1'); // 0 -> o
+  fixed = fixed.replace(/\bl([A-Z])/g, 'I$1'); // l -> I for capitals
+  fixed = fixed.replace(/\b1([a-z])/g, 'l$1'); // 1 -> l for lowercase
+  
+  // Fix email addresses with missing @
+  fixed = fixed.replace(/\b([a-zA-Z0-9._-]+)\s+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
+  
+  return fixed;
 };
 
