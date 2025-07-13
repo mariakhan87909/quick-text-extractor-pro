@@ -207,42 +207,48 @@ const enhanceTextClarity = (imageData: ImageData): ImageData => {
   return output;
 };
 
-// Run comprehensive OCR on all image variants
+// Run layout-preserving OCR on image variants
 const runComprehensiveOCR = async (
   imageVariants: File[],
   onProgress: (progress: number) => void,
   startProgress: number,
   endProgress: number
-): Promise<Array<{ text: string; confidence: number; source: string }>> => {
+): Promise<Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }>> => {
   
   const strategies = [
     {
-      name: 'Auto Page Segmentation',
+      name: 'Layout Preservation',
       config: {
-        tessedit_pageseg_mode: '1',
-        tessedit_ocr_engine_mode: '2',
-        user_defined_dpi: '300'
-      }
+        tessedit_pageseg_mode: '1', // Automatic page segmentation with OSD
+        tessedit_ocr_engine_mode: '1', // Neural nets LSTM engine
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300',
+        textord_really_old_xheight: '1',
+        textord_min_linesize: '2.5'
+      },
+      preserveLayout: true
     },
     {
-      name: 'Single Text Block',
+      name: 'Document Structure',
       config: {
-        tessedit_pageseg_mode: '6',
+        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
         tessedit_ocr_engine_mode: '1',
+        preserve_interword_spaces: '1',
         user_defined_dpi: '300'
-      }
+      },
+      preserveLayout: true
     },
     {
-      name: 'Sparse Text',
+      name: 'Text Block Detection',
       config: {
-        tessedit_pageseg_mode: '11',
-        tessedit_ocr_engine_mode: '2',
+        tessedit_pageseg_mode: '6', // Single uniform block of text
+        tessedit_ocr_engine_mode: '1',
         user_defined_dpi: '300'
       }
     }
   ];
 
-  const allResults: Array<{ text: string; confidence: number; source: string }> = [];
+  const allResults: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }> = [];
   const totalOperations = imageVariants.length * strategies.length;
   const progressStep = (endProgress - startProgress) / totalOperations;
   let currentOperation = 0;
@@ -255,13 +261,14 @@ const runComprehensiveOCR = async (
       const currentProgress = startProgress + (currentOperation * progressStep);
       
       try {
-        const result = await performOCRWithConfig(variant, strategy.config);
+        const result = await performOCRWithConfig(variant, strategy.config, strategy.preserveLayout);
         
         if (result.text && result.text.trim().length > 0) {
           allResults.push({
             text: result.text,
             confidence: result.confidence,
-            source: `${variantName} - ${strategy.name}`
+            source: `${variantName} - ${strategy.name}`,
+            preserveLayout: strategy.preserveLayout
           });
           
           console.log(`${variantName} ${strategy.name}: ${result.confidence}% confidence, ${result.text.length} chars`);
@@ -280,21 +287,26 @@ const runComprehensiveOCR = async (
   return allResults;
 };
 
-// Intelligently combine multiple OCR results
+// Intelligently combine multiple OCR results with layout preservation
 const combineResults = (
-  results: Array<{ text: string; confidence: number; source: string }>
+  results: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean }>
 ): string => {
   if (results.length === 0) return '';
   
   console.log(`Combining ${results.length} OCR results...`);
   
-  // Find the longest result with good confidence
-  const sortedResults = results
-    .filter(r => r.text.trim().length > 0)
+  // Prioritize layout-preserving results
+  const layoutResults = results.filter(r => r.preserveLayout && r.text.trim().length > 0);
+  const regularResults = results.filter(r => !r.preserveLayout && r.text.trim().length > 0);
+  
+  const sortedResults = [...layoutResults, ...regularResults]
     .sort((a, b) => {
-      // Score based on length and confidence
-      const scoreA = a.text.length * (a.confidence / 100);
-      const scoreB = b.text.length * (b.confidence / 100);
+      // Boost score for layout preservation
+      const layoutBoostA = a.preserveLayout ? 1.5 : 1;
+      const layoutBoostB = b.preserveLayout ? 1.5 : 1;
+      
+      const scoreA = a.text.length * (a.confidence / 100) * layoutBoostA;
+      const scoreB = b.text.length * (b.confidence / 100) * layoutBoostB;
       return scoreB - scoreA;
     });
   
@@ -302,16 +314,17 @@ const combineResults = (
   
   // Use the best result as base
   const bestResult = sortedResults[0];
-  console.log(`Best result from ${bestResult.source}: ${bestResult.confidence}% confidence, ${bestResult.text.length} chars`);
+  console.log(`Best result from ${bestResult.source}: ${bestResult.confidence}% confidence, ${bestResult.text.length} chars, Layout: ${bestResult.preserveLayout}`);
   
-  // Apply final text cleanup
-  return cleanupText(bestResult.text);
+  // Apply minimal cleanup for layout preservation
+  return bestResult.preserveLayout ? cleanupTextPreserveLayout(bestResult.text) : cleanupText(bestResult.text);
 };
 
-// Perform OCR with specific configuration
+// Perform OCR with specific configuration and layout options
 const performOCRWithConfig = async (
   file: File,
-  config: Record<string, string>
+  config: Record<string, string>,
+  preserveLayout: boolean = false
 ): Promise<{ text: string; confidence: number }> => {
   const worker = await Tesseract.createWorker('eng');
   
@@ -320,8 +333,17 @@ const performOCRWithConfig = async (
     
     const { data } = await worker.recognize(file);
     
-    const extractedText = data.text || '';
-    const confidence = data.confidence || 0;
+    let extractedText = '';
+    let confidence = 0;
+    
+    if (preserveLayout && data.blocks) {
+      // Extract text while preserving spatial layout
+      extractedText = extractLayoutPreservedText(data);
+      confidence = data.confidence || 0;
+    } else {
+      extractedText = data.text || '';
+      confidence = data.confidence || 0;
+    }
     
     await worker.terminate();
     return { text: extractedText, confidence };
@@ -333,17 +355,70 @@ const performOCRWithConfig = async (
   }
 };
 
-// Clean up extracted text
+// Extract text preserving layout structure from Tesseract data
+const extractLayoutPreservedText = (data: any): string => {
+  if (!data.blocks || data.blocks.length === 0) {
+    return data.text || '';
+  }
+
+  let result = '';
+  
+  // Sort blocks by position (top to bottom, left to right)
+  const sortedBlocks = data.blocks
+    .filter((block: any) => block.text && block.text.trim())
+    .sort((a: any, b: any) => {
+      const yDiff = a.bbox.y0 - b.bbox.y0;
+      if (Math.abs(yDiff) > 10) return yDiff; // Different lines
+      return a.bbox.x0 - b.bbox.x0; // Same line, left to right
+    });
+
+  let lastY = -1;
+  
+  for (const block of sortedBlocks) {
+    const currentY = block.bbox.y0;
+    
+    // Add line break for new lines (with some tolerance)
+    if (lastY !== -1 && Math.abs(currentY - lastY) > 10) {
+      result += '\n';
+    }
+    
+    // Add the text with appropriate spacing
+    const blockText = block.text.trim();
+    if (blockText) {
+      if (result && !result.endsWith('\n') && !result.endsWith(' ')) {
+        result += ' ';
+      }
+      result += blockText;
+    }
+    
+    lastY = currentY;
+  }
+  
+  return result;
+};
+
+// Clean up extracted text with minimal changes
 const cleanupText = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
   return text
-    // Basic cleanup
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/^\s+|\s+$/gm, '')
+    .trim();
+};
+
+// Clean up text while preserving layout structure
+const cleanupTextPreserveLayout = (text: string): string => {
+  if (!text || text.trim().length === 0) return '';
+
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ') // Only reduce multiple spaces to single
+    .replace(/\n{4,}/g, '\n\n\n') // Allow more line breaks
     .trim();
 };
 
