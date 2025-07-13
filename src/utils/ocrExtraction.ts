@@ -442,6 +442,19 @@ const fixUrlExtractionIssues = (text: string): string => {
   
   let fixed = text;
   
+  // Fix @ symbols that should be dots in URLs (common OCR mistake)
+  fixed = fixed.replace(/WWW@([a-zA-Z0-9-]*[a-zA-Z0-9])\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, 'www.$1.$2');
+  fixed = fixed.replace(/www@([a-zA-Z0-9-]*[a-zA-Z0-9])\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, 'www.$1.$2');
+  
+  // Fix incomplete domain names (like "inters.com" should be part of longer domain)
+  fixed = fixed.replace(/WWW@([a-z]*)\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, (match, partial, tld) => {
+    // If it's a very short partial, it's likely incomplete OCR
+    if (partial.length <= 6) {
+      return `www.${partial}${tld}.${tld}`;
+    }
+    return `www.${partial}.${tld}`;
+  });
+  
   // Remove unwanted characters before URLs (|, I, l, 1, etc.)
   fixed = fixed.replace(/^[\|\Il1\s]*(?=https?:\/\/)/gm, '');
   fixed = fixed.replace(/^[\|\Il1\s]*(?=www\.)/gm, '');
