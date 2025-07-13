@@ -442,6 +442,21 @@ const fixUrlExtractionIssues = (text: string): string => {
   
   let fixed = text;
   
+  // Remove unwanted characters before URLs (|, I, l, 1, etc.)
+  fixed = fixed.replace(/^[\|\Il1\s]*(?=https?:\/\/)/gm, '');
+  fixed = fixed.replace(/^[\|\Il1\s]*(?=www\.)/gm, '');
+  fixed = fixed.replace(/^[\|\Il1\s]*(?=[a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/gm, '');
+  
+  // Remove extra "I" and pipe characters at the beginning of lines with URLs
+  fixed = fixed.replace(/^[\|\Il1]+\s*(https?:\/\/)/gm, '$1');
+  fixed = fixed.replace(/^[\|\Il1]+\s*(www\.)/gm, '$1');
+  fixed = fixed.replace(/^[\|\Il1]+\s*([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/gm, '$1');
+  
+  // Clean up pipe characters and unwanted I's throughout the text
+  fixed = fixed.replace(/\|\s*(https?:\/\/)/g, '$1');
+  fixed = fixed.replace(/\|\s*(www\.)/g, '$1');
+  fixed = fixed.replace(/\|\s*([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/g, '$1');
+  
   // Fix missing dots in common domains and file extensions
   fixed = fixed.replace(/\b(www)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
   fixed = fixed.replace(/\b([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
@@ -450,14 +465,6 @@ const fixUrlExtractionIssues = (text: string): string => {
   // Fix missing dots in IP addresses
   fixed = fixed.replace(/\b(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/g, '$1.$2.$3.$4');
   
-  // Fix missing dots in version numbers
-  fixed = fixed.replace(/\b(v?\d+)\s+(\d+)\s+(\d+)\b/g, '$1.$2.$3');
-  
-  // Remove extra "I" at the beginning of URLs
-  fixed = fixed.replace(/\bI(https?:\/\/)/g, '$1');
-  fixed = fixed.replace(/\bI(www\.)/g, '$1');
-  fixed = fixed.replace(/\bI([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/g, '$1');
-  
   // Fix broken URL protocols
   fixed = fixed.replace(/\bhtps:\/\//g, 'https://');
   fixed = fixed.replace(/\bhtp:\/\//g, 'http://');
@@ -465,8 +472,6 @@ const fixUrlExtractionIssues = (text: string): string => {
   
   // Fix common OCR mistakes in URLs
   fixed = fixed.replace(/\b0([a-zA-Z])/g, 'o$1'); // 0 -> o
-  fixed = fixed.replace(/\bl([A-Z])/g, 'I$1'); // l -> I for capitals
-  fixed = fixed.replace(/\b1([a-z])/g, 'l$1'); // 1 -> l for lowercase
   
   // Fix email addresses with missing @
   fixed = fixed.replace(/\b([a-zA-Z0-9._-]+)\s+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
