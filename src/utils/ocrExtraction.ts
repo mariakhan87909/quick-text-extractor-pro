@@ -561,6 +561,9 @@ const fixUrlExtractionIssues = (text: string): string => {
   fixed = fixed.replace(/\|\s*/g, ' '); // Replace remaining pipes with space
   
   // 2. FIX @ SYMBOL CONFUSION IN URLS/DOMAINS (most critical fix)
+  // Handle duplicate www with @: www@www.domain.com -> www.domain.com
+  fixed = fixed.replace(/\b(www|WWW)@(www|WWW)\.([a-zA-Z0-9.-]+)\b/gi, 'www.$3');
+  
   // Handle all variations: WWW@domain.com, www@domain, WWW@domain
   fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*(?:\.[a-zA-Z]{2,})?)\b/gi, 'www.$2');
   fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+)\b/gi, 'www.$2.com'); // Add .com if missing
