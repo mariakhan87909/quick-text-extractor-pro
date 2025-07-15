@@ -560,13 +560,21 @@ const fixUrlExtractionIssues = (text: string): string => {
   fixed = fixed.replace(/^[I|l1]+\s*/gm, ''); // Remove I/l/1 artifacts at start
   fixed = fixed.replace(/\|\s*/g, ' '); // Replace remaining pipes with space
   
-  // 2. FIX @ SYMBOL CONFUSION (most common OCR error)
-  // WWW@domain.com -> www.domain.com
-  fixed = fixed.replace(/WWW@([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})/gi, 'www.$1.$2');
-  fixed = fixed.replace(/www@([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})/gi, 'www.$1.$2');
+  // 2. FIX @ SYMBOL CONFUSION IN URLS/DOMAINS (most critical fix)
+  // Handle all variations: WWW@domain.com, www@domain, WWW@domain
+  fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*(?:\.[a-zA-Z]{2,})?)\b/gi, 'www.$2');
+  fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+)\b/gi, 'www.$2.com'); // Add .com if missing
   
-  // Fix emails where @ became space or other character
-  fixed = fixed.replace(/\b([a-zA-Z0-9._-]+)[@\s]+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
+  // Fix standalone domains with @ instead of dot: domain@com -> domain.com
+  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)@(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
+  
+  // Fix emails where @ became space or other character (preserve real emails)
+  const emailPattern = /\b([a-zA-Z0-9._-]+)[@\s]+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
+  fixed = fixed.replace(emailPattern, (match, user, domain) => {
+    // Only fix if it's not already a proper email format
+    if (match.includes('@') && !match.includes(' ')) return match;
+    return `${user}@${domain}`;
+  });
   
   // 3. FIX MISSING DOTS IN DOMAINS
   // Handle spaced domains: "domain com" -> "domain.com"
