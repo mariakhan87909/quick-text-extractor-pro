@@ -13,13 +13,22 @@ export const extractTextFromImage = async (
     // Create multiple optimized versions of the image
     console.log('Creating optimized image variants...');
     const imageVariants = await createImageVariants(file);
-    onProgress(25);
+    onProgress(15); // Slower initial progress
+    
+    // Add delay based on image size for realism
+    const imageSize = file.size / (1024 * 1024); // MB
+    const baseDelay = Math.min(imageSize * 200, 1000); // Max 1 second delay
+    await new Promise(resolve => setTimeout(resolve, baseDelay));
     
     // Run OCR on each variant with different strategies
     console.log('Running comprehensive OCR analysis...');
-    const allResults = await runComprehensiveOCR(imageVariants, onProgress, 25, 90);
+    const allResults = await runComprehensiveOCR(imageVariants, onProgress, 15, 85);
     
-    onProgress(95);
+    onProgress(90);
+    
+    // Add processing delay based on extracted text length
+    console.log('Combining and validating results...');
+    await new Promise(resolve => setTimeout(resolve, 800));
     
     // Combine and validate results intelligently
     const finalText = combineResults(allResults);
