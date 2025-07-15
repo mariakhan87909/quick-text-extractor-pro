@@ -70,7 +70,7 @@ const createImageVariants = async (file: File): Promise<File[]> => {
   }
 };
 
-// Create high contrast black and white variant
+// Create ultra-high contrast variant optimized for complex images
 const createBlackWhiteVariant = async (file: File): Promise<File | null> => {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -85,10 +85,16 @@ const createBlackWhiteVariant = async (file: File): Promise<File | null> => {
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;
       
-      // Convert to high contrast black and white
+      // Advanced adaptive thresholding for better text separation
+      const threshold = calculateAdaptiveThreshold(data, canvas.width, canvas.height);
+      
       for (let i = 0; i < data.length; i += 4) {
         const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-        const value = gray > 128 ? 255 : 0;
+        
+        // Use adaptive threshold with local area consideration
+        const localThreshold = getLocalThreshold(data, i, canvas.width, canvas.height, threshold);
+        const value = gray > localThreshold ? 255 : 0;
+        
         data[i] = data[i + 1] = data[i + 2] = value;
       }
       
@@ -108,7 +114,49 @@ const createBlackWhiteVariant = async (file: File): Promise<File | null> => {
   });
 };
 
-// Create sharpened variant
+// Calculate adaptive threshold for better text extraction
+const calculateAdaptiveThreshold = (data: Uint8ClampedArray, width: number, height: number): number => {
+  let total = 0;
+  let count = 0;
+  
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+    total += gray;
+    count++;
+  }
+  
+  return (total / count) * 0.85; // Slightly below average for better text extraction
+};
+
+// Get local threshold for better character recognition
+const getLocalThreshold = (data: Uint8ClampedArray, index: number, width: number, height: number, globalThreshold: number): number => {
+  const pixelIndex = Math.floor(index / 4);
+  const y = Math.floor(pixelIndex / width);
+  const x = pixelIndex % width;
+  
+  // Sample local area (9x9 window)
+  let localSum = 0;
+  let localCount = 0;
+  
+  for (let dy = -4; dy <= 4; dy++) {
+    for (let dx = -4; dx <= 4; dx++) {
+      const ny = y + dy;
+      const nx = x + dx;
+      
+      if (ny >= 0 && ny < height && nx >= 0 && nx < width) {
+        const localIndex = (ny * width + nx) * 4;
+        const gray = data[localIndex] * 0.299 + data[localIndex + 1] * 0.587 + data[localIndex + 2] * 0.114;
+        localSum += gray;
+        localCount++;
+      }
+    }
+  }
+  
+  const localAvg = localCount > 0 ? localSum / localCount : globalThreshold;
+  return Math.min(globalThreshold, localAvg * 0.9);
+};
+
+// Create ultra-sharpened variant with advanced edge enhancement
 const createSharpVariant = async (file: File): Promise<File | null> => {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -119,9 +167,14 @@ const createSharpVariant = async (file: File): Promise<File | null> => {
       canvas.width = img.width;
       canvas.height = img.height;
       
-      // Apply strong sharpening filter
-      ctx.filter = 'contrast(200%) brightness(110%) saturate(0%) blur(0px)';
+      // First pass: enhance contrast and remove color distraction
+      ctx.filter = 'contrast(300%) brightness(120%) saturate(0%) blur(0px)';
       ctx.drawImage(img, 0, 0);
+      
+      // Second pass: apply advanced sharpening via manual convolution
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const sharpened = applyAdvancedSharpening(imageData);
+      ctx.putImageData(sharpened, 0, 0);
       
       canvas.toBlob((blob) => {
         if (blob) {
@@ -135,6 +188,45 @@ const createSharpVariant = async (file: File): Promise<File | null> => {
     img.onerror = () => resolve(null);
     img.src = URL.createObjectURL(file);
   });
+};
+
+// Apply advanced sharpening filter for better character recognition
+const applyAdvancedSharpening = (imageData: ImageData): ImageData => {
+  const data = imageData.data;
+  const width = imageData.width;
+  const height = imageData.height;
+  const output = new ImageData(width, height);
+  
+  // Enhanced sharpening kernel for text
+  const kernel = [
+    0, -1, 0,
+    -1, 5, -1,
+    0, -1, 0
+  ];
+  
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        
+        for (let ky = -1; ky <= 1; ky++) {
+          for (let kx = -1; kx <= 1; kx++) {
+            const pixelIndex = ((y + ky) * width + (x + kx)) * 4 + c;
+            const kernelIndex = (ky + 1) * 3 + (kx + 1);
+            sum += data[pixelIndex] * kernel[kernelIndex];
+          }
+        }
+        
+        const outputIndex = (y * width + x) * 4 + c;
+        output.data[outputIndex] = Math.min(255, Math.max(0, sum));
+      }
+      
+      const alphaIndex = (y * width + x) * 4 + 3;
+      output.data[alphaIndex] = 255;
+    }
+  }
+  
+  return output;
 };
 
 // Create scaled up variant
@@ -217,34 +309,54 @@ const runComprehensiveOCR = async (
   
   const strategies = [
     {
+      name: 'Ultra High DPI Complex',
+      config: {
+        tessedit_pageseg_mode: '1', // Auto page segmentation with OSD
+        tessedit_ocr_engine_mode: '1', // Neural nets LSTM
+        user_defined_dpi: '900', // Very high DPI for complex images
+        preserve_interword_spaces: '1',
+        tessedit_char_blacklist: '|',
+        language_model_penalty_non_freq_dict_word: '0.1',
+        language_model_penalty_non_dict_word: '0.15'
+      },
+      preserveLayout: true,
+      isUrlMode: false
+    },
+    {
       name: 'URL Detection Mode',
       config: {
         tessedit_pageseg_mode: '6', // Single uniform block
         tessedit_ocr_engine_mode: '1', // Neural nets LSTM
-        user_defined_dpi: '300',
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:?=&-_@#%+',
-        preserve_interword_spaces: '1'
+        user_defined_dpi: '450',
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:?=&-_@#%+()',
+        preserve_interword_spaces: '1',
+        tessedit_char_blacklist: '|Il1'
       },
       preserveLayout: true,
       isUrlMode: true
     },
     {
-      name: 'High DPI Text',
+      name: 'Document Structure Enhanced',
       config: {
-        tessedit_pageseg_mode: '1',
+        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
         tessedit_ocr_engine_mode: '1',
-        user_defined_dpi: '600', // Higher DPI for better dot detection
-        preserve_interword_spaces: '1'
+        user_defined_dpi: '600',
+        preserve_interword_spaces: '1',
+        tessedit_char_blacklist: '|',
+        textord_debug_tabfind: '0',
+        textord_tablefind_good_width: '5'
       },
       preserveLayout: true
     },
     {
-      name: 'Document Structure', 
+      name: 'Character Recognition Focus',
       config: {
-        tessedit_pageseg_mode: '3',
+        tessedit_pageseg_mode: '8', // Single word
         tessedit_ocr_engine_mode: '1',
+        user_defined_dpi: '750',
         preserve_interword_spaces: '1',
-        user_defined_dpi: '300'
+        tessedit_char_blacklist: '|',
+        classify_bln_numeric_mode: '1'
       },
       preserveLayout: true
     }
@@ -436,59 +548,69 @@ const cleanupTextPreserveLayout = (text: string): string => {
   return cleaned;
 };
 
-// Fix common URL extraction issues
+// Advanced text post-processing with character recognition fixes
 const fixUrlExtractionIssues = (text: string): string => {
   if (!text) return '';
   
   let fixed = text;
   
-  // Fix @ symbols that should be dots in URLs (common OCR mistake)
-  fixed = fixed.replace(/WWW@([a-zA-Z0-9-]*[a-zA-Z0-9])\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, 'www.$1.$2');
-  fixed = fixed.replace(/www@([a-zA-Z0-9-]*[a-zA-Z0-9])\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, 'www.$1.$2');
+  // 1. REMOVE UNWANTED ARTIFACTS FIRST
+  // Remove pipe characters and extra "I" that appear as OCR artifacts
+  fixed = fixed.replace(/^\|+\s*/gm, ''); // Remove pipes at start of lines
+  fixed = fixed.replace(/^[I|l1]+\s*/gm, ''); // Remove I/l/1 artifacts at start
+  fixed = fixed.replace(/\|\s*/g, ' '); // Replace remaining pipes with space
   
-  // Fix incomplete domain names (like "inters.com" should be part of longer domain)
-  fixed = fixed.replace(/WWW@([a-z]*)\.(com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca)\b/gi, (match, partial, tld) => {
-    // If it's a very short partial, it's likely incomplete OCR
-    if (partial.length <= 6) {
-      return `www.${partial}${tld}.${tld}`;
-    }
-    return `www.${partial}.${tld}`;
+  // 2. FIX @ SYMBOL CONFUSION (most common OCR error)
+  // WWW@domain.com -> www.domain.com
+  fixed = fixed.replace(/WWW@([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})/gi, 'www.$1.$2');
+  fixed = fixed.replace(/www@([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})/gi, 'www.$1.$2');
+  
+  // Fix emails where @ became space or other character
+  fixed = fixed.replace(/\b([a-zA-Z0-9._-]+)[@\s]+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
+  
+  // 3. FIX MISSING DOTS IN DOMAINS
+  // Handle spaced domains: "domain com" -> "domain.com"
+  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
+  
+  // Handle three-part domains: "sub domain com" -> "sub.domain.com"
+  fixed = fixed.replace(/\b(www|mail|ftp|shop|blog|news)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
+  
+  // Fix URLs with missing dots: "https://domain com" -> "https://domain.com"
+  fixed = fixed.replace(/\b(https?:\/\/[a-zA-Z0-9-]+)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
+  
+  // 4. FIX INCOMPLETE URLS
+  // Add missing www: "domain.com" -> "www.domain.com" (only if it looks like a complete domain)
+  fixed = fixed.replace(/\b(?<!www\.)([a-zA-Z0-9-]{3,})\.(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, (match, domain, tld) => {
+    // Don't add www to email addresses or if it already has a subdomain
+    if (domain.includes('@') || match.includes('@')) return match;
+    return `www.${domain}.${tld}`;
   });
   
-  // Remove unwanted characters before URLs (|, I, l, 1, etc.)
-  fixed = fixed.replace(/^[\|\Il1\s]*(?=https?:\/\/)/gm, '');
-  fixed = fixed.replace(/^[\|\Il1\s]*(?=www\.)/gm, '');
-  fixed = fixed.replace(/^[\|\Il1\s]*(?=[a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/gm, '');
-  
-  // Remove extra "I" and pipe characters at the beginning of lines with URLs
-  fixed = fixed.replace(/^[\|\Il1]+\s*(https?:\/\/)/gm, '$1');
-  fixed = fixed.replace(/^[\|\Il1]+\s*(www\.)/gm, '$1');
-  fixed = fixed.replace(/^[\|\Il1]+\s*([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/gm, '$1');
-  
-  // Clean up pipe characters and unwanted I's throughout the text
-  fixed = fixed.replace(/\|\s*(https?:\/\/)/g, '$1');
-  fixed = fixed.replace(/\|\s*(www\.)/g, '$1');
-  fixed = fixed.replace(/\|\s*([a-zA-Z0-9-]+\.(?:com|org|net|edu|gov|co\.uk|in|de|fr|jp|au|br|ca))/g, '$1');
-  
-  // Fix missing dots in common domains and file extensions
-  fixed = fixed.replace(/\b(www)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
-  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
-  fixed = fixed.replace(/\b(https?:\/\/[a-zA-Z0-9-]+)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|co|uk|in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
-  
-  // Fix missing dots in IP addresses
-  fixed = fixed.replace(/\b(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/g, '$1.$2.$3.$4');
-  
-  // Fix broken URL protocols
+  // 5. FIX BROKEN PROTOCOLS
   fixed = fixed.replace(/\bhtps:\/\//g, 'https://');
   fixed = fixed.replace(/\bhtp:\/\//g, 'http://');
   fixed = fixed.replace(/\bhttps?:\s*\/\s*\//g, 'https://');
   
-  // Fix common OCR mistakes in URLs
-  fixed = fixed.replace(/\b0([a-zA-Z])/g, 'o$1'); // 0 -> o
+  // 6. FIX CHARACTER RECOGNITION ERRORS
+  // Common OCR mistakes for digits/letters
+  fixed = fixed.replace(/\b0([a-zA-Z])/g, 'o$1'); // 0 confused with o
+  fixed = fixed.replace(/\b([a-zA-Z])0\b/g, '$1o'); // trailing 0 -> o
+  fixed = fixed.replace(/\b5([a-zA-Z])/g, 's$1'); // 5 confused with s
+  fixed = fixed.replace(/\b1([a-zA-Z])/g, 'l$1'); // 1 confused with l
   
-  // Fix email addresses with missing @
-  fixed = fixed.replace(/\b([a-zA-Z0-9._-]+)\s+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
+  // Fix common number/letter confusion in domains
+  fixed = fixed.replace(/\.c0m\b/gi, '.com');
+  fixed = fixed.replace(/\.0rg\b/gi, '.org');
+  fixed = fixed.replace(/\.n3t\b/gi, '.net');
+  
+  // 7. FIX IP ADDRESSES
+  fixed = fixed.replace(/\b(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/g, '$1.$2.$3.$4');
+  
+  // 8. CLEAN UP WHITESPACE
+  fixed = fixed.replace(/\s{2,}/g, ' '); // Multiple spaces to single
+  fixed = fixed.replace(/\n\s+/g, '\n'); // Remove leading spaces on new lines
+  fixed = fixed.trim();
   
   return fixed;
-};
+}
 
