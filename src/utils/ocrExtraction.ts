@@ -1,41 +1,80 @@
 import Tesseract from 'tesseract.js';
+import { advancedOCREngine } from './advancedOCREngine';
 
-// Ultra-precise OCR with multiple image preprocessing techniques
+// Ultra-precise OCR with multiple advanced extraction engines
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
 ): Promise<string> => {
-  console.log('Starting ultra-precise OCR extraction for:', file.name);
+  console.log('Starting ultra-precise advanced OCR extraction for:', file.name);
   
   onProgress(5);
+  
+  try {
+    // First, try the advanced multi-modal OCR engine
+    console.log('Using advanced OCR engine with multiple extraction methods...');
+    const advancedResult = await advancedOCREngine.extractText(file, {
+      onProgress: (progress) => onProgress(Math.min(progress * 0.8, 80)) // Scale to 80%
+    });
+    
+    onProgress(85);
+    
+    if (advancedResult && advancedResult.length > 10 && !advancedResult.includes('No text could be extracted')) {
+      console.log('Advanced OCR successful, extracted text length:', advancedResult.length);
+      onProgress(100);
+      return advancedResult;
+    }
+    
+    // Fallback to original comprehensive OCR if advanced fails
+    console.log('Advanced OCR had limited results, using fallback comprehensive OCR...');
+    return await fallbackComprehensiveOCR(file, onProgress, 85, 100);
+    
+  } catch (error) {
+    console.error('Advanced OCR extraction failed, using fallback:', error);
+    // Fallback to original method
+    return await fallbackComprehensiveOCR(file, onProgress, 5, 100);
+  }
+};
+
+// Fallback comprehensive OCR (original method)
+const fallbackComprehensiveOCR = async (
+  file: File,
+  onProgress: (progress: number) => void,
+  startProgress: number,
+  endProgress: number
+): Promise<string> => {
+  onProgress(startProgress + 5);
   
   try {
     // Create multiple optimized versions of the image
     console.log('Creating optimized image variants...');
     const imageVariants = await createImageVariants(file);
-    onProgress(15); // Slower initial progress
+    onProgress(startProgress + 15); // Slower initial progress
     
     // Add delay based on image size for realism
     const imageSize = file.size / (1024 * 1024); // MB
-    const baseDelay = Math.min(imageSize * 200, 1000); // Max 1 second delay
+    const baseDelay = Math.min(imageSize * 150, 800); // Reduced delay
     await new Promise(resolve => setTimeout(resolve, baseDelay));
     
     // Run OCR on each variant with different strategies
     console.log('Running comprehensive OCR analysis...');
-    const allResults = await runComprehensiveOCR(imageVariants, onProgress, 15, 85);
+    const progressRange = endProgress - startProgress - 30;
+    const allResults = await runComprehensiveOCR(imageVariants, 
+      (progress) => onProgress(startProgress + 15 + (progress / 100) * progressRange), 
+      0, 100);
     
-    onProgress(90);
+    onProgress(endProgress - 10);
     
     // Add processing delay based on extracted text length
     console.log('Combining and validating results...');
-    await new Promise(resolve => setTimeout(resolve, 800));
+    await new Promise(resolve => setTimeout(resolve, 600));
     
     // Combine and validate results intelligently
     const finalText = combineResults(allResults);
     
-    onProgress(100);
+    onProgress(endProgress);
 
-    console.log('Ultra-precise OCR completed');
+    console.log('Fallback OCR completed');
     console.log('Final extracted text length:', finalText.length);
 
     if (finalText.length === 0) {
@@ -45,7 +84,7 @@ export const extractTextFromImage = async (
     return finalText;
     
   } catch (error) {
-    console.error('Ultra-precise OCR extraction failed:', error);
+    console.error('Fallback OCR extraction failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');
   }
 };
