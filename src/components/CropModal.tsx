@@ -1,11 +1,10 @@
 
 import React, { useState, useRef } from 'react';
-import { X, Lightbulb, ZoomIn, ZoomOut, RotateCw, Lock, Unlock, Maximize2 } from 'lucide-react';
+import { X, Lightbulb, ZoomIn, ZoomOut, RotateCw, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { CropArea, ImageFile } from '@/types/ImageTypes';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface CropModalProps {
   isOpen: boolean;
@@ -23,8 +22,6 @@ const CropModal: React.FC<CropModalProps> = ({ isOpen, onClose, image, onCropCom
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
-  const [aspectLocked, setAspectLocked] = useState(false);
-  const [aspectRatio, setAspectRatio] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const { toast } = useToast();
@@ -38,53 +35,6 @@ const CropModal: React.FC<CropModalProps> = ({ isOpen, onClose, image, onCropCom
       width: rect.width * 0.8,
       height: rect.height * 0.8
     });
-  };
-
-  const setAspectRatioPreset = (ratio: string) => {
-    if (!imageContainerRef) return;
-    const rect = imageContainerRef.getBoundingClientRect();
-    
-    let newRatio: number | null = null;
-    let newWidth = cropArea.width;
-    let newHeight = cropArea.height;
-    
-    switch (ratio) {
-      case 'free':
-        newRatio = null;
-        setAspectLocked(false);
-        break;
-      case '1:1':
-        newRatio = 1;
-        newHeight = newWidth;
-        setAspectLocked(true);
-        break;
-      case '4:3':
-        newRatio = 4 / 3;
-        newHeight = newWidth / newRatio;
-        setAspectLocked(true);
-        break;
-      case '16:9':
-        newRatio = 16 / 9;
-        newHeight = newWidth / newRatio;
-        setAspectLocked(true);
-        break;
-      case '3:4':
-        newRatio = 3 / 4;
-        newHeight = newWidth / newRatio;
-        setAspectLocked(true);
-        break;
-    }
-    
-    setAspectRatio(newRatio);
-    
-    // Adjust if it goes out of bounds
-    const maxHeight = rect.height - cropArea.y;
-    if (newHeight > maxHeight) {
-      newHeight = maxHeight;
-      if (newRatio) newWidth = newHeight * newRatio;
-    }
-    
-    setCropArea(prev => ({ ...prev, width: newWidth, height: newHeight }));
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, handle?: string) => {
@@ -137,78 +87,42 @@ const CropModal: React.FC<CropModalProps> = ({ isOpen, onClose, image, onCropCom
         switch (resizeHandle) {
           case 'se':
             newArea.width = Math.max(50, currentX - prev.x);
-            if (aspectLocked && aspectRatio) {
-              newArea.height = newArea.width / aspectRatio;
-            } else {
-              newArea.height = Math.max(50, currentY - prev.y);
-            }
+            newArea.height = Math.max(50, currentY - prev.y);
             break;
           case 'sw':
             const newWidth = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = newWidth;
-            if (aspectLocked && aspectRatio) {
-              newArea.height = newArea.width / aspectRatio;
-            } else {
-              newArea.height = Math.max(50, currentY - prev.y);
-            }
+            newArea.height = Math.max(50, currentY - prev.y);
             break;
           case 'ne':
             newArea.width = Math.max(50, currentX - prev.x);
-            if (aspectLocked && aspectRatio) {
-              const newHeight = newArea.width / aspectRatio;
-              newArea.y = prev.y + prev.height - newHeight;
-              newArea.height = newHeight;
-            } else {
-              const newHeight = Math.max(50, prev.y + prev.height - currentY);
-              newArea.y = Math.max(0, currentY);
-              newArea.height = newHeight;
-            }
+            const newHeight = Math.max(50, prev.y + prev.height - currentY);
+            newArea.y = Math.max(0, currentY);
+            newArea.height = newHeight;
             break;
           case 'nw':
             const newW = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = newW;
-            if (aspectLocked && aspectRatio) {
-              const newH = newArea.width / aspectRatio;
-              newArea.y = prev.y + prev.height - newH;
-              newArea.height = newH;
-            } else {
-              const newH = Math.max(50, prev.y + prev.height - currentY);
-              newArea.y = Math.max(0, currentY);
-              newArea.height = newH;
-            }
+            const newH = Math.max(50, prev.y + prev.height - currentY);
+            newArea.y = Math.max(0, currentY);
+            newArea.height = newH;
             break;
           case 'e':
             newArea.width = Math.max(50, currentX - prev.x);
-            if (aspectLocked && aspectRatio) {
-              newArea.height = newArea.width / aspectRatio;
-            }
             break;
           case 'w':
             const wWidth = Math.max(50, prev.x + prev.width - currentX);
             newArea.x = Math.max(0, currentX);
             newArea.width = wWidth;
-            if (aspectLocked && aspectRatio) {
-              newArea.height = newArea.width / aspectRatio;
-            }
             break;
           case 'n':
-            if (aspectLocked && aspectRatio) {
-              const nHeight = Math.max(50, prev.y + prev.height - currentY);
-              newArea.y = Math.max(0, currentY);
-              newArea.height = nHeight;
-              newArea.width = newArea.height * aspectRatio;
-            } else {
-              newArea.height = Math.max(50, prev.y + prev.height - currentY);
-              newArea.y = Math.max(0, currentY);
-            }
+            newArea.height = Math.max(50, prev.y + prev.height - currentY);
+            newArea.y = Math.max(0, currentY);
             break;
           case 's':
             newArea.height = Math.max(50, currentY - prev.y);
-            if (aspectLocked && aspectRatio) {
-              newArea.width = newArea.height * aspectRatio;
-            }
             break;
         }
         
@@ -317,48 +231,20 @@ const CropModal: React.FC<CropModalProps> = ({ isOpen, onClose, image, onCropCom
       <DialogContent className="max-w-6xl max-h-[95vh] overflow-auto">
         <DialogHeader className="space-y-4 pb-4">
           <div className="flex items-center justify-between">
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="h-4 w-4 mr-1" />
-              Close
-            </Button>
             <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
-            <div className="flex items-center space-x-2 text-sm text-muted-foreground bg-yellow-50 dark:bg-yellow-900/20 px-3 py-1 rounded">
-              <Lightbulb className="h-4 w-4" />
-              <span className="hidden md:inline">Drag to move, handles to resize</span>
-              <span className="md:hidden">Drag & resize</span>
-            </div>
+            <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground bg-yellow-50 dark:bg-yellow-900/20 px-3 py-2 rounded">
+            <Lightbulb className="h-4 w-4" />
+            <span className="hidden md:inline">Drag to move, handles to resize</span>
+            <span className="md:hidden">Drag & resize</span>
           </div>
           
           {/* Crop Controls */}
           <div className="flex flex-wrap items-center gap-3 justify-center">
-            <Select onValueChange={setAspectRatioPreset} defaultValue="free">
-              <SelectTrigger className="w-32">
-                <SelectValue placeholder="Aspect Ratio" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="free">Free</SelectItem>
-                <SelectItem value="1:1">1:1 Square</SelectItem>
-                <SelectItem value="4:3">4:3</SelectItem>
-                <SelectItem value="16:9">16:9</SelectItem>
-                <SelectItem value="3:4">3:4 Portrait</SelectItem>
-              </SelectContent>
-            </Select>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setAspectLocked(!aspectLocked);
-                if (!aspectLocked && cropArea.width && cropArea.height) {
-                  setAspectRatio(cropArea.width / cropArea.height);
-                }
-              }}
-              disabled={!aspectRatio && !aspectLocked}
-            >
-              {aspectLocked ? <Lock className="h-4 w-4 mr-1" /> : <Unlock className="h-4 w-4 mr-1" />}
-              <span className="hidden sm:inline">{aspectLocked ? 'Locked' : 'Unlocked'}</span>
-            </Button>
-            
             <div className="flex items-center space-x-1">
               <Button
                 variant="outline"
@@ -488,7 +374,7 @@ const CropModal: React.FC<CropModalProps> = ({ isOpen, onClose, image, onCropCom
             </Button>
             <Button
               onClick={applyCrop}
-              className="px-8 bg-black hover:bg-gray-800 text-white"
+              className="px-8 bg-gray-900 hover:bg-black text-white"
             >
               Crop Image
             </Button>
