@@ -1,7 +1,8 @@
 import Tesseract from 'tesseract.js';
 import { advancedOCREngine } from './advancedOCREngine';
+import { supabase } from '@/integrations/supabase/client';
 
-// Ultra-precise OCR with multiple advanced extraction engines
+// Ultra-precise OCR with multiple advanced extraction engines + server OCR
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void
@@ -10,8 +11,45 @@ export const extractTextFromImage = async (
   
   onProgress(5);
   
+  // 1) Try server-side OCR via Lovable AI (Gemini Vision)
   try {
-    // First, try the advanced multi-modal OCR engine
+    // Convert file to data URL
+    const imageBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    // Smooth progress animation while waiting
+    let progressVal = 10;
+    const interval = setInterval(() => {
+      progressVal = Math.min(progressVal + 5, 70);
+      onProgress(progressVal);
+    }, 400);
+
+    const { data, error } = await supabase.functions.invoke('ocr', {
+      body: { imageBase64, fileName: file.name }
+    });
+
+    clearInterval(interval);
+
+    if (error) {
+      console.error('Server OCR error:', error);
+      const msg = (error as any)?.message || 'Server OCR failed';
+      if (/429/.test(msg)) throw new Error('Rate limit exceeded. Please wait a moment and try again.');
+      if (/402/.test(msg)) throw new Error('AI credits exhausted. Please add credits and retry.');
+      // Continue to fallback
+    } else if (data?.text && typeof data.text === 'string' && data.text.trim().length > 0) {
+      onProgress(100);
+      return data.text.trim();
+    }
+  } catch (e) {
+    console.warn('Server OCR failed, falling back to client OCR:', e);
+  }
+  
+  // 2) Advanced client OCR engine as fallback
+  try {
     console.log('Using advanced OCR engine with multiple extraction methods...');
     const advancedResult = await advancedOCREngine.extractText(file, {
       onProgress: (progress) => onProgress(Math.min(progress * 0.8, 80)) // Scale to 80%
@@ -24,16 +62,12 @@ export const extractTextFromImage = async (
       onProgress(100);
       return advancedResult;
     }
-    
-    // Fallback to original comprehensive OCR if advanced fails
-    console.log('Advanced OCR had limited results, using fallback comprehensive OCR...');
-    return await fallbackComprehensiveOCR(file, onProgress, 85, 100);
-    
   } catch (error) {
     console.error('Advanced OCR extraction failed, using fallback:', error);
-    // Fallback to original method
-    return await fallbackComprehensiveOCR(file, onProgress, 5, 100);
   }
+
+  // 3) Fallback to comprehensive Tesseract strategies
+  return await fallbackComprehensiveOCR(file, onProgress, 5, 100);
 };
 
 // Fallback comprehensive OCR (original method)

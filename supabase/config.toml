@@ -1,0 +1,4 @@
+project_id = "hxmhdfyfuztwowycafif"
+
+[functions.ocr]
+verify_jwt = false

@@ -439,36 +439,48 @@ export class AdvancedOCREngine {
     // Apply image enhancements using TensorFlow operations
     let enhanced = tensor as tf.Tensor3D;
     
-    // Normalize
-    enhanced = tf.div(enhanced, 255.0) as tf.Tensor3D;
-    
-    // Increase contrast
-    const mean = tf.mean(enhanced);
-    enhanced = tf.add(tf.mul(tf.sub(enhanced, mean), 1.5), mean) as tf.Tensor3D;
-    
-    // Apply sharpening filter
-    const kernel = tf.tensor4d([
-      [[[0]], [[-1]], [[0]]],
-      [[[-1]], [[5]], [[-1]]],
-      [[[0]], [[-1]], [[0]]]
-    ]);
-    
-    const expanded = enhanced.expandDims(0) as tf.Tensor4D;
-    const convolved = tf.conv2d(expanded, kernel, 1, 'same') as tf.Tensor4D;
-    enhanced = convolved.squeeze([0]) as tf.Tensor3D;
-    
-    // Clamp values
-    enhanced = tf.clipByValue(enhanced, 0, 1) as tf.Tensor3D;
-    
-    // Convert back to 0-255 range
-    enhanced = tf.mul(enhanced, 255) as tf.Tensor3D;
-    
-    // Cleanup intermediate tensors
-    expanded.dispose();
-    convolved.dispose();
-    kernel.dispose();
-    
-    return enhanced;
+    try {
+      // Normalize
+      enhanced = tf.div(enhanced, 255.0) as tf.Tensor3D;
+      
+      // Increase contrast
+      const mean = tf.mean(enhanced);
+      enhanced = tf.add(tf.mul(tf.sub(enhanced, mean), 1.5), mean) as tf.Tensor3D;
+      
+      // Apply sharpening filter using depthwise convolution across RGB channels
+      // Kernel shape must be [filterHeight, filterWidth, inChannels, channelMultiplier]
+      const baseKernelValues = [
+        0, -1, 0,
+        -1, 5, -1,
+        0, -1, 0
+      ];
+      const baseKernel = tf.tensor4d(baseKernelValues, [3, 3, 1, 1], 'float32');
+      const inChannels = enhanced.shape[2]; // expect 3 (RGB)
+      const depthwiseKernel = tf.tile(baseKernel, [1, 1, inChannels, 1]); // [3,3,3,1]
+      
+      const expanded = enhanced.expandDims(0) as tf.Tensor4D; // [1,H,W,C]
+      const convolved = tf.depthwiseConv2d(expanded, depthwiseKernel, [1, 1], 'same') as tf.Tensor4D;
+      enhanced = convolved.squeeze([0]) as tf.Tensor3D;
+      
+      // Clamp values
+      enhanced = tf.clipByValue(enhanced, 0, 1) as tf.Tensor3D;
+      
+      // Convert back to 0-255 range
+      enhanced = tf.mul(enhanced, 255) as tf.Tensor3D;
+      
+      // Cleanup intermediate tensors
+      expanded.dispose();
+      convolved.dispose();
+      baseKernel.dispose();
+      depthwiseKernel.dispose();
+      mean.dispose();
+      
+      return enhanced;
+    } catch (e) {
+      console.warn('TensorFlow enhancement fallback used:', e);
+      // In case of any failure, return the original tensor scaled back
+      return tf.mul(enhanced, 1) as tf.Tensor3D;
+    }
   }
 
   // Image variant creation methods
