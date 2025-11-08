@@ -21,6 +21,8 @@ const ImageToTextExtractor = () => {
   const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [currentImageForCrop, setCurrentImageForCrop] = useState<ImageFile | null>(null);
+  const [batchCropMode, setBatchCropMode] = useState(false);
+  const [currentCropIndex, setCurrentCropIndex] = useState(0);
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
@@ -248,11 +250,25 @@ const ImageToTextExtractor = () => {
   const openCropModal = (image: ImageFile) => {
     setCurrentImageForCrop(image);
     setCropModalOpen(true);
+    setBatchCropMode(false);
+    setCurrentCropIndex(0);
+  };
+
+  const startBatchCrop = () => {
+    const unprocessedImages = images.filter(img => !img.text && !img.isProcessing);
+    if (unprocessedImages.length === 0) return;
+    
+    setBatchCropMode(true);
+    setCurrentCropIndex(0);
+    setCurrentImageForCrop(unprocessedImages[0]);
+    setCropModalOpen(true);
   };
 
   const closeCropModal = () => {
     setCropModalOpen(false);
     setCurrentImageForCrop(null);
+    setBatchCropMode(false);
+    setCurrentCropIndex(0);
   };
 
   const handleCropComplete = (croppedFile: File) => {
@@ -268,6 +284,27 @@ const ImageToTextExtractor = () => {
         ? { ...img, file: croppedFile, url: croppedUrl, text: '', uploadTime: Date.now() }
         : img
     ));
+
+    // If in batch mode, move to next image
+    if (batchCropMode) {
+      const unprocessedImages = images.filter(img => !img.text && !img.isProcessing);
+      const nextIndex = currentCropIndex + 1;
+      
+      if (nextIndex < unprocessedImages.length) {
+        setCurrentCropIndex(nextIndex);
+        setCurrentImageForCrop(unprocessedImages[nextIndex]);
+        toast({
+          title: "Next image",
+          description: `Cropping ${nextIndex + 1} of ${unprocessedImages.length}`,
+        });
+      } else {
+        closeCropModal();
+        toast({
+          title: "Batch crop complete",
+          description: `Cropped ${unprocessedImages.length} images`,
+        });
+      }
+    }
   };
 
   const handleTextChange = (imageId: string, text: string) => {
@@ -367,6 +404,21 @@ const ImageToTextExtractor = () => {
                         <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
                       </div>
                       <Progress value={progress} className="w-full" />
+                    </div>
+                  )}
+
+                  {/* Batch crop button */}
+                  {hasUnprocessedImages && images.filter(img => !img.text && !img.isProcessing).length > 1 && (
+                    <div className="flex justify-center">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={startBatchCrop}
+                        className="flex items-center space-x-2"
+                      >
+                        <Crop className="h-4 w-4" />
+                        <span>Crop All Images ({images.filter(img => !img.text && !img.isProcessing).length})</span>
+                      </Button>
                     </div>
                   )}
 
@@ -557,12 +609,18 @@ const ImageToTextExtractor = () => {
         )}
 
         {/* Crop Modal */}
-        <CropModal
+        <CropModal 
           isOpen={cropModalOpen}
           onClose={closeCropModal}
           image={currentImageForCrop}
           onCropComplete={handleCropComplete}
         />
+        
+        {batchCropMode && currentImageForCrop && (
+          <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-lg z-50">
+            Cropping {currentCropIndex + 1} of {images.filter(img => !img.text && !img.isProcessing).length}
+          </div>
+        )}
       </div>
     </TooltipProvider>
   );
