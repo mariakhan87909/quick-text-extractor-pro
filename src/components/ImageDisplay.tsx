@@ -174,21 +174,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
         {image.text && (
           <div className="mt-4">
-            {/* Start Over Button */}
-            {onStartOver && (
-              <div className="flex justify-start mb-4">
-                <Button
-                  onClick={onStartOver}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Start Over</span>
-                </Button>
-              </div>
-            )}
-
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
                 {/* Small image preview with filename */}

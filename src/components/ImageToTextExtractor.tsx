@@ -315,6 +315,22 @@ const ImageToTextExtractor = () => {
           <ImageUpload onImageSelect={addImage} isMinimal={true} />
         )}
 
+        {/* Start Over Button - Separate Section */}
+        {images.length > 0 && (
+          <div className="flex justify-start">
+            <Button
+              onClick={startOver}
+              variant="destructive"
+              size="default"
+              disabled={hasProcessingImages}
+              className="flex items-center space-x-2"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Start Over</span>
+            </Button>
+          </div>
+        )}
+
         {/* Uploaded Images - Show below upload box */}
         {images.length > 0 && (
           <div className="space-y-4">
@@ -322,19 +338,9 @@ const ImageToTextExtractor = () => {
             {images.length > 1 && (
               <Card className="p-4">
                 <div className="space-y-4">
-                  {/* Start Over and Download All buttons at top when images are processed */}
+                  {/* Download All button at top when images are processed */}
                   {hasProcessedImages && (
-                    <div className="flex justify-between items-center mb-8">
-                      <Button
-                        onClick={startOver}
-                        variant="outline"
-                        size="sm"
-                        disabled={hasProcessingImages}
-                        className="flex items-center space-x-2"
-                      >
-                        <RotateCcw className="h-4 w-4" />
-                        <span>Start Over</span>
-                      </Button>
+                    <div className="flex justify-end items-center mb-8">
                       <Button
                         onClick={() => {
                           const allText = images.map((img, index) => 
