@@ -539,7 +539,7 @@ const ImageToTextExtractor = () => {
                               value={image.text}
                               onChange={(e) => handleTextChange(image.id, e.target.value)}
                               style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)) }}
-                              className="font-mono text-sm transition-all duration-300 resize-none"
+                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0"
                               placeholder="Extracted text will appear here..."
                             />
                           </div>
