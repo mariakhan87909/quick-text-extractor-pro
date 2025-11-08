@@ -354,7 +354,7 @@ const ImageToTextExtractor = () => {
 
         {/* Start Over Button - Separate Section */}
         {images.length > 0 && (
-          <div className="flex justify-start">
+          <div className="flex justify-start md:justify-start justify-center">
             <Button
               onClick={startOver}
               variant="destructive"
