@@ -378,7 +378,7 @@ const ImageToTextExtractor = () => {
               <Card className="p-4">
                 <div className="space-y-4">
                   {/* Download All button at top when images are processed */}
-                  {allImagesProcessed && (
+                  {hasProcessedImages && (
                     <div className="flex justify-end items-center mb-8">
                       <Button
                         onClick={() => {
@@ -389,9 +389,10 @@ const ImageToTextExtractor = () => {
                         }}
                         className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2"
                         size="sm"
+                        disabled={!allImagesProcessed}
                       >
                         <Download className="h-4 w-4" />
-                        <span>Download All ({images.filter(img => img.text).length})</span>
+                        <span>Download All ({images.filter(img => img.text).length}/{images.length})</span>
                       </Button>
                     </div>
                   )}
