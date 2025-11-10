@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Eye, Settings } from 'lucide-react';
@@ -8,6 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const Features = () => {
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <link rel="canonical" href={`${window.location.origin}/features`} />
+      </Helmet>
       <Header />
       
       <main className="container mx-auto px-4 py-16">

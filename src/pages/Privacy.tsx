@@ -1,11 +1,15 @@
 
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 const Privacy = () => {
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <link rel="canonical" href={`${window.location.origin}/privacy`} />
+      </Helmet>
       <Header />
       
       <main className="container mx-auto px-4 py-16 max-w-4xl">
