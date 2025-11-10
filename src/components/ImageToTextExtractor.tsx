@@ -378,7 +378,7 @@ const ImageToTextExtractor = () => {
               <Card className="p-4">
                 <div className="space-y-4">
                   {/* Download All button at top when images are processed */}
-                  {hasProcessedImages && (
+                  {allImagesProcessed && (
                     <div className="flex justify-end items-center mb-8">
                       <Button
                         onClick={() => {
