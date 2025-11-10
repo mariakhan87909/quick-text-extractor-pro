@@ -83,7 +83,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
       >
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
-            <img src={uploadIcon} alt="Upload" className="mx-auto h-20 w-20 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
