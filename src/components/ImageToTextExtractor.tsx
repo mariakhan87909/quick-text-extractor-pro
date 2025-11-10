@@ -43,7 +43,7 @@ const ImageToTextExtractor = () => {
   };
 
   const calculateTextareaHeight = (text: string, isExpanded: boolean) => {
-    if (!text) return '150px';
+    if (!text) return '120px';
     
     const lineHeight = 20;
     const padding = 24;
@@ -52,10 +52,10 @@ const ImageToTextExtractor = () => {
     const estimatedLines = Math.max(lines, Math.ceil(text.length / wordsPerLine));
     
     if (isExpanded) {
-      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 300), 600);
+      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 250), 500);
       return `${expandedHeight}px`;
     } else {
-      return '150px';
+      return '120px';
     }
   };
 
@@ -484,7 +484,7 @@ const ImageToTextExtractor = () => {
                   {hasProcessedImages && (
                     <div className="space-y-4">
                       {images.filter(img => img.text).map((image) => (
-                        <Card key={image.id} className="p-4">
+                        <Card key={image.id} className="p-4 max-w-5xl mx-auto">
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
