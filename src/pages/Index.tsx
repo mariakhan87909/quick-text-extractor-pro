@@ -10,7 +10,79 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <title>Free Image to Text Converter - AI-Powered OCR Tool | ImageToText Pro</title>
+        <meta name="description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text. Fast, accurate, secure. No signup required. Try now!" />
         <link rel="canonical" href={`${window.location.origin}/`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Free Image to Text Converter - AI OCR Tool" />
+        <meta property="og:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text in seconds." />
+        <meta property="og:url" content={window.location.origin} />
+        <meta property="og:site_name" content="ImageToText Pro" />
+        <meta property="og:image" content={`${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="en_US" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Free Image to Text Converter - AI OCR Tool" />
+        <meta name="twitter:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text." />
+        <meta name="twitter:image" content={`${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`} />
+        
+        {/* Additional SEO */}
+        <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, free OCR tool" />
+        <meta name="author" content="ImageToText Pro" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <link rel="alternate" hrefLang="en" href={window.location.origin} />
+        
+        {/* Structured Data - Organization & WebSite */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "ImageToText Pro",
+            "description": "Free AI-powered OCR tool to extract text from images",
+            "url": window.location.origin,
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Web Browser",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.8",
+              "reviewCount": "2847",
+              "bestRating": "5",
+              "worstRating": "1"
+            },
+            "featureList": [
+              "AI-Powered OCR",
+              "Multi-language Support",
+              "Batch Processing",
+              "Privacy Focused",
+              "Mobile Friendly",
+              "Free to Use"
+            ]
+          })}
+        </script>
+        
+        {/* Structured Data - BreadcrumbList */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [{
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": window.location.origin
+            }]
+          })}
+        </script>
       </Helmet>
       <Header />
       
