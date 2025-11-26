@@ -235,7 +235,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     variant="outline" 
                     size="sm" 
                     onClick={onStartOver}
-                    className="text-red-600 hover:text-red-700"
+                    className="bg-red-600 hover:bg-red-700 text-white border-red-600 hover:border-red-700"
                   >
                     <RotateCcw className="h-4 w-4" />
                     {!isMobile && <span className="ml-2">Start Over</span>}
@@ -247,7 +247,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <Textarea
               value={image.text}
               onChange={(e) => onTextChange(e.target.value)}
-              className={`font-mono text-sm transition-all duration-300 resize-none ${calculateHeight()}`}
+              className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${calculateHeight()}`}
               placeholder="Extracted text will appear here..."
             />
           </div>
