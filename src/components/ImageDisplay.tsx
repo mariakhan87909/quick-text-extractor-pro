@@ -231,15 +231,15 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   {!isMobile && <span className="ml-2">Download</span>}
                 </Button>
                 {onStartOver && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={onStartOver}
-                    className="bg-red-600 hover:bg-red-700 text-white border-red-600 hover:border-red-700"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    {!isMobile && <span className="ml-2">Start Over</span>}
-                  </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={onStartOver}
+                  className="bg-red-600 hover:bg-black text-white hover:text-white border-red-600 hover:border-black"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  {!isMobile && <span className="ml-2">Start Over</span>}
+                </Button>
                 )}
               </div>
             </div>
