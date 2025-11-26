@@ -10,7 +10,53 @@ const Features = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <title>Features - Advanced OCR Capabilities | ImageToText Pro</title>
+        <meta name="description" content="Discover powerful features: AI-powered OCR, multi-language support, batch processing, privacy-focused text extraction. Fast, accurate, secure image to text conversion." />
         <link rel="canonical" href={`${window.location.origin}/features`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Advanced OCR Features - ImageToText Pro" />
+        <meta property="og:description" content="Explore powerful features including AI OCR, multi-language support, batch processing, and privacy-focused text extraction." />
+        <meta property="og:url" content={`${window.location.origin}/features`} />
+        <meta property="og:site_name" content="ImageToText Pro" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Advanced OCR Features - ImageToText Pro" />
+        <meta name="twitter:description" content="AI-powered OCR with multi-language support, batch processing, and privacy-focused text extraction." />
+        
+        {/* Additional SEO */}
+        <meta name="keywords" content="OCR features, AI text extraction, multi-language OCR, batch processing, secure OCR, mobile OCR" />
+        <meta name="robots" content="index, follow" />
+        
+        {/* Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": "Features",
+            "description": "Advanced OCR features and capabilities",
+            "url": `${window.location.origin}/features`,
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": window.location.origin
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Features",
+                  "item": `${window.location.origin}/features`
+                }
+              ]
+            }
+          })}
+        </script>
       </Helmet>
       <Header />
       

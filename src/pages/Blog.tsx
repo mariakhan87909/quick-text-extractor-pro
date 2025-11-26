@@ -38,7 +38,39 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <title>OCR & AI Blog - Tips & Insights | ImageToText Pro</title>
+        <meta name="description" content="Read expert articles about OCR technology, AI-powered text extraction, document digitization tips, and the latest advances in image to text conversion." />
         <link rel="canonical" href={`${window.location.origin}/blog`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="OCR & AI Blog - ImageToText Pro" />
+        <meta property="og:description" content="Expert insights on OCR technology, AI text extraction, and document digitization." />
+        <meta property="og:url" content={`${window.location.origin}/blog`} />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="OCR & AI Blog" />
+        <meta name="twitter:description" content="Expert insights on OCR technology and AI text extraction." />
+        
+        {/* Additional SEO */}
+        <meta name="keywords" content="OCR blog, AI text extraction, document digitization, text recognition tips, machine learning" />
+        <meta name="robots" content="index, follow" />
+        
+        {/* Structured Data - Blog */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            "name": "ImageToText Pro Blog",
+            "description": "Expert articles about OCR and AI-powered text extraction",
+            "url": `${window.location.origin}/blog`,
+            "publisher": {
+              "@type": "Organization",
+              "name": "ImageToText Pro"
+            }
+          })}
+        </script>
       </Helmet>
       <Header />
       

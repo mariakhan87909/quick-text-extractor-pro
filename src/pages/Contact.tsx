@@ -47,7 +47,49 @@ const Contact = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <title>Contact Us - Get Help & Support | ImageToText Pro</title>
+        <meta name="description" content="Contact ImageToText Pro for technical support, questions, or feedback. Email, live chat, and phone support available. We're here to help with your OCR needs." />
         <link rel="canonical" href={`${window.location.origin}/contact`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Contact ImageToText Pro Support" />
+        <meta property="og:description" content="Get help with our OCR tool. Email, live chat, and phone support available Monday-Friday 9AM-6PM EST." />
+        <meta property="og:url" content={`${window.location.origin}/contact`} />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Contact ImageToText Pro" />
+        <meta name="twitter:description" content="Get help with our OCR tool. Multiple support channels available." />
+        
+        {/* Additional SEO */}
+        <meta name="keywords" content="contact support, OCR help, technical support, customer service, image to text support" />
+        <meta name="robots" content="index, follow" />
+        
+        {/* Structured Data - ContactPage */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            "name": "Contact Us",
+            "description": "Get in touch with ImageToText Pro support team",
+            "url": `${window.location.origin}/contact`,
+            "mainEntity": {
+              "@type": "Organization",
+              "name": "ImageToText Pro",
+              "email": "support@imagetextpro.com",
+              "telephone": "+1-555-OCR-HELP",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "123 Innovation Drive",
+                "addressLocality": "Tech Valley",
+                "addressRegion": "CA",
+                "postalCode": "94000",
+                "addressCountry": "US"
+              }
+            }
+          })}
+        </script>
       </Helmet>
       <Header />
       

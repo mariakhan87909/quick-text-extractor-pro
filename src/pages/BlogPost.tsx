@@ -126,9 +126,56 @@ const BlogPost = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{post.title} - ImageToText Pro Blog</title>
+        <title>{post.title} | ImageToText Pro Blog</title>
         <meta name="description" content={post.excerpt} />
         <link rel="canonical" href={`${window.location.origin}/blog/${id}`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={post.title} />
+        <meta property="og:description" content={post.excerpt} />
+        <meta property="og:url" content={`${window.location.origin}/blog/${id}`} />
+        <meta property="og:image" content={post.featuredImage} />
+        <meta property="article:published_time" content={post.date} />
+        <meta property="article:author" content={post.author} />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={post.title} />
+        <meta name="twitter:description" content={post.excerpt} />
+        <meta name="twitter:image" content={post.featuredImage} />
+        
+        {/* Additional SEO */}
+        <meta name="robots" content="index, follow" />
+        <meta name="author" content={post.author} />
+        
+        {/* Structured Data - Article */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": post.title,
+            "description": post.excerpt,
+            "image": post.featuredImage,
+            "datePublished": post.date,
+            "author": {
+              "@type": "Person",
+              "name": post.author
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "ImageToText Pro",
+              "logo": {
+                "@type": "ImageObject",
+                "url": `${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`
+              }
+            },
+            "mainEntityOfPage": {
+              "@type": "WebPage",
+              "@id": `${window.location.origin}/blog/${id}`
+            }
+          })}
+        </script>
       </Helmet>
       <Header />
       

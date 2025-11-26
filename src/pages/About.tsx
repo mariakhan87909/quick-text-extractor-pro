@@ -10,7 +10,61 @@ const About = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <title>About Us - Our Mission & Technology | ImageToText Pro</title>
+        <meta name="description" content="Learn about ImageToText Pro's mission to make OCR technology accessible to everyone. Discover our AI-powered technology and privacy-first approach to text extraction." />
         <link rel="canonical" href={`${window.location.origin}/about`} />
+        
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="About ImageToText Pro - Our Story & Mission" />
+        <meta property="og:description" content="Learn about our mission to make OCR technology accessible with AI-powered text extraction and privacy-first approach." />
+        <meta property="og:url" content={`${window.location.origin}/about`} />
+        <meta property="og:site_name" content="ImageToText Pro" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="About ImageToText Pro" />
+        <meta name="twitter:description" content="Our mission to make OCR technology accessible with AI-powered text extraction." />
+        
+        {/* Additional SEO */}
+        <meta name="keywords" content="about ImageToText Pro, OCR technology, AI text extraction, company mission, our story" />
+        <meta name="robots" content="index, follow" />
+        
+        {/* Structured Data - Organization */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "ImageToText Pro",
+            "description": "Advanced AI-powered OCR technology provider",
+            "url": window.location.origin,
+            "logo": `${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`,
+            "foundingDate": "2024",
+            "sameAs": []
+          })}
+        </script>
+        
+        {/* Breadcrumb */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": window.location.origin
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "About",
+                "item": `${window.location.origin}/about`
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       <Header />
       
