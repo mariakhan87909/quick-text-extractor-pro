@@ -26,6 +26,7 @@ const ImageToTextExtractor = () => {
   const [showCopyTooltip, setShowCopyTooltip] = useState<boolean>(false);
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
+  const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -348,9 +349,18 @@ const ImageToTextExtractor = () => {
         {/* Image Upload Section - Show only when no images are being processed or processed */}
         {!hasProcessingImages && !hasProcessedImages && (
           images.length === 0 ? (
-            <ImageUpload onImageSelect={addImage} />
+            <ImageUpload 
+              onImageSelect={addImage} 
+              ocrMode={ocrMode}
+              onOcrModeChange={setOcrMode}
+            />
           ) : (
-            <ImageUpload onImageSelect={addImage} isMinimal={true} />
+            <ImageUpload 
+              onImageSelect={addImage} 
+              isMinimal={true}
+              ocrMode={ocrMode}
+              onOcrModeChange={setOcrMode}
+            />
           )
         )}
 
