@@ -1,17 +1,30 @@
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   isMinimal?: boolean;
+  ocrMode?: 'simple' | 'formatted';
+  onOcrModeChange?: (mode: 'simple' | 'formatted') => void;
 }
 
-const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = false }) => {
+const ImageUpload: React.FC<ImageUploadProps> = ({ 
+  onImageSelect, 
+  isMinimal = false,
+  ocrMode = 'simple',
+  onOcrModeChange
+}) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [urlDialogOpen, setUrlDialogOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,6 +56,21 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
 
   const handleUploadAreaClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleUrlSubmit = async () => {
+    if (!imageUrl.trim()) return;
+    
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], 'image-from-url.jpg', { type: blob.type });
+      onImageSelect(file);
+      setUrlDialogOpen(false);
+      setImageUrl('');
+    } catch (error) {
+      console.error('Error loading image from URL:', error);
+    }
   };
 
   if (isMinimal) {
@@ -103,7 +131,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
           className="hidden"
         />
         
-        <div className="flex justify-center mt-6">
+        <div className="flex justify-center items-center gap-3 mt-6">
           <Button
             onClick={(e) => {
               e.stopPropagation();
@@ -111,8 +139,73 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onImageSelect, isMinimal = fa
             }}
             className="px-8 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium rounded-md shadow-sm"
           >
-            Browse Files
+            <Upload className="h-4 w-4 mr-2" />
+            Browse
           </Button>
+          
+          <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
+            <DialogTrigger asChild>
+              <Button
+                onClick={(e) => e.stopPropagation()}
+                variant="outline"
+                size="icon"
+                className="h-10 w-10"
+              >
+                <LinkIcon className="h-4 w-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent onClick={(e) => e.stopPropagation()}>
+              <DialogHeader>
+                <DialogTitle>Load Image from URL</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="image-url">Image URL</Label>
+                  <Input
+                    id="image-url"
+                    type="url"
+                    placeholder="https://example.com/image.jpg"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleUrlSubmit();
+                      }
+                    }}
+                  />
+                </div>
+                <Button 
+                  onClick={handleUrlSubmit}
+                  className="w-full"
+                >
+                  Load Image
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <RadioGroup 
+            value={ocrMode} 
+            onValueChange={(value: string) => onOcrModeChange?.(value as 'simple' | 'formatted')}
+            className="flex gap-6"
+          >
+            <div className="flex items-center space-x-2 bg-background border border-border rounded-lg px-4 py-3 hover:border-primary/50 transition-colors cursor-pointer">
+              <RadioGroupItem value="simple" id="simple" />
+              <Label htmlFor="simple" className="cursor-pointer">
+                <div className="font-medium">Simple OCR</div>
+                <div className="text-xs text-muted-foreground">Simple raw text lines</div>
+              </Label>
+            </div>
+            <div className="flex items-center space-x-2 bg-background border border-border rounded-lg px-4 py-3 hover:border-primary/50 transition-colors cursor-pointer">
+              <RadioGroupItem value="formatted" id="formatted" />
+              <Label htmlFor="formatted" className="cursor-pointer">
+                <div className="font-medium">Formatted Text</div>
+                <div className="text-xs text-muted-foreground">Table, list, headings etc.</div>
+              </Label>
+            </div>
+          </RadioGroup>
         </div>
 
         <div className="mt-4">
