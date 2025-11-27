@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, File } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -79,14 +79,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-8 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick} className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-8 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm py-[20px] px-[20px] my-0 mx-[5px]">
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+              Drag and drop images, <File className="text-blue-500 dark:text-blue-400 font-semibold">Browse</File>, or <Paperclip className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload your images to convert them to text
