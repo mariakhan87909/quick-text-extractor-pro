@@ -10,7 +10,7 @@ const Features = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Features - Advanced OCR Capabilities | ImageToText Pro</title>
+        <title>Features - Advanced OCR Capabilities | ImageToText Prorrr</title>
         <meta name="description" content="Discover powerful features: AI-powered OCR, multi-language support, batch processing, privacy-focused text extraction. Fast, accurate, secure image to text conversion." />
         <link rel="canonical" href={`${window.location.origin}/features`} />
         
@@ -19,7 +19,7 @@ const Features = () => {
         <meta property="og:title" content="Advanced OCR Features - ImageToText Pro" />
         <meta property="og:description" content="Explore powerful features including AI OCR, multi-language support, batch processing, and privacy-focused text extraction." />
         <meta property="og:url" content={`${window.location.origin}/features`} />
-        <meta property="og:site_name" content="ImageToText Pro" />
+        <meta property="og:site_name" content="Advance ImagetoText" />
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary" />
