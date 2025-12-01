@@ -10,7 +10,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Free Image to Text Converter - AI-Powered OCR Tool | ImageToText Pro</title>
+        <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
         <meta name="description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text. Fast, accurate, secure. No signup required. Try now!" />
         <link rel="canonical" href={`${window.location.origin}/`} />
         
@@ -20,7 +20,7 @@ const Index = () => {
         <meta property="og:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text in seconds." />
         <meta property="og:url" content={window.location.origin} />
         <meta property="og:site_name" content="ImageToText Pro" />
-        <meta property="og:image" content={`${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`} />
+        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -29,7 +29,7 @@ const Index = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Free Image to Text Converter - AI OCR Tool" />
         <meta name="twitter:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text." />
-        <meta name="twitter:image" content={`${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`} />
+        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
         
         {/* Additional SEO */}
         <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, free OCR tool" />
