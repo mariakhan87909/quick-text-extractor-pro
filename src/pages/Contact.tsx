@@ -49,7 +49,7 @@ const Contact = () => {
       <Helmet>
         <title>Contact Us - Get Help & Support | ImageToText Pro</title>
         <meta name="description" content="Contact ImageToText Pro for technical support, questions, or feedback. Email, live chat, and phone support available. We're here to help with your OCR needs." />
-        <link rel="canonical" href={`${window.location.origin}/contact`} />
+        <link rel="canonical" href="https://www.advimagetotext.com/contact" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />

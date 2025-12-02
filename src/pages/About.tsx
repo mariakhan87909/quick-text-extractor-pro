@@ -12,7 +12,7 @@ const About = () => {
       <Helmet>
         <title>About Us - Our Mission & Technology | ImageToText Pro</title>
         <meta name="description" content="Learn about ImageToText Pro's mission to make OCR technology accessible to everyone. Discover our AI-powered technology and privacy-first approach to text extraction." />
-        <link rel="canonical" href={`${window.location.origin}/about`} />
+        <link rel="canonical" href="https://www.advimagetotext.com/about" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
