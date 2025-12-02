@@ -4,8 +4,6 @@ import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
@@ -79,7 +77,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-8 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
@@ -117,7 +115,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               </DialogHeader>
               <div className="space-y-4 mt-4">
                 <div className="space-y-2">
-                  <Label htmlFor="image-url">Image URL</Label>
                   <Input id="image-url" type="url" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} onKeyDown={e => {
                   if (e.key === 'Enter') {
                     handleUrlSubmit();
@@ -130,25 +127,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               </div>
             </DialogContent>
           </Dialog>
-        </div>
-
-        <div className="mt-6 flex justify-center">
-          <RadioGroup value={ocrMode} onValueChange={(value: string) => onOcrModeChange?.(value as 'simple' | 'formatted')} className="flex gap-6">
-            <div className="flex items-center space-x-2 bg-background rounded-lg px-4 py-3 transition-colors cursor-pointer border-secondary-foreground border">
-              <RadioGroupItem value="simple" id="simple" />
-              <Label htmlFor="simple" className="cursor-pointer">
-                <div className="font-medium">Simple OCR</div>
-                <div className="text-xs text-muted-foreground">Simple raw text lines</div>
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2 bg-background border rounded-lg px-4 py-3 transition-colors cursor-pointer border-secondary-foreground">
-              <RadioGroupItem value="formatted" id="formatted" />
-              <Label htmlFor="formatted" className="cursor-pointer">
-                <div className="font-medium">Formatted Text</div>
-                <div className="text-xs text-muted-foreground">Table, list, headings etc.</div>
-              </Label>
-            </div>
-          </RadioGroup>
         </div>
 
         <div className="mt-4">
