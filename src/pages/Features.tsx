@@ -12,8 +12,7 @@ const Features = () => {
       <Helmet>
         <title>Features - Advanced OCR Capabilities | ImageToText Prorrr</title>
         <meta name="description" content="Discover powerful features: AI-powered OCR, multi-language support, batch processing, privacy-focused text extraction. Fast, accurate, secure image to text conversion." />
-       
-        <link rel="canonical" href="https://your-domain.com/your-page-url" />
+        <link rel="canonical" href={`${window.location.origin}/features`} />
 
         
         {/* Open Graph */}
