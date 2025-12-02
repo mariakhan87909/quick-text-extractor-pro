@@ -106,7 +106,7 @@ const BlogPost = () => {
     return (
       <div className="min-h-screen bg-background">
         <Helmet>
-          <link rel="canonical" href={`${window.location.origin}/blog/${id}`} />
+          <link rel="canonical" href={`https://www.advimagetotext.com/blog/${id}`} />
         </Helmet>
         <Header />
         <main className="container mx-auto px-4 py-16 text-center">
@@ -128,7 +128,7 @@ const BlogPost = () => {
       <Helmet>
         <title>{post.title} | ImageToText Pro Blog</title>
         <meta name="description" content={post.excerpt} />
-        <link rel="canonical" href={`${window.location.origin}/blog/${id}`} />
+        <link rel="canonical" href={`https://www.advimagetotext.com/blog/${id}`} />
         
         {/* Open Graph */}
         <meta property="og:type" content="article" />

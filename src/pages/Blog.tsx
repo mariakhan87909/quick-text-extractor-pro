@@ -40,7 +40,7 @@ const Blog = () => {
       <Helmet>
         <title>OCR & AI Blog - Tips & Insights | ImageToText Pro</title>
         <meta name="description" content="Read expert articles about OCR technology, AI-powered text extraction, document digitization tips, and the latest advances in image to text conversion." />
-        <link rel="canonical" href={`${window.location.origin}/blog`} />
+        <link rel="canonical" href="https://www.advimagetotext.com/blog" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
