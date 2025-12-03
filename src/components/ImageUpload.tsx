@@ -76,7 +76,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>;
   }
-  return <div className="w-full max-w-4xl mx-auto">
+  return <div className="w-full max-w-4xl mx-auto px-4 sm:px-6">
       <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
