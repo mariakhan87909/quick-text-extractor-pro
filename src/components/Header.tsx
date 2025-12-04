@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Menu, X, Home, Star, Info } from 'lucide-react';
 import { useState } from 'react';
 import ThemeToggle from './ThemeToggle';
+import LanguageSelector from './LanguageSelector';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,8 +23,8 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <nav className="flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-6">
+            <nav className="flex items-center space-x-6">
               <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Home className="h-4 w-4" />
                 <span>Home</span>
@@ -37,11 +38,13 @@ const Header = () => {
                 <span>About</span>
               </Link>
             </nav>
+            <LanguageSelector />
             <ThemeToggle />
           </div>
 
-          {/* Mobile Menu - Theme Toggle and Hamburger */}
+          {/* Mobile Menu - Theme Toggle, Language, and Hamburger */}
           <div className="md:hidden flex items-center space-x-2">
+            <LanguageSelector />
             <ThemeToggle />
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}

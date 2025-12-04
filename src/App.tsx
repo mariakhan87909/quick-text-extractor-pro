@@ -7,6 +7,10 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
+import IndexES from "./pages/IndexES";
+import IndexFR from "./pages/IndexFR";
+import IndexRU from "./pages/IndexRU";
+import IndexPT from "./pages/IndexPT";
 import Features from "./pages/Features";
 import About from "./pages/About";
 import Privacy from "./pages/Privacy";
@@ -27,6 +31,10 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/es" element={<IndexES />} />
+              <Route path="/fr" element={<IndexFR />} />
+              <Route path="/ru" element={<IndexRU />} />
+              <Route path="/pt" element={<IndexPT />} />
               <Route path="/features" element={<Features />} />
               <Route path="/about" element={<About />} />
               <Route path="/privacy" element={<Privacy />} />
