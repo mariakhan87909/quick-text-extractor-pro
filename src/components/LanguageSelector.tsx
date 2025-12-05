@@ -3,11 +3,11 @@ import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const languages = [
-  { code: 'en', name: 'EN', flag: '🇺🇸', path: '/' },
-  { code: 'es', name: 'ES', flag: '🇪🇸', path: '/es' },
-  { code: 'fr', name: 'FR', flag: '🇫🇷', path: '/fr' },
-  { code: 'ru', name: 'RU', flag: '🇷🇺', path: '/ru' },
-  { code: 'pt', name: 'PT', flag: '🇧🇷', path: '/pt' },
+  { code: 'en', name: 'ENGLISH', flag: '🇺🇸', path: '/' },
+  { code: 'es', name: 'SPANISH', flag: '🇪🇸', path: '/es' },
+  { code: 'fr', name: 'FRANÇAIS', flag: '🇫🇷', path: '/fr' },
+  { code: 'ru', name: 'РУССКИЙ', flag: '🇷🇺', path: '/ru' },
+  { code: 'pt', name: 'PORTUGUÊS', flag: '🇧🇷', path: '/pt' },
 ];
 
 const LanguageSelector = () => {
@@ -26,7 +26,7 @@ const LanguageSelector = () => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1 px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
+        className="flex items-center space-x-2 px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
       >
         <span className="text-lg">{currentLang.flag}</span>
         <span className="text-sm font-medium">{currentLang.name}</span>
@@ -34,18 +34,18 @@ const LanguageSelector = () => {
       </button>
       
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-32 bg-background border border-border rounded-md shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-44 bg-background border border-border rounded-md shadow-lg z-50">
           {languages.map((lang) => (
             <Link
               key={lang.code}
               to={lang.path}
               onClick={() => setIsOpen(false)}
-              className={`flex items-center space-x-2 px-3 py-2 hover:bg-accent transition-colors ${
+              className={`flex items-center space-x-3 px-4 py-2.5 hover:bg-accent transition-colors ${
                 currentLang.code === lang.code ? 'bg-accent' : ''
               }`}
             >
               <span className="text-lg">{lang.flag}</span>
-              <span className="text-sm">{lang.name}</span>
+              <span className="text-sm font-medium">{lang.name}</span>
             </Link>
           ))}
         </div>
