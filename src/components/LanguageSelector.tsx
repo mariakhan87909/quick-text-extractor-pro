@@ -3,11 +3,11 @@ import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const languages = [
-  { code: 'en', name: 'ENGLISH', flagCode: 'us', path: '/' },
-  { code: 'es', name: 'SPANISH', flagCode: 'es', path: '/es' },
-  { code: 'fr', name: 'FRANÇAIS', flagCode: 'fr', path: '/fr' },
-  { code: 'ru', name: 'РУССКИЙ', flagCode: 'ru', path: '/ru' },
-  { code: 'pt', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
+  { code: 'EN', name: 'ENGLISH', flagCode: 'us', path: '/' },
+  { code: 'ES', name: 'SPANISH', flagCode: 'es', path: '/es' },
+  { code: 'FR', name: 'FRANÇAIS', flagCode: 'fr', path: '/fr' },
+  { code: 'RU', name: 'РУССКИЙ', flagCode: 'ru', path: '/ru' },
+  { code: 'PT', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
 ];
 
 const LanguageSelector = () => {
@@ -26,25 +26,26 @@ const LanguageSelector = () => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
+        className="flex items-center space-x-2 px-2 sm:px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
       >
         <img 
           src={`https://flagcdn.com/w40/${currentLang.flagCode}.png`} 
           alt={currentLang.name} 
           className="w-5 h-4 object-cover rounded-sm"
         />
-        <span className="text-sm font-medium">{currentLang.name}</span>
+        <span className="text-sm font-medium md:hidden">{currentLang.code}</span>
+        <span className="text-sm font-medium hidden md:inline">{currentLang.name}</span>
         <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-44 bg-background border border-border rounded-md shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-28 md:w-44 bg-background border border-border rounded-md shadow-lg z-50">
           {languages.map((lang) => (
             <Link
               key={lang.code}
               to={lang.path}
               onClick={() => setIsOpen(false)}
-              className={`flex items-center space-x-3 px-4 py-2.5 hover:bg-accent transition-colors ${
+              className={`flex items-center space-x-3 px-3 md:px-4 py-2.5 hover:bg-accent transition-colors ${
                 currentLang.code === lang.code ? 'bg-accent' : ''
               }`}
             >
@@ -53,7 +54,8 @@ const LanguageSelector = () => {
                 alt={lang.name} 
                 className="w-5 h-4 object-cover rounded-sm"
               />
-              <span className="text-sm font-medium">{lang.name}</span>
+              <span className="text-sm font-medium md:hidden">{lang.code}</span>
+              <span className="text-sm font-medium hidden md:inline">{lang.name}</span>
             </Link>
           ))}
         </div>
