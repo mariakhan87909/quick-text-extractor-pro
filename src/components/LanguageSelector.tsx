@@ -3,11 +3,11 @@ import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const languages = [
-  { code: 'en', name: 'ENGLISH', flag: '🇺🇸', path: '/' },
-  { code: 'es', name: 'SPANISH', flag: '🇪🇸', path: '/es' },
-  { code: 'fr', name: 'FRANÇAIS', flag: '🇫🇷', path: '/fr' },
-  { code: 'ru', name: 'РУССКИЙ', flag: '🇷🇺', path: '/ru' },
-  { code: 'pt', name: 'PORTUGUÊS', flag: '🇧🇷', path: '/pt' },
+  { code: 'en', name: 'ENGLISH', flagCode: 'us', path: '/' },
+  { code: 'es', name: 'SPANISH', flagCode: 'es', path: '/es' },
+  { code: 'fr', name: 'FRANÇAIS', flagCode: 'fr', path: '/fr' },
+  { code: 'ru', name: 'РУССКИЙ', flagCode: 'ru', path: '/ru' },
+  { code: 'pt', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
 ];
 
 const LanguageSelector = () => {
@@ -28,7 +28,11 @@ const LanguageSelector = () => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center space-x-2 px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
       >
-        <span className="text-lg">{currentLang.flag}</span>
+        <img 
+          src={`https://flagcdn.com/w40/${currentLang.flagCode}.png`} 
+          alt={currentLang.name} 
+          className="w-5 h-4 object-cover rounded-sm"
+        />
         <span className="text-sm font-medium">{currentLang.name}</span>
         <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
@@ -44,7 +48,11 @@ const LanguageSelector = () => {
                 currentLang.code === lang.code ? 'bg-accent' : ''
               }`}
             >
-              <span className="text-lg">{lang.flag}</span>
+              <img 
+                src={`https://flagcdn.com/w40/${lang.flagCode}.png`} 
+                alt={lang.name} 
+                className="w-5 h-4 object-cover rounded-sm"
+              />
               <span className="text-sm font-medium">{lang.name}</span>
             </Link>
           ))}
