@@ -181,7 +181,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
           <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-border">
+              <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500">
                 <LinkIcon className="h-4 w-4" />
               </Button>
             </DialogTrigger>
@@ -211,7 +211,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             }} 
             variant="outline" 
             size="icon" 
-            className="h-10 w-10 border-2 border-border"
+            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
           >
             <Camera className="h-4 w-4" />
           </Button>
