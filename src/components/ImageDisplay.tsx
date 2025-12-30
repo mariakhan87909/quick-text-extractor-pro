@@ -109,9 +109,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   variant="ghost" 
                   size="sm"
                   onClick={onRemove}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
                 >
-                  <X className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
 
@@ -143,14 +143,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       Crop
                     </Button>
                   )}
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={onRemove}
-                    className="text-red-600 hover:text-red-700"
-                  >
-                    Clear All
-                  </Button>
                 </div>
                 <Button
                   onClick={onExtractText}
