@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2 } from 'lucide-react';
@@ -28,6 +28,35 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
   const { toast } = useToast();
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
+
+  // Clipboard paste support
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            const file = new File([blob], `pasted-image-${Date.now()}.png`, {
+              type: blob.type
+            });
+            onImageSelect(file);
+            toast({
+              title: "Image pasted",
+              description: "Image successfully pasted from clipboard",
+            });
+            event.preventDefault();
+            break;
+          }
+        }
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [onImageSelect, toast]);
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
