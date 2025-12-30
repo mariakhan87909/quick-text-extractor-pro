@@ -278,6 +278,15 @@ const CropModal: React.FC<CropModalProps> = ({
                     {[...Array(9)].map((_, i) => <div key={i} className="border border-white/40"></div>)}
                   </div>
                   
+                  {/* Center drag handle indicator */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                    <div className="bg-white/90 rounded-lg px-2 py-1 shadow-lg flex items-center gap-1">
+                      <svg className="w-4 h-4 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l3 3 3-3M19 9l3 3-3 3M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0 -4 0" />
+                      </svg>
+                    </div>
+                  </div>
+                  
                   {/* Corner handles */}
                   <div className="absolute -top-3 -left-3 w-6 h-6 bg-primary border-2 border-white cursor-nw-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
                   <div className="absolute -top-3 -right-3 w-6 h-6 bg-primary border-2 border-white cursor-ne-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
