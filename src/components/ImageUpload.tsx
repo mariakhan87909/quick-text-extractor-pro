@@ -73,7 +73,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
-          <div className="grid grid-cols-3 gap-2 mb-4 md:hidden">
+          <div className="grid grid-cols-3 gap-2 mb-4 lg:hidden">
             <Button 
               onClick={(e) => {
                 e.stopPropagation();
@@ -131,7 +131,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
 
           {/* Desktop view - clickable drag-drop */}
-          <div className="hidden md:flex items-center justify-center space-x-3 cursor-pointer" onClick={handleUploadAreaClick}>
+          <div className="hidden lg:flex items-center justify-center space-x-3 cursor-pointer" onClick={handleUploadAreaClick}>
             <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
             <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
               Add more images or <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>
