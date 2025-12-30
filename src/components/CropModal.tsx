@@ -248,7 +248,7 @@ const CropModal: React.FC<CropModalProps> = ({
         
         <div className="space-y-4">
           {image && <div className="flex justify-center overflow-auto">
-              <div ref={setImageContainerRef} className="relative border-2 border-dashed border-primary/30 rounded-lg overflow-hidden inline-block select-none touch-none" style={{ backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px', backgroundColor: '#f5f5f5' }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp}>
+              <div ref={setImageContainerRef} className="relative border-2 border-dashed border-primary/30 rounded-xl overflow-hidden inline-block select-none touch-none mx-3 md:mx-4" style={{ backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px', backgroundColor: '#f5f5f5' }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp}>
                 <img ref={imageRef} src={image.url} alt="Crop preview" className="max-w-full max-h-[40vh] md:max-h-[50vh] object-contain block select-none transition-transform duration-200" style={{
               transform: `scale(${zoom}) rotate(${rotation}deg)`,
               transformOrigin: 'center'
