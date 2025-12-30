@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
@@ -62,8 +62,33 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       console.error('Error loading image from URL:', error);
     }
   };
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCameraCapture = () => {
+    cameraInputRef.current?.click();
+  };
+
   if (isMinimal) {
-    return <div className="w-full max-w-4xl mx-auto mb-4">
+    return <div className="w-full max-w-4xl mx-auto mb-4 px-4 sm:px-6">
+        {/* Mobile/Tablet buttons */}
+        <div className="flex justify-center gap-3 mb-4 md:hidden">
+          <Button 
+            onClick={() => fileInputRef.current?.click()} 
+            className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            <Image className="h-4 w-4 mr-2" />
+            Choose Image
+          </Button>
+          <Button 
+            onClick={handleCameraCapture} 
+            className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            <Camera className="h-4 w-4 mr-2" />
+            Open Camera
+          </Button>
+        </div>
+
+        {/* Desktop drag-drop area */}
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
           <div className="flex items-center justify-center space-x-3">
             <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
@@ -73,6 +98,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
+          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
       </div>;
   }
