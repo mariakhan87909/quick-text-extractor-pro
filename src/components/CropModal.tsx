@@ -252,7 +252,7 @@ const CropModal: React.FC<CropModalProps> = ({
               transformOrigin: 'center'
             }} draggable={false} />
                 
-                <div className="absolute border-2 border-primary bg-primary/20 cursor-move select-none touch-none backdrop-blur-[1px]" style={{
+                <div className="absolute border-2 border-primary cursor-move select-none touch-none" style={{
               left: cropArea.x,
               top: cropArea.y,
               width: cropArea.width,
