@@ -80,10 +80,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 fileInputRef.current?.click();
               }} 
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full flex flex-col items-center py-3 h-auto"
             >
-              <Image className="h-4 w-4 mr-1" />
-              <span className="text-xs">Choose</span>
+              <Image className="h-5 w-5 mb-1" />
+              <span className="text-[11px] font-medium">Choose</span>
             </Button>
             <Button 
               onClick={(e) => {
@@ -91,10 +91,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 handleCameraCapture();
               }} 
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full flex flex-col items-center py-3 h-auto"
             >
-              <Camera className="h-4 w-4 mr-1" />
-              <span className="text-xs">Camera</span>
+              <Camera className="h-5 w-5 mb-1" />
+              <span className="text-[11px] font-medium">Camera</span>
             </Button>
             <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
               <DialogTrigger asChild>
@@ -102,10 +102,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   onClick={(e) => e.stopPropagation()} 
                   variant="outline" 
                   size="sm"
-                  className="w-full"
+                  className="w-full flex flex-col items-center py-3 h-auto"
                 >
-                  <LinkIcon className="h-4 w-4 mr-1" />
-                  <span className="text-xs">URL</span>
+                  <LinkIcon className="h-5 w-5 mb-1" />
+                  <span className="text-[11px] font-medium">URL</span>
                 </Button>
               </DialogTrigger>
               <DialogContent onClick={e => e.stopPropagation()}>
