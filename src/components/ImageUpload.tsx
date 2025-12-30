@@ -181,7 +181,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
           <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10">
+              <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-border">
                 <LinkIcon className="h-4 w-4" />
               </Button>
             </DialogTrigger>
@@ -203,7 +203,21 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               </div>
             </DialogContent>
           </Dialog>
+          
+          <Button 
+            onClick={e => {
+              e.stopPropagation();
+              handleCameraCapture();
+            }} 
+            variant="outline" 
+            size="icon" 
+            className="h-10 w-10 border-2 border-border"
+          >
+            <Camera className="h-4 w-4" />
+          </Button>
         </div>
+        
+        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
         <div className="mt-4">
           <p className="text-sm text-muted-foreground mb-3">Supported formats:</p>
