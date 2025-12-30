@@ -252,7 +252,26 @@ const CropModal: React.FC<CropModalProps> = ({
               transformOrigin: 'center'
             }} draggable={false} />
                 
-                <div className="absolute border-2 border-primary cursor-move select-none touch-none" style={{
+                {/* Dark overlay outside crop area */}
+                <div className="absolute inset-0 pointer-events-none" style={{
+                  background: `linear-gradient(to right, rgba(0,0,0,0.5) ${cropArea.x}px, transparent ${cropArea.x}px, transparent ${cropArea.x + cropArea.width}px, rgba(0,0,0,0.5) ${cropArea.x + cropArea.width}px)`
+                }}></div>
+                <div className="absolute pointer-events-none" style={{
+                  left: cropArea.x,
+                  top: 0,
+                  width: cropArea.width,
+                  height: cropArea.y,
+                  background: 'rgba(0,0,0,0.5)'
+                }}></div>
+                <div className="absolute pointer-events-none" style={{
+                  left: cropArea.x,
+                  top: cropArea.y + cropArea.height,
+                  width: cropArea.width,
+                  bottom: 0,
+                  background: 'rgba(0,0,0,0.5)'
+                }}></div>
+                
+                <div className="absolute border-2 border-white cursor-move select-none touch-none shadow-lg" style={{
               left: cropArea.x,
               top: cropArea.y,
               width: cropArea.width,
@@ -260,7 +279,7 @@ const CropModal: React.FC<CropModalProps> = ({
             }} onPointerDown={e => handlePointerDown(e)}>
                   {/* Grid lines */}
                   <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-                    {[...Array(9)].map((_, i) => <div key={i} className="border border-white/30"></div>)}
+                    {[...Array(9)].map((_, i) => <div key={i} className="border border-white/40"></div>)}
                   </div>
                   
                   {/* Corner handles */}
