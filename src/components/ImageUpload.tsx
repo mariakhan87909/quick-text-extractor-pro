@@ -109,7 +109,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 <LinkIcon className="h-4 w-4" />
               </Button>
             </DialogTrigger>
-            <DialogContent onClick={e => e.stopPropagation()}>
+            <DialogContent onClick={e => e.stopPropagation()} className="mx-4 max-w-[calc(100%-2rem)] sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Load Image from URL</DialogTitle>
               </DialogHeader>
