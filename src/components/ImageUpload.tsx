@@ -73,17 +73,17 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
-          <div className="flex flex-wrap justify-center gap-2 mb-4 md:hidden">
+          <div className="grid grid-cols-3 gap-2 mb-4 md:hidden">
             <Button 
               onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }} 
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
             >
               <Image className="h-4 w-4 mr-1" />
-              Choose Image
+              <span className="text-xs">Choose</span>
             </Button>
             <Button 
               onClick={(e) => {
@@ -91,10 +91,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 handleCameraCapture();
               }} 
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
             >
               <Camera className="h-4 w-4 mr-1" />
-              Open Camera
+              <span className="text-xs">Camera</span>
             </Button>
             <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
               <DialogTrigger asChild>
@@ -102,9 +102,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   onClick={(e) => e.stopPropagation()} 
                   variant="outline" 
                   size="sm"
+                  className="w-full"
                 >
                   <LinkIcon className="h-4 w-4 mr-1" />
-                  URL
+                  <span className="text-xs">URL</span>
                 </Button>
               </DialogTrigger>
               <DialogContent onClick={e => e.stopPropagation()}>
