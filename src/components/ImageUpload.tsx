@@ -5,6 +5,7 @@ import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera } from 'lucide
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
+
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
@@ -12,6 +13,7 @@ interface ImageUploadProps {
   ocrMode?: 'simple' | 'formatted';
   onOcrModeChange?: (mode: 'simple' | 'formatted') => void;
 }
+
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
   onMultipleImagesSelect,
@@ -23,6 +25,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [urlDialogOpen, setUrlDialogOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
+
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files && files.length > 0) {
@@ -37,6 +40,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       event.target.value = '';
     }
   };
+
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
@@ -49,13 +53,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       }
     }
   };
+
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
   };
+
   const handleUploadAreaClick = () => {
     fileInputRef.current?.click();
   };
+
   const handleUrlSubmit = async () => {
     if (!imageUrl.trim()) return;
     try {
@@ -71,6 +78,29 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       console.error('Error loading image from URL:', error);
     }
   };
+
+  const handleMobileUrlPrompt = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = window.prompt('Enter Image URL');
+    if (url && url.trim()) {
+      setImageUrl(url.trim());
+      handleUrlSubmitFromPrompt(url.trim());
+    }
+  };
+
+  const handleUrlSubmitFromPrompt = async (url: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const file = new File([blob], 'image-from-url.jpg', {
+        type: blob.type
+      });
+      onImageSelect(file);
+    } catch (error) {
+      console.error('Error loading image from URL:', error);
+    }
+  };
+
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const handleCameraCapture = () => {
@@ -105,38 +135,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <Camera className="h-4 w-4 mr-1" />
               <span className="text-xs">Camera</span>
             </Button>
-            <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
-              <DialogTrigger asChild>
-                <Button 
-                  onClick={(e) => e.stopPropagation()} 
-                  variant="outline" 
-                  size="sm"
-                  className="w-full"
-                >
-                  <LinkIcon className="h-4 w-4 mr-1" />
-                  <span className="text-xs">URL</span>
-                </Button>
-              </DialogTrigger>
-              <DialogContent onClick={e => e.stopPropagation()}>
-                <DialogHeader>
-                  <DialogTitle>Load Image from URL</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 mt-4">
-                  <Input 
-                    type="url" 
-                    placeholder="https://example.com/image.jpg" 
-                    value={imageUrl} 
-                    onChange={e => setImageUrl(e.target.value)} 
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') handleUrlSubmit();
-                    }} 
-                  />
-                  <Button onClick={handleUrlSubmit} className="w-full">
-                    Load Image
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+            <Button 
+              onClick={handleMobileUrlPrompt} 
+              variant="outline" 
+              size="sm"
+              className="w-full border-2 border-blue-400"
+            >
+              <LinkIcon className="h-4 w-4 mr-1" />
+              <span className="text-xs">URL</span>
+            </Button>
           </div>
 
           {/* Desktop view - clickable drag-drop */}
@@ -152,6 +159,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>;
   }
+
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
       <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
@@ -179,31 +187,45 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             Browse
           </Button>
           
-          <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500">
-                <LinkIcon className="h-4 w-4" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent onClick={e => e.stopPropagation()} className="mx-4 max-w-[calc(100%-2rem)] sm:max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Load Image from URL</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 mt-4">
-                <div className="space-y-2">
-                  <Input id="image-url" type="url" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} onKeyDown={e => {
-                  if (e.key === 'Enter') {
-                    handleUrlSubmit();
-                  }
-                }} />
-                </div>
-                <Button onClick={handleUrlSubmit} className="w-full">
-                  Load Image
+          {/* URL button - Desktop uses Dialog, Mobile/Tablet uses native prompt */}
+          <div className="hidden lg:block">
+            <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500">
+                  <LinkIcon className="h-4 w-4" />
                 </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent onClick={e => e.stopPropagation()} className="mx-4 max-w-[calc(100%-2rem)] sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Load Image from URL</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Input id="image-url" type="url" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      handleUrlSubmit();
+                    }
+                  }} />
+                  </div>
+                  <Button onClick={handleUrlSubmit} className="w-full">
+                    Load Image
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
           
+          {/* Mobile/Tablet URL button - uses native prompt */}
+          <Button 
+            onClick={handleMobileUrlPrompt}
+            variant="outline" 
+            size="icon" 
+            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+          >
+            <LinkIcon className="h-4 w-4" />
+          </Button>
+          
+          {/* Camera button - only on mobile/tablet */}
           <Button 
             onClick={e => {
               e.stopPropagation();
@@ -211,7 +233,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             }} 
             variant="outline" 
             size="icon" 
-            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
+            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
           >
             <Camera className="h-4 w-4" />
           </Button>
@@ -230,4 +252,5 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>
     </div>;
 };
+
 export default ImageUpload;
