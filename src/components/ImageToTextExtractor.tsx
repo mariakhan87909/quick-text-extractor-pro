@@ -511,20 +511,6 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch crop button */}
-                  {hasUnprocessedImages && images.filter(img => !img.text && !img.isProcessing).length > 1 && (
-                    <div className="flex justify-center">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={startBatchCrop}
-                        className="flex items-center space-x-2"
-                      >
-                        <Crop className="h-4 w-4" />
-                        <span>Crop All Images ({images.filter(img => !img.text && !img.isProcessing).length})</span>
-                      </Button>
-                    </div>
-                  )}
 
                   {/* Images with Output Boxes - Only show if not all processed */}
                   {!allImagesProcessed && (
