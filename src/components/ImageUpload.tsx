@@ -70,27 +70,34 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
   if (isMinimal) {
     return <div className="w-full max-w-4xl mx-auto mb-4 px-4 sm:px-6">
-        {/* Mobile/Tablet buttons */}
-        <div className="flex justify-center gap-3 mb-4 md:hidden">
-          <Button 
-            onClick={() => fileInputRef.current?.click()} 
-            className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            <Image className="h-4 w-4 mr-2" />
-            Choose Image
-          </Button>
-          <Button 
-            onClick={handleCameraCapture} 
-            className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            <Camera className="h-4 w-4 mr-2" />
-            Open Camera
-          </Button>
-        </div>
+        <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
+          
+          {/* Mobile/Tablet buttons - inside box */}
+          <div className="flex justify-center gap-3 mb-4 md:hidden">
+            <Button 
+              onClick={(e) => {
+                e.stopPropagation();
+                fileInputRef.current?.click();
+              }} 
+              className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Image className="h-4 w-4 mr-2" />
+              Choose Image
+            </Button>
+            <Button 
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCameraCapture();
+              }} 
+              className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Camera className="h-4 w-4 mr-2" />
+              Open Camera
+            </Button>
+          </div>
 
-        {/* Desktop drag-drop area */}
-        <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
-          <div className="flex items-center justify-center space-x-3">
+          {/* Desktop view - clickable drag-drop */}
+          <div className="hidden md:flex items-center justify-center space-x-3 cursor-pointer" onClick={handleUploadAreaClick}>
             <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
             <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
               Add more images or <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>
