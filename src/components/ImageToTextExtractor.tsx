@@ -178,6 +178,68 @@ const ImageToTextExtractor = () => {
     }
   };
 
+  const addMultipleImages = (files: File[]) => {
+    console.log('Adding multiple images:', files.length);
+    
+    const validFiles: File[] = [];
+    
+    for (const file of files) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid file type",
+          description: `${file.name} is not an image`,
+          variant: "destructive"
+        });
+        continue;
+      }
+
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: `${file.name} is larger than 10MB`,
+          variant: "destructive"
+        });
+        continue;
+      }
+      
+      validFiles.push(file);
+    }
+
+    if (validFiles.length === 0) return;
+
+    try {
+      const newImages: ImageFile[] = validFiles.map((file, index) => ({
+        id: `image-${Date.now()}-${index}-${Math.random().toString(36).substr(2, 9)}`,
+        file,
+        url: URL.createObjectURL(file),
+        text: '',
+        isProcessing: false,
+        uploadTime: Date.now() + index
+      }));
+      
+      setImages(prev => [...prev, ...newImages]);
+      setProgress(0);
+      
+      toast({
+        title: "Images uploaded",
+        description: `${validFiles.length} images ready for extraction`,
+        variant: "default"
+      });
+      
+      console.log('Multiple images uploaded successfully:', validFiles.length);
+      
+    } catch (error) {
+      console.error('Error uploading images:', error);
+      toast({
+        title: "Upload failed",
+        description: "Please try again",
+        variant: "destructive"
+      });
+    }
+  };
+
   const copyToClipboard = async (text: string) => {
     if (text) {
       try {
@@ -350,13 +412,15 @@ const ImageToTextExtractor = () => {
         {!hasProcessingImages && !hasProcessedImages && (
           images.length === 0 ? (
             <ImageUpload 
-              onImageSelect={addImage} 
+              onImageSelect={addImage}
+              onMultipleImagesSelect={addMultipleImages}
               ocrMode={ocrMode}
               onOcrModeChange={setOcrMode}
             />
           ) : (
             <ImageUpload 
-              onImageSelect={addImage} 
+              onImageSelect={addImage}
+              onMultipleImagesSelect={addMultipleImages}
               isMinimal={true}
               ocrMode={ocrMode}
               onOcrModeChange={setOcrMode}

@@ -7,12 +7,14 @@ import { Input } from '@/components/ui/input';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
+  onMultipleImagesSelect?: (files: File[]) => void;
   isMinimal?: boolean;
   ocrMode?: 'simple' | 'formatted';
   onOcrModeChange?: (mode: 'simple' | 'formatted') => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
+  onMultipleImagesSelect,
   isMinimal = false,
   ocrMode = 'simple',
   onOcrModeChange
@@ -22,9 +24,13 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [imageUrl, setImageUrl] = useState('');
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      onImageSelect(file);
+    const files = event.target.files;
+    if (files && files.length > 0) {
+      if (files.length > 1 && onMultipleImagesSelect) {
+        onMultipleImagesSelect(Array.from(files));
+      } else {
+        onImageSelect(files[0]);
+      }
     }
     // Reset input value to allow re-upload of same file
     if (event.target) {
@@ -36,8 +42,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     event.stopPropagation();
     const files = event.dataTransfer.files;
     if (files.length > 0) {
-      const file = files[0];
-      onImageSelect(file);
+      if (files.length > 1 && onMultipleImagesSelect) {
+        onMultipleImagesSelect(Array.from(files));
+      } else {
+        onImageSelect(files[0]);
+      }
     }
   };
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
@@ -138,7 +147,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </p>
           </div>
           
-          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
+          <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
       </div>;
@@ -159,7 +168,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
         </div>
         
-        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
+        <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
         
         <div className="flex justify-center items-center gap-3 mt-6">
           <Button onClick={e => {
