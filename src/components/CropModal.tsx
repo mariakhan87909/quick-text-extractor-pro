@@ -204,7 +204,7 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-auto mx-4 sm:mx-6 w-[calc(100%-2rem)] sm:w-auto">
+      <DialogContent className="max-w-[calc(100%-3rem)] sm:max-w-xl md:max-w-2xl max-h-[85vh] overflow-auto">
         <DialogHeader className="space-y-3 pb-3">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
