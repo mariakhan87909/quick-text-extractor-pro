@@ -274,7 +274,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     setImageUrl('');
                   }
                 }}
-                className="w-48 h-10"
+                className="w-40 h-10 border border-muted-foreground/30"
                 autoFocus
               />
               {isLoadingUrl && <Loader2 className="h-4 w-4 animate-spin text-blue-500" />}
