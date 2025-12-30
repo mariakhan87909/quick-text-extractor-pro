@@ -204,7 +204,7 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto mx-4 md:mx-6">
         <DialogHeader className="space-y-3 pb-3">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
@@ -247,8 +247,8 @@ const CropModal: React.FC<CropModalProps> = ({
         </DialogDescription>
         
         <div className="space-y-4">
-          {image && <div className="flex justify-center overflow-auto">
-              <div ref={setImageContainerRef} className="relative border-2 border-dashed border-primary/30 rounded-xl overflow-hidden inline-block select-none touch-none mx-3 md:mx-4" style={{ backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px', backgroundColor: '#f5f5f5' }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp}>
+          {image && <div className="flex justify-center overflow-auto px-4 md:px-6">
+              <div ref={setImageContainerRef} className="relative border border-muted-foreground/20 rounded-2xl overflow-hidden inline-block select-none touch-none shadow-sm" style={{ backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', backgroundSize: '16px 16px', backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', backgroundColor: '#f8f8f8' }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp}>
                 <img ref={imageRef} src={image.url} alt="Crop preview" className="max-w-full max-h-[40vh] md:max-h-[50vh] object-contain block select-none transition-transform duration-200" style={{
               transform: `scale(${zoom}) rotate(${rotation}deg)`,
               transformOrigin: 'center'
