@@ -176,8 +176,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }} 
-              size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full h-10"
             >
               <Image className="h-4 w-4 mr-1" />
               <span className="text-xs">Choose</span>
@@ -187,8 +186,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 e.stopPropagation();
                 handleCameraCapture();
               }} 
-              size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white w-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white w-full h-10"
             >
               <Camera className="h-4 w-4 mr-1" />
               <span className="text-xs">Camera</span>
@@ -196,8 +194,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <Button 
               onClick={handleMobileUrlPrompt} 
               variant="outline" 
-              size="sm"
-              className="w-full border-2 border-blue-400"
+              className="w-full h-10"
             >
               <LinkIcon className="h-4 w-4 mr-1" />
               <span className="text-xs">URL</span>
