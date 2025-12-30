@@ -73,15 +73,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
-          <div className="flex justify-center gap-3 mb-4 md:hidden">
+          <div className="flex flex-wrap justify-center gap-2 mb-4 md:hidden">
             <Button 
               onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }} 
-              className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
-              <Image className="h-4 w-4 mr-2" />
+              <Image className="h-4 w-4 mr-1" />
               Choose Image
             </Button>
             <Button 
@@ -89,11 +90,43 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 e.stopPropagation();
                 handleCameraCapture();
               }} 
-              className="flex-1 max-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
-              <Camera className="h-4 w-4 mr-2" />
+              <Camera className="h-4 w-4 mr-1" />
               Open Camera
             </Button>
+            <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  onClick={(e) => e.stopPropagation()} 
+                  variant="outline" 
+                  size="sm"
+                >
+                  <LinkIcon className="h-4 w-4 mr-1" />
+                  URL
+                </Button>
+              </DialogTrigger>
+              <DialogContent onClick={e => e.stopPropagation()}>
+                <DialogHeader>
+                  <DialogTitle>Load Image from URL</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <Input 
+                    type="url" 
+                    placeholder="https://example.com/image.jpg" 
+                    value={imageUrl} 
+                    onChange={e => setImageUrl(e.target.value)} 
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') handleUrlSubmit();
+                    }} 
+                  />
+                  <Button onClick={handleUrlSubmit} className="w-full">
+                    Load Image
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Desktop view - clickable drag-drop */}
