@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, Lightbulb, ZoomIn, ZoomOut, RotateCw, Maximize2 } from 'lucide-react';
+import { X, Lightbulb, ZoomIn, ZoomOut, RotateCw, Maximize2, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -204,17 +204,19 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[95vh] overflow-auto">
-        <DialogHeader className="space-y-4 pb-4">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+        <DialogHeader className="space-y-3 pb-3">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-center flex-1">Crop Image</DialogTitle>
-            
-          </div>
-          
-          <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground bg-yellow-50 dark:bg-yellow-900/20 px-3 py-2 rounded">
-            <Lightbulb className="h-4 w-4" />
-            <span className="hidden md:inline">Drag to move, handles to resize</span>
-            <span className="md:hidden">Drag & resize</span>
+            <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
+              <ChevronLeft className="h-4 w-4" />
+              Back
+            </Button>
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <Lightbulb className="h-4 w-4 text-yellow-500" />
+              <span className="hidden md:inline"><strong>Quick Tip:</strong> For best results, crop image, make sure text is visible.</span>
+              <span className="md:hidden">Make text visible</span>
+            </div>
+            <div className="w-[70px]"></div>
           </div>
           
           {/* Crop Controls */}
