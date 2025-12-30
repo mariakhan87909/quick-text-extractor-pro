@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
@@ -23,7 +23,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onOcrModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [urlDialogOpen, setUrlDialogOpen] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
   const { toast } = useToast();
@@ -106,7 +106,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         type: blob.type
       });
       onImageSelect(file);
-      setUrlDialogOpen(false);
+      setShowUrlInput(false);
       setImageUrl('');
       toast({
         title: "Image loaded",
@@ -242,40 +242,44 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             Browse
           </Button>
           
-          {/* URL button - Desktop uses Dialog, Mobile/Tablet uses native prompt */}
-          <div className="hidden lg:block">
-            <Dialog open={urlDialogOpen} onOpenChange={setUrlDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={e => e.stopPropagation()} variant="outline" size="icon" className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500">
-                  <LinkIcon className="h-4 w-4" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent onClick={e => e.stopPropagation()} className="mx-4 max-w-[calc(100%-2rem)] sm:max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>Load Image from URL</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 mt-4">
-                  <div className="space-y-2">
-                    <Input id="image-url" type="url" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} onKeyDown={e => {
-                    if (e.key === 'Enter') {
-                      handleUrlSubmit();
-                    }
-                  }} />
-                  </div>
-                  <Button onClick={handleUrlSubmit} className="w-full" disabled={isLoadingUrl}>
-                    {isLoadingUrl ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Loading...
-                      </>
-                    ) : (
-                      'Load Image'
-                    )}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
+          {/* URL button - Desktop uses inline toggle input */}
+          <Button 
+            onClick={e => {
+              e.stopPropagation();
+              setShowUrlInput(!showUrlInput);
+              if (showUrlInput) setImageUrl('');
+            }} 
+            variant="outline" 
+            size="icon" 
+            className={`h-10 w-10 border-2 border-blue-400 hover:border-blue-500 hidden lg:flex ${showUrlInput ? 'bg-blue-100 dark:bg-blue-900/30' : ''}`}
+          >
+            <LinkIcon className="h-4 w-4" />
+          </Button>
+          
+          {/* Inline URL input for desktop */}
+          {showUrlInput && (
+            <div className="hidden lg:flex items-center gap-2">
+              <Input 
+                type="url" 
+                placeholder="Paste URL here.." 
+                value={imageUrl} 
+                onChange={e => setImageUrl(e.target.value)} 
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    handleUrlSubmit();
+                  }
+                  if (e.key === 'Escape') {
+                    setShowUrlInput(false);
+                    setImageUrl('');
+                  }
+                }}
+                className="w-48 h-10"
+                autoFocus
+              />
+              {isLoadingUrl && <Loader2 className="h-4 w-4 animate-spin text-blue-500" />}
+            </div>
+          )}
           
           {/* Mobile/Tablet URL button - uses native prompt */}
           <Button 
