@@ -530,7 +530,10 @@ const ImageToTextExtractor = () => {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center space-x-2">
                                   <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                                  <span className="text-sm font-medium truncate">{image.file.name}</span>
+                                  <span className="text-sm font-medium truncate lg:hidden">
+                                    {image.file.name.length > 10 ? image.file.name.substring(0, 10) + '...' : image.file.name}
+                                  </span>
+                                  <span className="text-sm font-medium truncate hidden lg:inline">{image.file.name}</span>
                                   {image.isProcessing && (
                                     <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                                   )}
