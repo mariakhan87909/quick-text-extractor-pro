@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 
 interface ImageUploadProps {
@@ -24,6 +25,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [urlDialogOpen, setUrlDialogOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+  const [isLoadingUrl, setIsLoadingUrl] = useState(false);
+  const { toast } = useToast();
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,8 +68,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
   const handleUrlSubmit = async () => {
     if (!imageUrl.trim()) return;
+    setIsLoadingUrl(true);
     try {
       const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error('Failed to fetch image');
       const blob = await response.blob();
       const file = new File([blob], 'image-from-url.jpg', {
         type: blob.type
@@ -74,8 +79,19 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       onImageSelect(file);
       setUrlDialogOpen(false);
       setImageUrl('');
+      toast({
+        title: "Image loaded",
+        description: "Image successfully loaded from URL",
+      });
     } catch (error) {
       console.error('Error loading image from URL:', error);
+      toast({
+        title: "Failed to load image",
+        description: "Could not load image from the provided URL. Please check the URL and try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingUrl(false);
     }
   };
 
@@ -83,21 +99,34 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     e.stopPropagation();
     const url = window.prompt('Enter Image URL');
     if (url && url.trim()) {
-      setImageUrl(url.trim());
       handleUrlSubmitFromPrompt(url.trim());
     }
   };
 
   const handleUrlSubmitFromPrompt = async (url: string) => {
+    toast({
+      title: "Loading image...",
+      description: "Please wait while we fetch the image",
+    });
     try {
       const response = await fetch(url);
+      if (!response.ok) throw new Error('Failed to fetch image');
       const blob = await response.blob();
       const file = new File([blob], 'image-from-url.jpg', {
         type: blob.type
       });
       onImageSelect(file);
+      toast({
+        title: "Image loaded",
+        description: "Image successfully loaded from URL",
+      });
     } catch (error) {
       console.error('Error loading image from URL:', error);
+      toast({
+        title: "Failed to load image",
+        description: "Could not load image from the provided URL. Please check the URL and try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -207,8 +236,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     }
                   }} />
                   </div>
-                  <Button onClick={handleUrlSubmit} className="w-full">
-                    Load Image
+                  <Button onClick={handleUrlSubmit} className="w-full" disabled={isLoadingUrl}>
+                    {isLoadingUrl ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Load Image'
+                    )}
                   </Button>
                 </div>
               </DialogContent>
