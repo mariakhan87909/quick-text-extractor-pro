@@ -219,26 +219,20 @@ const CropModal: React.FC<CropModalProps> = ({
             <div className="w-[70px]"></div>
           </div>
           
-          {/* Crop Controls */}
-          <div className="flex flex-wrap items-center gap-3 justify-center">
-            <div className="flex items-center space-x-1">
-              <Button variant="outline" size="sm" onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}>
-                <ZoomOut className="h-4 w-4" />
-              </Button>
-              <span className="text-sm px-2 min-w-[3rem] text-center">{Math.round(zoom * 100)}%</span>
-              <Button variant="outline" size="sm" onClick={() => setZoom(Math.min(3, zoom + 0.1))}>
-                <ZoomIn className="h-4 w-4" />
-              </Button>
-            </div>
-            
-            <Button variant="outline" size="sm" onClick={() => setRotation((rotation + 90) % 360)}>
-              <RotateCw className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Rotate</span>
+          {/* Crop Controls - Compact */}
+          <div className="flex items-center gap-1 justify-center">
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}>
+              <ZoomOut className="h-3.5 w-3.5" />
             </Button>
-            
-            <Button variant="outline" size="sm" onClick={resetCropArea}>
-              <Maximize2 className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Reset</span>
+            <span className="text-xs px-1 min-w-[2.5rem] text-center">{Math.round(zoom * 100)}%</span>
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoom(Math.min(3, zoom + 0.1))}>
+              <ZoomIn className="h-3.5 w-3.5" />
+            </Button>
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setRotation((rotation + 90) % 360)}>
+              <RotateCw className="h-3.5 w-3.5" />
+            </Button>
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={resetCropArea}>
+              <Maximize2 className="h-3.5 w-3.5" />
             </Button>
           </div>
         </DialogHeader>
