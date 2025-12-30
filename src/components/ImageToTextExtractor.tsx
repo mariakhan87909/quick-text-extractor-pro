@@ -123,7 +123,19 @@ const ImageToTextExtractor = () => {
     setTimeout(() => setProgress(0), 2000);
   };
 
+  const MAX_IMAGES = 10;
+
   const addImage = (file: File) => {
+    // Check max limit
+    if (images.length >= MAX_IMAGES) {
+      toast({
+        title: "Maximum limit reached",
+        description: `You can only upload up to ${MAX_IMAGES} images at a time`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     console.log('Adding image:', file.name, 'Size:', file.size, 'Type:', file.type);
     
     // Validate file type
@@ -181,9 +193,29 @@ const ImageToTextExtractor = () => {
   const addMultipleImages = (files: File[]) => {
     console.log('Adding multiple images:', files.length);
     
+    // Check max limit
+    const remainingSlots = MAX_IMAGES - images.length;
+    if (remainingSlots <= 0) {
+      toast({
+        title: "Maximum limit reached",
+        description: `You can only upload up to ${MAX_IMAGES} images at a time`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const filesToProcess = files.slice(0, remainingSlots);
+    if (filesToProcess.length < files.length) {
+      toast({
+        title: "Some images skipped",
+        description: `Only ${remainingSlots} more image(s) can be added (max ${MAX_IMAGES})`,
+        variant: "default"
+      });
+    }
+    
     const validFiles: File[] = [];
     
-    for (const file of files) {
+    for (const file of filesToProcess) {
       // Validate file type
       if (!file.type.startsWith('image/')) {
         toast({
@@ -479,18 +511,62 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch crop button */}
-                  {hasUnprocessedImages && images.filter(img => !img.text && !img.isProcessing).length > 1 && (
-                    <div className="flex justify-center">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={startBatchCrop}
-                        className="flex items-center space-x-2"
-                      >
-                        <Crop className="h-4 w-4" />
-                        <span>Crop All Images ({images.filter(img => !img.text && !img.isProcessing).length})</span>
-                      </Button>
+                  {/* Image Grid Preview */}
+                  {hasUnprocessedImages && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          {images.length} image{images.length > 1 ? 's' : ''} ({images.length}/{MAX_IMAGES} max)
+                        </span>
+                        {images.filter(img => !img.text && !img.isProcessing).length > 1 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={startBatchCrop}
+                            className="flex items-center space-x-2"
+                          >
+                            <Crop className="h-4 w-4" />
+                            <span>Crop All</span>
+                          </Button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                        {images.filter(img => !img.text && !img.isProcessing).map((image) => (
+                          <div key={image.id} className="relative group aspect-square">
+                            <img 
+                              src={image.url} 
+                              alt={image.file.name}
+                              className="w-full h-full object-cover rounded-lg border-2 border-border"
+                            />
+                            {image.isProcessing && (
+                              <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
+                                <Loader2 className="h-6 w-6 animate-spin text-white" />
+                              </div>
+                            )}
+                            <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                              <Button
+                                variant="secondary"
+                                size="icon"
+                                className="h-6 w-6 bg-white/90 hover:bg-white"
+                                onClick={() => openCropModal(image)}
+                              >
+                                <Crop className="h-3 w-3 text-gray-700" />
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="icon"
+                                className="h-6 w-6 bg-red-500/90 hover:bg-red-500"
+                                onClick={() => removeImage(image.id)}
+                              >
+                                <Trash2 className="h-3 w-3 text-white" />
+                              </Button>
+                            </div>
+                            <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 rounded-b-lg truncate">
+                              {image.file.name.length > 12 ? image.file.name.substring(0, 12) + '...' : image.file.name}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 
