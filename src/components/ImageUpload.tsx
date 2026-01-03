@@ -321,7 +321,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
         {/* Footer row with privacy and supported files */}
-        <div className="mt-6 flex items-center justify-between px-2">
+        <div className="mt-6 flex items-center justify-between">
           {/* Left - Privacy text */}
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <ShieldCheck className="h-4 w-4" />
@@ -337,12 +337,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   <Info className="h-3.5 w-3.5" />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top" className="flex flex-wrap gap-1.5 max-w-xs">
-                {supportedFormats.map((format, index) => (
-                  <span key={index} className="bg-muted text-muted-foreground px-2 py-0.5 rounded text-xs font-medium">
-                    {format}
-                  </span>
-                ))}
+              <TooltipContent side="top">
+                <span className="text-sm">JPG, PNG, WEBP, GIF, and JFIF</span>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
