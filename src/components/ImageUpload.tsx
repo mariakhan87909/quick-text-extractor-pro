@@ -33,14 +33,32 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   
   const handleCameraCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Prevent multiple rapid clicks from opening multiple dialogs
+
+    // While the camera/picker is open, block re-opening.
+    // We reset only when the user returns to the page (capture OR cancel).
     if (cameraClickedRef.current) return;
     cameraClickedRef.current = true;
-    cameraInputRef.current?.click();
-    // Reset after a delay to allow next click
-    setTimeout(() => {
+
+    let fallbackTimer: number | undefined;
+
+    function reset() {
       cameraClickedRef.current = false;
-    }, 1000);
+      window.removeEventListener('focus', reset);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+    }
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) reset();
+    };
+
+    window.addEventListener('focus', reset);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Fallback in case focus/visibility events don't fire on some devices
+    fallbackTimer = window.setTimeout(reset, 15000);
+
+    cameraInputRef.current?.click();
   };
 
   // Clipboard paste support
