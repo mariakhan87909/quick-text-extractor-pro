@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, ShieldCheck, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -319,13 +320,32 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
-        <div className="mt-4">
-          <p className="text-sm text-muted-foreground mb-3">Supported formats:</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {supportedFormats.map((format, index) => <span key={index} className="bg-muted text-muted-foreground px-3 py-1 rounded-full text-xs font-medium border border-border">
-                {format}
-              </span>)}
+        {/* Footer row with privacy and supported files */}
+        <div className="mt-6 flex items-center justify-between px-2">
+          {/* Left - Privacy text */}
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <ShieldCheck className="h-4 w-4" />
+            <span className="text-xs">Your privacy is protected. No data is transmitted or stored.</span>
           </div>
+          
+          {/* Right - Supported files with tooltip */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex items-center gap-1 text-muted-foreground cursor-help">
+                  <span className="text-xs">Supported Files</span>
+                  <Info className="h-3.5 w-3.5" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="flex flex-wrap gap-1.5 max-w-xs">
+                {supportedFormats.map((format, index) => (
+                  <span key={index} className="bg-muted text-muted-foreground px-2 py-0.5 rounded text-xs font-medium">
+                    {format}
+                  </span>
+                ))}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
     </div>;
