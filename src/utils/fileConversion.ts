@@ -1,8 +1,24 @@
-import heic2any from 'heic2any';
-import * as pdfjsLib from 'pdfjs-dist';
+import heic2any from "heic2any";
 
-// Set up PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js`;
+// NOTE: pdfjs-dist default entry uses top-level await in some builds, which breaks our
+// configured Vite/esbuild target. We lazy-load the legacy build instead.
+let pdfjsLibPromise: Promise<any> | null = null;
+const getPdfJs = async () => {
+  if (!pdfjsLibPromise) {
+    pdfjsLibPromise = import("pdfjs-dist/legacy/build/pdf.mjs");
+  }
+
+  const pdfjsLib = await pdfjsLibPromise;
+
+  // Set up PDF.js worker (CDN)
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js";
+  }
+
+  return pdfjsLib;
+};
+
 
 /**
  * Check if a file is HEIC/HEIF format
@@ -55,7 +71,7 @@ export const convertHeicToJpeg = async (file: File): Promise<File> => {
  * Convert a single PDF page to an image
  */
 const renderPdfPageToImage = async (
-  page: pdfjsLib.PDFPageProxy,
+  page: any,
   scale: number = 2
 ): Promise<Blob> => {
   const viewport = page.getViewport({ scale });
@@ -99,6 +115,7 @@ export const convertPdfToImages = async (
 ): Promise<File[]> => {
   try {
     const arrayBuffer = await file.arrayBuffer();
+    const pdfjsLib = await getPdfJs();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     
     const totalPages = pdf.numPages;
