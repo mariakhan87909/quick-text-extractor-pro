@@ -1,10 +1,18 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 
 interface ImageUploadProps {
@@ -28,6 +36,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [errorTitle, setErrorTitle] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const { toast } = useToast();
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
   
@@ -156,33 +167,73 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     fileInputRef.current?.click();
   };
 
+  const showError = (title: string, message: string) => {
+    setErrorTitle(title);
+    setErrorMessage(message);
+    setShowErrorDialog(true);
+  };
+
+  const handleTryAnotherUrl = () => {
+    setShowErrorDialog(false);
+    setImageUrl('');
+  };
+
+  const validateAndFetchImage = async (url: string): Promise<boolean> => {
+    // Validate URL format
+    try {
+      new URL(url);
+    } catch {
+      showError('Invalid URL', 'Please enter a valid URL starting with http:// or https://');
+      return false;
+    }
+
+    try {
+      const response = await fetch(url, { mode: 'cors' });
+      
+      if (!response.ok) {
+        showError('Image Not Accessible', 'Unable to fetch the image. The URL may be blocked, expired, or the image doesn\'t exist.');
+        return false;
+      }
+
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.startsWith('image/')) {
+        showError('Unsupported File', 'Only image URLs are supported. Please try a direct image link (JPG, PNG, WEBP, GIF).');
+        return false;
+      }
+
+      const blob = await response.blob();
+      
+      if (!blob.type.startsWith('image/')) {
+        showError('Unsupported File', 'The URL does not point to a valid image file.');
+        return false;
+      }
+
+      const file = new File([blob], 'image-from-url.jpg', { type: blob.type });
+      onImageSelect(file);
+      return true;
+    } catch (error) {
+      console.error('Error loading image from URL:', error);
+      showError('Image Not Accessible', 'Unable to fetch the image. The URL may be blocked by CORS policy, expired, or the image doesn\'t exist.');
+      return false;
+    }
+  };
+
   const handleUrlSubmit = async () => {
     if (!imageUrl.trim()) return;
     setIsLoadingUrl(true);
-    try {
-      const response = await fetch(imageUrl);
-      if (!response.ok) throw new Error('Failed to fetch image');
-      const blob = await response.blob();
-      const file = new File([blob], 'image-from-url.jpg', {
-        type: blob.type
-      });
-      onImageSelect(file);
+    
+    const success = await validateAndFetchImage(imageUrl.trim());
+    
+    if (success) {
       setShowUrlInput(false);
       setImageUrl('');
       toast({
         title: "Image loaded",
         description: "Image successfully loaded from URL",
       });
-    } catch (error) {
-      console.error('Error loading image from URL:', error);
-      toast({
-        title: "Failed to load image",
-        description: "Could not load image from the provided URL. Please check the URL and try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoadingUrl(false);
     }
+    
+    setIsLoadingUrl(false);
   };
 
   const handleMobileUrlPrompt = (e: React.MouseEvent) => {
@@ -198,24 +249,13 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       title: "Loading image...",
       description: "Please wait while we fetch the image",
     });
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Failed to fetch image');
-      const blob = await response.blob();
-      const file = new File([blob], 'image-from-url.jpg', {
-        type: blob.type
-      });
-      onImageSelect(file);
+    
+    const success = await validateAndFetchImage(url);
+    
+    if (success) {
       toast({
         title: "Image loaded",
         description: "Image successfully loaded from URL",
-      });
-    } catch (error) {
-      console.error('Error loading image from URL:', error);
-      toast({
-        title: "Failed to load image",
-        description: "Could not load image from the provided URL. Please check the URL and try again.",
-        variant: "destructive",
       });
     }
   };
@@ -395,6 +435,36 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </TooltipProvider>
         </div>
       </div>
+
+      {/* Error Dialog */}
+      <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
+        <DialogContent className="sm:max-w-md max-w-[90vw] mx-4 rounded-lg">
+          <DialogHeader className="text-left">
+            <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <AlertTriangle className="w-5 h-5 text-yellow-500 flex-shrink-0" />
+              <span>{errorTitle}</span>
+            </DialogTitle>
+            <DialogDescription className="text-sm sm:text-base pt-2">
+              {errorMessage}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowErrorDialog(false)}
+              className="w-full sm:w-auto"
+            >
+              Close
+            </Button>
+            <Button 
+              onClick={handleTryAnotherUrl}
+              className="w-full sm:w-auto bg-foreground text-background hover:bg-foreground/90"
+            >
+              Try Another URL
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>;
 };
 
