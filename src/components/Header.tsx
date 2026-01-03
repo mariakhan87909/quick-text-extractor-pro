@@ -15,7 +15,7 @@ const Header = () => {
               <FileText className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
             <span className="text-sm sm:text-xl font-bold text-foreground hidden xs:block">Advance ImageToText </span>
-            <span className="text-xs font-bold text-foreground block xs:hidden">ITP</span>
+            <span className="text-xs font-bold text-foreground block xs:hidden">​Advanced ImageToText    </span>
           </Link>
 
           {/* Desktop Navigation */}
