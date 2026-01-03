@@ -439,30 +439,57 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       {/* Error Dialog */}
       <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
         <DialogContent className="sm:max-w-md max-w-[90vw] mx-4 rounded-lg">
-          <DialogHeader className="text-left">
-            <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-              <AlertTriangle className="w-5 h-5 text-yellow-500 flex-shrink-0" />
-              <span>{errorTitle}</span>
-            </DialogTitle>
-            <DialogDescription className="text-sm sm:text-base pt-2">
+          {/* Warning Image Graphic */}
+          <div className="flex justify-center pt-2">
+            <div className="relative bg-blue-50 dark:bg-blue-950/30 rounded-lg p-6">
+              {/* Broken Image Icon */}
+              <svg width="80" height="70" viewBox="0 0 80 70" className="text-blue-400 dark:text-blue-500">
+                {/* Image frame */}
+                <rect x="8" y="8" width="54" height="44" rx="4" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2"/>
+                {/* Mountain shapes */}
+                <path d="M12 44 L24 30 L32 38 L44 24 L58 44 Z" fill="currentColor" fillOpacity="0.4"/>
+                {/* Sun circle */}
+                <circle cx="22" cy="20" r="6" fill="currentColor" fillOpacity="0.5"/>
+                {/* Crack/break lines */}
+                <path d="M35 8 L38 20 L32 28 L40 36 L36 52" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                {/* Decorative lines outside */}
+                <path d="M66 16 L72 12 M68 22 L76 20 M66 28 L72 30" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+              {/* Warning Triangle Overlay */}
+              <div className="absolute -bottom-2 -left-2 bg-white dark:bg-gray-800 rounded-full p-1 shadow-md">
+                <div className="bg-red-500 rounded-sm p-1.5">
+                  <AlertTriangle className="w-5 h-5 text-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Title & Message */}
+          <div className="text-center space-y-2 pt-2">
+            <h3 className="text-lg font-semibold text-red-600 dark:text-red-500">
+              {errorTitle}
+            </h3>
+            <p className="text-sm text-muted-foreground">
               {errorMessage}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-2">
+            </p>
+          </div>
+          
+          {/* Buttons */}
+          <div className="flex flex-col sm:flex-row gap-2 pt-4">
             <Button 
               variant="outline" 
               onClick={() => setShowErrorDialog(false)}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-1/2"
             >
               Close
             </Button>
             <Button 
               onClick={handleTryAnotherUrl}
-              className="w-full sm:w-auto bg-foreground text-background hover:bg-foreground/90"
+              className="w-full sm:w-1/2 bg-blue-600 hover:bg-blue-700 text-white"
             >
               Try Another URL
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </div>;
