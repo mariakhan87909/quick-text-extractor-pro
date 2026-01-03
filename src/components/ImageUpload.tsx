@@ -330,11 +330,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <span className="text-xs">Your privacy is protected. No data is transmitted or stored.</span>
           </div>
           
-          {/* Right - Supported files with tooltip */}
+          {/* Right - Supported files with tooltip - desktop only */}
           <TooltipProvider delayDuration={0}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className="flex items-center gap-1 text-muted-foreground cursor-help">
+                <div className="hidden lg:flex items-center gap-1 text-muted-foreground cursor-help">
                   <span className="text-xs">Supported Files</span>
                   <Info className="h-3.5 w-3.5" />
                 </div>
