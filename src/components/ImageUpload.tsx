@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2 } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -256,30 +256,42 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <LinkIcon className="h-4 w-4" />
           </Button>
           
-          {/* Inline URL input for desktop */}
-          {showUrlInput && (
-            <div className="hidden lg:flex items-center gap-2">
-              <Input 
-                type="url" 
-                placeholder="Paste URL here.." 
-                value={imageUrl} 
-                onChange={e => setImageUrl(e.target.value)} 
-                onClick={e => e.stopPropagation()}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') {
-                    handleUrlSubmit();
-                  }
-                  if (e.key === 'Escape') {
-                    setShowUrlInput(false);
-                    setImageUrl('');
-                  }
-                }}
-                className="w-40 h-10 border border-muted-foreground/30"
-                autoFocus
-              />
-              {isLoadingUrl && <Loader2 className="h-4 w-4 animate-spin text-blue-500" />}
-            </div>
-          )}
+          {/* Inline URL input for desktop with animation */}
+          <div 
+            className={`hidden lg:flex items-center gap-1 overflow-hidden transition-all duration-300 ease-in-out ${
+              showUrlInput ? 'max-w-64 opacity-100' : 'max-w-0 opacity-0'
+            }`}
+          >
+            <Input 
+              type="url" 
+              placeholder="Paste URL here.." 
+              value={imageUrl} 
+              onChange={e => setImageUrl(e.target.value)} 
+              onClick={e => e.stopPropagation()}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  handleUrlSubmit();
+                }
+                if (e.key === 'Escape') {
+                  setShowUrlInput(false);
+                  setImageUrl('');
+                }
+              }}
+              className="w-40 h-10 border border-muted-foreground/30"
+              autoFocus={showUrlInput}
+            />
+            <Button
+              onClick={e => {
+                e.stopPropagation();
+                handleUrlSubmit();
+              }}
+              disabled={isLoadingUrl || !imageUrl.trim()}
+              size="icon"
+              className="h-8 w-8 bg-blue-600 hover:bg-blue-700 text-white flex-shrink-0"
+            >
+              {isLoadingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+            </Button>
+          </div>
           
           {/* Mobile/Tablet URL button - uses native prompt */}
           <Button 
