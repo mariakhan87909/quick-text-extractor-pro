@@ -1,11 +1,8 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star, BookOpen } from 'lucide-react';
-
 const Footer = () => {
-  return (
-    <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
+  return <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
       <div className="container mx-auto px-2 sm:px-4 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {/* Brand */}
@@ -14,7 +11,7 @@ const Footer = () => {
               <div className="bg-primary text-primary-foreground rounded-lg p-2">
                 <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-foreground">ImageToText Pro</span>
+              <span className="text-lg sm:text-xl font-bold text-foreground">Advance ImageToText         </span>
             </div>
             <p className="text-sm sm:text-base text-muted-foreground mb-4 max-w-md">
               Advanced AI-powered image to text extraction tool. Extract text from images, 
@@ -99,8 +96,6 @@ const Footer = () => {
           </p>
         </div>
       </div>
-    </footer>
-  );
+    </footer>;
 };
-
 export default Footer;
