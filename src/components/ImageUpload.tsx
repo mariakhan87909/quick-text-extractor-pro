@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -14,6 +14,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
+import { 
+  processUploadedFile, 
+  isPdfContentType, 
+  FILE_ACCEPT, 
+  SUPPORTED_FORMATS,
+  convertPdfToImages
+} from '@/utils/fileConversion';
 
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
@@ -36,11 +43,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
+  const [isConverting, setIsConverting] = useState(false);
+  const [conversionMessage, setConversionMessage] = useState('');
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [errorTitle, setErrorTitle] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const { toast } = useToast();
-  const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
   
   const handleCameraCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -130,13 +138,82 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     return () => document.removeEventListener('paste', handlePaste);
   }, [onImageSelect, toast]);
 
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileWithConversion = async (file: File) => {
+    setIsConverting(true);
+    try {
+      const result = await processUploadedFile(file, (msg) => {
+        setConversionMessage(msg);
+      });
+      
+      if (result.wasConverted) {
+        if (result.conversionType === 'pdf') {
+          toast({
+            title: "PDF converted",
+            description: `Converted ${result.files.length} page(s) to images`,
+          });
+        } else if (result.conversionType === 'heic') {
+          toast({
+            title: "HEIC converted",
+            description: "Image converted to JPEG format",
+          });
+        }
+      }
+      
+      if (result.files.length > 1 && onMultipleImagesSelect) {
+        onMultipleImagesSelect(result.files);
+      } else if (result.files.length === 1) {
+        onImageSelect(result.files[0]);
+      }
+    } catch (error) {
+      console.error('File conversion error:', error);
+      showError('Conversion Failed', error instanceof Error ? error.message : 'Failed to process the file. Please try a different format.');
+    } finally {
+      setIsConverting(false);
+      setConversionMessage('');
+    }
+  };
+
+  const handleMultipleFilesWithConversion = async (files: File[]) => {
+    setIsConverting(true);
+    const allConvertedFiles: File[] = [];
+    
+    try {
+      for (const file of files) {
+        setConversionMessage(`Processing ${file.name}...`);
+        const result = await processUploadedFile(file, (msg) => {
+          setConversionMessage(msg);
+        });
+        allConvertedFiles.push(...result.files);
+      }
+      
+      if (allConvertedFiles.length > 0) {
+        if (onMultipleImagesSelect && allConvertedFiles.length > 1) {
+          onMultipleImagesSelect(allConvertedFiles);
+        } else if (allConvertedFiles.length === 1) {
+          onImageSelect(allConvertedFiles[0]);
+        }
+        
+        toast({
+          title: "Files processed",
+          description: `${allConvertedFiles.length} image(s) ready for extraction`,
+        });
+      }
+    } catch (error) {
+      console.error('Files conversion error:', error);
+      showError('Conversion Failed', error instanceof Error ? error.message : 'Failed to process some files.');
+    } finally {
+      setIsConverting(false);
+      setConversionMessage('');
+    }
+  };
+
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files && files.length > 0) {
-      if (files.length > 1 && onMultipleImagesSelect) {
-        onMultipleImagesSelect(Array.from(files));
+      if (files.length > 1) {
+        await handleMultipleFilesWithConversion(Array.from(files));
       } else {
-        onImageSelect(files[0]);
+        await handleFileWithConversion(files[0]);
       }
     }
     // Reset input value to allow re-upload of same file
@@ -145,15 +222,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     }
   };
 
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
     const files = event.dataTransfer.files;
     if (files.length > 0) {
-      if (files.length > 1 && onMultipleImagesSelect) {
-        onMultipleImagesSelect(Array.from(files));
+      if (files.length > 1) {
+        await handleMultipleFilesWithConversion(Array.from(files));
       } else {
-        onImageSelect(files[0]);
+        await handleFileWithConversion(files[0]);
       }
     }
   };
@@ -191,29 +268,60 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       const response = await fetch(url, { mode: 'cors' });
       
       if (!response.ok) {
-        showError('Image Not Accessible', 'Unable to fetch the image. The URL may be blocked, expired, or the image doesn\'t exist.');
+        showError('Image Not Accessible', 'Unable to fetch the image. The URL may be blocked, expired, or the file doesn\'t exist.');
         return false;
       }
 
       const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.startsWith('image/')) {
-        showError('Unsupported File', 'Only image URLs are supported. Please try a direct image link (JPG, PNG, WEBP, GIF).');
+      const blob = await response.blob();
+      
+      // Check if it's a PDF
+      if (isPdfContentType(contentType) || url.toLowerCase().endsWith('.pdf')) {
+        setIsConverting(true);
+        setConversionMessage('Converting PDF to images...');
+        try {
+          const pdfFile = new File([blob], 'document-from-url.pdf', { type: 'application/pdf' });
+          const imageFiles = await convertPdfToImages(pdfFile, (current, total) => {
+            setConversionMessage(`Converting PDF page ${current}/${total}...`);
+          });
+          
+          if (imageFiles.length > 1 && onMultipleImagesSelect) {
+            onMultipleImagesSelect(imageFiles);
+          } else if (imageFiles.length === 1) {
+            onImageSelect(imageFiles[0]);
+          }
+          
+          toast({
+            title: "PDF converted",
+            description: `Converted ${imageFiles.length} page(s) to images`,
+          });
+          return true;
+        } catch (error) {
+          showError('PDF Conversion Failed', 'Failed to convert the PDF. Please try a different file.');
+          return false;
+        } finally {
+          setIsConverting(false);
+          setConversionMessage('');
+        }
+      }
+      
+      // Check if it's an image
+      if (!contentType || (!contentType.startsWith('image/') && !isPdfContentType(contentType))) {
+        showError('Unsupported File', 'Only image and PDF URLs are supported. Please try a direct link (JPG, PNG, WEBP, GIF, PDF).');
         return false;
       }
 
-      const blob = await response.blob();
-      
       if (!blob.type.startsWith('image/')) {
         showError('Unsupported File', 'The URL does not point to a valid image file.');
         return false;
       }
 
       const file = new File([blob], 'image-from-url.jpg', { type: blob.type });
-      onImageSelect(file);
+      await handleFileWithConversion(file);
       return true;
     } catch (error) {
-      console.error('Error loading image from URL:', error);
-      showError('Image Not Accessible', 'Unable to fetch the image. The URL may be blocked by CORS policy, expired, or the image doesn\'t exist.');
+      console.error('Error loading file from URL:', error);
+      showError('File Not Accessible', 'Unable to fetch the file. The URL may be blocked by CORS policy, expired, or the file doesn\'t exist.');
       return false;
     }
   };
@@ -302,7 +410,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </p>
           </div>
           
-          <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
+          <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
       </div>;
@@ -316,15 +424,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Drag and drop images, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+              Drag and drop files, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
-              Upload your images to convert them to text
+              Upload images or PDFs to convert them to text
             </p>
           </div>
         </div>
         
-        <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
+        <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
         
         <div className="flex justify-center items-center gap-3 mt-6">
           <Button onClick={e => {
@@ -429,12 +537,25 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="bg-black text-white border-black">
-                <span className="text-sm">JPG, PNG, WEBP, GIF, and JFIF</span>
+                <span className="text-sm">JPG, PNG, WEBP, GIF, JFIF, HEIC, PDF</span>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
       </div>
+
+      {/* Conversion Loading Overlay */}
+      {isConverting && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-background rounded-lg p-6 flex flex-col items-center gap-4 max-w-sm mx-4 shadow-xl">
+            <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+            <div className="text-center">
+              <p className="font-medium text-foreground">Processing File</p>
+              <p className="text-sm text-muted-foreground mt-1">{conversionMessage || 'Please wait...'}</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Error Dialog */}
       <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
