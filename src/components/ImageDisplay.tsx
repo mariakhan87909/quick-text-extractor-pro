@@ -105,14 +105,23 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </div>
                   </div>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={onRemove}
-                  className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                
+                {/* Show Processing status OR Delete button */}
+                {image.isProcessing ? (
+                  <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                    <span className="text-sm font-medium">Processing</span>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div>
+                ) : (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={onRemove}
+                    className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
 
               {/* Processing progress */}
