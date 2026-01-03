@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, X } from "lucide-react";
+import { Camera, X, RotateCcw, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,8 @@ export default function CameraCaptureModal({
   const streamRef = useRef<MediaStream | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [capturedFile, setCapturedFile] = useState<File | null>(null);
 
   const stopStream = () => {
     if (streamRef.current) {
@@ -35,56 +37,59 @@ export default function CameraCaptureModal({
     }
   };
 
-  useEffect(() => {
-    if (!open) {
-      stopStream();
-      return;
-    }
+  const startCamera = async () => {
+    try {
+      setIsStarting(true);
+      setCapturedImage(null);
+      setCapturedFile(null);
 
-    const start = async () => {
-      try {
-        setIsStarting(true);
-
-        if (!navigator.mediaDevices?.getUserMedia) {
-          toast({
-            title: "Camera not supported",
-            description: "Your browser does not support camera access.",
-            variant: "destructive",
-          });
-          onOpenChange(false);
-          return;
-        }
-
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-          },
-          audio: false,
-        });
-
-        streamRef.current = stream;
-
-        const video = videoRef.current;
-        if (video) {
-          // iOS Safari: prevent fullscreen and keep inline video
-          video.setAttribute("playsinline", "true");
-          (video as HTMLVideoElement & { srcObject?: MediaStream }).srcObject = stream;
-          await video.play();
-        }
-      } catch (err) {
-        console.error("Camera start failed", err);
+      if (!navigator.mediaDevices?.getUserMedia) {
         toast({
-          title: "Could not open camera",
-          description: "Please allow camera permission and try again.",
+          title: "Camera not supported",
+          description: "Your browser does not support camera access.",
           variant: "destructive",
         });
         onOpenChange(false);
-      } finally {
-        setIsStarting(false);
+        return;
       }
-    };
 
-    start();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+        },
+        audio: false,
+      });
+
+      streamRef.current = stream;
+
+      const video = videoRef.current;
+      if (video) {
+        video.setAttribute("playsinline", "true");
+        (video as HTMLVideoElement & { srcObject?: MediaStream }).srcObject = stream;
+        await video.play();
+      }
+    } catch (err) {
+      console.error("Camera start failed", err);
+      toast({
+        title: "Could not open camera",
+        description: "Please allow camera permission and try again.",
+        variant: "destructive",
+      });
+      onOpenChange(false);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) {
+      stopStream();
+      setCapturedImage(null);
+      setCapturedFile(null);
+      return;
+    }
+
+    startCamera();
 
     return () => {
       stopStream();
@@ -123,12 +128,10 @@ export default function CameraCaptureModal({
         type: blob.type,
       });
 
-      onCapture(file);
-      toast({
-        title: "Photo captured",
-        description: "Image captured successfully.",
-      });
-      onOpenChange(false);
+      // Stop camera and show preview
+      stopStream();
+      setCapturedImage(canvas.toDataURL("image/jpeg", 0.92));
+      setCapturedFile(file);
     } catch (err) {
       console.error("Capture failed", err);
       toast({
@@ -141,12 +144,29 @@ export default function CameraCaptureModal({
     }
   };
 
+  const handleRetake = () => {
+    setCapturedImage(null);
+    setCapturedFile(null);
+    startCamera();
+  };
+
+  const handleUsePhoto = () => {
+    if (capturedFile) {
+      onCapture(capturedFile);
+      toast({
+        title: "Photo selected",
+        description: "Image captured successfully.",
+      });
+      onOpenChange(false);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            <span>Camera</span>
+            <span>{capturedImage ? "Preview" : "Camera"}</span>
             <Button
               type="button"
               variant="ghost"
@@ -157,19 +177,29 @@ export default function CameraCaptureModal({
               <X className="h-4 w-4" />
             </Button>
           </DialogTitle>
-          <DialogDescription>Take a photo and use it for OCR.</DialogDescription>
+          <DialogDescription>
+            {capturedImage ? "Review your photo before using it." : "Take a photo and use it for OCR."}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="relative overflow-hidden rounded-md border bg-muted">
           <div className="aspect-video">
-            <video
-              ref={videoRef}
-              muted
-              playsInline
-              className="h-full w-full object-cover"
-            />
+            {capturedImage ? (
+              <img
+                src={capturedImage}
+                alt="Captured"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            )}
           </div>
-          {isStarting && (
+          {isStarting && !capturedImage && (
             <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground bg-background/50">
               Opening camera...
             </div>
@@ -177,22 +207,46 @@ export default function CameraCaptureModal({
         </div>
 
         <div className="flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={handleCapture}
-            disabled={isStarting || isCapturing}
-            className="gap-2"
-          >
-            <Camera className="h-4 w-4" />
-            Capture
-          </Button>
+          {capturedImage ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleRetake}
+                className="gap-2"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Retake
+              </Button>
+              <Button
+                type="button"
+                onClick={handleUsePhoto}
+                className="gap-2 bg-green-600 hover:bg-green-700"
+              >
+                <Check className="h-4 w-4" />
+                Use Photo
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleCapture}
+                disabled={isStarting || isCapturing}
+                className="gap-2"
+              >
+                <Camera className="h-4 w-4" />
+                Capture
+              </Button>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>
