@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import FullscreenCamera from '@/components/FullscreenCamera';
 
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -24,15 +25,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onOcrModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const { toast } = useToast();
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
   
   const handleCameraCapture = () => {
-    cameraInputRef.current?.click();
+    setCameraOpen(true);
   };
 
   // Clipboard paste support
@@ -211,7 +212,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           
           <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
-          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
+          <FullscreenCamera 
+            open={cameraOpen} 
+            onClose={() => setCameraOpen(false)} 
+            onCapture={onImageSelect} 
+          />
         </div>
       </div>;
   }
@@ -318,7 +323,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </Button>
         </div>
         
-        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
+        <FullscreenCamera 
+          open={cameraOpen} 
+          onClose={() => setCameraOpen(false)} 
+          onCapture={onImageSelect} 
+        />
 
         {/* Footer row with privacy and supported files */}
         <div className="mt-6 flex items-center justify-between">
