@@ -34,31 +34,60 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const handleCameraCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    // While the camera/picker is open, block re-opening.
-    // We reset only when the user returns to the page (capture OR cancel).
+    // Prevent multiple rapid clicks
     if (cameraClickedRef.current) return;
     cameraClickedRef.current = true;
 
-    let fallbackTimer: number | undefined;
+    // Create a fresh input element dynamically - helps bypass some browser picker behavior
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.setAttribute('capture', 'environment');
+    input.style.display = 'none';
 
-    function reset() {
+    const cleanup = () => {
       cameraClickedRef.current = false;
-      window.removeEventListener('focus', reset);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (fallbackTimer) window.clearTimeout(fallbackTimer);
-    }
-
-    const onVisibilityChange = () => {
-      if (!document.hidden) reset();
+      if (input.parentNode) {
+        input.parentNode.removeChild(input);
+      }
     };
 
-    window.addEventListener('focus', reset);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    input.onchange = (event) => {
+      const files = (event.target as HTMLInputElement).files;
+      if (files && files.length > 0) {
+        onImageSelect(files[0]);
+      }
+      cleanup();
+    };
 
-    // Fallback in case focus/visibility events don't fire on some devices
-    fallbackTimer = window.setTimeout(reset, 15000);
+    // Handle cancel - when user returns without selecting
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        // Small delay to allow onchange to fire first if a file was selected
+        setTimeout(() => {
+          cleanup();
+          document.removeEventListener('visibilitychange', handleVisibilityChange);
+          window.removeEventListener('focus', handleFocus);
+        }, 300);
+      }
+    };
 
-    cameraInputRef.current?.click();
+    const handleFocus = () => {
+      setTimeout(() => {
+        cleanup();
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('focus', handleFocus);
+      }, 300);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    // Fallback cleanup
+    setTimeout(cleanup, 60000);
+
+    document.body.appendChild(input);
+    input.click();
   };
 
   // Clipboard paste support
