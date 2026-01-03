@@ -323,8 +323,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         {/* Footer row with privacy and supported files */}
         <div className="mt-6 flex items-center justify-between">
           {/* Left - Privacy text */}
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black flex-shrink-0">
               <Lock className="h-3 w-3 text-white" />
             </div>
             <span className="text-xs">Your privacy is protected. No data is transmitted or stored.</span>
