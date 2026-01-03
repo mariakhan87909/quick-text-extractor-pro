@@ -24,6 +24,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const cameraClickedRef = useRef<boolean>(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
@@ -32,7 +33,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   
   const handleCameraCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
+    // Prevent multiple rapid clicks from opening multiple dialogs
+    if (cameraClickedRef.current) return;
+    cameraClickedRef.current = true;
     cameraInputRef.current?.click();
+    // Reset after a delay to allow next click
+    setTimeout(() => {
+      cameraClickedRef.current = false;
+    }, 1000);
   };
 
   // Clipboard paste support
