@@ -3,8 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import FullscreenCamera from '@/components/FullscreenCamera';
-
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
@@ -25,15 +23,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onOcrModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
   const { toast } = useToast();
   const supportedFormats = ['PNG', 'JPG', 'JFIF', 'WEBP', 'GIF'];
   
-  const handleCameraCapture = () => {
-    setCameraOpen(true);
+  const handleCameraCapture = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    cameraInputRef.current?.click();
   };
 
   // Clipboard paste support
@@ -184,10 +183,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <span className="text-xs">Choose</span>
             </Button>
             <Button 
-              onClick={(e) => {
-                e.stopPropagation();
-                handleCameraCapture();
-              }} 
+              onClick={handleCameraCapture} 
               className="bg-blue-600 hover:bg-blue-700 text-white w-full h-10"
             >
               <Camera className="h-4 w-4 mr-1" />
@@ -212,11 +208,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           
           <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
-          <FullscreenCamera 
-            open={cameraOpen} 
-            onClose={() => setCameraOpen(false)} 
-            onCapture={onImageSelect} 
-          />
+          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
       </div>;
   }
@@ -311,10 +303,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
           {/* Camera button - only on mobile/tablet */}
           <Button 
-            onClick={e => {
-              e.stopPropagation();
-              handleCameraCapture();
-            }} 
+            onClick={handleCameraCapture} 
             variant="outline" 
             size="icon" 
             className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
@@ -323,11 +312,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </Button>
         </div>
         
-        <FullscreenCamera 
-          open={cameraOpen} 
-          onClose={() => setCameraOpen(false)} 
-          onCapture={onImageSelect} 
-        />
+        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
         {/* Footer row with privacy and supported files */}
         <div className="mt-6 flex items-center justify-between">
