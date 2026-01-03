@@ -515,7 +515,7 @@ const ImageToTextExtractor = () => {
                   {/* Images with Output Boxes - Only show if not all processed */}
                   {!allImagesProcessed && (
                     <div className="space-y-4">
-                      {images.map((image) => (
+                      {images.filter(img => !img.text).map((image) => (
                         <div key={image.id} className="space-y-3">
                           {/* Image Row */}
                           <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
