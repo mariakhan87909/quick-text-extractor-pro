@@ -534,9 +534,6 @@ const ImageToTextExtractor = () => {
                                     {image.file.name.length > 10 ? image.file.name.substring(0, 10) + '...' : image.file.name}
                                   </span>
                                   <span className="text-sm font-medium truncate hidden lg:inline">{image.file.name}</span>
-                                  {image.isProcessing && (
-                                    <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                                  )}
                                   {image.text && !image.isProcessing && (
                                     <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
                                       Completed
@@ -549,23 +546,32 @@ const ImageToTextExtractor = () => {
                               </div>
                             </div>
                             <div className="flex space-x-2 flex-shrink-0">
-                              {!image.text && !image.isProcessing && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => openCropModal(image)}
-                                >
-                                  <Crop className="h-4 w-4" />
-                                </Button>
+                              {image.isProcessing ? (
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-muted-foreground">Processing</span>
+                                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                </div>
+                              ) : (
+                                <>
+                                  {!image.text && (
+                                    <Button 
+                                      variant="outline" 
+                                      size="sm"
+                                      onClick={() => openCropModal(image)}
+                                    >
+                                      <Crop className="h-4 w-4" />
+                                    </Button>
+                                  )}
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => removeImage(image.id)}
+                                    className="text-red-600 hover:text-red-700"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </>
                               )}
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => removeImage(image.id)}
-                                className="text-red-600 hover:text-red-700"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
                             </div>
                           </div>
                         </div>
