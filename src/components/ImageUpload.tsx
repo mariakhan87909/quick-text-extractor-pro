@@ -329,7 +329,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           
           {/* Right - Supported files with tooltip */}
-          <TooltipProvider>
+          <TooltipProvider delayDuration={0}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="flex items-center gap-1 text-muted-foreground cursor-help">
@@ -337,7 +337,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   <Info className="h-3.5 w-3.5" />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side="top" className="bg-black text-white border-black">
                 <span className="text-sm">JPG, PNG, WEBP, GIF, and JFIF</span>
               </TooltipContent>
             </Tooltip>
