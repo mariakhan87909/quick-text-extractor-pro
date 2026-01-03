@@ -1,22 +1,54 @@
 import heic2any from "heic2any";
 
-// NOTE: pdfjs-dist default entry uses top-level await in some builds, which breaks our
-// configured Vite/esbuild target. We lazy-load the legacy build instead.
-let pdfjsLibPromise: Promise<any> | null = null;
-const getPdfJs = async () => {
-  if (!pdfjsLibPromise) {
-    pdfjsLibPromise = import("pdfjs-dist/legacy/build/pdf.mjs");
+// PDF.js types
+interface PDFDocumentProxy {
+  numPages: number;
+  getPage(pageNumber: number): Promise<PDFPageProxy>;
+}
+
+interface PDFPageProxy {
+  getViewport(params: { scale: number }): { width: number; height: number };
+  render(params: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }): { promise: Promise<void> };
+}
+
+// Dynamically load PDF.js from CDN to avoid top-level await build issues
+const loadPdfJs = async (): Promise<any> => {
+  // Check if already loaded
+  if ((window as any).pdfjsLib) {
+    return (window as any).pdfjsLib;
   }
 
-  const pdfjsLib = await pdfjsLibPromise;
-
-  // Set up PDF.js worker (CDN)
-  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "//cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js";
-  }
-
-  return pdfjsLib;
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
+    script.type = "module";
+    
+    // For module scripts, we need a different approach
+    const moduleScript = document.createElement("script");
+    moduleScript.type = "module";
+    moduleScript.textContent = `
+      import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+      window.pdfjsLib = pdfjsLib;
+      window.dispatchEvent(new Event('pdfjs-loaded'));
+    `;
+    
+    const onLoad = () => {
+      window.removeEventListener("pdfjs-loaded", onLoad);
+      resolve((window as any).pdfjsLib);
+    };
+    
+    window.addEventListener("pdfjs-loaded", onLoad);
+    
+    document.head.appendChild(moduleScript);
+    
+    // Timeout fallback
+    setTimeout(() => {
+      if (!(window as any).pdfjsLib) {
+        reject(new Error("Failed to load PDF.js"));
+      }
+    }, 10000);
+  });
 };
 
 
@@ -115,7 +147,7 @@ export const convertPdfToImages = async (
 ): Promise<File[]> => {
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const pdfjsLib = await getPdfJs();
+    const pdfjsLib = await loadPdfJs();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     
     const totalPages = pdf.numPages;
