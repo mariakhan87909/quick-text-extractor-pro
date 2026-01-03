@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, ShieldCheck, Info } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { Input } from '@/components/ui/input';
@@ -323,8 +323,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         {/* Footer row with privacy and supported files */}
         <div className="mt-6 flex items-center justify-between">
           {/* Left - Privacy text */}
-          <div className="flex items-center gap-1.5 text-muted-foreground">
-            <ShieldCheck className="h-4 w-4" />
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-muted">
+              <Lock className="h-3.5 w-3.5" />
+            </div>
             <span className="text-xs">Your privacy is protected. No data is transmitted or stored.</span>
           </div>
           
