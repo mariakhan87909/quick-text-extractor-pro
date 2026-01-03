@@ -498,18 +498,6 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Global Progress Bar for Batch Processing */}
-                  {(batchProcessing || hasProcessingImages) && (
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-muted-foreground">
-                          Processing {images.filter(img => img.isProcessing).length} of {images.length} images...
-                        </span>
-                        <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
-                      </div>
-                      <Progress value={progress} className="w-full" />
-                    </div>
-                  )}
 
 
                   {/* Images with Output Boxes - Only show if not all processed */}
