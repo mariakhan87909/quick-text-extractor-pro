@@ -318,7 +318,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </Button>
         </div>
         
-        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
+        <input ref={cameraInputRef} type="file" accept="image/*" capture onChange={handleImageSelect} className="hidden" />
 
         {/* Footer row with privacy and supported files */}
         <div className="mt-6 flex items-center justify-between">
