@@ -327,7 +327,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black flex-shrink-0">
               <Lock className="h-3 w-3 text-white" />
             </div>
-            <span className="text-xs">Your privacy is protected. No data is transmitted or stored.</span>
+            <span className="text-[10px] lg:text-xs">Your privacy is protected. No data is transmitted or stored.</span>
           </div>
           
           {/* Right - Supported files with tooltip - desktop only */}
