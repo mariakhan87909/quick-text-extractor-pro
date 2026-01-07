@@ -253,30 +253,68 @@ const CropModal: React.FC<CropModalProps> = ({
     const processImage = () => {
       try {
         if (!imageContainerRef) return;
+
         const containerRect = imageContainerRef.getBoundingClientRect();
-        const scaleX = img.naturalWidth / containerRect.width;
-        const scaleY = img.naturalHeight / containerRect.height;
-        const actualCropX = cropArea.x * scaleX;
-        const actualCropY = cropArea.y * scaleY;
-        const actualCropWidth = cropArea.width * scaleX;
-        const actualCropHeight = cropArea.height * scaleY;
-        canvas.width = actualCropWidth;
-        canvas.height = actualCropHeight;
-        ctx.drawImage(img, actualCropX, actualCropY, actualCropWidth, actualCropHeight, 0, 0, actualCropWidth, actualCropHeight);
-        canvas.toBlob(blob => {
-          if (blob) {
-            const originalFile = image.file;
-            const croppedFile = new File([blob], `cropped-${originalFile.name}`, {
-              type: 'image/png'
-            });
-            onCropComplete(croppedFile);
-            toast({
-              title: "Success",
-              description: "Image has been cropped successfully."
-            });
-            onClose();
-          }
-        }, 'image/png', 0.95);
+        const containerW = containerRect.width;
+        const containerH = containerRect.height;
+
+        const imgW = img.naturalWidth;
+        const imgH = img.naturalHeight;
+
+        // The image is rendered with object-contain, plus a CSS scale(zoom).
+        // Convert the cropArea (container pixels) -> source pixels (natural image).
+        const baseScale = Math.min(containerW / imgW, containerH / imgH);
+        const displayedW = imgW * baseScale;
+        const displayedH = imgH * baseScale;
+
+        const zoomNow = Math.max(0.5, Math.min(3, zoom));
+
+        const visibleW = displayedW * zoomNow;
+        const visibleH = displayedH * zoomNow;
+
+        const containerCenterX = containerW / 2;
+        const containerCenterY = containerH / 2;
+
+        const imageLeft = containerCenterX - visibleW / 2;
+        const imageTop = containerCenterY - visibleH / 2;
+
+        const inv = 1 / (baseScale * zoomNow);
+
+        let srcX = (cropArea.x - imageLeft) * inv;
+        let srcY = (cropArea.y - imageTop) * inv;
+        let srcW = cropArea.width * inv;
+        let srcH = cropArea.height * inv;
+
+        // Clamp to image bounds
+        srcX = Math.max(0, Math.min(srcX, imgW - 1));
+        srcY = Math.max(0, Math.min(srcY, imgH - 1));
+        srcW = Math.max(1, Math.min(srcW, imgW - srcX));
+        srcH = Math.max(1, Math.min(srcH, imgH - srcY));
+
+        canvas.width = Math.max(1, Math.round(srcW));
+        canvas.height = Math.max(1, Math.round(srcH));
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const originalFile = image.file;
+              const croppedFile = new File([blob], `cropped-${originalFile.name}`, {
+                type: 'image/png'
+              });
+              onCropComplete(croppedFile);
+              toast({
+                title: "Success",
+                description: "Image has been cropped successfully."
+              });
+              onClose();
+            }
+          },
+          'image/png',
+          0.95
+        );
       } catch (error) {
         console.error('Crop error:', error);
         toast({
