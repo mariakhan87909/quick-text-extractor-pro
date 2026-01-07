@@ -259,6 +259,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onDownloadText(image.text)}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
                         <Button 
@@ -274,14 +282,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         <p>Copied!</p>
                       </TooltipContent>
                     </Tooltip>
-                    <Button 
-                      variant="outline" 
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => onDownloadText(image.text)}
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
                     <Button
                       variant="outline"
                       size="icon"
