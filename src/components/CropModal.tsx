@@ -248,7 +248,7 @@ const CropModal: React.FC<CropModalProps> = ({
   return <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent 
         hideCloseButton 
-        className="w-full h-full sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg fixed inset-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+        className="!left-0 !top-0 !translate-x-0 !translate-y-0 w-full h-full sm:!left-1/2 sm:!top-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2 sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg"
       >
         {/* Desktop header */}
         <DialogHeader className="hidden sm:block space-y-2 pb-2">
