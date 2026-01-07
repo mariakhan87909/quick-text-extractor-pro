@@ -1,5 +1,5 @@
 
-import React, { useState, memo, useCallback, useMemo } from 'react';
+import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -38,11 +38,41 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
+  const touchStartY = useRef<number | null>(null);
+  const textareaRef = useRef<HTMLDivElement>(null);
 
   const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
-    if (filename.length <= maxLength) return filename;
-    return filename.substring(0, maxLength) + '...';
-  }, []);
+    // On mobile, always use 15 characters max
+    const limit = isMobile ? 15 : maxLength;
+    if (filename.length <= limit) return filename;
+    const ext = filename.lastIndexOf('.') > 0 ? filename.slice(filename.lastIndexOf('.')) : '';
+    const nameWithoutExt = filename.slice(0, filename.lastIndexOf('.') > 0 ? filename.lastIndexOf('.') : filename.length);
+    const availableChars = limit - ext.length - 3; // 3 for "..."
+    if (availableChars <= 0) return filename.substring(0, limit - 3) + '...';
+    return nameWithoutExt.substring(0, availableChars) + '...' + ext;
+  }, [isMobile]);
+
+  // Swipe gesture handlers for mobile
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (isMobile && isSingleImage) {
+      touchStartY.current = e.touches[0].clientY;
+    }
+  }, [isMobile, isSingleImage]);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (isMobile && isSingleImage && touchStartY.current !== null) {
+      const touchEndY = e.changedTouches[0].clientY;
+      const diff = touchStartY.current - touchEndY;
+      
+      // Swipe up to expand, swipe down to collapse
+      if (diff > 50 && !isExpanded) {
+        setIsExpanded(true);
+      } else if (diff < -50 && isExpanded) {
+        setIsExpanded(false);
+      }
+      touchStartY.current = null;
+    }
+  }, [isMobile, isSingleImage, isExpanded]);
 
   // Calculate dynamic height based on text content - memoized
   const heightClass = useMemo(() => {
@@ -349,12 +379,24 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               </div>
             )}
             
-            <Textarea
-              value={image.text}
-              onChange={(e) => onTextChange(e.target.value)}
-              className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${heightClass}`}
-              placeholder="Extracted text will appear here..."
-            />
+            <div 
+              ref={textareaRef}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative"
+            >
+              {isMobile && isSingleImage && (
+                <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+                  <div className="w-8 h-1 bg-muted-foreground/30 rounded-full" />
+                </div>
+              )}
+              <Textarea
+                value={image.text}
+                onChange={(e) => onTextChange(e.target.value)}
+                className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
+                placeholder="Extracted text will appear here..."
+              />
+            </div>
           </div>
         )}
       </div>
