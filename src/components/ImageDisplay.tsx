@@ -68,8 +68,12 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
       // Swipe up to expand, swipe down to collapse (only on drag indicator)
       if (diff > 30 && !isExpanded) {
         setIsExpanded(true);
+        // Haptic feedback on expand
+        if (navigator.vibrate) navigator.vibrate(10);
       } else if (diff < -30 && isExpanded) {
         setIsExpanded(false);
+        // Haptic feedback on collapse
+        if (navigator.vibrate) navigator.vibrate(10);
       }
       touchStartY.current = null;
       e.stopPropagation();
