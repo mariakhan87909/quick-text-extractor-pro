@@ -248,7 +248,7 @@ const CropModal: React.FC<CropModalProps> = ({
   return <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent 
         hideCloseButton 
-        className="!left-0 !top-0 !translate-x-0 !translate-y-0 w-full h-full sm:!left-1/2 sm:!top-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2 sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg"
+        className="w-[95vw] max-w-[560px] max-h-[85vh] overflow-hidden p-0 rounded-2xl sm:rounded-lg sm:w-[90vw] sm:max-w-[950px] sm:max-h-[90vh] sm:p-4 md:p-6 md:w-[85vw] lg:w-[900px]"
       >
         {/* Desktop header */}
         <DialogHeader className="hidden sm:block space-y-2 pb-2">
@@ -280,15 +280,15 @@ const CropModal: React.FC<CropModalProps> = ({
           Crop the selected image by dragging the selection area and resizing using corner handles
         </DialogDescription>
         
-        <div className="flex flex-col h-[calc(100%-60px)] sm:h-auto sm:space-y-4">
-          {image && <div className="flex-1 flex justify-center items-center mx-auto w-full px-1 sm:px-2 py-2 sm:py-0">
+        <div className="flex flex-col sm:space-y-4">
+          {image && <div className="flex justify-center items-center mx-auto w-full px-3 sm:px-2 py-3 sm:py-0">
               <div 
                 ref={setImageContainerRef} 
-                className="relative border-0 sm:border border-muted-foreground/20 rounded-none sm:rounded-xl overflow-hidden select-none touch-none shadow-none sm:shadow-sm w-full h-full sm:w-[90%] md:w-[85%] lg:w-auto sm:h-auto" 
+                className="relative border border-muted-foreground/20 rounded-xl overflow-hidden select-none touch-none shadow-sm w-full sm:w-[90%] md:w-[85%] lg:w-auto" 
                 style={{ 
                   maxWidth: `${CONTAINER_WIDTH}px`, 
-                  minHeight: '250px',
-                  aspectRatio: `${CONTAINER_WIDTH} / ${CONTAINER_HEIGHT}`,
+                  height: 'min(45vh, 420px)',
+                  minHeight: '240px',
                   backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', 
                   backgroundSize: '16px 16px', 
                   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', 
@@ -354,24 +354,24 @@ const CropModal: React.FC<CropModalProps> = ({
                   </div>
                   
                   {/* Corner handles */}
-                  <div className="absolute -top-1.5 -left-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-nw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
-                  <div className="absolute -top-1.5 -right-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-ne-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
-                  <div className="absolute -bottom-1.5 -left-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-sw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
-                  <div className="absolute -bottom-1.5 -right-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-se-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'se')}></div>
+                  <div className="absolute -top-1.5 -left-1.5 w-4 h-4 bg-gray-900 border border-white cursor-nw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
+                  <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-900 border border-white cursor-ne-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
+                  <div className="absolute -bottom-1.5 -left-1.5 w-4 h-4 bg-gray-900 border border-white cursor-sw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
+                  <div className="absolute -bottom-1.5 -right-1.5 w-4 h-4 bg-gray-900 border border-white cursor-se-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'se')}></div>
                   
                   {/* Edge handles */}
-                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-n-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'n')}></div>
-                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-s-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 's')}></div>
-                  <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-w-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'w')}></div>
-                  <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-e-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'e')}></div>
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-900 border border-white cursor-n-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'n')}></div>
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-900 border border-white cursor-s-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 's')}></div>
+                  <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-4 h-4 bg-gray-900 border border-white cursor-w-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'w')}></div>
+                  <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-4 h-4 bg-gray-900 border border-white cursor-e-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'e')}></div>
                 </div>
               </div>
             </div>}
           
-          {/* Mobile: Only crop button centered at bottom */}
-          <div className="sm:hidden p-4 pb-6">
-            <Button onClick={applyCrop} className="w-full py-6 text-lg bg-gray-900 hover:bg-black text-white rounded-xl">
-              Crop Image
+          {/* Mobile: Crop button centered */}
+          <div className="sm:hidden px-4 pb-5 flex justify-center">
+            <Button onClick={applyCrop} className="px-10 py-3 text-base bg-gray-900 hover:bg-black text-white rounded-full">
+              Crop
             </Button>
           </div>
 
