@@ -383,17 +383,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               ref={textareaRef}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative"
+              className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}
             >
               {isMobile && isSingleImage && (
                 <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-                  <div className="w-8 h-1 bg-muted-foreground/30 rounded-full" />
+                  <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
                 </div>
               )}
               <Textarea
                 value={image.text}
                 onChange={(e) => onTextChange(e.target.value)}
-                className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
+                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'}`}
                 placeholder="Extracted text will appear here..."
               />
             </div>
