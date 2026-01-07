@@ -1,6 +1,6 @@
 
 import React, { useState, memo, useCallback, useMemo } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -194,7 +194,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             {isMobile && isSingleImage ? (
               <>
                 {/* Row 1: Converted Files + Start Over */}
-                <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center justify-between mb-6">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   {onStartOver && (
                     <Button 
@@ -253,6 +253,25 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       onClick={toggleExpand}
                     >
                       {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={async () => {
+                        if (navigator.share) {
+                          try {
+                            await navigator.share({
+                              title: 'Extracted Text',
+                              text: image.text,
+                            });
+                          } catch (err) {
+                            console.log('Share cancelled');
+                          }
+                        }
+                      }}
+                    >
+                      <Share2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
