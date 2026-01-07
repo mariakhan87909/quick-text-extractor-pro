@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState, memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Menu, X, Home, Star, Info } from 'lucide-react';
-import { useState } from 'react';
 import ThemeToggle from './ThemeToggle';
 import LanguageSelector from './LanguageSelector';
-const Header = () => {
+
+const Header = memo(() => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  const toggleMenu = useCallback(() => {
+    setIsMenuOpen(prev => !prev);
+  }, []);
+  
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
   return <header className="bg-white dark:bg-gray-900 shadow-sm border-b border-border">
       <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-14 sm:h-16">
@@ -42,7 +50,7 @@ const Header = () => {
           <div className="md:hidden flex items-center space-x-2">
             <LanguageSelector />
             <ThemeToggle />
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 rounded-md hover:bg-accent transition-colors">
+            <button onClick={toggleMenu} className="p-2 rounded-md hover:bg-accent transition-colors">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
@@ -51,15 +59,15 @@ const Header = () => {
         {/* Mobile Menu */}
         {isMenuOpen && <div className="md:hidden py-4 border-t border-border">
             <nav className="flex flex-col space-y-4">
-              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => setIsMenuOpen(false)}>
+              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Home className="h-5 w-5" />
                 <span>Home</span>
               </Link>
-              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => setIsMenuOpen(false)}>
+              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Star className="h-5 w-5" />
                 <span>Features</span>
               </Link>
-              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => setIsMenuOpen(false)}>
+              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Info className="h-5 w-5" />
                 <span>About</span>
               </Link>
@@ -67,5 +75,8 @@ const Header = () => {
           </div>}
       </div>
     </header>;
-};
+});
+
+Header.displayName = 'Header';
+
 export default Header;

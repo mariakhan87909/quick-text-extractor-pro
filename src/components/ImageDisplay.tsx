@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, memo, useCallback, useMemo } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -37,13 +37,13 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
 
-  const truncateFilename = (filename: string, maxLength: number = 15) => {
+  const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
     if (filename.length <= maxLength) return filename;
     return filename.substring(0, maxLength) + '...';
-  };
+  }, []);
 
-  // Calculate dynamic height based on text content
-  const calculateHeight = () => {
+  // Calculate dynamic height based on text content - memoized
+  const heightClass = useMemo(() => {
     if (!image.text) return 'h-32';
     
     const lineCount = image.text.split('\n').length;
@@ -73,11 +73,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
       if (charCount < 300) return 'h-32';
       return 'h-40';
     }
-  };
+  }, [image.text, isExpanded]);
 
-  const toggleExpand = () => {
-    setIsExpanded(!isExpanded);
-  };
+  const toggleExpand = useCallback(() => {
+    setIsExpanded(prev => !prev);
+  }, []);
 
   return (
     <Card className="p-6">
@@ -248,7 +248,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             <Textarea
               value={image.text}
               onChange={(e) => onTextChange(e.target.value)}
-              className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${calculateHeight()}`}
+              className={`font-mono text-sm transition-all duration-300 resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${heightClass}`}
               placeholder="Extracted text will appear here..."
             />
           </div>
@@ -258,4 +258,4 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   );
 };
 
-export default ImageDisplay;
+export default memo(ImageDisplay);
