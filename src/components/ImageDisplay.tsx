@@ -194,7 +194,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             {isMobile && isSingleImage ? (
               <>
                 {/* Row 1: Converted Files + Start Over */}
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-5">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   {onStartOver && (
                     <Button 
