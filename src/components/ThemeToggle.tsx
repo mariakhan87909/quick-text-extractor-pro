@@ -1,10 +1,10 @@
 
-import React from 'react';
+import React, { memo } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
 
-const ThemeToggle: React.FC = () => {
+const ThemeToggle: React.FC = memo(() => {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -21,6 +21,8 @@ const ThemeToggle: React.FC = () => {
       )}
     </Button>
   );
-};
+});
+
+ThemeToggle.displayName = 'ThemeToggle';
 
 export default ThemeToggle;

@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, memo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText } from 'lucide-react';
@@ -616,4 +616,4 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     </div>;
 };
 
-export default ImageUpload;
+export default memo(ImageUpload);

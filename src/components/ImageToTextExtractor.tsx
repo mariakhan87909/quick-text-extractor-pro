@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, memo } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import ReviewSection from '@/components/ReviewSection';
@@ -31,7 +31,7 @@ const ImageToTextExtractor = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
-  const toggleExpanded = (imageId: string) => {
+  const toggleExpanded = useCallback((imageId: string) => {
     setExpandedImages(prev => {
       const newSet = new Set(prev);
       if (newSet.has(imageId)) {
@@ -41,9 +41,9 @@ const ImageToTextExtractor = () => {
       }
       return newSet;
     });
-  };
+  }, []);
 
-  const calculateTextareaHeight = (text: string, isExpanded: boolean) => {
+  const calculateTextareaHeight = useCallback((text: string, isExpanded: boolean) => {
     if (!text) return '120px';
     
     const lineHeight = 20;
@@ -58,7 +58,7 @@ const ImageToTextExtractor = () => {
     } else {
       return '120px';
     }
-  };
+  }, []);
 
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
@@ -272,7 +272,7 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  const copyToClipboard = async (text: string) => {
+  const copyToClipboard = useCallback(async (text: string) => {
     if (text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -290,9 +290,9 @@ const ImageToTextExtractor = () => {
         });
       }
     }
-  };
+  }, [toast]);
 
-  const downloadText = (text: string, filename?: string) => {
+  const downloadText = useCallback((text: string, filename?: string) => {
     if (text) {
       try {
         const blob = new Blob([text], { type: 'text/plain' });
@@ -317,9 +317,9 @@ const ImageToTextExtractor = () => {
         });
       }
     }
-  };
+  }, [toast]);
 
-  const removeImage = (imageId: string) => {
+  const removeImage = useCallback((imageId: string) => {
     setImages(prev => {
       const imageToRemove = prev.find(img => img.id === imageId);
       if (imageToRemove?.url) {
@@ -327,29 +327,31 @@ const ImageToTextExtractor = () => {
       }
       return prev.filter(img => img.id !== imageId);
     });
-  };
+  }, []);
 
-  const startOver = () => {
-    images.forEach(img => {
-      if (img.url) {
-        URL.revokeObjectURL(img.url);
-      }
+  const startOver = useCallback(() => {
+    setImages(prev => {
+      prev.forEach(img => {
+        if (img.url) {
+          URL.revokeObjectURL(img.url);
+        }
+      });
+      return [];
     });
-    setImages([]);
     setProgress(0);
     setBatchProcessing(false);
     setExpandedImages(new Set());
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openCropModal = (image: ImageFile) => {
+  const openCropModal = useCallback((image: ImageFile) => {
     setCurrentImageForCrop(image);
     setCropModalOpen(true);
     setBatchCropMode(false);
     setCurrentCropIndex(0);
-  };
+  }, []);
 
-  const startBatchCrop = () => {
+  const startBatchCrop = useCallback(() => {
     const unprocessedImages = images.filter(img => !img.text && !img.isProcessing);
     if (unprocessedImages.length === 0) return;
     
@@ -357,16 +359,16 @@ const ImageToTextExtractor = () => {
     setCurrentCropIndex(0);
     setCurrentImageForCrop(unprocessedImages[0]);
     setCropModalOpen(true);
-  };
+  }, [images]);
 
-  const closeCropModal = () => {
+  const closeCropModal = useCallback(() => {
     setCropModalOpen(false);
     setCurrentImageForCrop(null);
     setBatchCropMode(false);
     setCurrentCropIndex(0);
-  };
+  }, []);
 
-  const handleCropComplete = (croppedFile: File) => {
+  const handleCropComplete = useCallback((croppedFile: File) => {
     if (!currentImageForCrop) return;
     
     if (currentImageForCrop.url) {
@@ -400,13 +402,13 @@ const ImageToTextExtractor = () => {
         });
       }
     }
-  };
+  }, [currentImageForCrop, batchCropMode, images, currentCropIndex, closeCropModal, toast]);
 
-  const handleTextChange = (imageId: string, text: string) => {
+  const handleTextChange = useCallback((imageId: string, text: string) => {
     setImages(prev => prev.map(img => 
       img.id === imageId ? { ...img, text } : img
     ));
-  };
+  }, []);
 
   // Modified auto-scroll to scroll to convert button area
   useEffect(() => {
@@ -431,11 +433,11 @@ const ImageToTextExtractor = () => {
     };
   }, []);
 
-  // Check if any images are processing
-  const hasProcessingImages = images.some(img => img.isProcessing);
-  const hasUnprocessedImages = images.some(img => !img.text && !img.isProcessing);
-  const hasProcessedImages = images.some(img => img.text && !img.isProcessing);
-  const allImagesProcessed = images.length > 0 && images.every(img => img.text && !img.isProcessing);
+  // Memoize computed values to prevent re-renders
+  const hasProcessingImages = useMemo(() => images.some(img => img.isProcessing), [images]);
+  const hasUnprocessedImages = useMemo(() => images.some(img => !img.text && !img.isProcessing), [images]);
+  const hasProcessedImages = useMemo(() => images.some(img => img.text && !img.isProcessing), [images]);
+  const allImagesProcessed = useMemo(() => images.length > 0 && images.every(img => img.text && !img.isProcessing), [images]);
 
   return (
     <TooltipProvider>

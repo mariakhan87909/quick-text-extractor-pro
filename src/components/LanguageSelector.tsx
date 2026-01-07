@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo, useCallback, useMemo } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -10,7 +10,7 @@ const languages = [
   { code: 'PT', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
 ];
 
-const LanguageSelector = () => {
+const LanguageSelector = memo(() => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -31,18 +31,26 @@ const LanguageSelector = () => {
     };
   }, [isOpen]);
   
-  const getCurrentLanguage = () => {
+  const getCurrentLanguage = useCallback(() => {
     const path = location.pathname;
     const lang = languages.find(l => l.path === path || (l.path !== '/' && path.startsWith(l.path)));
     return lang || languages[0];
-  };
+  }, [location.pathname]);
 
-  const currentLang = getCurrentLanguage();
+  const currentLang = useMemo(() => getCurrentLanguage(), [getCurrentLanguage]);
+  
+  const toggleOpen = useCallback(() => {
+    setIsOpen(prev => !prev);
+  }, []);
+  
+  const closeDropdown = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleOpen}
         className="flex items-center space-x-2 px-2 sm:px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
       >
         <img 
@@ -61,7 +69,7 @@ const LanguageSelector = () => {
             <Link
               key={lang.code}
               to={lang.path}
-              onClick={() => setIsOpen(false)}
+              onClick={closeDropdown}
               className={`flex items-center space-x-3 px-3 md:px-4 py-2.5 hover:bg-accent transition-colors ${
                 currentLang.code === lang.code ? 'bg-accent' : ''
               }`}
@@ -79,6 +87,8 @@ const LanguageSelector = () => {
       )}
     </div>
   );
-};
+});
+
+LanguageSelector.displayName = 'LanguageSelector';
 
 export default LanguageSelector;

@@ -30,32 +30,38 @@ export class AdvancedOCREngine {
   private visionPipeline: any = null;
   private captionPipeline: any = null;
   private initialized = false;
+  private initPromise: Promise<void> | null = null;
 
   constructor() {
-    this.initializeModels();
+    // Don't auto-initialize - lazy load on first use for better performance
   }
 
   private async initializeModels() {
     if (this.initialized) return;
+    if (this.initPromise) return this.initPromise;
 
-    try {
-      console.log('Initializing advanced OCR models...');
-      
-      // Initialize TensorFlow backend
-      await tf.ready();
-      console.log('TensorFlow.js initialized');
+    this.initPromise = (async () => {
+      try {
+        console.log('Initializing advanced OCR models...');
+        
+        // Initialize TensorFlow backend
+        await tf.ready();
+        console.log('TensorFlow.js initialized');
 
-      // Initialize vision models
-      await Promise.all([
-        this.initializeVisionModel(),
-        this.initializeCaptionModel()
-      ]);
+        // Initialize vision models - lazy, only when needed
+        await Promise.all([
+          this.initializeVisionModel(),
+          this.initializeCaptionModel()
+        ]);
 
-      this.initialized = true;
-      console.log('Advanced OCR models initialized successfully');
-    } catch (error) {
-      console.error('Failed to initialize advanced models:', error);
-    }
+        this.initialized = true;
+        console.log('Advanced OCR models initialized successfully');
+      } catch (error) {
+        console.error('Failed to initialize advanced models:', error);
+      }
+    })();
+
+    return this.initPromise;
   }
 
   private async initializeVisionModel() {
@@ -94,6 +100,9 @@ export class AdvancedOCREngine {
   // Main extraction method using all available techniques
   async extractText(file: File, options: AdvancedOCROptions = {}): Promise<string> {
     const { onProgress = () => {} } = options;
+    
+    // Lazy initialization - only init models when actually extracting
+    await this.initializeModels();
     
     console.log('Starting advanced multi-modal text extraction...');
     onProgress(5);
