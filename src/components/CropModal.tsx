@@ -11,8 +11,8 @@ interface CropModalProps {
   onCropComplete: (croppedFile: File) => void;
 }
 
-const CONTAINER_WIDTH = 600;
-const CONTAINER_HEIGHT = 350;
+const CONTAINER_WIDTH = 750;
+const CONTAINER_HEIGHT = 400;
 
 const CropModal: React.FC<CropModalProps> = ({
   isOpen,
@@ -212,7 +212,7 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:w-[700px] max-w-[700px] max-h-[85vh] overflow-hidden p-4 sm:p-6">
+      <DialogContent className="w-[95vw] sm:w-[800px] max-w-[850px] max-h-[85vh] overflow-hidden p-4 sm:p-6">
         <DialogHeader className="space-y-2 pb-2">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
