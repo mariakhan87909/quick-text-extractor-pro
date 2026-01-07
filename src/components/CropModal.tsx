@@ -76,25 +76,47 @@ const CropModal: React.FC<CropModalProps> = ({
     return Math.sqrt(dx * dx + dy * dy);
   };
 
+  // Check if touch is inside crop area
+  const isTouchInsideCropArea = useCallback((e: React.TouchEvent) => {
+    if (!imageContainerRef || e.touches.length === 0) return false;
+    const rect = imageContainerRef.getBoundingClientRect();
+    
+    // Check all touches - if any is inside crop area, return true
+    for (let i = 0; i < e.touches.length; i++) {
+      const touchX = e.touches[i].clientX - rect.left;
+      const touchY = e.touches[i].clientY - rect.top;
+      
+      if (
+        touchX >= cropArea.x && 
+        touchX <= cropArea.x + cropArea.width &&
+        touchY >= cropArea.y && 
+        touchY <= cropArea.y + cropArea.height
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [imageContainerRef, cropArea]);
+
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 2) {
+    // Don't allow pinch zoom if touch is inside crop area
+    if (e.touches.length === 2 && !isTouchInsideCropArea(e)) {
       e.preventDefault();
       const distance = getTouchDistance(e.touches);
       setLastTouchDistance(distance);
       setInitialPinchZoom(targetZoom);
     }
-  }, [targetZoom]);
+  }, [targetZoom, isTouchInsideCropArea]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    // Only zoom if we have an active pinch (lastTouchDistance is set)
     if (e.touches.length === 2 && lastTouchDistance !== null) {
       e.preventDefault();
       const distance = getTouchDistance(e.touches);
       if (distance !== null) {
-        // Calculate scale relative to initial pinch distance for smoother feel
         const scale = distance / lastTouchDistance;
         const newZoom = Math.max(0.5, Math.min(3, initialPinchZoom * scale));
         setTargetZoom(newZoom);
-        // Update for continuous tracking
         setLastTouchDistance(distance);
         setInitialPinchZoom(newZoom);
       }
