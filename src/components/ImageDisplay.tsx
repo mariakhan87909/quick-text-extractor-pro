@@ -116,12 +116,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   <div className="flex items-center space-x-2">
                     <Button 
                       variant="outline" 
-                      size="sm"
+                      size="icon"
                       onClick={onOpenCrop}
-                      className="text-gray-600 dark:text-gray-300"
+                      className="text-gray-600 dark:text-gray-300 h-8 w-8"
                     >
-                      <Crop className="h-4 w-4 mr-1" />
-                      Crop
+                      <Crop className="h-4 w-4" />
                     </Button>
                     <Button 
                       variant="ghost" 
