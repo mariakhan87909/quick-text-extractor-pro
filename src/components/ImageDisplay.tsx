@@ -20,6 +20,7 @@ interface ImageDisplayProps {
   onOpenCrop: () => void;
   onTextChange: (text: string) => void;
   onStartOver?: () => void;
+  isSingleImage?: boolean;
 }
 
 const ImageDisplay: React.FC<ImageDisplayProps> = ({
@@ -32,7 +33,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onRemove,
   onOpenCrop,
   onTextChange,
-  onStartOver
+  onStartOver,
+  isSingleImage = false
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
@@ -108,10 +110,13 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Show Processing status OR Crop + Delete buttons */}
                 {image.isProcessing ? (
-                  <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
-                    <span className="text-sm font-medium">Processing</span>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  </div>
+                  // Hide processing status on mobile/tablet for single image
+                  !(isSingleImage && isMobile) && (
+                    <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                      <span className="text-sm font-medium">Processing</span>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    </div>
+                  )
                 ) : (
                   <div className="flex items-center space-x-2">
                     <Button 
