@@ -516,32 +516,32 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
-      </div>
 
-        {/* Footer row with privacy and supported files - inside border, more spacing */}
-        <div className="mt-8 pt-4 border-t border-dashed border-border/50 flex items-center justify-between">
-        {/* Left - Privacy text */}
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black flex-shrink-0">
-            <Lock className="h-3 w-3 text-white" />
+        {/* Footer row with privacy and supported files */}
+        <div className="mt-6 flex items-center justify-between">
+          {/* Left - Privacy text */}
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black flex-shrink-0">
+              <Lock className="h-3 w-3 text-white" />
+            </div>
+            <span className="text-[10px] lg:text-xs">Your privacy is protected. No data is transmitted or stored.</span>
           </div>
-          <span className="text-[10px] lg:text-xs">Your privacy is protected. No data is transmitted or stored.</span>
+          
+          {/* Right - Supported files with tooltip - desktop only */}
+          <TooltipProvider delayDuration={0}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="hidden lg:flex items-center gap-1 text-muted-foreground cursor-help">
+                  <span className="text-xs">Supported Files</span>
+                  <Info className="h-3.5 w-3.5" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="bg-black text-white border-black">
+                <span className="text-sm">JPG, PNG, WEBP, GIF, JFIF, HEIC, PDF</span>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
-        
-        {/* Right - Supported files with tooltip - desktop only */}
-        <TooltipProvider delayDuration={0}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="hidden lg:flex items-center gap-1 text-muted-foreground cursor-help">
-                <span className="text-xs">Supported Files</span>
-                <Info className="h-3.5 w-3.5" />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="bg-black text-white border-black">
-              <span className="text-sm">JPG, PNG, WEBP, GIF, JFIF, HEIC, PDF</span>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
       </div>
 
       {/* Conversion Loading Overlay */}
