@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Lightbulb, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -35,16 +35,50 @@ const CropModal: React.FC<CropModalProps> = ({
   });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const {
     toast
   } = useToast();
 
+  // Mouse wheel zoom
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.1 : 0.1;
     setZoom(prev => Math.max(0.5, Math.min(3, prev + delta)));
+  }, []);
+
+  // Pinch-to-zoom for touch devices
+  const getTouchDistance = (touches: React.TouchList) => {
+    if (touches.length < 2) return null;
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const distance = getTouchDistance(e.touches);
+      setLastTouchDistance(distance);
+    }
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2 && lastTouchDistance !== null) {
+      e.preventDefault();
+      const distance = getTouchDistance(e.touches);
+      if (distance !== null) {
+        const scale = distance / lastTouchDistance;
+        setZoom(prev => Math.max(0.5, Math.min(3, prev * scale)));
+        setLastTouchDistance(distance);
+      }
+    }
+  }, [lastTouchDistance]);
+
+  const handleTouchEnd = useCallback(() => {
+    setLastTouchDistance(null);
   }, []);
 
   const resetCropArea = () => {
@@ -212,8 +246,9 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:w-[90vw] md:w-[85vw] lg:w-[900px] max-w-[950px] max-h-[90vh] overflow-hidden p-3 sm:p-4 md:p-6">
-        <DialogHeader className="space-y-2 pb-2">
+      <DialogContent className="w-full h-full sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg fixed inset-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
+        {/* Desktop header - hidden on mobile */}
+        <DialogHeader className="hidden sm:block space-y-2 pb-2">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
               <ChevronLeft className="h-4 w-4" />
@@ -227,18 +262,27 @@ const CropModal: React.FC<CropModalProps> = ({
             <div className="w-[70px]"></div>
           </div>
         </DialogHeader>
+
+        {/* Mobile header - simple back button */}
+        <div className="sm:hidden flex items-center justify-between p-3 border-b border-muted">
+          <Button variant="ghost" size="sm" onClick={onClose} className="flex items-center gap-1 p-2">
+            <ChevronLeft className="h-5 w-5" />
+            Back
+          </Button>
+          <span className="text-xs text-muted-foreground">Pinch to zoom</span>
+        </div>
+
         <DialogDescription className="sr-only">
           Crop the selected image by dragging the selection area and resizing using corner handles
         </DialogDescription>
         
-        <div className="space-y-4">
-          {image && <div className="flex justify-center mx-auto w-full px-1 sm:px-2">
+        <div className="flex flex-col h-[calc(100%-60px)] sm:h-auto sm:space-y-4">
+          {image && <div className="flex-1 flex justify-center items-center mx-auto w-full px-1 sm:px-2 py-2 sm:py-0">
               <div 
                 ref={setImageContainerRef} 
-                className="relative border border-muted-foreground/20 rounded-xl sm:rounded-2xl overflow-hidden select-none touch-none shadow-sm w-full sm:w-[90%] md:w-[85%] lg:w-auto" 
+                className="relative border-0 sm:border border-muted-foreground/20 rounded-none sm:rounded-xl overflow-hidden select-none touch-none shadow-none sm:shadow-sm w-full h-full sm:w-[90%] md:w-[85%] lg:w-auto sm:h-auto" 
                 style={{ 
                   maxWidth: `${CONTAINER_WIDTH}px`, 
-                  height: 'auto',
                   minHeight: '250px',
                   aspectRatio: `${CONTAINER_WIDTH} / ${CONTAINER_HEIGHT}`,
                   backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', 
@@ -250,6 +294,9 @@ const CropModal: React.FC<CropModalProps> = ({
                 onPointerUp={handlePointerUp} 
                 onPointerLeave={handlePointerUp}
                 onWheel={handleWheel}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
               >
                 <img 
                   ref={imageRef} 
@@ -303,21 +350,29 @@ const CropModal: React.FC<CropModalProps> = ({
                   </div>
                   
                   {/* Corner handles */}
-                  <div className="absolute -top-1.5 -left-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-nw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
-                  <div className="absolute -top-1.5 -right-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-ne-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
-                  <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-sw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
-                  <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-se-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'se')}></div>
+                  <div className="absolute -top-1.5 -left-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-nw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
+                  <div className="absolute -top-1.5 -right-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-ne-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
+                  <div className="absolute -bottom-1.5 -left-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-sw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
+                  <div className="absolute -bottom-1.5 -right-1.5 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-se-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'se')}></div>
                   
                   {/* Edge handles */}
-                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-n-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'n')}></div>
-                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-s-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 's')}></div>
-                  <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-w-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'w')}></div>
-                  <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-e-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'e')}></div>
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-n-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'n')}></div>
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-s-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 's')}></div>
+                  <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-w-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'w')}></div>
+                  <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-e-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'e')}></div>
                 </div>
               </div>
             </div>}
           
-          <div className="flex justify-center space-x-4">
+          {/* Mobile: Only crop button centered at bottom */}
+          <div className="sm:hidden p-4 pb-6">
+            <Button onClick={applyCrop} className="w-full py-6 text-lg bg-gray-900 hover:bg-black text-white rounded-xl">
+              Crop Image
+            </Button>
+          </div>
+
+          {/* Desktop: Both buttons */}
+          <div className="hidden sm:flex justify-center space-x-4">
             <Button variant="outline" onClick={onClose}>
               Cancel
             </Button>
