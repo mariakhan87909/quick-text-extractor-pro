@@ -288,16 +288,16 @@ const CropModal: React.FC<CropModalProps> = ({
                   </div>
                   
                   {/* Corner handles */}
-                  <div className="absolute -top-3 -left-3 w-6 h-6 bg-primary border-2 border-white cursor-nw-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
-                  <div className="absolute -top-3 -right-3 w-6 h-6 bg-primary border-2 border-white cursor-ne-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
-                  <div className="absolute -bottom-3 -left-3 w-6 h-6 bg-primary border-2 border-white cursor-sw-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
-                  <div className="absolute -bottom-3 -right-3 w-6 h-6 bg-primary border-2 border-white cursor-se-resize hover:bg-primary/80 touch-none rounded-full shadow-lg" onPointerDown={e => handlePointerDown(e, 'se')}></div>
+                  <div className="absolute -top-1.5 -left-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-nw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'nw')}></div>
+                  <div className="absolute -top-1.5 -right-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-ne-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'ne')}></div>
+                  <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-sw-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'sw')}></div>
+                  <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-se-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'se')}></div>
                   
                   {/* Edge handles */}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-4 bg-primary border border-white cursor-n-resize hover:bg-primary/80 touch-none rounded-full" onPointerDown={e => handlePointerDown(e, 'n')}></div>
-                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-4 bg-primary border border-white cursor-s-resize hover:bg-primary/80 touch-none rounded-full" onPointerDown={e => handlePointerDown(e, 's')}></div>
-                  <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-8 bg-primary border border-white cursor-w-resize hover:bg-primary/80 touch-none rounded-full" onPointerDown={e => handlePointerDown(e, 'w')}></div>
-                  <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-8 bg-primary border border-white cursor-e-resize hover:bg-primary/80 touch-none rounded-full" onPointerDown={e => handlePointerDown(e, 'e')}></div>
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-n-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'n')}></div>
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-s-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 's')}></div>
+                  <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-w-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'w')}></div>
+                  <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-900 border border-white cursor-e-resize hover:bg-gray-700 touch-none rounded-full shadow-md" onPointerDown={e => handlePointerDown(e, 'e')}></div>
                 </div>
               </div>
             </div>}
