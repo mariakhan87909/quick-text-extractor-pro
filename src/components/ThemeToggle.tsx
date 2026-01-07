@@ -1,10 +1,9 @@
-
 import React, { memo } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
 
-const ThemeToggle: React.FC = memo(() => {
+const ThemeToggle = memo(() => {
   const { theme, toggleTheme } = useTheme();
 
   return (
