@@ -52,25 +52,27 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     return nameWithoutExt.substring(0, availableChars) + '...' + ext;
   }, [isMobile]);
 
-  // Swipe gesture handlers for mobile
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+  // Swipe gesture handlers for mobile - only on drag indicator
+  const handleDragIndicatorTouchStart = useCallback((e: React.TouchEvent) => {
     if (isMobile && isSingleImage) {
       touchStartY.current = e.touches[0].clientY;
+      e.stopPropagation(); // Prevent page scroll interference
     }
   }, [isMobile, isSingleImage]);
 
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+  const handleDragIndicatorTouchEnd = useCallback((e: React.TouchEvent) => {
     if (isMobile && isSingleImage && touchStartY.current !== null) {
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY.current - touchEndY;
       
-      // Swipe up to expand, swipe down to collapse
-      if (diff > 50 && !isExpanded) {
+      // Swipe up to expand, swipe down to collapse (only on drag indicator)
+      if (diff > 30 && !isExpanded) {
         setIsExpanded(true);
-      } else if (diff < -50 && isExpanded) {
+      } else if (diff < -30 && isExpanded) {
         setIsExpanded(false);
       }
       touchStartY.current = null;
+      e.stopPropagation();
     }
   }, [isMobile, isSingleImage, isExpanded]);
 
@@ -381,12 +383,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             
             <div 
               ref={textareaRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
               className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}
             >
               {isMobile && isSingleImage && (
-                <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+                <div 
+                  className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing"
+                  onTouchStart={handleDragIndicatorTouchStart}
+                  onTouchEnd={handleDragIndicatorTouchEnd}
+                >
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
                 </div>
               )}
