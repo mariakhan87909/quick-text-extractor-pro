@@ -246,8 +246,11 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-full h-full sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg fixed inset-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
-        {/* Desktop header - hidden on mobile */}
+      <DialogContent 
+        hideCloseButton 
+        className="w-full h-full sm:w-[90vw] sm:h-auto md:w-[85vw] lg:w-[900px] max-w-none sm:max-w-[950px] max-h-none sm:max-h-[90vh] overflow-hidden p-0 sm:p-4 md:p-6 rounded-none sm:rounded-lg fixed inset-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+      >
+        {/* Desktop header */}
         <DialogHeader className="hidden sm:block space-y-2 pb-2">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
@@ -256,20 +259,21 @@ const CropModal: React.FC<CropModalProps> = ({
             </Button>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground">
               <Lightbulb className="h-4 w-4 text-yellow-500" />
-              <span className="hidden md:inline"><strong>Quick Tip:</strong> Scroll to zoom</span>
-              <span className="md:hidden">Scroll to zoom</span>
+              <span><strong>Quick Tip:</strong> For best results, crop image, make sure text is visible.</span>
             </div>
-            <div className="w-[70px]"></div>
           </div>
         </DialogHeader>
 
-        {/* Mobile header - simple back button */}
-        <div className="sm:hidden flex items-center justify-between p-3 border-b border-muted">
-          <Button variant="ghost" size="sm" onClick={onClose} className="flex items-center gap-1 p-2">
-            <ChevronLeft className="h-5 w-5" />
-            Back
+        {/* Mobile header */}
+        <div className="sm:hidden flex items-center justify-between p-2.5 border-b border-muted bg-background">
+          <Button variant="ghost" size="sm" onClick={onClose} className="flex items-center gap-1 p-1.5 h-auto">
+            <ChevronLeft className="h-4 w-4" />
+            <span className="text-sm">Back</span>
           </Button>
-          <span className="text-xs text-muted-foreground">Pinch to zoom</span>
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Lightbulb className="h-3 w-3 text-yellow-500 flex-shrink-0" />
+            <span className="text-[10px] leading-tight">Crop image, make sure text is visible</span>
+          </div>
         </div>
 
         <DialogDescription className="sr-only">
