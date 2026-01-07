@@ -208,25 +208,25 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   )}
                 </div>
                 
-                {/* Row 2: Image + 3 Icons */}
-                <div className="flex items-center justify-between mb-4 p-3 bg-muted/30 rounded-lg">
-                  <div className="flex items-center space-x-3">
+                {/* Row 2: Image + 3 Icons - same style as desktop */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-2">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img 
                         src={image.url} 
                         alt="Preview"
-                        className="w-10 h-10 object-cover"
+                        className="w-8 h-8 object-cover"
                       />
                     </div>
                     <span className="text-sm text-muted-foreground truncate max-w-32">
                       {truncateFilename(image.file.name)}
                     </span>
                   </div>
-                  <div className="flex items-center space-x-1">
+                  <div className="flex items-center space-x-2">
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
                         <Button 
-                          variant="ghost" 
+                          variant="outline" 
                           size="icon"
                           className="h-8 w-8"
                           onClick={() => onCopyText(image.text)}
@@ -239,7 +239,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       </TooltipContent>
                     </Tooltip>
                     <Button 
-                      variant="ghost" 
+                      variant="outline" 
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => onDownloadText(image.text)}
@@ -247,7 +247,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       <Download className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
                       className="h-8 w-8"
                       onClick={toggleExpand}
