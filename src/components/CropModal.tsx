@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Lightbulb, ChevronLeft } from 'lucide-react';
+import { Lightbulb, ChevronLeft, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -35,21 +35,40 @@ const CropModal: React.FC<CropModalProps> = ({
   });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [targetZoom, setTargetZoom] = useState(1);
   const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
+  const [initialPinchZoom, setInitialPinchZoom] = useState<number>(1);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const animationRef = useRef<number | null>(null);
   const {
     toast
   } = useToast();
 
+  // Smooth zoom animation
+  useEffect(() => {
+    const animateZoom = () => {
+      setZoom(prev => {
+        const diff = targetZoom - prev;
+        if (Math.abs(diff) < 0.01) return targetZoom;
+        return prev + diff * 0.15; // Smooth easing
+      });
+      animationRef.current = requestAnimationFrame(animateZoom);
+    };
+    animationRef.current = requestAnimationFrame(animateZoom);
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, [targetZoom]);
+
   // Mouse wheel zoom
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.1 : 0.1;
-    setZoom(prev => Math.max(0.5, Math.min(3, prev + delta)));
+    const delta = e.deltaY > 0 ? -0.15 : 0.15;
+    setTargetZoom(prev => Math.max(0.5, Math.min(3, prev + delta)));
   }, []);
 
-  // Pinch-to-zoom for touch devices
+  // Pinch-to-zoom for touch devices - improved smooth version
   const getTouchDistance = (touches: React.TouchList) => {
     if (touches.length < 2) return null;
     const dx = touches[0].clientX - touches[1].clientX;
@@ -62,33 +81,39 @@ const CropModal: React.FC<CropModalProps> = ({
       e.preventDefault();
       const distance = getTouchDistance(e.touches);
       setLastTouchDistance(distance);
+      setInitialPinchZoom(targetZoom);
     }
-  }, []);
+  }, [targetZoom]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 2 && lastTouchDistance !== null) {
       e.preventDefault();
       const distance = getTouchDistance(e.touches);
       if (distance !== null) {
+        // Calculate scale relative to initial pinch distance for smoother feel
         const scale = distance / lastTouchDistance;
-        setZoom(prev => Math.max(0.5, Math.min(3, prev * scale)));
+        const newZoom = Math.max(0.5, Math.min(3, initialPinchZoom * scale));
+        setTargetZoom(newZoom);
+        // Update for continuous tracking
         setLastTouchDistance(distance);
+        setInitialPinchZoom(newZoom);
       }
     }
-  }, [lastTouchDistance]);
+  }, [lastTouchDistance, initialPinchZoom]);
 
   const handleTouchEnd = useCallback(() => {
     setLastTouchDistance(null);
   }, []);
 
-  const resetCropArea = () => {
+  const resetAll = useCallback(() => {
     setCropArea({
-      x: CONTAINER_WIDTH * 0.1,
-      y: CONTAINER_HEIGHT * 0.1,
-      width: CONTAINER_WIDTH * 0.8,
-      height: CONTAINER_HEIGHT * 0.8
+      x: 50,
+      y: 50,
+      width: 200,
+      height: 200
     });
-  };
+    setTargetZoom(1);
+  }, []);
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, handle?: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -368,15 +393,23 @@ const CropModal: React.FC<CropModalProps> = ({
               </div>
             </div>}
           
-          {/* Mobile: Crop button centered */}
-          <div className="sm:hidden px-4 pb-5 flex justify-center">
-            <Button onClick={applyCrop} className="px-10 py-3 text-base bg-gray-900 hover:bg-black text-white rounded-full">
+          {/* Mobile: Reset + Crop buttons */}
+          <div className="sm:hidden px-4 pb-5 flex justify-center gap-3">
+            <Button variant="outline" onClick={resetAll} className="px-6 py-3 text-base rounded-full flex items-center gap-2">
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </Button>
+            <Button onClick={applyCrop} className="px-8 py-3 text-base bg-gray-900 hover:bg-black text-white rounded-full">
               Crop
             </Button>
           </div>
 
-          {/* Desktop: Both buttons */}
+          {/* Desktop: All buttons */}
           <div className="hidden sm:flex justify-center space-x-4">
+            <Button variant="outline" onClick={resetAll} className="flex items-center gap-2">
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </Button>
             <Button variant="outline" onClick={onClose}>
               Cancel
             </Button>
