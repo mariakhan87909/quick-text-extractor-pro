@@ -11,8 +11,8 @@ interface CropModalProps {
   onCropComplete: (croppedFile: File) => void;
 }
 
-const CONTAINER_WIDTH = 750;
-const CONTAINER_HEIGHT = 400;
+const CONTAINER_WIDTH = 850;
+const CONTAINER_HEIGHT = 420;
 
 const CropModal: React.FC<CropModalProps> = ({
   isOpen,
@@ -212,7 +212,7 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] sm:w-[800px] max-w-[850px] max-h-[85vh] overflow-hidden p-4 sm:p-6">
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:w-[85vw] lg:w-[900px] max-w-[950px] max-h-[90vh] overflow-hidden p-3 sm:p-4 md:p-6">
         <DialogHeader className="space-y-2 pb-2">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
@@ -232,14 +232,15 @@ const CropModal: React.FC<CropModalProps> = ({
         </DialogDescription>
         
         <div className="space-y-4">
-          {image && <div className="flex justify-center mx-auto w-full">
+          {image && <div className="flex justify-center mx-auto w-full px-1 sm:px-2">
               <div 
                 ref={setImageContainerRef} 
-                className="relative border border-muted-foreground/20 rounded-2xl overflow-hidden select-none touch-none shadow-sm" 
+                className="relative border border-muted-foreground/20 rounded-xl sm:rounded-2xl overflow-hidden select-none touch-none shadow-sm w-full sm:w-[90%] md:w-[85%] lg:w-auto" 
                 style={{ 
-                  width: `${CONTAINER_WIDTH}px`, 
-                  height: `${CONTAINER_HEIGHT}px`,
-                  maxWidth: '100%',
+                  maxWidth: `${CONTAINER_WIDTH}px`, 
+                  height: 'auto',
+                  minHeight: '250px',
+                  aspectRatio: `${CONTAINER_WIDTH} / ${CONTAINER_HEIGHT}`,
                   backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', 
                   backgroundSize: '16px 16px', 
                   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', 
