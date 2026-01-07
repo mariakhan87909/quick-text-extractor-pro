@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { X, Lightbulb, ZoomIn, ZoomOut, RotateCw, Maximize2, ChevronLeft } from 'lucide-react';
+import React, { useState, useRef, useCallback } from 'react';
+import { Lightbulb, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -10,6 +10,10 @@ interface CropModalProps {
   image: ImageFile | null;
   onCropComplete: (croppedFile: File) => void;
 }
+
+const CONTAINER_WIDTH = 600;
+const CONTAINER_HEIGHT = 350;
+
 const CropModal: React.FC<CropModalProps> = ({
   isOpen,
   onClose,
@@ -31,20 +35,24 @@ const CropModal: React.FC<CropModalProps> = ({
   });
   const [imageContainerRef, setImageContainerRef] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [rotation, setRotation] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const {
     toast
   } = useToast();
+
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    setZoom(prev => Math.max(0.5, Math.min(3, prev + delta)));
+  }, []);
+
   const resetCropArea = () => {
-    if (!imageContainerRef) return;
-    const rect = imageContainerRef.getBoundingClientRect();
     setCropArea({
-      x: rect.width * 0.1,
-      y: rect.height * 0.1,
-      width: rect.width * 0.8,
-      height: rect.height * 0.8
+      x: CONTAINER_WIDTH * 0.1,
+      y: CONTAINER_HEIGHT * 0.1,
+      width: CONTAINER_WIDTH * 0.8,
+      height: CONTAINER_HEIGHT * 0.8
     });
   };
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, handle?: string) => {
@@ -204,8 +212,8 @@ const CropModal: React.FC<CropModalProps> = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[calc(100%-3rem)] sm:max-w-xl md:max-w-3xl lg:max-w-4xl max-h-[85vh] overflow-auto">
-        <DialogHeader className="space-y-3 pb-3">
+      <DialogContent className="w-[95vw] sm:w-[700px] max-w-[700px] max-h-[85vh] overflow-hidden p-4 sm:p-6">
+        <DialogHeader className="space-y-2 pb-2">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-1">
               <ChevronLeft className="h-4 w-4" />
@@ -213,27 +221,10 @@ const CropModal: React.FC<CropModalProps> = ({
             </Button>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground">
               <Lightbulb className="h-4 w-4 text-yellow-500" />
-              <span className="hidden md:inline"><strong>Quick Tip:</strong> For best results, crop image, make sure text is visible.</span>
-              <span className="md:hidden">Make text visible</span>
+              <span className="hidden md:inline"><strong>Quick Tip:</strong> Scroll to zoom</span>
+              <span className="md:hidden">Scroll to zoom</span>
             </div>
             <div className="w-[70px]"></div>
-          </div>
-          
-          {/* Crop Controls - Compact */}
-          <div className="flex items-center gap-1 justify-center">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}>
-              <ZoomOut className="h-3.5 w-3.5" />
-            </Button>
-            <span className="text-xs px-1 min-w-[2.5rem] text-center">{Math.round(zoom * 100)}%</span>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setZoom(Math.min(3, zoom + 0.1))}>
-              <ZoomIn className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setRotation((rotation + 90) % 360)}>
-              <RotateCw className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={resetCropArea}>
-              <Maximize2 className="h-3.5 w-3.5" />
-            </Button>
           </div>
         </DialogHeader>
         <DialogDescription className="sr-only">
@@ -241,12 +232,35 @@ const CropModal: React.FC<CropModalProps> = ({
         </DialogDescription>
         
         <div className="space-y-4">
-          {image && <div className="flex justify-center overflow-auto px-2 sm:px-4 md:px-6 mx-auto w-full">
-              <div ref={setImageContainerRef} className="relative border border-muted-foreground/20 rounded-2xl overflow-hidden inline-block select-none touch-none shadow-sm" style={{ backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', backgroundSize: '16px 16px', backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', backgroundColor: '#f8f8f8' }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp}>
-                <img ref={imageRef} src={image.url} alt="Crop preview" className="max-w-full max-h-[35vh] md:max-h-[40vh] object-contain block select-none transition-transform duration-200" style={{
-              transform: `scale(${zoom}) rotate(${rotation}deg)`,
-              transformOrigin: 'center'
-            }} draggable={false} />
+          {image && <div className="flex justify-center mx-auto w-full">
+              <div 
+                ref={setImageContainerRef} 
+                className="relative border border-muted-foreground/20 rounded-2xl overflow-hidden select-none touch-none shadow-sm" 
+                style={{ 
+                  width: `${CONTAINER_WIDTH}px`, 
+                  height: `${CONTAINER_HEIGHT}px`,
+                  maxWidth: '100%',
+                  backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', 
+                  backgroundSize: '16px 16px', 
+                  backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', 
+                  backgroundColor: '#f8f8f8' 
+                }} 
+                onPointerMove={handlePointerMove} 
+                onPointerUp={handlePointerUp} 
+                onPointerLeave={handlePointerUp}
+                onWheel={handleWheel}
+              >
+                <img 
+                  ref={imageRef} 
+                  src={image.url} 
+                  alt="Crop preview" 
+                  className="w-full h-full object-contain block select-none transition-transform duration-200" 
+                  style={{
+                    transform: `scale(${zoom})`,
+                    transformOrigin: 'center'
+                  }} 
+                  draggable={false} 
+                />
                 
                 {/* Dark overlay outside crop area */}
                 <div className="absolute inset-0 pointer-events-none" style={{
