@@ -686,6 +686,7 @@ const ImageToTextExtractor = () => {
                     onOpenCrop={() => openCropModal(image)}
                     onTextChange={(text) => handleTextChange(image.id, text)}
                     onStartOver={startOver}
+                    isSingleImage={true}
                   />
                 ))}
               </div>
