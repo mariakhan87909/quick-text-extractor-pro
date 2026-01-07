@@ -106,21 +106,32 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                 </div>
                 
-                {/* Show Processing status OR Delete button */}
+                {/* Show Processing status OR Crop + Delete buttons */}
                 {image.isProcessing ? (
                   <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
                     <span className="text-sm font-medium">Processing</span>
                     <Loader2 className="h-4 w-4 animate-spin" />
                   </div>
                 ) : (
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={onRemove}
-                    className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <div className="flex items-center space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={onOpenCrop}
+                      className="text-gray-600 dark:text-gray-300"
+                    >
+                      <Crop className="h-4 w-4 mr-1" />
+                      Crop
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={onRemove}
+                      className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 )}
               </div>
 
@@ -141,15 +152,15 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
-                  {!image.isProcessing && (
+                  {!image.isProcessing && onStartOver && (
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={onOpenCrop}
+                      onClick={onStartOver}
                       className="text-gray-600 dark:text-gray-300"
                     >
-                      <Crop className="h-4 w-4 mr-1" />
-                      Crop
+                      <RotateCcw className="h-4 w-4 mr-1" />
+                      Start Over
                     </Button>
                   )}
                 </div>
