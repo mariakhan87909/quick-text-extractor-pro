@@ -482,6 +482,7 @@ const ImageToTextExtractor = () => {
                           variant="outline"
                           size="sm"
                           disabled={hasProcessingImages}
+                          className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
                         >
                           <RotateCcw className="h-4 w-4 mr-2" />
                           <span className="hidden md:inline">Start Over</span>

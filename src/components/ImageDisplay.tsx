@@ -323,6 +323,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="outline" 
                       size="sm" 
                       onClick={onStartOver}
+                      className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
                     >
                       <RotateCcw className="h-4 w-4 mr-2" />
                       Start Over
