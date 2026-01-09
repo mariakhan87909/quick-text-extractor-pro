@@ -542,10 +542,10 @@ const ImageToTextExtractor = () => {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center space-x-2">
                                   <FileImage className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                                  <span className="text-sm font-medium truncate lg:hidden">
-                                    {image.file.name.length > 10 ? image.file.name.substring(0, 10) + '...' : image.file.name}
-                                  </span>
-                                  <span className="text-sm font-medium truncate hidden lg:inline">{image.file.name}</span>
+                                                  <span className="text-sm font-medium truncate lg:hidden">
+                                                    {image.file.name.length > 10 ? image.file.name.substring(0, 7) + '...' + (image.file.name.lastIndexOf('.') > 0 ? image.file.name.slice(image.file.name.lastIndexOf('.')) : '').substring(0, 4) : image.file.name}
+                                                  </span>
+                                                  <span className="text-sm font-medium truncate hidden lg:inline">{image.file.name}</span>
                                   {image.text && !image.isProcessing && (
                                     <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
                                       Completed
@@ -606,7 +606,10 @@ const ImageToTextExtractor = () => {
                                     className="w-8 h-8 object-cover"
                                   />
                                 </div>
-                                <span className="text-sm font-medium text-muted-foreground">
+                                <span className="text-sm font-medium text-muted-foreground lg:hidden">
+                                  {image.file.name.length > 10 ? image.file.name.substring(0, 7) + '...' + (image.file.name.lastIndexOf('.') > 0 ? image.file.name.slice(image.file.name.lastIndexOf('.')) : '').substring(0, 4) : image.file.name}
+                                </span>
+                                <span className="text-sm font-medium text-muted-foreground hidden lg:inline">
                                   {image.file.name}
                                 </span>
                               </div>
