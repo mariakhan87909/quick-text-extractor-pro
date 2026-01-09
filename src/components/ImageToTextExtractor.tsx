@@ -500,6 +500,9 @@ const ImageToTextExtractor = () => {
                         >
                           <Download className="h-4 w-4 mr-2" />
                           <span>Download All</span>
+                          <span className="ml-2 bg-white/20 text-white px-2 py-0.5 rounded text-xs">
+                            {images.filter(img => img.text).length}
+                          </span>
                         </Button>
                       </div>
                     </div>
@@ -651,14 +654,13 @@ const ImageToTextExtractor = () => {
                     </div>
                   )}
 
-                  {/* Batch Control Buttons - Show both Convert and Clear All when not processed */}
-                  {!hasProcessedImages && (
+                  {/* Batch Control Buttons - Show both Convert and Clear All when not processed and not processing */}
+                  {!hasProcessedImages && !hasProcessingImages && (
                     <div ref={convertButtonRef} className="flex items-center justify-between pt-4">
                       <Button
                         onClick={startOver}
                         variant="outline"
                         size="sm"
-                        disabled={hasProcessingImages}
                         className="text-red-600 hover:text-red-700"
                       >
                         Clear All
