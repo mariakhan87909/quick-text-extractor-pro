@@ -470,33 +470,37 @@ const ImageToTextExtractor = () => {
             {images.length > 1 && (
               <Card className="p-4">
                 <div className="space-y-4">
-                  {/* Start Over and Download All buttons in same row */}
+                  {/* Result header with Start Over and Download All buttons */}
                   {hasProcessedImages && (
-                    <div className="flex justify-between items-center mb-8 gap-3">
-                      <Button
-                        onClick={startOver}
-                        variant="destructive"
-                        size="sm"
-                        disabled={hasProcessingImages}
-                        className="flex items-center space-x-2"
-                      >
-                        <RotateCcw className="h-4 w-4" />
-                        <span className="hidden md:inline">Start Over</span>
-                      </Button>
-                      <Button
-                        onClick={() => {
-                          const allText = images.map((img, index) => 
-                            `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                          ).join('');
-                          downloadText(allText, 'batch-extracted-text.txt');
-                        }}
-                        className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2"
-                        size="sm"
-                        disabled={!allImagesProcessed}
-                      >
-                        <Download className="h-4 w-4" />
-                        <span>Download All ({images.filter(img => img.text).length}/{images.length})</span>
-                      </Button>
+                    <div className="flex justify-between items-center mb-6">
+                      <span className="text-base font-medium text-foreground">
+                        Result ({images.filter(img => img.text).length})
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          onClick={startOver}
+                          variant="outline"
+                          size="sm"
+                          disabled={hasProcessingImages}
+                        >
+                          <RotateCcw className="h-4 w-4 mr-2" />
+                          <span className="hidden md:inline">Start Over</span>
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            const allText = images.map((img, index) => 
+                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                            ).join('');
+                            downloadText(allText, 'batch-extracted-text.txt');
+                          }}
+                          className="bg-black hover:bg-gray-800 text-white"
+                          size="sm"
+                          disabled={!allImagesProcessed}
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          <span>Download All</span>
+                        </Button>
+                      </div>
                     </div>
                   )}
 
@@ -591,36 +595,31 @@ const ImageToTextExtractor = () => {
                               <div className="flex space-x-2">
                                 <Button
                                   variant="outline"
-                                  size="sm"
-                                  onClick={() => toggleExpanded(image.id)}
-                                >
-                                  {expandedImages.has(image.id) ? (
-                                    <>
-                                      <Shrink className="h-4 w-4" />
-                                      {!isMobile && <span className="ml-1">Shrink</span>}
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Expand className="h-4 w-4" />
-                                      {!isMobile && <span className="ml-1">Expand</span>}
-                                    </>
-                                  )}
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
+                                  size="icon"
+                                  className="h-9 w-9"
                                   onClick={() => copyToClipboard(image.text)}
                                 >
                                   <Copy className="h-4 w-4" />
-                                  {!isMobile && <span className="ml-1">Copy</span>}
                                 </Button>
                                 <Button
                                   variant="outline"
-                                  size="sm"
+                                  size="icon"
+                                  className="h-9 w-9"
                                   onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
                                 >
                                   <Download className="h-4 w-4" />
-                                  {!isMobile && <span className="ml-1">Download</span>}
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-9 w-9"
+                                  onClick={() => toggleExpanded(image.id)}
+                                >
+                                  {expandedImages.has(image.id) ? (
+                                    <Shrink className="h-4 w-4" />
+                                  ) : (
+                                    <Expand className="h-4 w-4" />
+                                  )}
                                 </Button>
                               </div>
                             </div>

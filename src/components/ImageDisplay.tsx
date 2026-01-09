@@ -313,76 +313,79 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
               </>
             ) : (
-              /* Desktop Layout */
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center space-x-2">
-                  {/* Small image preview with filename */}
-                  <div className="relative border rounded overflow-hidden flex-shrink-0">
-                    <img 
-                      src={image.url} 
-                      alt="Preview"
-                      className="w-8 h-8 object-cover"
-                    />
-                  </div>
-                  <span className="text-sm text-muted-foreground truncate max-w-48">
-                    {truncateFilename(image.file.name)}
-                  </span>
-                </div>
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={toggleExpand}
-                    className="touch-manipulation"
-                  >
-                    {isExpanded ? (
-                      <>
-                        <Shrink className="h-4 w-4" />
-                        <span className="ml-2">Shrink</span>
-                      </>
-                    ) : (
-                      <>
-                        <Expand className="h-4 w-4" />
-                        <span className="ml-2">Expand</span>
-                      </>
-                    )}
-                  </Button>
-                  <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => onCopyText(image.text)}
-                      >
-                        <Copy className="h-4 w-4" />
-                        <span className="ml-2">Copy</span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-green-600 text-white">
-                      <p>Copied!</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => onDownloadText(image.text)}
-                  >
-                    <Download className="h-4 w-4" />
-                    <span className="ml-2">Download</span>
-                  </Button>
+              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Image + Icon buttons */
+              <>
+                {/* Row 1: Result (1) + Start Over */}
+                <div className="flex items-center justify-between mb-6">
+                  <span className="text-base font-medium text-foreground">Result (1)</span>
                   {onStartOver && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={onStartOver}
-                    className="bg-red-600 hover:bg-black text-white hover:text-white border-red-600 hover:border-black"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    <span className="ml-2">Start Over</span>
-                  </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={onStartOver}
+                    >
+                      <RotateCcw className="h-4 w-4 mr-2" />
+                      Start Over
+                    </Button>
                   )}
                 </div>
-              </div>
+                
+                {/* Row 2: Image + Icon buttons only */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-2">
+                    {/* Small image preview with filename */}
+                    <div className="relative border rounded overflow-hidden flex-shrink-0">
+                      <img 
+                        src={image.url} 
+                        alt="Preview"
+                        className="w-8 h-8 object-cover"
+                      />
+                    </div>
+                    <span className="text-sm text-muted-foreground truncate max-w-48">
+                      {truncateFilename(image.file.name)}
+                    </span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                            <TooltipTrigger asChild>
+                              <Button 
+                                variant="outline" 
+                                size="icon"
+                                className="h-9 w-9"
+                                onClick={() => onCopyText(image.text)}
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" className="bg-green-600 text-white">
+                              <p>Copied!</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </span>
+                      </TooltipTrigger>
+                    </Tooltip>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      className="h-9 w-9"
+                      onClick={() => onDownloadText(image.text)}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-9 w-9"
+                      onClick={toggleExpand}
+                    >
+                      {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </>
             )}
             
             <div 
