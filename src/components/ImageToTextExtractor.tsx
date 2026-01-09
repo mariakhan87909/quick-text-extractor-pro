@@ -507,6 +507,20 @@ const ImageToTextExtractor = () => {
 
 
 
+                  {/* Start Over button during processing - for bulk */}
+                  {hasProcessingImages && !hasProcessedImages && (
+                    <div className="flex justify-start mb-4">
+                      <Button
+                        onClick={startOver}
+                        variant="outline"
+                        size="sm"
+                        className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                      >
+                        Start Over
+                      </Button>
+                    </div>
+                  )}
+
                   {/* Images with Output Boxes - Only show if not all processed */}
                   {!allImagesProcessed && (
                     <div className="space-y-4">
