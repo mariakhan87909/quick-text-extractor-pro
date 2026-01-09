@@ -192,14 +192,13 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
-                  {!image.isProcessing && onStartOver && (
+                  {onStartOver && (
                     <Button 
                       variant="outline" 
                       size="sm"
                       onClick={onStartOver}
-                      className="text-gray-600 dark:text-gray-300"
+                      className="bg-[#F6F8FC] hover:bg-[#E8ECF4] text-gray-600 dark:text-gray-300"
                     >
-                      <RotateCcw className="h-4 w-4 mr-1" />
                       Start Over
                     </Button>
                   )}
