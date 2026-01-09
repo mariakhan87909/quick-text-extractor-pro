@@ -42,8 +42,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const textareaRef = useRef<HTMLDivElement>(null);
 
   const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
-    // On mobile, always use 15 characters max
-    const limit = isMobile ? 15 : maxLength;
+    // On mobile/tablet, always use 10 characters max
+    const limit = isMobile ? 10 : maxLength;
     if (filename.length <= limit) return filename;
     const ext = filename.lastIndexOf('.') > 0 ? filename.slice(filename.lastIndexOf('.')) : '';
     const nameWithoutExt = filename.slice(0, filename.lastIndexOf('.') > 0 ? filename.lastIndexOf('.') : filename.length);
