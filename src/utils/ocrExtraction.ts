@@ -5,9 +5,10 @@ import { supabase } from '@/integrations/supabase/client';
 // Ultra-precise OCR with multiple advanced extraction engines + server OCR
 export const extractTextFromImage = async (
   file: File,
-  onProgress: (progress: number) => void
+  onProgress: (progress: number) => void,
+  preserveFormatting: boolean = true
 ): Promise<string> => {
-  console.log('Starting ultra-precise advanced OCR extraction for:', file.name);
+  console.log('Starting ultra-precise advanced OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting);
   
   onProgress(5);
   
@@ -29,7 +30,7 @@ export const extractTextFromImage = async (
     }, 400);
 
     const { data, error } = await supabase.functions.invoke('ocr', {
-      body: { imageBase64, fileName: file.name }
+      body: { imageBase64, fileName: file.name, preserveFormatting }
     });
 
     clearInterval(interval);

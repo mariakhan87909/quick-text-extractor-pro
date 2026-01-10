@@ -28,6 +28,8 @@ interface ImageUploadProps {
   isMinimal?: boolean;
   ocrMode?: 'simple' | 'formatted';
   onOcrModeChange?: (mode: 'simple' | 'formatted') => void;
+  preserveFormatting?: boolean;
+  onPreserveFormattingChange?: (value: boolean) => void;
 }
 
 const ImageUpload: React.FC<ImageUploadProps> = ({
@@ -35,7 +37,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onMultipleImagesSelect,
   isMinimal = false,
   ocrMode = 'simple',
-  onOcrModeChange
+  onOcrModeChange,
+  preserveFormatting = true,
+  onPreserveFormattingChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -517,8 +521,37 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
+        {/* Preserve Formatting Toggle */}
+        <div className="mt-6 flex items-center justify-center gap-3" onClick={e => e.stopPropagation()}>
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <div 
+              className={`relative w-10 h-5 rounded-full transition-colors duration-200 ${
+                preserveFormatting ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
+              }`}
+              onClick={() => onPreserveFormattingChange?.(!preserveFormatting)}
+            >
+              <div 
+                className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${
+                  preserveFormatting ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </div>
+            <span className="text-sm font-medium text-foreground">Preserve Formatting</span>
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs bg-black text-white border-black">
+                  <span className="text-sm">Keep exact line breaks and spacing from the original image. Best for non-English text (Arabic, Urdu, Hindi, etc.)</span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </label>
+        </div>
+
         {/* Footer row with privacy and supported files */}
-        <div className="mt-14 flex items-center justify-between">
+        <div className="mt-8 flex items-center justify-between">
           {/* Left - Privacy text */}
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <div className="flex items-center justify-center h-5 w-5 rounded-full bg-black flex-shrink-0">
