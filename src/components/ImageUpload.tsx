@@ -522,7 +522,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
         {/* Preserve Formatting Toggle */}
-        <div className="mt-4 lg:mt-6 flex items-center justify-center gap-2 lg:gap-3" onClick={e => e.stopPropagation()}>
+        <div className="mt-6 lg:mt-6 flex items-center justify-center gap-2 lg:gap-3" onClick={e => e.stopPropagation()}>
           <label className="flex items-center gap-1.5 lg:gap-2 cursor-pointer select-none">
             <div 
               className={`relative w-8 h-4 lg:w-10 lg:h-5 rounded-full transition-colors duration-200 ${
