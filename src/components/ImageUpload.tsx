@@ -522,25 +522,25 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
         {/* Preserve Formatting Toggle */}
-        <div className="mt-6 flex items-center justify-center gap-3" onClick={e => e.stopPropagation()}>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
+        <div className="mt-4 lg:mt-6 flex items-center justify-center gap-2 lg:gap-3" onClick={e => e.stopPropagation()}>
+          <label className="flex items-center gap-1.5 lg:gap-2 cursor-pointer select-none">
             <div 
-              className={`relative w-10 h-5 rounded-full transition-colors duration-200 ${
+              className={`relative w-8 h-4 lg:w-10 lg:h-5 rounded-full transition-colors duration-200 ${
                 preserveFormatting ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
               }`}
               onClick={() => onPreserveFormattingChange?.(!preserveFormatting)}
             >
               <div 
-                className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${
-                  preserveFormatting ? 'translate-x-5' : 'translate-x-0'
+                className={`absolute top-0.5 left-0.5 w-3 h-3 lg:w-4 lg:h-4 bg-white rounded-full shadow transition-transform duration-200 ${
+                  preserveFormatting ? 'translate-x-4 lg:translate-x-5' : 'translate-x-0'
                 }`}
               />
             </div>
-            <span className="text-sm font-medium text-foreground">Preserve Formatting</span>
+            <span className="text-xs lg:text-sm font-medium text-foreground">Preserve Formatting</span>
             <TooltipProvider delayDuration={0}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                  <Info className="h-3 w-3 lg:h-3.5 lg:w-3.5 text-muted-foreground cursor-help" />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs bg-black text-white border-black">
                   <span className="text-sm">Keep exact line breaks and spacing from the original image. Best for non-English text (Arabic, Urdu, Hindi, etc.)</span>
