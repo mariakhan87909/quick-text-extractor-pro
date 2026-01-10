@@ -27,6 +27,7 @@ const ImageToTextExtractor = () => {
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
+  const [preserveFormatting, setPreserveFormatting] = useState(true);
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -85,7 +86,7 @@ const ImageToTextExtractor = () => {
         const resultText = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
-        });
+        }, preserveFormatting);
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
@@ -450,6 +451,8 @@ const ImageToTextExtractor = () => {
               onMultipleImagesSelect={addMultipleImages}
               ocrMode={ocrMode}
               onOcrModeChange={setOcrMode}
+              preserveFormatting={preserveFormatting}
+              onPreserveFormattingChange={setPreserveFormatting}
             />
           ) : (
             <ImageUpload 
@@ -458,6 +461,8 @@ const ImageToTextExtractor = () => {
               isMinimal={true}
               ocrMode={ocrMode}
               onOcrModeChange={setOcrMode}
+              preserveFormatting={preserveFormatting}
+              onPreserveFormattingChange={setPreserveFormatting}
             />
           )
         )}

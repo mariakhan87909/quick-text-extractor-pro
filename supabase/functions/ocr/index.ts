@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -35,7 +35,8 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    const systemPrompt = `You are a precise multilingual OCR engine specialized in extracting text from images.
+    const systemPrompt = preserveFormatting 
+      ? `You are a precise multilingual OCR engine specialized in extracting text from images.
 
 CRITICAL RULES:
 1. Extract ONLY the exact text visible in the image - nothing more, nothing less
@@ -55,7 +56,21 @@ FORMATTING:
 - Preserve bullet points, numbering if present
 - Keep paragraph structure intact
 
-Fix only obvious OCR artifacts like 'www@' -> 'www.' in URLs.`;
+Fix only obvious OCR artifacts like 'www@' -> 'www.' in URLs.`
+      : `You are a precise OCR engine. Extract text from images.
+
+RULES:
+1. Extract all readable text from the image
+2. Clean up the text into readable paragraphs
+3. Remove unnecessary line breaks - join text into flowing paragraphs where appropriate
+4. Do NOT add any explanations, labels, quotes, or commentary
+5. Do NOT translate - keep text in its original language
+
+Fix obvious OCR artifacts like 'www@' -> 'www.' in URLs.`;
+
+    const userPrompt = preserveFormatting
+      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary."
+      : "Extract all text from this image. Clean it up into readable paragraphs. Return only the extracted text with no additional commentary.";
 
     const body = {
       model: "google/gemini-2.5-flash",
@@ -64,7 +79,7 @@ Fix only obvious OCR artifacts like 'www@' -> 'www.' in URLs.`;
         {
           role: "user",
           content: [
-            { type: "text", text: "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary." },
+            { type: "text", text: userPrompt },
             { type: "image_url", image_url: { url: dataUrl } },
           ],
         },
