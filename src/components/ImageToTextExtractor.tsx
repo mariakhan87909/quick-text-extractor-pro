@@ -276,7 +276,15 @@ const ImageToTextExtractor = () => {
   const copyToClipboard = useCallback(async (text: string) => {
     if (text) {
       try {
-        await navigator.clipboard.writeText(text);
+        // Clean up text before copying - normalize line breaks and remove extra spaces
+        const cleanedText = text
+          .split('\n')
+          .map(line => line.trimEnd()) // Remove trailing spaces from each line
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n') // Replace 3+ newlines with 2
+          .trim();
+        
+        await navigator.clipboard.writeText(cleanedText);
         setShowCopyTooltip(true);
         setTimeout(() => setShowCopyTooltip(false), 2000);
         toast({
