@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -52,7 +53,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [errorTitle, setErrorTitle] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [showFormatTooltip, setShowFormatTooltip] = useState(false);
   const { toast } = useToast();
+
+  // Auto-hide tooltip after 5 seconds
+  useEffect(() => {
+    if (showFormatTooltip) {
+      const timer = setTimeout(() => {
+        setShowFormatTooltip(false);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showFormatTooltip]);
   
   const handleCameraCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -537,16 +549,28 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               />
             </div>
             <span className="text-xs lg:text-sm font-medium text-foreground">Preserve Formatting</span>
+            
+            {/* Desktop: Hover tooltip */}
             <TooltipProvider delayDuration={0}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Info className="h-3 w-3 lg:h-3.5 lg:w-3.5 text-muted-foreground cursor-help" />
+                  <Info className="hidden lg:block h-3.5 w-3.5 text-muted-foreground cursor-help" />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs bg-black text-white border-black">
                   <span className="text-sm">Keep exact line breaks and spacing from the original image. Best for non-English text (Arabic, Urdu, Hindi, etc.)</span>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
+            
+            {/* Mobile/Tablet: Click popover */}
+            <Popover open={showFormatTooltip} onOpenChange={setShowFormatTooltip}>
+              <PopoverTrigger asChild>
+                <Info className="lg:hidden h-3 w-3 text-muted-foreground cursor-pointer" />
+              </PopoverTrigger>
+              <PopoverContent side="top" className="max-w-xs bg-black text-white border-black p-3">
+                <span className="text-sm">Keep exact line breaks and spacing from the original image. Best for non-English text (Arabic, Urdu, Hindi, etc.)</span>
+              </PopoverContent>
+            </Popover>
           </label>
         </div>
 
