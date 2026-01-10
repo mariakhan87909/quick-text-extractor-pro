@@ -35,8 +35,27 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    const systemPrompt =
-      "You are a precise OCR engine. Extract ONLY the exact text visible in the image. Preserve natural line breaks and spacing where meaningful. Do not add explanations, labels, or quotes. Fix obvious OCR artifacts like 'www@' -> 'www.' and '@' in emails -> '@'.";
+    const systemPrompt = `You are a precise multilingual OCR engine specialized in extracting text from images.
+
+CRITICAL RULES:
+1. Extract ONLY the exact text visible in the image - nothing more, nothing less
+2. Preserve the EXACT original formatting, line breaks, and spacing as shown in the image
+3. Do NOT add any explanations, labels, quotes, or commentary
+4. Do NOT add extra line breaks or spaces that don't exist in the original
+5. Do NOT translate or transliterate - keep text in its original script/language
+
+LANGUAGE SUPPORT:
+- Arabic script (Arabic, Urdu, Persian, Pashto): Preserve right-to-left text direction and diacritical marks
+- Devanagari script (Hindi, Sanskrit, Marathi, Nepali): Preserve conjunct characters and matras
+- Other scripts: Chinese, Japanese, Korean, Thai, Bengali, Tamil, etc. - preserve exactly as shown
+
+FORMATTING:
+- Maintain exact word spacing as in the original
+- Keep line breaks only where they appear in the image
+- Preserve bullet points, numbering if present
+- Keep paragraph structure intact
+
+Fix only obvious OCR artifacts like 'www@' -> 'www.' in URLs.`;
 
     const body = {
       model: "google/gemini-2.5-flash",
@@ -45,13 +64,12 @@ serve(async (req) => {
         {
           role: "user",
           content: [
-            { type: "text", text: "Extract the plain text from this image. Return only the text." },
+            { type: "text", text: "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary." },
             { type: "image_url", image_url: { url: dataUrl } },
           ],
         },
       ],
       stream: false,
-      // modalities not strictly required for chat endpoint, but allowed
     } as any;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
