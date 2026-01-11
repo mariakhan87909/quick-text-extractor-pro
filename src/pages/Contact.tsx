@@ -47,13 +47,13 @@ const Contact = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Contact Us - Get Help & Support | ImageToText Pro</title>
+        <title>Contact Us - Get Help & Support | Advance ImageToText</title>
         <meta name="description" content="Contact ImageToText Pro for technical support, questions, or feedback. Email, live chat, and phone support available. We're here to help with your OCR needs." />
         <link rel="canonical" href="https://www.advimagetotext.com/contact" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Contact ImageToText Pro Support" />
+        <meta property="og:title" content="Contact Advance ImageToText Support" />
         <meta property="og:description" content="Get help with our OCR tool. Email, live chat, and phone support available Monday-Friday 9AM-6PM EST." />
         <meta property="og:url" content={`${window.location.origin}/contact`} />
         
