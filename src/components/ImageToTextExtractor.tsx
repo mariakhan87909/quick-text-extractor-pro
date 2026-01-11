@@ -13,9 +13,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, Languages } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ImageToTextExtractor = () => {
@@ -30,7 +28,6 @@ const ImageToTextExtractor = () => {
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
   const [preserveFormatting, setPreserveFormatting] = useState(true);
-  const [fixUrduArabicSpacing, setFixUrduArabicSpacing] = useState(false);
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -276,35 +273,12 @@ const ImageToTextExtractor = () => {
     }
   };
 
-  // Fix Urdu/Arabic OCR spacing - removes character gaps while keeping words intact
-  const fixRTLSpacing = useCallback((text: string): string => {
-    // Arabic/Urdu character ranges
-    const arabicRange = '\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF';
-    
-    // Remove spaces between Arabic/Urdu characters (OCR artifacts)
-    // This regex finds: Arabic char + space(s) + Arabic char and removes the space
-    const spaceBetweenChars = new RegExp(`([${arabicRange}])\\s+([${arabicRange}])`, 'g');
-    
-    let result = text;
-    // Apply multiple times to catch cascading spaces
-    let prev = '';
-    while (prev !== result) {
-      prev = result;
-      result = result.replace(spaceBetweenChars, '$1$2');
-    }
-    
-    return result;
-  }, []);
-
   const copyToClipboard = useCallback(async (text: string) => {
     if (!text) return;
 
     try {
-      // Apply Urdu/Arabic spacing fix if enabled
-      let processedText = fixUrduArabicSpacing ? fixRTLSpacing(text) : text;
-
       // Normalize text for consistent paste across apps (mobile-friendly)
-      const normalizedText = processedText
+      const normalizedText = text
         .replace(/\r\n?/g, "\n")
         .replace(/[\u2028\u2029\u0085]/g, "\n")
         .replace(/\u00A0/g, " ") // NBSP -> normal space
@@ -357,15 +331,12 @@ const ImageToTextExtractor = () => {
         variant: "destructive",
       });
     }
-  }, [toast, fixUrduArabicSpacing, fixRTLSpacing]);
+  }, [toast]);
 
   const downloadText = useCallback((text: string, filename?: string) => {
     if (text) {
       try {
-        // Apply Urdu/Arabic spacing fix if enabled
-        const processedText = fixUrduArabicSpacing ? fixRTLSpacing(text) : text;
-        
-        const blob = new Blob([processedText], { type: 'text/plain' });
+        const blob = new Blob([text], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -387,7 +358,7 @@ const ImageToTextExtractor = () => {
         });
       }
     }
-  }, [toast, fixUrduArabicSpacing, fixRTLSpacing]);
+  }, [toast]);
 
   const removeImage = useCallback((imageId: string) => {
     setImages(prev => {
@@ -546,52 +517,38 @@ const ImageToTextExtractor = () => {
                 <div className="space-y-4">
                   {/* Result header with Start Over and Download All buttons */}
                   {hasProcessedImages && (
-                    <div className="flex flex-col gap-3 mb-6">
-                      <div className="flex justify-between items-center">
-                        <span className="text-base font-medium text-foreground">
-                          Result ({images.filter(img => img.text).length})
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            onClick={startOver}
-                            variant="outline"
-                            size="sm"
-                            disabled={hasProcessingImages}
-                            className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
-                          >
-                            <RotateCcw className="h-4 w-4 mr-2" />
-                            <span className="hidden md:inline">Start Over</span>
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              const allText = images.map((img, index) => 
-                                `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                              ).join('');
-                              downloadText(allText, 'batch-extracted-text.txt');
-                            }}
-                            className="bg-black hover:bg-gray-800 text-white"
-                            size="sm"
-                            disabled={!allImagesProcessed}
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            <span>Download All</span>
-                            <span className="ml-2 bg-white/20 text-white px-2 py-0.5 rounded text-xs">
-                              {images.filter(img => img.text).length}
-                            </span>
-                          </Button>
-                        </div>
-                      </div>
-                      {/* Urdu/Arabic Spacing Fix Toggle */}
-                      <div className="flex items-center justify-end gap-2">
-                        <Languages className="h-4 w-4 text-muted-foreground" />
-                        <Label htmlFor="fix-urdu-spacing" className="text-sm text-muted-foreground cursor-pointer">
-                          Fix Urdu/Arabic Spacing
-                        </Label>
-                        <Switch
-                          id="fix-urdu-spacing"
-                          checked={fixUrduArabicSpacing}
-                          onCheckedChange={setFixUrduArabicSpacing}
-                        />
+                    <div className="flex justify-between items-center mb-6">
+                      <span className="text-base font-medium text-foreground">
+                        Result ({images.filter(img => img.text).length})
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          onClick={startOver}
+                          variant="outline"
+                          size="sm"
+                          disabled={hasProcessingImages}
+                          className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                        >
+                          <RotateCcw className="h-4 w-4 mr-2" />
+                          <span className="hidden md:inline">Start Over</span>
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            const allText = images.map((img, index) => 
+                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                            ).join('');
+                            downloadText(allText, 'batch-extracted-text.txt');
+                          }}
+                          className="bg-black hover:bg-gray-800 text-white"
+                          size="sm"
+                          disabled={!allImagesProcessed}
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          <span>Download All</span>
+                          <span className="ml-2 bg-white/20 text-white px-2 py-0.5 rounded text-xs">
+                            {images.filter(img => img.text).length}
+                          </span>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -794,8 +751,6 @@ const ImageToTextExtractor = () => {
                     onTextChange={(text) => handleTextChange(image.id, text)}
                     onStartOver={startOver}
                     isSingleImage={true}
-                    fixUrduArabicSpacing={fixUrduArabicSpacing}
-                    onFixUrduArabicSpacingChange={setFixUrduArabicSpacing}
                   />
                 ))}
               </div>

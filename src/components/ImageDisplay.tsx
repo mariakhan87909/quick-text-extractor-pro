@@ -1,13 +1,11 @@
 
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, Languages } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ImageFile } from '@/types/ImageTypes';
 
@@ -23,8 +21,6 @@ interface ImageDisplayProps {
   onTextChange: (text: string) => void;
   onStartOver?: () => void;
   isSingleImage?: boolean;
-  fixUrduArabicSpacing?: boolean;
-  onFixUrduArabicSpacingChange?: (value: boolean) => void;
 }
 
 const ImageDisplay: React.FC<ImageDisplayProps> = ({
@@ -38,9 +34,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onOpenCrop,
   onTextChange,
   onStartOver,
-  isSingleImage = false,
-  fixUrduArabicSpacing = false,
-  onFixUrduArabicSpacingChange
+  isSingleImage = false
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
@@ -235,7 +229,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             {isMobile && isSingleImage ? (
               <>
                 {/* Row 1: Converted Files + Start Over */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-6">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   {onStartOver && (
                     <Button 
@@ -248,21 +242,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Button>
                   )}
                 </div>
-                
-                {/* Urdu/Arabic Spacing Fix Toggle */}
-                {onFixUrduArabicSpacingChange && (
-                  <div className="flex items-center justify-end gap-2 mb-4">
-                    <Languages className="h-4 w-4 text-muted-foreground" />
-                    <Label htmlFor="fix-urdu-spacing-mobile" className="text-sm text-muted-foreground cursor-pointer">
-                      Fix Urdu/Arabic Spacing
-                    </Label>
-                    <Switch
-                      id="fix-urdu-spacing-mobile"
-                      checked={fixUrduArabicSpacing}
-                      onCheckedChange={onFixUrduArabicSpacingChange}
-                    />
-                  </div>
-                )}
                 
                 {/* Row 2: Image + 3 Icons - same style as desktop */}
                 <div className="flex items-center justify-between mb-4">
@@ -333,10 +312,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
               </>
             ) : (
-              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Toggle, Row 3: Image + Icon buttons */
+              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Image + Icon buttons */
               <>
                 {/* Row 1: Result (1) + Start Over */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-6">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
                   {onStartOver && (
                     <Button 
@@ -350,21 +329,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Button>
                   )}
                 </div>
-                
-                {/* Urdu/Arabic Spacing Fix Toggle */}
-                {onFixUrduArabicSpacingChange && (
-                  <div className="flex items-center justify-end gap-2 mb-4">
-                    <Languages className="h-4 w-4 text-muted-foreground" />
-                    <Label htmlFor="fix-urdu-spacing-desktop" className="text-sm text-muted-foreground cursor-pointer">
-                      Fix Urdu/Arabic Spacing
-                    </Label>
-                    <Switch
-                      id="fix-urdu-spacing-desktop"
-                      checked={fixUrduArabicSpacing}
-                      onCheckedChange={onFixUrduArabicSpacingChange}
-                    />
-                  </div>
-                )}
                 
                 {/* Row 2: Image + Icon buttons only */}
                 <div className="flex items-center justify-between mb-4">
