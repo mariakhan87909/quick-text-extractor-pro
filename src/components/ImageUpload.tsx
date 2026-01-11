@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, memo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText, ClipboardPaste } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
@@ -54,7 +54,108 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [errorTitle, setErrorTitle] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [showFormatTooltip, setShowFormatTooltip] = useState(false);
+  const [isPastingFromClipboard, setIsPastingFromClipboard] = useState(false);
   const { toast } = useToast();
+
+  // Handle paste from clipboard
+  const handlePasteFromClipboard = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    
+    if (isPastingFromClipboard) return;
+    setIsPastingFromClipboard(true);
+
+    try {
+      // Check if clipboard API is available
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        toast({
+          title: "Clipboard not supported",
+          description: "Your browser doesn't support clipboard access. Try Ctrl+V instead.",
+          variant: "destructive"
+        });
+        setIsPastingFromClipboard(false);
+        return;
+      }
+
+      const clipboardItems = await navigator.clipboard.read();
+      let foundImage = false;
+
+      for (const item of clipboardItems) {
+        // Check for image types
+        const imageType = item.types.find(type => type.startsWith('image/'));
+        if (imageType) {
+          const blob = await item.getType(imageType);
+          const extension = imageType.split('/')[1] || 'png';
+          const file = new File([blob], `pasted-image-${Date.now()}.${extension}`, { type: imageType });
+          
+          onImageSelect(file);
+          foundImage = true;
+          
+          toast({
+            title: "Image pasted",
+            description: "Image from clipboard ready for extraction",
+            variant: "default"
+          });
+          break;
+        }
+      }
+
+      if (!foundImage) {
+        toast({
+          title: "No image found",
+          description: "No image found in clipboard. Copy an image first.",
+          variant: "destructive"
+        });
+      }
+    } catch (error: any) {
+      console.error('Clipboard paste error:', error);
+      
+      // Handle permission denied
+      if (error.name === 'NotAllowedError') {
+        toast({
+          title: "Permission denied",
+          description: "Please allow clipboard access or use Ctrl+V to paste.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Paste failed",
+          description: "Could not read from clipboard. Try Ctrl+V instead.",
+          variant: "destructive"
+        });
+      }
+    } finally {
+      setIsPastingFromClipboard(false);
+    }
+  };
+
+  // Global paste event listener
+  useEffect(() => {
+    const handleGlobalPaste = async (e: ClipboardEvent) => {
+      // Only handle if there are image items
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const blob = item.getAsFile();
+          if (blob) {
+            const file = new File([blob], `pasted-image-${Date.now()}.${item.type.split('/')[1] || 'png'}`, { type: item.type });
+            onImageSelect(file);
+            toast({
+              title: "Image pasted",
+              description: "Image from clipboard ready for extraction",
+              variant: "default"
+            });
+          }
+          break;
+        }
+      }
+    };
+
+    document.addEventListener('paste', handleGlobalPaste);
+    return () => document.removeEventListener('paste', handleGlobalPaste);
+  }, [onImageSelect, toast]);
 
   // Auto-hide tooltip after 5 seconds
   useEffect(() => {
@@ -528,6 +629,45 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
           >
             <Camera className="h-4 w-4" />
+          </Button>
+          
+          {/* Paste from Clipboard button - Desktop */}
+          <TooltipProvider delayDuration={0}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  onClick={handlePasteFromClipboard}
+                  disabled={isPastingFromClipboard}
+                  variant="outline" 
+                  size="icon" 
+                  className="hidden lg:flex h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
+                >
+                  {isPastingFromClipboard ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ClipboardPaste className="h-4 w-4" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="bg-black text-white border-black">
+                <span className="text-sm">Paste from Clipboard (or Ctrl+V)</span>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          
+          {/* Paste from Clipboard button - Mobile/Tablet */}
+          <Button 
+            onClick={handlePasteFromClipboard}
+            disabled={isPastingFromClipboard}
+            variant="outline" 
+            size="icon" 
+            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+          >
+            {isPastingFromClipboard ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ClipboardPaste className="h-4 w-4" />
+            )}
           </Button>
         </div>
         
