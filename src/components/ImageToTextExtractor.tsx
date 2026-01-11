@@ -274,30 +274,62 @@ const ImageToTextExtractor = () => {
   };
 
   const copyToClipboard = useCallback(async (text: string) => {
-    if (text) {
-      try {
-        // Clean up text before copying - normalize line breaks and remove extra spaces
-        const cleanedText = text
-          .split('\n')
-          .map(line => line.trimEnd()) // Remove trailing spaces from each line
-          .join('\n')
-          .replace(/\n{3,}/g, '\n\n') // Replace 3+ newlines with 2
-          .trim();
-        
-        await navigator.clipboard.writeText(cleanedText);
-        setShowCopyTooltip(true);
-        setTimeout(() => setShowCopyTooltip(false), 2000);
-        toast({
-          title: "Copied to clipboard",
-          variant: "default"
-        });
-      } catch (error) {
-        console.error('Copy failed:', error);
-        toast({
-          title: "Copy failed",
-          variant: "destructive"
-        });
+    if (!text) return;
+
+    try {
+      // Normalize text for consistent paste across apps (mobile-friendly)
+      const normalizedText = text
+        .replace(/\r\n?/g, "\n")
+        .replace(/[\u2028\u2029\u0085]/g, "\n")
+        .replace(/\u00A0/g, " ") // NBSP -> normal space
+        .replace(/\u200B/g, "") // remove zero-width space (often causes odd gaps)
+        .split("\n")
+        .map((line) => line.replace(/[ \t]+$/g, "")) // remove trailing spaces per line
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/[ \t]+\n/g, "\n");
+
+      const escapeHtml = (s: string) =>
+        s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+
+      // Provide HTML + plain text to preserve whitespace/line breaks in rich-text destinations
+      const html = `<pre dir="auto" style="margin:0;white-space:pre-wrap;unicode-bidi:plaintext;font:inherit;">${escapeHtml(normalizedText)}</pre>`;
+
+      const canWriteRich =
+        typeof window !== "undefined" &&
+        !!navigator.clipboard &&
+        "write" in navigator.clipboard &&
+        "ClipboardItem" in window;
+
+      if (canWriteRich) {
+        const ClipboardItemCtor = (window as any).ClipboardItem;
+        await (navigator.clipboard as any).write([
+          new ClipboardItemCtor({
+            "text/plain": new Blob([normalizedText], { type: "text/plain" }),
+            "text/html": new Blob([html], { type: "text/html" }),
+          }),
+        ]);
+      } else {
+        await navigator.clipboard.writeText(normalizedText);
       }
+
+      setShowCopyTooltip(true);
+      setTimeout(() => setShowCopyTooltip(false), 2000);
+      toast({
+        title: "Copied to clipboard",
+        variant: "default",
+      });
+    } catch (error) {
+      console.error('Copy failed:', error);
+      toast({
+        title: "Copy failed",
+        variant: "destructive",
+      });
     }
   }, [toast]);
 
