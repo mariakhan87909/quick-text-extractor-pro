@@ -12,7 +12,7 @@ const Index = () => {
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
         <meta name="description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text. Fast, accurate, secure. No signup required. Try now!" />
-        <link rel="canonical" href="https://www.advimagetotext.com/" /
+        <link rel="canonical" href="https://www.advimagetotext.com/" >
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
