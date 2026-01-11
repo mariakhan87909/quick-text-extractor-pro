@@ -551,124 +551,139 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
         
-        <div className="flex justify-center items-center gap-3 mt-6">
-          <Button onClick={e => {
-          e.stopPropagation();
-          fileInputRef.current?.click();
-        }} className="px-8 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
-            <Upload className="h-4 w-4 mr-2" />
-            Browse
-          </Button>
-          
-          {/* URL button - Desktop uses inline toggle input */}
-          <Button 
-            onClick={e => {
-              e.stopPropagation();
-              setShowUrlInput(!showUrlInput);
-              if (showUrlInput) setImageUrl('');
-            }} 
-            variant="outline" 
-            size="icon" 
-            className={`h-10 w-10 border-2 border-blue-400 hover:border-blue-500 hidden lg:flex ${showUrlInput ? 'bg-blue-100 dark:bg-blue-900/30' : ''}`}
-          >
-            <LinkIcon className="h-4 w-4" />
-          </Button>
-          
-          {/* Inline URL input for desktop with animation */}
-          <div 
-            className={`hidden lg:flex items-center gap-1 overflow-hidden transition-all duration-300 ease-in-out ${
-              showUrlInput ? 'max-w-64 opacity-100' : 'max-w-0 opacity-0'
-            }`}
-          >
-            <Input 
-              type="url" 
-              placeholder="Paste URL here.." 
-              value={imageUrl} 
-              onChange={e => setImageUrl(e.target.value)} 
-              onClick={e => e.stopPropagation()}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  handleUrlSubmit();
-                }
-                if (e.key === 'Escape') {
-                  setShowUrlInput(false);
-                  setImageUrl('');
-                }
-              }}
-              className="w-40 h-10 border border-muted-foreground/30"
-              autoFocus={showUrlInput}
-            />
-            <Button
-              onClick={e => {
-                e.stopPropagation();
-                handleUrlSubmit();
-              }}
-              disabled={isLoadingUrl || !imageUrl.trim()}
-              size="icon"
-              className="h-8 w-8 bg-blue-600 hover:bg-blue-700 text-white flex-shrink-0"
+        <div className="flex flex-col items-center gap-3 mt-6">
+          <div className="flex justify-center items-center gap-3">
+            <Button onClick={e => {
+            e.stopPropagation();
+            fileInputRef.current?.click();
+          }} className="px-8 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
+              <Upload className="h-4 w-4 mr-2" />
+              Browse
+            </Button>
+            
+            {/* URL button - Desktop toggles input below */}
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    onClick={e => {
+                      e.stopPropagation();
+                      setShowUrlInput(!showUrlInput);
+                      if (showUrlInput) setImageUrl('');
+                    }} 
+                    variant="outline" 
+                    size="icon" 
+                    className={`h-10 w-10 border-2 border-blue-400 hover:border-blue-500 hidden lg:flex ${showUrlInput ? 'bg-blue-100 dark:bg-blue-900/30' : ''}`}
+                  >
+                    <LinkIcon className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-black text-white border-black">
+                  <span className="text-sm">Load from URL</span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            {/* Mobile/Tablet URL button - uses native prompt */}
+            <Button 
+              onClick={handleMobileUrlPrompt}
+              variant="outline" 
+              size="icon" 
+              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
             >
-              {isLoadingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+              <LinkIcon className="h-4 w-4" />
+            </Button>
+            
+            {/* Camera button - only on mobile/tablet */}
+            <Button 
+              onClick={handleCameraCapture} 
+              variant="outline" 
+              size="icon" 
+              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+            >
+              <Camera className="h-4 w-4" />
+            </Button>
+            
+            {/* Paste from Clipboard button - Desktop */}
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    onClick={handlePasteFromClipboard}
+                    disabled={isPastingFromClipboard}
+                    variant="outline" 
+                    size="icon" 
+                    className="hidden lg:flex h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
+                  >
+                    {isPastingFromClipboard ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ClipboardPaste className="h-4 w-4" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-black text-white border-black">
+                  <span className="text-sm">Paste from Clipboard (or Ctrl+V)</span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            {/* Paste from Clipboard button - Mobile/Tablet */}
+            <Button 
+              onClick={handlePasteFromClipboard}
+              disabled={isPastingFromClipboard}
+              variant="outline" 
+              size="icon" 
+              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+            >
+              {isPastingFromClipboard ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ClipboardPaste className="h-4 w-4" />
+              )}
             </Button>
           </div>
           
-          {/* Mobile/Tablet URL button - uses native prompt */}
-          <Button 
-            onClick={handleMobileUrlPrompt}
-            variant="outline" 
-            size="icon" 
-            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+          {/* URL input below buttons - Desktop only */}
+          <div 
+            className={`hidden lg:flex items-center gap-2 overflow-hidden transition-all duration-300 ease-in-out ${
+              showUrlInput ? 'max-h-12 opacity-100 mt-2' : 'max-h-0 opacity-0'
+            }`}
+            onClick={e => e.stopPropagation()}
           >
-            <LinkIcon className="h-4 w-4" />
-          </Button>
-          
-          {/* Camera button - only on mobile/tablet */}
-          <Button 
-            onClick={handleCameraCapture} 
-            variant="outline" 
-            size="icon" 
-            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
-          >
-            <Camera className="h-4 w-4" />
-          </Button>
-          
-          {/* Paste from Clipboard button - Desktop */}
-          <TooltipProvider delayDuration={0}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                  onClick={handlePasteFromClipboard}
-                  disabled={isPastingFromClipboard}
-                  variant="outline" 
-                  size="icon" 
-                  className="hidden lg:flex h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
-                >
-                  {isPastingFromClipboard ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <ClipboardPaste className="h-4 w-4" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="bg-black text-white border-black">
-                <span className="text-sm">Paste from Clipboard (or Ctrl+V)</span>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          
-          {/* Paste from Clipboard button - Mobile/Tablet */}
-          <Button 
-            onClick={handlePasteFromClipboard}
-            disabled={isPastingFromClipboard}
-            variant="outline" 
-            size="icon" 
-            className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
-          >
-            {isPastingFromClipboard ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <ClipboardPaste className="h-4 w-4" />
-            )}
-          </Button>
+            <div className="flex items-center gap-1 bg-background border border-muted-foreground/30 rounded-md px-3 py-1">
+              <LinkIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+              <Input 
+                type="url" 
+                placeholder="Enter your URL" 
+                value={imageUrl} 
+                onChange={e => setImageUrl(e.target.value)} 
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    handleUrlSubmit();
+                  }
+                  if (e.key === 'Escape') {
+                    setShowUrlInput(false);
+                    setImageUrl('');
+                  }
+                }}
+                className="w-56 h-8 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-2"
+                autoFocus={showUrlInput}
+              />
+              <Button
+                onClick={e => {
+                  e.stopPropagation();
+                  handleUrlSubmit();
+                }}
+                disabled={isLoadingUrl || !imageUrl.trim()}
+                size="icon"
+                className="h-7 w-7 bg-blue-600 hover:bg-blue-700 text-white flex-shrink-0 rounded-full"
+              >
+                {isLoadingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+              </Button>
+            </div>
+          </div>
         </div>
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
