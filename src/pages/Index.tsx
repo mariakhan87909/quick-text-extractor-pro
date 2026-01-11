@@ -19,7 +19,7 @@ const Index = () => {
         <meta property="og:title" content="Free Image to Text Converter - AI OCR Tool" />
         <meta property="og:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text in seconds." />
         <meta property="og:url" content={window.location.origin} />
-        <meta property="og:site_name" content="ImageToText Pro" />
+        <meta property="og:site_name" content="Advance ImageToText" />
         <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -33,7 +33,7 @@ const Index = () => {
         
         {/* Additional SEO */}
         <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, free OCR tool" />
-        <meta name="author" content="ImageToText Pro" />
+        <meta name="author" content="Advance ImageToText" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <link rel="alternate" hrefLang="en" href={window.location.origin} />
         
@@ -42,7 +42,7 @@ const Index = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "ImageToText Pro",
+            "name": "Advance ImageToText",
             "description": "Free AI-powered OCR tool to extract text from images",
             "url": window.location.origin,
             "applicationCategory": "UtilityApplication",
