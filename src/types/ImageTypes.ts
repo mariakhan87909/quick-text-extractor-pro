@@ -22,4 +22,5 @@ export interface ProcessingOptions {
   correctRotation: boolean;
   reduceNoise: boolean;
   detectTables: boolean;
+  fixUrduArabicSpacing: boolean;
 }

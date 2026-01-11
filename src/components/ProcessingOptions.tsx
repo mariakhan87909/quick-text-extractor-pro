@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ProcessingOptions as ProcessingOptionsType } from '@/types/ImageTypes';
-import { Settings, Zap, RotateCcw, Filter, Table } from 'lucide-react';
+import { Settings, Zap, RotateCcw, Filter, Table, Languages } from 'lucide-react';
 
 interface ProcessingOptionsProps {
   options: ProcessingOptionsType;
@@ -82,6 +82,20 @@ const ProcessingOptions: React.FC<ProcessingOptionsProps> = ({ options, onChange
               id="detect-tables"
               checked={options.detectTables}
               onCheckedChange={() => handleToggle('detectTables')}
+            />
+          </div>
+
+          <div className="flex items-center justify-between space-x-2">
+            <div className="flex items-center space-x-2">
+              <Languages className="h-4 w-4 text-primary" />
+              <Label htmlFor="fix-urdu-arabic" className="text-sm font-medium">
+                Fix Urdu/Arabic Spacing
+              </Label>
+            </div>
+            <Switch
+              id="fix-urdu-arabic"
+              checked={options.fixUrduArabicSpacing}
+              onCheckedChange={() => handleToggle('fixUrduArabicSpacing')}
             />
           </div>
         </div>
