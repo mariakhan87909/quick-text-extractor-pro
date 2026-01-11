@@ -7,6 +7,7 @@ import ImageDisplay from '@/components/ImageDisplay';
 import CropModal from '@/components/CropModal';
 import BatchControls from '@/components/BatchControls';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
+import { normalizeTextForClipboard } from '@/utils/clipboardText';
 import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -277,46 +278,13 @@ const ImageToTextExtractor = () => {
     if (!text) return;
 
     try {
-      // Normalize text for consistent paste across apps (mobile-friendly)
-      const normalizedText = text
-        .replace(/\r\n?/g, "\n")
-        .replace(/[\u2028\u2029\u0085]/g, "\n")
-        .replace(/\u00A0/g, " ") // NBSP -> normal space
-        .replace(/\u200B/g, "") // remove zero-width space (often causes odd gaps)
-        .split("\n")
-        .map((line) => line.replace(/[ \t]+$/g, "")) // remove trailing spaces per line
-        .join("\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .replace(/[ \t]+\n/g, "\n");
+      // WhatsApp/mobile paste fix (especially for Urdu/Arabic):
+      // 1) normalize weird spaces/zero-width chars
+      // 2) avoid HTML clipboard payloads (some apps add extra line gaps)
+      // 3) for RTL paragraph text, join hard-wrapped lines into paragraphs when needed
+      const normalizedText = normalizeTextForClipboard(text, { preserveFormatting });
 
-      const escapeHtml = (s: string) =>
-        s
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/\"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-
-      // Provide HTML + plain text to preserve whitespace/line breaks in rich-text destinations
-      const html = `<pre dir="auto" style="margin:0;white-space:pre-wrap;unicode-bidi:plaintext;font:inherit;">${escapeHtml(normalizedText)}</pre>`;
-
-      const canWriteRich =
-        typeof window !== "undefined" &&
-        !!navigator.clipboard &&
-        "write" in navigator.clipboard &&
-        "ClipboardItem" in window;
-
-      if (canWriteRich) {
-        const ClipboardItemCtor = (window as any).ClipboardItem;
-        await (navigator.clipboard as any).write([
-          new ClipboardItemCtor({
-            "text/plain": new Blob([normalizedText], { type: "text/plain" }),
-            "text/html": new Blob([html], { type: "text/html" }),
-          }),
-        ]);
-      } else {
-        await navigator.clipboard.writeText(normalizedText);
-      }
+      await navigator.clipboard.writeText(normalizedText);
 
       setShowCopyTooltip(true);
       setTimeout(() => setShowCopyTooltip(false), 2000);
@@ -331,7 +299,7 @@ const ImageToTextExtractor = () => {
         variant: "destructive",
       });
     }
-  }, [toast]);
+  }, [toast, preserveFormatting]);
 
   const downloadText = useCallback((text: string, filename?: string) => {
     if (text) {
