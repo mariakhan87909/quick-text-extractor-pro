@@ -13,7 +13,6 @@ const IndexFR = () => {
         <title>Convertisseur Image en Texte Gratuit - Outil OCR IA | Advance ImagetoText</title>
         <meta name="description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA. Convertissez des photos JPG, PNG en texte éditable. Rapide, précis, sécurisé." />
         <link rel="canonical" href="https://www.advimagetotext.com/fr" />
-        <link id="seo-canonical-url" rel="canonical" href="https://xodo.com/pdf-to-word-converter"/>
         <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
         <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/" />
         <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
