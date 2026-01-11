@@ -23,6 +23,22 @@ const IndexFR = () => {
         <meta property="og:description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA." />
       </Helmet>
       <Header />
+
+
+      <Head>
+  <title>Convertisseur Image en Texte Gratuit - Outil OCR IA | Advance ImagetoText</title>
+  <meta name="description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA. Convertissez des photos JPG, PNG en texte éditable. Rapide, précis, sécurisé." />
+  <link rel="canonical" href="https://www.advimagetotext.com/fr" />  {/* Canonical link */}
+  <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
+  <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/" />
+  <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
+  <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
+  <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="Convertisseur Image en Texte Gratuit - Outil OCR IA" />
+  <meta property="og:description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA." />
+</Head>
+
       
       <main>
         <section className="container mx-auto px-2 sm:px-4 py-8 sm:py-16">
