@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, memo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText, ClipboardPaste } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText, ClipboardList } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
@@ -534,14 +534,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   }
 
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-400 dark:border-blue-400 dark:hover:border-blue-300 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div className="bg-background border-2 border-dashed border-[#7D1AE8] hover:border-[#6B15C7] dark:border-[#7D1AE8] dark:hover:border-[#9B4DED] rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
-            <p className="text-lg font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Drag and drop files, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+            <p className="text-lg font-medium text-foreground group-hover:text-[#7D1AE8] dark:group-hover:text-[#9B4DED] transition-colors duration-200">
+              Drag and drop files, <span className="text-[#7D1AE8] dark:text-[#9B4DED] font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload images or PDFs to convert them to text
@@ -618,7 +618,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     {isPastingFromClipboard ? (
                       <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
                     ) : (
-                      <ClipboardPaste className="h-4 w-4 text-[#7D1AE8]" />
+                      <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />
                     )}
                   </Button>
                 </TooltipTrigger>
@@ -639,7 +639,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               {isPastingFromClipboard ? (
                 <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
               ) : (
-                <ClipboardPaste className="h-4 w-4 text-[#7D1AE8]" />
+                <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />
               )}
             </Button>
           </div>
