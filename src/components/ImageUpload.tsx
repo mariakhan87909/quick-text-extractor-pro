@@ -556,7 +556,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <Button onClick={e => {
             e.stopPropagation();
             fileInputRef.current?.click();
-          }} className="px-8 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
+          }} className="px-8 py-2 bg-[#7D1AE8] hover:bg-[#6B15C7] dark:bg-[#7D1AE8] dark:hover:bg-[#6B15C7] text-white font-medium rounded-lg shadow-sm">
               <Upload className="h-4 w-4 mr-2" />
               Browse
             </Button>
@@ -573,9 +573,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     }} 
                     variant="outline" 
                     size="icon" 
-                    className={`h-10 w-10 border-2 border-blue-400 hover:border-blue-500 hidden lg:flex ${showUrlInput ? 'bg-blue-100 dark:bg-blue-900/30' : ''}`}
+                    className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}
                   >
-                    <LinkIcon className="h-4 w-4" />
+                    <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="bg-black text-white border-black">
@@ -589,9 +589,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               onClick={handleMobileUrlPrompt}
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
-              <LinkIcon className="h-4 w-4" />
+              <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
             
             {/* Camera button - only on mobile/tablet */}
@@ -599,9 +599,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               onClick={handleCameraCapture} 
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
-              <Camera className="h-4 w-4" />
+              <Camera className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
             
             {/* Paste from Clipboard button - Desktop */}
@@ -613,12 +613,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     disabled={isPastingFromClipboard}
                     variant="outline" 
                     size="icon" 
-                    className="hidden lg:flex h-10 w-10 border-2 border-blue-400 hover:border-blue-500"
+                    className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg"
                   >
                     {isPastingFromClipboard ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
                     ) : (
-                      <ClipboardPaste className="h-4 w-4" />
+                      <Camera className="h-4 w-4 text-[#7D1AE8]" />
                     )}
                   </Button>
                 </TooltipTrigger>
@@ -634,12 +634,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               disabled={isPastingFromClipboard}
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-blue-400 hover:border-blue-500 lg:hidden"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
               {isPastingFromClipboard ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
               ) : (
-                <ClipboardPaste className="h-4 w-4" />
+                <Camera className="h-4 w-4 text-[#7D1AE8]" />
               )}
             </Button>
           </div>
