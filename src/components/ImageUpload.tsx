@@ -618,7 +618,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     {isPastingFromClipboard ? (
                       <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
                     ) : (
-                      <Camera className="h-4 w-4 text-[#7D1AE8]" />
+                      <ClipboardPaste className="h-4 w-4 text-[#7D1AE8]" />
                     )}
                   </Button>
                 </TooltipTrigger>
@@ -639,7 +639,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               {isPastingFromClipboard ? (
                 <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
               ) : (
-                <Camera className="h-4 w-4 text-[#7D1AE8]" />
+                <ClipboardPaste className="h-4 w-4 text-[#7D1AE8]" />
               )}
             </Button>
           </div>
