@@ -556,7 +556,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <Button onClick={e => {
             e.stopPropagation();
             fileInputRef.current?.click();
-          }} className="px-8 py-2 bg-[#7D1AE8] hover:bg-[#6B15C7] dark:bg-[#7D1AE8] dark:hover:bg-[#6B15C7] text-white font-medium rounded-lg shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg active:scale-95">
+          }} className="px-8 py-2 bg-[#7D1AE8] hover:bg-[#6B15C7] dark:bg-[#7D1AE8] dark:hover:bg-[#6B15C7] text-white font-medium rounded-lg shadow-sm">
               <Upload className="h-4 w-4 mr-2" />
               Browse
             </Button>
@@ -573,7 +573,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     }} 
                     variant="outline" 
                     size="icon" 
-                    className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg transition-all duration-200 hover:scale-110 hover:bg-[#7D1AE8]/10 active:scale-95 ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}
+                    className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}
                   >
                     <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
                   </Button>
@@ -589,7 +589,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               onClick={handleMobileUrlPrompt}
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg transition-all duration-200 hover:scale-110 hover:bg-[#7D1AE8]/10 active:scale-95"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
               <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
@@ -599,7 +599,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               onClick={handleCameraCapture} 
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg transition-all duration-200 hover:scale-110 hover:bg-[#7D1AE8]/10 active:scale-95"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
               <Camera className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
@@ -613,7 +613,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                     disabled={isPastingFromClipboard}
                     variant="outline" 
                     size="icon" 
-                    className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg transition-all duration-200 hover:scale-110 hover:bg-[#7D1AE8]/10 active:scale-95"
+                    className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg"
                   >
                     {isPastingFromClipboard ? (
                       <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
@@ -634,7 +634,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               disabled={isPastingFromClipboard}
               variant="outline" 
               size="icon" 
-              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg transition-all duration-200 hover:scale-110 hover:bg-[#7D1AE8]/10 active:scale-95"
+              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
               {isPastingFromClipboard ? (
                 <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
