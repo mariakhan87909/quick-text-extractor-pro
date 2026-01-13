@@ -594,6 +594,21 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             >
               <Camera className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
+            
+            {/* Paste from Clipboard button - Desktop only */}
+            <Button 
+              onClick={handlePasteFromClipboard}
+              disabled={isPastingFromClipboard}
+              variant="outline"
+              size="icon" 
+              className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg"
+            >
+              {isPastingFromClipboard ? (
+                <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
+              ) : (
+                <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />
+              )}
+            </Button>
           </div>
           
           {/* URL input below buttons - Desktop only */}
