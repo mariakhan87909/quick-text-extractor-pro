@@ -562,27 +562,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </Button>
             
             {/* URL button - Desktop toggles input below */}
-            <TooltipProvider delayDuration={0}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button 
-                    onClick={e => {
-                      e.stopPropagation();
-                      setShowUrlInput(!showUrlInput);
-                      if (showUrlInput) setImageUrl('');
-                    }} 
-                    variant="outline" 
-                    size="icon" 
-                    className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}
-                  >
-                    <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-black text-white border-black">
-                  <span className="text-sm">Load from URL</span>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Button 
+              onClick={e => {
+                e.stopPropagation();
+                setShowUrlInput(!showUrlInput);
+                if (showUrlInput) setImageUrl('');
+              }} 
+              variant="outline" 
+              size="icon" 
+              className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}
+            >
+              <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
+            </Button>
             
             {/* Mobile/Tablet URL button - uses native prompt */}
             <Button 
@@ -602,45 +593,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
             >
               <Camera className="h-4 w-4 text-[#7D1AE8]" />
-            </Button>
-            
-            {/* Paste from Clipboard button - Desktop */}
-            <TooltipProvider delayDuration={0}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button 
-                    onClick={handlePasteFromClipboard}
-                    disabled={isPastingFromClipboard}
-                    variant="outline" 
-                    size="icon" 
-                    className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg"
-                  >
-                    {isPastingFromClipboard ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
-                    ) : (
-                      <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="bg-black text-white border-black">
-                  <span className="text-sm">Paste from Clipboard (or Ctrl+V)</span>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            
-            {/* Paste from Clipboard button - Mobile/Tablet */}
-            <Button 
-              onClick={handlePasteFromClipboard}
-              disabled={isPastingFromClipboard}
-              variant="outline" 
-              size="icon" 
-              className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg"
-            >
-              {isPastingFromClipboard ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" />
-              ) : (
-                <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />
-              )}
             </Button>
           </div>
           
