@@ -5,6 +5,8 @@ import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, Arro
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
@@ -24,7 +26,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   isMinimal = false,
   ocrMode = 'simple',
   onOcrModeChange,
-  preserveFormatting = true,
+  preserveFormatting = false,
   onPreserveFormattingChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -545,6 +547,23 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               </Button>
             </div>
           </div>
+          
+          {/* Preserve Formatting Checkbox */}
+          {onPreserveFormattingChange && (
+            <div className="flex items-center justify-center gap-2 mt-4" onClick={e => e.stopPropagation()}>
+              <Checkbox 
+                id="preserve-formatting" 
+                checked={preserveFormatting} 
+                onCheckedChange={(checked) => onPreserveFormattingChange(checked as boolean)}
+              />
+              <Label 
+                htmlFor="preserve-formatting" 
+                className="text-sm text-muted-foreground cursor-pointer select-none"
+              >
+                Preserve formatting (keep original line breaks)
+              </Label>
+            </div>
+          )}
         </div>
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
