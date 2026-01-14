@@ -50,13 +50,15 @@ export function normalizeTextForClipboard(raw: string, opts: ClipboardNormalizeO
 
   const looksRTL = RTL_REGEX.test(text);
 
-  // For RTL paragraph text, WhatsApp often looks "double spaced" if we keep visual hard-wraps.
-  // So: keep blank lines as paragraphs, but join single newlines into spaces.
-  if (looksRTL && opts.preserveFormatting && isLikelyHardWrappedParagraphs(text)) {
+  // When preserveFormatting is OFF (default), convert hard-wrapped lines into proper paragraphs
+  // by joining single newlines into spaces, keeping double newlines as paragraph breaks
+  if (!opts.preserveFormatting) {
+    // Split by double newlines (paragraph breaks), then join single newlines within each paragraph
     text = text
       .split(/\n{2,}/)
       .map((p) => p.replace(/\n+/g, " ").replace(/[ \t]{2,}/g, " ").trim())
-      .join("\n\n");
+      .filter((p) => p.length > 0)
+      .join("\n");
   }
 
   // Help apps keep RTL direction stable after paste.

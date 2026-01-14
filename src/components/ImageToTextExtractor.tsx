@@ -28,7 +28,7 @@ const ImageToTextExtractor = () => {
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
-  const [preserveFormatting, setPreserveFormatting] = useState(true);
+  const [preserveFormatting, setPreserveFormatting] = useState(false);
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -629,30 +629,38 @@ const ImageToTextExtractor = () => {
                               <div className="flex space-x-2">
                                 <Button
                                   variant="outline"
-                                  size="icon"
-                                  className="h-9 w-9"
+                                  size="sm"
+                                  className="h-9"
                                   onClick={() => copyToClipboard(image.text)}
                                 >
-                                  <Copy className="h-4 w-4" />
+                                  <Copy className="h-4 w-4 mr-2" />
+                                  Copy
                                 </Button>
                                 <Button
                                   variant="outline"
-                                  size="icon"
-                                  className="h-9 w-9"
+                                  size="sm"
+                                  className="h-9"
                                   onClick={() => downloadText(image.text, `${image.file.name}-text.txt`)}
                                 >
-                                  <Download className="h-4 w-4" />
+                                  <Download className="h-4 w-4 mr-2" />
+                                  Download
                                 </Button>
                                 <Button
                                   variant="outline"
-                                  size="icon"
-                                  className="h-9 w-9"
+                                  size="sm"
+                                  className="h-9"
                                   onClick={() => toggleExpanded(image.id)}
                                 >
                                   {expandedImages.has(image.id) ? (
-                                    <Shrink className="h-4 w-4" />
+                                    <>
+                                      <Shrink className="h-4 w-4 mr-2" />
+                                      Collapse
+                                    </>
                                   ) : (
-                                    <Expand className="h-4 w-4" />
+                                    <>
+                                      <Expand className="h-4 w-4 mr-2" />
+                                      Expand
+                                    </>
                                   )}
                                 </Button>
                               </div>

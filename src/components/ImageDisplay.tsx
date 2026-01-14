@@ -345,43 +345,49 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       {truncateFilename(image.file.name)}
                     </span>
                   </div>
-                  <div className="flex space-x-2">
-                    <Tooltip>
+                <div className="flex space-x-2">
+                    <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
-                        <span>
-                          <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="outline" 
-                                size="icon"
-                                className="h-9 w-9"
-                                onClick={() => onCopyText(image.text)}
-                              >
-                                <Copy className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="bg-green-600 text-white">
-                              <p>Copied!</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </span>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          className="h-9"
+                          onClick={() => onCopyText(image.text)}
+                        >
+                          <Copy className="h-4 w-4 mr-2" />
+                          Copy
+                        </Button>
                       </TooltipTrigger>
+                      <TooltipContent side="top" className="bg-green-600 text-white">
+                        <p>Copied!</p>
+                      </TooltipContent>
                     </Tooltip>
                     <Button 
                       variant="outline" 
-                      size="icon"
-                      className="h-9 w-9"
+                      size="sm"
+                      className="h-9"
                       onClick={() => onDownloadText(image.text)}
                     >
-                      <Download className="h-4 w-4" />
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
                     </Button>
                     <Button
                       variant="outline"
-                      size="icon"
-                      className="h-9 w-9"
+                      size="sm"
+                      className="h-9"
                       onClick={toggleExpand}
                     >
-                      {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+                      {isExpanded ? (
+                        <>
+                          <Shrink className="h-4 w-4 mr-2" />
+                          Collapse
+                        </>
+                      ) : (
+                        <>
+                          <Expand className="h-4 w-4 mr-2" />
+                          Expand
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>
