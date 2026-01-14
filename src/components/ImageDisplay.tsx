@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ImageFile } from '@/types/ImageTypes';
 
@@ -21,6 +23,8 @@ interface ImageDisplayProps {
   onTextChange: (text: string) => void;
   onStartOver?: () => void;
   isSingleImage?: boolean;
+  preserveFormatting?: boolean;
+  onPreserveFormattingChange?: (value: boolean) => void;
 }
 
 const ImageDisplay: React.FC<ImageDisplayProps> = ({
@@ -34,7 +38,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onOpenCrop,
   onTextChange,
   onStartOver,
-  isSingleImage = false
+  isSingleImage = false,
+  preserveFormatting = false,
+  onPreserveFormattingChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
@@ -312,10 +318,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
               </>
             ) : (
-              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Image + Icon buttons */
+              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Checkbox, Row 3: Image + buttons */
               <>
                 {/* Row 1: Result (1) + Start Over */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between mb-4">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
                   {onStartOver && (
                     <Button 
@@ -329,6 +335,23 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Button>
                   )}
                 </div>
+                
+                {/* Row 2: Preserve Formatting Checkbox */}
+                {onPreserveFormattingChange && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <Checkbox 
+                      id="preserve-formatting-single" 
+                      checked={preserveFormatting} 
+                      onCheckedChange={(checked) => onPreserveFormattingChange(checked as boolean)}
+                    />
+                    <Label 
+                      htmlFor="preserve-formatting-single" 
+                      className="text-sm text-muted-foreground cursor-pointer select-none"
+                    >
+                      Preserve formatting (keep original line breaks when copying)
+                    </Label>
+                  </div>
+                )}
                 
                 {/* Row 2: Image + Icon buttons only */}
                 <div className="flex items-center justify-between mb-4">

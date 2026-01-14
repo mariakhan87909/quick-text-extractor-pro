@@ -14,6 +14,8 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -485,38 +487,54 @@ const ImageToTextExtractor = () => {
                 <div className="space-y-4">
                   {/* Result header with Start Over and Download All buttons */}
                   {hasProcessedImages && (
-                    <div className="flex justify-between items-center mb-6">
-                      <span className="text-base font-medium text-foreground">
-                        Result ({images.filter(img => img.text).length})
-                      </span>
+                    <div className="flex flex-col gap-4 mb-6">
+                      <div className="flex justify-between items-center">
+                        <span className="text-base font-medium text-foreground">
+                          Result ({images.filter(img => img.text).length})
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={startOver}
+                            variant="outline"
+                            size="sm"
+                            disabled={hasProcessingImages}
+                            className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                          >
+                            <RotateCcw className="h-4 w-4 mr-2" />
+                            <span className="hidden md:inline">Start Over</span>
+                          </Button>
+                          <Button
+                            onClick={() => {
+                              const allText = images.map((img, index) => 
+                                `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
+                              ).join('');
+                              downloadText(allText, 'batch-extracted-text.txt');
+                            }}
+                            className="bg-black hover:bg-gray-800 text-white"
+                            size="sm"
+                            disabled={!allImagesProcessed}
+                          >
+                            <Download className="h-4 w-4 mr-2" />
+                            <span>Download All</span>
+                            <span className="ml-2 bg-white/20 text-white px-2 py-0.5 rounded text-xs">
+                              {images.filter(img => img.text).length}
+                            </span>
+                          </Button>
+                        </div>
+                      </div>
+                      {/* Preserve Formatting Checkbox */}
                       <div className="flex items-center gap-2">
-                        <Button
-                          onClick={startOver}
-                          variant="outline"
-                          size="sm"
-                          disabled={hasProcessingImages}
-                          className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                        <Checkbox 
+                          id="preserve-formatting-result" 
+                          checked={preserveFormatting} 
+                          onCheckedChange={(checked) => setPreserveFormatting(checked as boolean)}
+                        />
+                        <Label 
+                          htmlFor="preserve-formatting-result" 
+                          className="text-sm text-muted-foreground cursor-pointer select-none"
                         >
-                          <RotateCcw className="h-4 w-4 mr-2" />
-                          <span className="hidden md:inline">Start Over</span>
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            const allText = images.map((img, index) => 
-                              `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                            ).join('');
-                            downloadText(allText, 'batch-extracted-text.txt');
-                          }}
-                          className="bg-black hover:bg-gray-800 text-white"
-                          size="sm"
-                          disabled={!allImagesProcessed}
-                        >
-                          <Download className="h-4 w-4 mr-2" />
-                          <span>Download All</span>
-                          <span className="ml-2 bg-white/20 text-white px-2 py-0.5 rounded text-xs">
-                            {images.filter(img => img.text).length}
-                          </span>
-                        </Button>
+                          Preserve formatting (keep original line breaks when copying)
+                        </Label>
                       </div>
                     </div>
                   )}
@@ -727,6 +745,8 @@ const ImageToTextExtractor = () => {
                     onTextChange={(text) => handleTextChange(image.id, text)}
                     onStartOver={startOver}
                     isSingleImage={true}
+                    preserveFormatting={preserveFormatting}
+                    onPreserveFormattingChange={setPreserveFormatting}
                   />
                 ))}
               </div>
