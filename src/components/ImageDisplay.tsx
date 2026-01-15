@@ -235,39 +235,39 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             {isMobile && isSingleImage ? (
               <>
                 {/* Row 1: Converted Files + Start Over */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between pb-4 border-b border-border -mt-2">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   {onStartOver && (
                     <Button 
                       variant="outline" 
                       size="sm" 
                       onClick={onStartOver}
-                      className="bg-black hover:bg-gray-800 text-white hover:text-white border-black"
+                      className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm"
                     >
                       Start Over
                     </Button>
                   )}
                 </div>
                 
-                {/* Row 2: Image + 3 Icons - same style as desktop */}
-                <div className="flex items-center justify-between mb-4">
+                {/* Row 2: Image + Icons with border and raised buttons */}
+                <div className="flex items-center justify-between py-3 px-3 bg-muted/30 rounded-lg border border-border mt-4 mb-4 min-h-[52px]">
                   <div className="flex items-center space-x-2">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img 
                         src={image.url} 
                         alt="Preview"
-                        className="w-8 h-8 object-cover"
+                        className="w-7 h-7 object-cover"
                       />
                     </div>
-                    <span className="text-sm text-muted-foreground truncate max-w-32">
+                    <span className="text-xs text-muted-foreground truncate max-w-24">
                       {truncateFilename(image.file.name)}
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1.5">
                     <Button 
                       variant="outline" 
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
                       onClick={() => onDownloadText(image.text)}
                     >
                       <Download className="h-4 w-4" />
@@ -277,7 +277,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         <Button 
                           variant="outline" 
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
                           onClick={() => onCopyText(image.text)}
                         >
                           <Copy className="h-4 w-4" />
@@ -290,7 +290,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
                       onClick={toggleExpand}
                     >
                       {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
@@ -298,7 +298,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
                       onClick={async () => {
                         if (navigator.share) {
                           try {
