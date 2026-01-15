@@ -354,31 +354,31 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 )}
                 
                 {/* Row 3: Image + Icon buttons only */}
-                <div className="flex items-center justify-between py-4 px-4 bg-muted/30 rounded-lg border border-border min-h-[60px]">
+                <div className="flex items-center justify-between py-3 md:py-4 px-3 md:px-4 bg-muted/30 rounded-lg border border-border min-h-[56px] md:min-h-[60px]">
                   <div className="flex items-center space-x-2">
                     {/* Small image preview with filename */}
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img 
                         src={image.url} 
                         alt="Preview"
-                        className="w-8 h-8 object-cover"
+                        className="w-7 h-7 md:w-8 md:h-8 object-cover"
                       />
                     </div>
-                    <span className="text-sm text-muted-foreground truncate max-w-48">
+                    <span className="text-xs md:text-sm text-muted-foreground truncate max-w-20 md:max-w-48">
                       {truncateFilename(image.file.name)}
                     </span>
                   </div>
-                <div className="flex space-x-2">
+                  <div className="flex space-x-1.5 md:space-x-2">
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
                         <Button 
                           variant="outline" 
                           size="sm"
-                          className="h-9"
+                          className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
                           onClick={() => onCopyText(image.text)}
                         >
-                          <Copy className="h-4 w-4 mr-2" />
-                          Copy
+                          <Copy className="h-4 w-4 md:mr-2" />
+                          <span className="hidden md:inline">Copy</span>
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top" className="bg-green-600 text-white">
@@ -388,27 +388,27 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     <Button 
                       variant="outline" 
                       size="sm"
-                      className="h-9"
+                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
                       onClick={() => onDownloadText(image.text)}
                     >
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
+                      <Download className="h-4 w-4 md:mr-2" />
+                      <span className="hidden md:inline">Download</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-9"
+                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
                       onClick={toggleExpand}
                     >
                       {isExpanded ? (
                         <>
-                          <Shrink className="h-4 w-4 mr-2" />
-                          Collapse
+                          <Shrink className="h-4 w-4 md:mr-2" />
+                          <span className="hidden md:inline">Collapse</span>
                         </>
                       ) : (
                         <>
-                          <Expand className="h-4 w-4 mr-2" />
-                          Expand
+                          <Expand className="h-4 w-4 md:mr-2" />
+                          <span className="hidden md:inline">Expand</span>
                         </>
                       )}
                     </Button>
