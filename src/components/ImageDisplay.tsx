@@ -354,7 +354,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 )}
                 
                 {/* Row 3: Image + Icon buttons only */}
-                <div className="flex items-center justify-between pt-4 border-t border-border">
+                <div className="flex items-center justify-between py-4 px-4 bg-muted/30 rounded-lg border border-border min-h-[60px]">
                   <div className="flex items-center space-x-2">
                     {/* Small image preview with filename */}
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
