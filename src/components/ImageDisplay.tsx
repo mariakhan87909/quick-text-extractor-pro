@@ -321,7 +321,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               /* Desktop Layout - Row 1: Result + Start Over, Row 2: Checkbox, Row 3: Image + buttons */
               <>
                 {/* Row 1: Result (1) + Start Over */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between pb-4 border-b border-border">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
                   {onStartOver && (
                     <Button 
@@ -338,7 +338,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Row 2: Preserve Formatting Checkbox */}
                 {onPreserveFormattingChange && (
-                  <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center gap-2 py-4">
                     <Checkbox 
                       id="preserve-formatting-single" 
                       checked={preserveFormatting} 
@@ -353,8 +353,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                 )}
                 
-                {/* Row 2: Image + Icon buttons only */}
-                <div className="flex items-center justify-between mb-4">
+                {/* Row 3: Image + Icon buttons only */}
+                <div className="flex items-center justify-between pt-4 border-t border-border">
                   <div className="flex items-center space-x-2">
                     {/* Small image preview with filename */}
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
