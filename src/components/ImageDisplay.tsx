@@ -263,38 +263,41 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       {truncateFilename(image.file.name)}
                     </span>
                   </div>
-                  <div className="flex items-center space-x-1.5">
-                    <Button 
-                      variant="outline" 
-                      size="icon"
-                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={() => onDownloadText(image.text)}
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
-                    <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
-                      <TooltipTrigger asChild>
-                        <Button 
-                          variant="outline" 
-                          size="icon"
-                          className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                          onClick={() => onCopyText(image.text)}
-                        >
-                          <Copy className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" className="bg-green-600 text-white">
-                        <p>Copied!</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={toggleExpand}
-                    >
-                      {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
-                    </Button>
+                  <div className="flex items-center">
+                    <div className="flex items-center space-x-1.5">
+                      <Button 
+                        variant="outline" 
+                        size="icon"
+                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
+                        onClick={() => onDownloadText(image.text)}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            size="icon"
+                            className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
+                            onClick={() => onCopyText(image.text)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="bg-green-600 text-white">
+                          <p>Copied!</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
+                        onClick={toggleExpand}
+                      >
+                        {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                    <div className="w-3"></div>
                     <Button
                       variant="outline"
                       size="icon"
