@@ -1,5 +1,5 @@
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare, FileText, FileType, ChevronDown } from 'lucide-react';
 import CompareModal from './CompareModal';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -9,6 +9,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { downloadAsTxt, downloadAsPdf, downloadAsWord } from '@/utils/downloadFormats';
 import { ImageFile } from '@/types/ImageTypes';
 interface ImageDisplayProps {
   image: ImageFile;
@@ -204,9 +211,27 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                   <div className="flex items-center">
                     <div className="flex items-center space-x-1.5">
-                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onDownloadText(image.text)}>
-                        <Download className="h-4 w-4" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border">
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-32">
+                          <DropdownMenuItem onClick={() => downloadAsTxt(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                            <FileText className="h-4 w-4 mr-2" />
+                            Text File
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => downloadAsWord(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                            <FileType className="h-4 w-4 mr-2" />
+                            Word File
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => downloadAsPdf(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                            <FileImage className="h-4 w-4 mr-2" />
+                            PDF File
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                         <TooltipTrigger asChild>
                           <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
@@ -283,10 +308,29 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         <p>Copied!</p>
                       </TooltipContent>
                     </Tooltip>
-                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onDownloadText(image.text)}>
-                      <Download className="h-4 w-4 md:mr-2" />
-                      <span className="hidden md:inline">Download</span>
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border">
+                          <Download className="h-4 w-4 md:mr-2" />
+                          <span className="hidden md:inline">Download</span>
+                          <ChevronDown className="h-3 w-3 ml-1 hidden md:inline" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-32">
+                        <DropdownMenuItem onClick={() => downloadAsTxt(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                          <FileText className="h-4 w-4 mr-2" />
+                          Text File
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => downloadAsWord(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                          <FileType className="h-4 w-4 mr-2" />
+                          Word File
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => downloadAsPdf(image.text, image.file.name.replace(/\.[^/.]+$/, ''))}>
+                          <FileImage className="h-4 w-4 mr-2" />
+                          PDF File
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
                       {isExpanded ? <>
                           <Shrink className="h-4 w-4 md:mr-2" />
