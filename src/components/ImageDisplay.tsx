@@ -9,12 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useIsMobile } from '@/hooks/use-mobile';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { downloadAsTxt, downloadAsPdf, downloadAsWord } from '@/utils/downloadFormats';
 import { ImageFile } from '@/types/ImageTypes';
 interface ImageDisplayProps {
@@ -174,7 +169,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-primary-foreground text-white">
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-primary-foreground text-primary">
                       Start Over
                     </Button>}
                 </div>
@@ -196,17 +191,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   <div className="flex items-center space-x-2">
                     <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={async () => {
-                      if (navigator.share) {
-                        try {
-                          await navigator.share({
-                            title: 'Extracted Text',
-                            text: image.text
-                          });
-                        } catch (err) {
-                          console.log('Share cancelled');
-                        }
-                      }
-                    }}>
+                if (navigator.share) {
+                  try {
+                    await navigator.share({
+                      title: 'Extracted Text',
+                      text: image.text
+                    });
+                  } catch (err) {
+                    console.log('Share cancelled');
+                  }
+                }
+              }}>
                       <Share2 className="h-4 w-4" />
                     </Button>
                     <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
