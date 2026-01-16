@@ -167,7 +167,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-[#F6F8FC] hover:bg-[#E8ECF4] text-gray-600 dark:text-gray-300">
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-primary-foreground text-white">
                       Start Over
                     </Button>}
                 </div>
