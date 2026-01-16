@@ -246,7 +246,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 {/* Row 1: Result (1) + Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="text-white bg-primary">
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="text-white bg-primary-foreground">
                       <RotateCcw className="h-4 w-4 mr-2" />
                       Start Over
                     </Button>}
