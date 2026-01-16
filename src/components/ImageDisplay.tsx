@@ -1,4 +1,3 @@
-
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare } from 'lucide-react';
 import CompareModal from './CompareModal';
@@ -11,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ImageFile } from '@/types/ImageTypes';
-
 interface ImageDisplayProps {
   image: ImageFile;
   progress: number;
@@ -27,7 +25,6 @@ interface ImageDisplayProps {
   preserveFormatting?: boolean;
   onPreserveFormattingChange?: (value: boolean) => void;
 }
-
 const ImageDisplay: React.FC<ImageDisplayProps> = ({
   image,
   progress,
@@ -48,7 +45,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const isMobile = useIsMobile();
   const touchStartY = useRef<number | null>(null);
   const textareaRef = useRef<HTMLDivElement>(null);
-
   const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
     // On mobile/tablet, always use 10 characters max
     const limit = isMobile ? 10 : maxLength;
@@ -67,12 +63,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
       e.stopPropagation(); // Prevent page scroll interference
     }
   }, [isMobile, isSingleImage]);
-
   const handleDragIndicatorTouchEnd = useCallback((e: React.TouchEvent) => {
     if (isMobile && isSingleImage && touchStartY.current !== null) {
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY.current - touchEndY;
-      
+
       // Swipe up to expand, swipe down to collapse (only on drag indicator)
       if (diff > 30 && !isExpanded) {
         setIsExpanded(true);
@@ -91,19 +86,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   // Calculate dynamic height based on text content - memoized
   const heightClass = useMemo(() => {
     if (!image.text) return 'h-32';
-    
     const lineCount = image.text.split('\n').length;
     const charCount = image.text.length;
-    
+
     // Estimate lines based on character count (roughly 80 chars per line)
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
-    
     if (isExpanded) {
       // When expanded, calculate height to fit all content
       const lineHeight = 24; // approximate line height in pixels
       const padding = 24; // padding inside textarea
-      const calculatedHeight = (estimatedLines * lineHeight) + padding;
-      
+      const calculatedHeight = estimatedLines * lineHeight + padding;
+
       // Convert to Tailwind classes based on calculated height
       if (calculatedHeight <= 160) return 'h-40'; // 10rem
       if (calculatedHeight <= 240) return 'h-60'; // 15rem
@@ -120,27 +113,19 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
       return 'h-40';
     }
   }, [image.text, isExpanded]);
-
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
-
-  return (
-    <Card className="p-6">
+  return <Card className="p-6">
       <div className="space-y-4">
         {/* Show card-style interface when text hasn't been extracted yet */}
-        {!image.text && (
-          <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-6">
+        {!image.text && <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-6">
             <div className="space-y-4">
               {/* File preview card */}
               <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between shadow-sm">
                 <div className="flex items-center space-x-3">
                   <div className="relative border rounded overflow-hidden flex-shrink-0">
-                    <img 
-                      src={image.url} 
-                      alt="Uploaded"
-                      className="w-12 h-12 object-cover"
-                    />
+                    <img src={image.url} alt="Uploaded" className="w-12 h-12 object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -153,113 +138,65 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
                 
                 {/* Show Processing status OR Crop + Delete buttons */}
-                {image.isProcessing ? (
-                  // Hide processing status on mobile/tablet for single image
-                  !(isSingleImage && isMobile) && (
-                    <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                {image.isProcessing ?
+            // Hide processing status on mobile/tablet for single image
+            !(isSingleImage && isMobile) && <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
                       <span className="text-sm font-medium">Processing</span>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                    </div>
-                  )
-                ) : (
-                  <div className="flex items-center space-x-2">
-                    <Button 
-                      variant="outline" 
-                      size="icon"
-                      onClick={onOpenCrop}
-                      className="text-gray-600 dark:text-gray-300 h-8 w-8"
-                    >
+                    </div> : <div className="flex items-center space-x-2">
+                    <Button variant="outline" size="icon" onClick={onOpenCrop} className="text-gray-600 dark:text-gray-300 h-8 w-8">
                       <Crop className="h-4 w-4" />
                     </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={onRemove}
-                      className="text-red-400 hover:text-red-600 dark:hover:text-red-400"
-                    >
+                    <Button variant="ghost" size="sm" onClick={onRemove} className="text-red-400 hover:text-red-600 dark:hover:text-red-400">
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  </div>
-                )}
+                  </div>}
               </div>
 
               {/* Processing progress */}
-              {image.isProcessing && (
-                <div className="space-y-2">
+              {image.isProcessing && <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {progress < 25 ? 'Analyzing image...' : 
-                       progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
+                      {progress < 25 ? 'Analyzing image...' : progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
                     </span>
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{progress}%</span>
                   </div>
                   <Progress value={progress} className="w-full" />
-                </div>
-              )}
+                </div>}
 
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
-                  {onStartOver && (
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={onStartOver}
-                      className="bg-[#F6F8FC] hover:bg-[#E8ECF4] text-gray-600 dark:text-gray-300"
-                    >
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-[#F6F8FC] hover:bg-[#E8ECF4] text-gray-600 dark:text-gray-300">
                       Start Over
-                    </Button>
-                  )}
+                    </Button>}
                 </div>
-                <Button
-                  onClick={onExtractText}
-                  disabled={image.isProcessing}
-                  className="px-6 bg-black hover:bg-gray-800 text-white"
-                  size="sm"
-                >
-                  {image.isProcessing ? (
-                    <>
+                <Button onClick={onExtractText} disabled={image.isProcessing} className="px-6 bg-black hover:bg-gray-800 text-white" size="sm">
+                  {image.isProcessing ? <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Processing...
-                    </>
-                  ) : (
-                    'Convert'
-                  )}
+                    </> : 'Convert'}
                 </Button>
               </div>
             </div>
-          </div>
-        )}
+          </div>}
 
-        {image.text && (
-          <div className="mt-4">
+        {image.text && <div className="mt-4">
             {/* Mobile/Tablet Layout: Row 1 = Title + Start Over, Row 2 = Image + Icons */}
-            {isMobile && isSingleImage ? (
-              <>
+            {isMobile && isSingleImage ? <>
                 {/* Row 1: Converted Files + Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border -mt-2">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
-                  {onStartOver && (
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={onStartOver}
-                      className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm"
-                    >
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
                       Start Over
-                    </Button>
-                  )}
+                    </Button>}
                 </div>
                 
                 {/* Row 2: Image + Icons with border and raised buttons */}
                 <div className="flex items-center justify-between py-3 px-3 bg-muted/30 rounded-lg border border-border mt-4 mb-4 min-h-[52px]">
                   <div className="flex items-center space-x-2">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
-                      <img 
-                        src={image.url} 
-                        alt="Preview"
-                        className="w-7 h-7 object-cover"
-                      />
+                      <img src={image.url} alt="Preview" className="w-7 h-7 object-cover" />
                     </div>
                     <span className="text-xs text-muted-foreground truncate max-w-24">
                       {truncateFilename(image.file.name)}
@@ -267,22 +204,12 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                   <div className="flex items-center">
                     <div className="flex items-center space-x-1.5">
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                        onClick={() => onDownloadText(image.text)}
-                      >
+                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onDownloadText(image.text)}>
                         <Download className="h-4 w-4" />
                       </Button>
                       <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                         <TooltipTrigger asChild>
-                          <Button 
-                            variant="outline" 
-                            size="icon"
-                            className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                            onClick={() => onCopyText(image.text)}
-                          >
+                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
                             <Copy className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
@@ -290,92 +217,55 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                           <p>Copied!</p>
                         </TooltipContent>
                       </Tooltip>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                        onClick={toggleExpand}
-                      >
+                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
                         {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                        onClick={() => setShowCompareModal(true)}
-                      >
+                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
                         <GitCompare className="h-4 w-4" />
                       </Button>
                     </div>
                     <div className="w-3"></div>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={async () => {
-                        if (navigator.share) {
-                          try {
-                            await navigator.share({
-                              title: 'Extracted Text',
-                              text: image.text,
-                            });
-                          } catch (err) {
-                            console.log('Share cancelled');
-                          }
-                        }
-                      }}
-                    >
+                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={async () => {
+                if (navigator.share) {
+                  try {
+                    await navigator.share({
+                      title: 'Extracted Text',
+                      text: image.text
+                    });
+                  } catch (err) {
+                    console.log('Share cancelled');
+                  }
+                }
+              }}>
                       <Share2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
-              </>
-            ) : (
-              /* Desktop Layout - Row 1: Result + Start Over, Row 2: Checkbox, Row 3: Image + buttons */
-              <>
+              </> : (/* Desktop Layout - Row 1: Result + Start Over, Row 2: Checkbox, Row 3: Image + buttons */
+        <>
                 {/* Row 1: Result (1) + Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
-                  {onStartOver && (
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={onStartOver}
-                      className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
-                    >
+                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="text-white bg-primary">
                       <RotateCcw className="h-4 w-4 mr-2" />
                       Start Over
-                    </Button>
-                  )}
+                    </Button>}
                 </div>
                 
                 {/* Row 2: Preserve Formatting Checkbox */}
-                {onPreserveFormattingChange && (
-                  <div className="flex items-center gap-2 py-4">
-                    <Checkbox 
-                      id="preserve-formatting-single" 
-                      checked={preserveFormatting} 
-                      onCheckedChange={(checked) => onPreserveFormattingChange(checked as boolean)}
-                    />
-                    <Label 
-                      htmlFor="preserve-formatting-single" 
-                      className="text-sm text-muted-foreground cursor-pointer select-none"
-                    >
+                {onPreserveFormattingChange && <div className="flex items-center gap-2 py-4">
+                    <Checkbox id="preserve-formatting-single" checked={preserveFormatting} onCheckedChange={checked => onPreserveFormattingChange(checked as boolean)} />
+                    <Label htmlFor="preserve-formatting-single" className="text-sm text-muted-foreground cursor-pointer select-none">
                       Preserve formatting (keep original line breaks when copying)
                     </Label>
-                  </div>
-                )}
+                  </div>}
                 
                 {/* Row 3: Image + Icon buttons only */}
                 <div className="flex items-center justify-between py-3 md:py-4 px-3 md:px-4 bg-muted/30 rounded-lg border border-border min-h-[56px] md:min-h-[60px]">
                   <div className="flex items-center space-x-2">
                     {/* Small image preview with filename */}
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
-                      <img 
-                        src={image.url} 
-                        alt="Preview"
-                        className="w-7 h-7 md:w-8 md:h-8 object-cover"
-                      />
+                      <img src={image.url} alt="Preview" className="w-7 h-7 md:w-8 md:h-8 object-cover" />
                     </div>
                     <span className="text-xs md:text-sm text-muted-foreground truncate max-w-20 md:max-w-48">
                       {truncateFilename(image.file.name)}
@@ -384,12 +274,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   <div className="flex space-x-1.5 md:space-x-2">
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
-                          onClick={() => onCopyText(image.text)}
-                        >
+                        <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
                           <Copy className="h-4 w-4 md:mr-2" />
                           <span className="hidden md:inline">Copy</span>
                         </Button>
@@ -398,84 +283,38 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         <p>Copied!</p>
                       </TooltipContent>
                     </Tooltip>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={() => onDownloadText(image.text)}
-                    >
+                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onDownloadText(image.text)}>
                       <Download className="h-4 w-4 md:mr-2" />
                       <span className="hidden md:inline">Download</span>
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={toggleExpand}
-                    >
-                      {isExpanded ? (
-                        <>
+                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
+                      {isExpanded ? <>
                           <Shrink className="h-4 w-4 md:mr-2" />
                           <span className="hidden md:inline">Collapse</span>
-                        </>
-                      ) : (
-                        <>
+                        </> : <>
                           <Expand className="h-4 w-4 md:mr-2" />
                           <span className="hidden md:inline">Expand</span>
-                        </>
-                      )}
+                        </>}
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
-                      onClick={() => setShowCompareModal(true)}
-                    >
+                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
                       <GitCompare className="h-4 w-4 md:mr-2" />
                       <span className="hidden md:inline">Compare</span>
                     </Button>
                   </div>
                 </div>
-              </>
-            )}
+              </>)}
             
-            <div 
-              ref={textareaRef}
-              className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}
-            >
-              {isMobile && isSingleImage && (
-                <div 
-                  className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing"
-                  onTouchStart={handleDragIndicatorTouchStart}
-                  onTouchEnd={handleDragIndicatorTouchEnd}
-                >
+            <div ref={textareaRef} className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}>
+              {isMobile && isSingleImage && <div className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing" onTouchStart={handleDragIndicatorTouchStart} onTouchEnd={handleDragIndicatorTouchEnd}>
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
-                </div>
-              )}
-              <Textarea
-                value={image.text}
-                onChange={(e) => onTextChange(e.target.value)}
-                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'}`}
-                placeholder="Extracted text will appear here..."
-              />
+                </div>}
+              <Textarea value={image.text} onChange={e => onTextChange(e.target.value)} className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'}`} placeholder="Extracted text will appear here..." />
             </div>
-          </div>
-        )}
+          </div>}
 
         {/* Compare Modal */}
-        <CompareModal
-          isOpen={showCompareModal}
-          onClose={() => setShowCompareModal(false)}
-          imageUrl={image.url}
-          imageName={image.file.name}
-          extractedText={image.text || ''}
-          onCopyText={onCopyText}
-          onDownloadText={onDownloadText}
-          showCopyTooltip={showCopyTooltip}
-        />
+        <CompareModal isOpen={showCompareModal} onClose={() => setShowCompareModal(false)} imageUrl={image.url} imageName={image.file.name} extractedText={image.text || ''} onCopyText={onCopyText} onDownloadText={onDownloadText} showCopyTooltip={showCopyTooltip} />
       </div>
-    </Card>
-  );
+    </Card>;
 };
-
 export default memo(ImageDisplay);
