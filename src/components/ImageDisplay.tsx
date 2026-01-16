@@ -1,6 +1,7 @@
 
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
-import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2 } from 'lucide-react';
+import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare } from 'lucide-react';
+import CompareModal from './CompareModal';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,6 +44,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   onPreserveFormattingChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showCompareModal, setShowCompareModal] = useState(false);
   const isMobile = useIsMobile();
   const touchStartY = useRef<number | null>(null);
   const textareaRef = useRef<HTMLDivElement>(null);
@@ -296,6 +298,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       >
                         {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
                       </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
+                        onClick={() => setShowCompareModal(true)}
+                      >
+                        <GitCompare className="h-4 w-4" />
+                      </Button>
                     </div>
                     <div className="w-3"></div>
                     <Button
@@ -415,6 +425,15 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         </>
                       )}
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border"
+                      onClick={() => setShowCompareModal(true)}
+                    >
+                      <GitCompare className="h-4 w-4 md:mr-2" />
+                      <span className="hidden md:inline">Compare</span>
+                    </Button>
                   </div>
                 </div>
               </>
@@ -442,6 +461,18 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             </div>
           </div>
         )}
+
+        {/* Compare Modal */}
+        <CompareModal
+          isOpen={showCompareModal}
+          onClose={() => setShowCompareModal(false)}
+          imageUrl={image.url}
+          imageName={image.file.name}
+          extractedText={image.text || ''}
+          onCopyText={onCopyText}
+          onDownloadText={onDownloadText}
+          showCopyTooltip={showCopyTooltip}
+        />
       </div>
     </Card>
   );
