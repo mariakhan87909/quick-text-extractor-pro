@@ -191,12 +191,31 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
         {image.text && <div className="mt-4">
             {/* Mobile/Tablet Layout: Row 1 = Title + Start Over, Row 2 = Image + Icons */}
             {isMobile && isSingleImage ? <>
-                {/* Row 1: Converted Files + Start Over */}
+                {/* Row 1: Converted Files + Share, Compare, Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border -mt-2">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
-                      Start Over
-                    </Button>}
+                  <div className="flex items-center space-x-2">
+                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={async () => {
+                      if (navigator.share) {
+                        try {
+                          await navigator.share({
+                            title: 'Extracted Text',
+                            text: image.text
+                          });
+                        } catch (err) {
+                          console.log('Share cancelled');
+                        }
+                      }
+                    }}>
+                      <Share2 className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
+                      <GitCompare className="h-4 w-4" />
+                    </Button>
+                    {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
+                        Start Over
+                      </Button>}
+                  </div>
                 </div>
                 
                 {/* Row 2: Image + Icons with border and raised buttons */}
@@ -245,25 +264,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
                         {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
                       </Button>
-                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
-                        <GitCompare className="h-4 w-4" />
-                      </Button>
                     </div>
-                    <div className="w-3"></div>
-                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={async () => {
-                if (navigator.share) {
-                  try {
-                    await navigator.share({
-                      title: 'Extracted Text',
-                      text: image.text
-                    });
-                  } catch (err) {
-                    console.log('Share cancelled');
-                  }
-                }
-              }}>
-                      <Share2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               </> : (/* Desktop Layout - Row 1: Result + Start Over, Row 2: Checkbox, Row 3: Image + buttons */
