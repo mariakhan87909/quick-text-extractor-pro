@@ -27,6 +27,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
   showCopyTooltip
 }) => {
   const [zoom, setZoom] = useState(100);
+  const [activeTab, setActiveTab] = useState<'image' | 'text'>('image');
   const isMobile = useIsMobile();
 
   if (!isOpen) return null;
@@ -34,11 +35,147 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const handleZoomIn = () => setZoom(prev => Math.min(prev + 25, 200));
   const handleZoomOut = () => setZoom(prev => Math.max(prev - 25, 25));
 
+  // Mobile/Tablet Tab View
+  if (isMobile) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+        <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+          {/* Header with Tabs */}
+          <div className="flex items-center justify-between border-b border-border">
+            <div className="flex flex-1">
+              <button
+                onClick={() => setActiveTab('image')}
+                className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+                  activeTab === 'image'
+                    ? 'text-primary border-b-2 border-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Image
+              </button>
+              <button
+                onClick={() => setActiveTab('text')}
+                className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+                  activeTab === 'text'
+                    ? 'text-primary border-b-2 border-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Text
+              </button>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="h-8 w-8 mr-2"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+
+          {/* Tab Content */}
+          <div className="flex-1 overflow-auto">
+            {activeTab === 'image' ? (
+              <div className="flex flex-col h-full">
+                <div className="flex-1 p-3 overflow-auto bg-muted/20">
+                  <div 
+                    className="flex items-center justify-center min-h-[200px]"
+                    style={{ 
+                      transform: `scale(${zoom / 100})`,
+                      transformOrigin: 'center center',
+                      transition: 'transform 0.2s ease'
+                    }}
+                  >
+                    <img 
+                      src={imageUrl} 
+                      alt={imageName}
+                      className="max-w-full h-auto rounded-lg shadow-md"
+                    />
+                  </div>
+                </div>
+                {/* Zoom controls */}
+                <div className="p-3 border-t border-border flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleZoomOut}
+                    disabled={zoom <= 25}
+                    className="h-8 w-8"
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </Button>
+                  <Slider
+                    value={[zoom]}
+                    onValueChange={(value) => setZoom(value[0])}
+                    min={25}
+                    max={200}
+                    step={5}
+                    className="flex-1"
+                  />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleZoomIn}
+                    disabled={zoom >= 200}
+                    className="h-8 w-8"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </Button>
+                  <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col h-full">
+                {/* Text actions */}
+                <div className="p-3 border-b border-border flex items-center justify-between">
+                  <div className="text-sm text-muted-foreground truncate flex-1">{imageName}</div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => onDownloadText(extractedText)}
+                      className="h-8 w-8"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => onCopyText(extractedText)}
+                          className="h-8 w-8"
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="bg-green-600 text-white">
+                        <p>Copied!</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                </div>
+                {/* Text content */}
+                <div className="flex-1 p-3 overflow-auto bg-muted/20">
+                  <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
+                    {extractedText}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop: Side-by-side view
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-2 md:p-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
       <div className="bg-background rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-end p-3 md:p-4 border-b border-border">
+        <div className="flex items-center justify-end p-4 border-b border-border">
           <Button
             variant="ghost"
             size="icon"
@@ -49,16 +186,16 @@ const CompareModal: React.FC<CompareModalProps> = ({
           </Button>
         </div>
 
-        {/* Content - Side by side on desktop, stacked on mobile */}
-        <div className={`flex-1 overflow-auto ${isMobile ? 'flex flex-col' : 'grid grid-cols-2'} gap-0`}>
+        {/* Content - Side by side */}
+        <div className="flex-1 overflow-auto grid grid-cols-2 gap-0">
           {/* Original Image Section */}
-          <div className={`${isMobile ? 'border-b' : 'border-r'} border-border flex flex-col`}>
-            <div className="p-3 md:p-4 border-b border-border">
-              <h3 className="text-base md:text-lg font-semibold text-foreground">Original Image</h3>
+          <div className="border-r border-border flex flex-col">
+            <div className="p-4 border-b border-border">
+              <h3 className="text-lg font-semibold text-foreground">Original Image</h3>
             </div>
-            <div className="flex-1 p-3 md:p-4 overflow-auto bg-muted/20">
+            <div className="flex-1 p-4 overflow-auto bg-muted/20">
               <div 
-                className="flex items-center justify-center min-h-[200px] md:min-h-[300px]"
+                className="flex items-center justify-center min-h-[300px]"
                 style={{ 
                   transform: `scale(${zoom / 100})`,
                   transformOrigin: 'center center',
@@ -73,7 +210,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               </div>
             </div>
             {/* Zoom controls */}
-            <div className="p-3 md:p-4 border-t border-border flex items-center gap-3">
+            <div className="p-4 border-t border-border flex items-center gap-3">
               <Button
                 variant="outline"
                 size="icon"
@@ -106,8 +243,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
 
           {/* Extracted Text Section */}
           <div className="flex flex-col">
-            <div className="p-3 md:p-4 border-b border-border flex items-center justify-between">
-              <h3 className="text-base md:text-lg font-semibold text-foreground">Extracted Text</h3>
+            <div className="p-4 border-b border-border flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -134,7 +271,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                 </Tooltip>
               </div>
             </div>
-            <div className="flex-1 p-3 md:p-4 overflow-auto bg-muted/20">
+            <div className="flex-1 p-4 overflow-auto bg-muted/20">
               <div className="text-sm text-muted-foreground mb-2">{imageName}</div>
               <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
                 {extractedText}
