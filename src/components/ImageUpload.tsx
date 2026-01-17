@@ -510,19 +510,20 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
             </Button>
             
-            {/* Mobile/Tablet URL button - uses native prompt */}
-            <Button onClick={handleMobileUrlPrompt} variant="outline" size="icon" className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg">
-              <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
-            </Button>
-            
-            {/* Camera button - only on mobile/tablet */}
-            <Button onClick={handleCameraCapture} variant="outline" size="icon" className="h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] lg:hidden rounded-lg">
-              <Camera className="h-4 w-4 text-[#7D1AE8]" />
-            </Button>
-            
             {/* Paste from Clipboard button - Desktop only */}
             <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg">
               {isPastingFromClipboard ? <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" /> : <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />}
+            </Button>
+          </div>
+          
+          {/* Camera and URL icons below - Mobile/Tablet only */}
+          <div className="flex items-center justify-center gap-3 lg:hidden">
+            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-9 w-9 text-[#7D1AE8]">
+              <Camera className="h-5 w-5" />
+            </Button>
+            <div className="h-5 w-px bg-border" />
+            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-9 w-9 text-[#7D1AE8]">
+              <LinkIcon className="h-5 w-5" />
             </Button>
           </div>
           
@@ -548,9 +549,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </div>
           </div>
           
-          {/* Preserve Formatting Checkbox */}
+          {/* Preserve Formatting Checkbox - Desktop only */}
           {onPreserveFormattingChange && (
-            <div className="flex items-center justify-center gap-2 mt-4" onClick={e => e.stopPropagation()}>
+            <div className="hidden lg:flex items-center justify-center gap-2 mt-4" onClick={e => e.stopPropagation()}>
               <Checkbox 
                 id="preserve-formatting" 
                 checked={preserveFormatting} 
