@@ -173,10 +173,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       Start Over
                     </Button>}
                 </div>
-                <Button onClick={onExtractText} disabled={image.isProcessing} className="px-6 bg-black hover:bg-gray-800 text-white" size="sm">
+                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white ${isMobile ? 'px-4 text-xs h-8' : 'px-6'}`} size="sm">
                   {image.isProcessing ? <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Processing...
+                      <Loader2 className={`${isMobile ? 'mr-1.5 h-3 w-3' : 'mr-2 h-4 w-4'} animate-spin`} />
+                      {isMobile ? 'Processing' : 'Processing...'}
                     </> : 'Convert'}
                 </Button>
               </div>

@@ -41,11 +41,11 @@ const CompareModal: React.FC<CompareModalProps> = ({
       <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
         <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
           {/* Header with Tabs */}
-          <div className="flex items-center justify-between border-b border-border">
-            <div className="flex flex-1">
+          <div className="flex items-center justify-center border-b border-border relative">
+            <div className="flex justify-center">
               <button
                 onClick={() => setActiveTab('image')}
-                className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+                className={`py-3 px-6 text-sm font-medium transition-colors ${
                   activeTab === 'image'
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-muted-foreground hover:text-foreground'
@@ -55,7 +55,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               </button>
               <button
                 onClick={() => setActiveTab('text')}
-                className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+                className={`py-3 px-6 text-sm font-medium transition-colors ${
                   activeTab === 'text'
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-muted-foreground hover:text-foreground'
@@ -68,7 +68,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="h-8 w-8 mr-2"
+              className="h-8 w-8 absolute right-2"
             >
               <X className="h-5 w-5" />
             </Button>
