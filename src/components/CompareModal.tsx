@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { X, Download, Copy, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -29,6 +29,37 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const [zoom, setZoom] = useState(100);
   const [activeTab, setActiveTab] = useState<'image' | 'text'>('image');
   const isMobile = useIsMobile();
+  
+  // Swipe gesture handling
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  const minSwipeDistance = 50;
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchEndX.current = null;
+    touchStartX.current = e.targetTouches[0].clientX;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (!touchStartX.current || !touchEndX.current) return;
+    
+    const distance = touchStartX.current - touchEndX.current;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    
+    if (isLeftSwipe && activeTab === 'image') {
+      setActiveTab('text');
+    } else if (isRightSwipe && activeTab === 'text') {
+      setActiveTab('image');
+    }
+    
+    touchStartX.current = null;
+    touchEndX.current = null;
+  }, [activeTab]);
 
   if (!isOpen) return null;
 
@@ -74,8 +105,13 @@ const CompareModal: React.FC<CompareModalProps> = ({
             </Button>
           </div>
 
-          {/* Tab Content */}
-          <div className="flex-1 overflow-auto">
+          {/* Tab Content with swipe support */}
+          <div 
+            className="flex-1 overflow-auto"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             {activeTab === 'image' ? (
               <div className="flex flex-col h-full">
                 <div className="flex-1 p-3 overflow-auto bg-muted/20">
