@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { X, Download, Copy, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -28,28 +28,60 @@ const CompareModal: React.FC<CompareModalProps> = ({
 }) => {
   const [zoom, setZoom] = useState(100);
   const [activeTab, setActiveTab] = useState<'image' | 'text'>('image');
+  const [slideOffset, setSlideOffset] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
   const isMobile = useIsMobile();
+  const containerRef = useRef<HTMLDivElement>(null);
   
-  // Swipe gesture handling
+  // Swipe gesture handling with smooth animation
   const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
-  const minSwipeDistance = 50;
+  const touchCurrentX = useRef<number | null>(null);
+  const isDragging = useRef(false);
+  const minSwipeDistance = 80;
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchEndX.current = null;
+    if (isAnimating) return;
     touchStartX.current = e.targetTouches[0].clientX;
-  }, []);
+    touchCurrentX.current = e.targetTouches[0].clientX;
+    isDragging.current = true;
+  }, [isAnimating]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    touchEndX.current = e.targetTouches[0].clientX;
-  }, []);
+    if (!isDragging.current || !touchStartX.current) return;
+    
+    touchCurrentX.current = e.targetTouches[0].clientX;
+    const diff = touchCurrentX.current - touchStartX.current;
+    
+    // Calculate resistance at edges
+    const containerWidth = containerRef.current?.offsetWidth || 300;
+    const maxOffset = containerWidth * 0.3; // Max 30% drag
+    
+    // Apply resistance when dragging beyond bounds
+    let offset = diff;
+    if (activeTab === 'image' && diff > 0) {
+      // Dragging right on first tab - apply resistance
+      offset = diff * 0.3;
+    } else if (activeTab === 'text' && diff < 0) {
+      // Dragging left on last tab - apply resistance
+      offset = diff * 0.3;
+    }
+    
+    // Clamp the offset
+    offset = Math.max(-maxOffset, Math.min(maxOffset, offset));
+    setSlideOffset(offset);
+  }, [activeTab]);
 
   const handleTouchEnd = useCallback(() => {
-    if (!touchStartX.current || !touchEndX.current) return;
+    if (!isDragging.current || !touchStartX.current || !touchCurrentX.current) {
+      isDragging.current = false;
+      return;
+    }
     
-    const distance = touchStartX.current - touchEndX.current;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
+    const distance = touchCurrentX.current - touchStartX.current;
+    const isLeftSwipe = distance < -minSwipeDistance;
+    const isRightSwipe = distance > minSwipeDistance;
+    
+    setIsAnimating(true);
     
     if (isLeftSwipe && activeTab === 'image') {
       setActiveTab('text');
@@ -57,8 +89,21 @@ const CompareModal: React.FC<CompareModalProps> = ({
       setActiveTab('image');
     }
     
+    // Animate back to center
+    setSlideOffset(0);
+    
+    setTimeout(() => {
+      setIsAnimating(false);
+    }, 300);
+    
     touchStartX.current = null;
-    touchEndX.current = null;
+    touchCurrentX.current = null;
+    isDragging.current = false;
+  }, [activeTab]);
+
+  // Reset slide offset when tab changes via button
+  useEffect(() => {
+    setSlideOffset(0);
   }, [activeTab]);
 
   if (!isOpen) return null;
@@ -66,13 +111,13 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const handleZoomIn = () => setZoom(prev => Math.min(prev + 25, 200));
   const handleZoomOut = () => setZoom(prev => Math.max(prev - 25, 25));
 
-  // Mobile/Tablet Tab View
+  // Mobile/Tablet Tab View with equal height panels
   if (isMobile) {
     return (
       <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-        <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+        <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
           {/* Header with Tabs */}
-          <div className="flex items-center justify-center border-b border-border relative">
+          <div className="flex items-center justify-center border-b border-border relative flex-shrink-0">
             <div className="flex justify-center">
               <button
                 onClick={() => setActiveTab('image')}
@@ -105,18 +150,28 @@ const CompareModal: React.FC<CompareModalProps> = ({
             </Button>
           </div>
 
-          {/* Tab Content with swipe support */}
+          {/* Tab Content with smooth swipe animation - Fixed height for both panels */}
           <div 
-            className="flex-1 overflow-auto"
+            ref={containerRef}
+            className="flex-1 overflow-hidden relative"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            style={{ minHeight: '300px', maxHeight: 'calc(85vh - 120px)' }}
           >
-            {activeTab === 'image' ? (
-              <div className="flex flex-col h-full">
+            <div 
+              className="flex h-full"
+              style={{ 
+                transform: `translateX(${activeTab === 'image' ? slideOffset : -100 + (slideOffset / (containerRef.current?.offsetWidth || 300)) * 100}%)`,
+                transition: isDragging.current ? 'none' : 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                width: '200%'
+              }}
+            >
+              {/* Image Panel */}
+              <div className="w-1/2 h-full flex flex-col">
                 <div className="flex-1 p-3 overflow-auto bg-muted/20">
                   <div 
-                    className="flex items-center justify-center min-h-[200px]"
+                    className="flex items-center justify-center min-h-full"
                     style={{ 
                       transform: `scale(${zoom / 100})`,
                       transformOrigin: 'center center',
@@ -127,11 +182,12 @@ const CompareModal: React.FC<CompareModalProps> = ({
                       src={imageUrl} 
                       alt={imageName}
                       className="max-w-full h-auto rounded-lg shadow-md"
+                      draggable={false}
                     />
                   </div>
                 </div>
                 {/* Zoom controls */}
-                <div className="p-3 border-t border-border flex items-center gap-2">
+                <div className="p-3 border-t border-border flex items-center gap-2 flex-shrink-0">
                   <Button
                     variant="outline"
                     size="icon"
@@ -161,10 +217,11 @@ const CompareModal: React.FC<CompareModalProps> = ({
                   <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
                 </div>
               </div>
-            ) : (
-              <div className="flex flex-col h-full">
+
+              {/* Text Panel - Same height as Image Panel */}
+              <div className="w-1/2 h-full flex flex-col">
                 {/* Text actions */}
-                <div className="p-3 border-b border-border flex items-center justify-between">
+                <div className="p-3 border-b border-border flex items-center justify-between flex-shrink-0">
                   <div className="text-sm text-muted-foreground truncate flex-1">{imageName}</div>
                   <div className="flex items-center gap-2">
                     <Button
@@ -192,14 +249,16 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     </Tooltip>
                   </div>
                 </div>
-                {/* Text content */}
+                {/* Text content - matches image panel height */}
                 <div className="flex-1 p-3 overflow-auto bg-muted/20">
                   <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
                     {extractedText}
                   </div>
                 </div>
+                {/* Empty footer to match zoom controls height */}
+                <div className="p-3 border-t border-border flex-shrink-0 h-[52px]"></div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
