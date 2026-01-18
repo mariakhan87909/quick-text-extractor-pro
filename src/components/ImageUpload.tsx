@@ -492,27 +492,34 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
         
         <div className="flex flex-col items-center gap-3 mt-6">
-          <div className="flex justify-center items-center gap-3">
-            <Button onClick={e => {
+          {/* Browse Button */}
+          <Button onClick={e => {
             e.stopPropagation();
             fileInputRef.current?.click();
           }} className="px-8 py-2 bg-[#7D1AE8] hover:bg-[#6B15C7] dark:bg-[#7D1AE8] dark:hover:bg-[#6B15C7] text-white font-medium rounded-lg shadow-sm">
-              <Upload className="h-4 w-4 mr-2" />
-              Browse
+            <Upload className="h-4 w-4 mr-2" />
+            Browse
+          </Button>
+          
+          {/* Icons with labels below - Desktop */}
+          <div className="hidden lg:flex items-center justify-center gap-4 mt-2">
+            <Button onClick={handleCameraCapture} variant="ghost" className="h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10">
+              <Camera className="h-5 w-5" />
+              <span className="text-sm font-medium">Camera</span>
             </Button>
-            
-            {/* URL button - Desktop toggles input below */}
+            <div className="h-5 w-px bg-border" />
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="ghost" className="h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10">
+              {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
+              <span className="text-sm font-medium">Paste</span>
+            </Button>
+            <div className="h-5 w-px bg-border" />
             <Button onClick={e => {
-            e.stopPropagation();
-            setShowUrlInput(!showUrlInput);
-            if (showUrlInput) setImageUrl('');
-          }} variant="outline" size="icon" className={`h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] hidden lg:flex rounded-lg ${showUrlInput ? 'bg-[#7D1AE8]/10 dark:bg-[#7D1AE8]/20' : ''}`}>
-              <LinkIcon className="h-4 w-4 text-[#7D1AE8]" />
-            </Button>
-            
-            {/* Paste from Clipboard button - Desktop only */}
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="hidden lg:flex h-10 w-10 border-2 border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg">
-              {isPastingFromClipboard ? <Loader2 className="h-4 w-4 animate-spin text-[#7D1AE8]" /> : <ClipboardList className="h-4 w-4 text-[#7D1AE8]" />}
+              e.stopPropagation();
+              setShowUrlInput(!showUrlInput);
+              if (showUrlInput) setImageUrl('');
+            }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
+              <LinkIcon className="h-5 w-5" />
+              <span className="text-sm font-medium">Add-Link</span>
             </Button>
           </div>
           
