@@ -503,11 +503,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
           {/* Icons with labels below - Desktop */}
           <div className="hidden lg:flex items-center justify-center gap-4 mt-2">
-            <Button onClick={handleCameraCapture} variant="ghost" className="h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10">
-              <Camera className="h-5 w-5" />
-              <span className="text-sm font-medium">Camera</span>
-            </Button>
-            <div className="h-5 w-px bg-border" />
             <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="ghost" className="h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10">
               {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
               <span className="text-sm font-medium">Paste</span>
