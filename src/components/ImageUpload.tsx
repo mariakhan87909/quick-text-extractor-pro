@@ -551,22 +551,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </div>
           </div>
           
-          {/* Preserve Formatting Checkbox - Desktop only */}
-          {onPreserveFormattingChange && (
-            <div className="hidden lg:flex items-center justify-center gap-2 mt-4" onClick={e => e.stopPropagation()}>
-              <Checkbox 
-                id="preserve-formatting" 
-                checked={preserveFormatting} 
-                onCheckedChange={(checked) => onPreserveFormattingChange(checked as boolean)}
-              />
-              <Label 
-                htmlFor="preserve-formatting" 
-                className="text-sm text-muted-foreground cursor-pointer select-none"
-              >
-                Preserve formatting (keep original line breaks)
-              </Label>
-            </div>
-          )}
         </div>
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
