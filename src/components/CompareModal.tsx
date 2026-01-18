@@ -162,7 +162,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
             <div 
               className="flex h-full"
               style={{ 
-                transform: `translateX(${activeTab === 'image' ? slideOffset : -100 + (slideOffset / (containerRef.current?.offsetWidth || 300)) * 100}%)`,
+                transform: `translateX(${activeTab === 'image' ? slideOffset + 'px' : 'calc(-50% + ' + slideOffset + 'px)'})`,
                 transition: isDragging.current ? 'none' : 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
                 width: '200%'
               }}
