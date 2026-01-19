@@ -26,7 +26,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
   onDownloadText,
   showCopyTooltip
 }) => {
-  const [zoom, setZoom] = useState(100);
+  const [zoom, setZoom] = useState(0);
   const [activeTab, setActiveTab] = useState<'image' | 'text'>('image');
   const [slideOffset, setSlideOffset] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -108,8 +108,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleZoomIn = () => setZoom(prev => Math.min(prev + 25, 200));
-  const handleZoomOut = () => setZoom(prev => Math.max(prev - 25, 25));
+  const handleZoomIn = () => setZoom(prev => Math.min(prev + 25, 100));
+  const handleZoomOut = () => setZoom(prev => Math.max(prev - 25, 0));
 
   // Mobile/Tablet Tab View with equal height panels
   if (isMobile) {
@@ -170,10 +170,9 @@ const CompareModal: React.FC<CompareModalProps> = ({
               <div className="w-1/2 h-full flex flex-col">
                 <div className="flex-1 p-3 overflow-auto bg-muted/20">
                   <div 
-                    className="flex items-center justify-center min-h-full"
                     style={{ 
-                      transform: `scale(${zoom / 100})`,
-                      transformOrigin: 'center center',
+                      transform: `scale(${1 + zoom / 100})`,
+                      transformOrigin: 'top center',
                       transition: 'transform 0.2s ease'
                     }}
                   >
@@ -228,38 +227,42 @@ const CompareModal: React.FC<CompareModalProps> = ({
             </div>
           </div>
 
-          {/* Zoom controls - Fixed footer at bottom */}
-          {activeTab === 'image' && (
-            <div className="p-3 border-t border-border flex items-center gap-2 flex-shrink-0 bg-background">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleZoomOut}
-                disabled={zoom <= 25}
-                className="h-8 w-8"
-              >
-                <ZoomOut className="h-4 w-4" />
-              </Button>
-              <Slider
-                value={[zoom]}
-                onValueChange={(value) => setZoom(value[0])}
-                min={25}
-                max={200}
-                step={5}
-                className="flex-1"
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleZoomIn}
-                disabled={zoom >= 200}
-                className="h-8 w-8"
-              >
-                <ZoomIn className="h-4 w-4" />
-              </Button>
-              <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
-            </div>
-          )}
+          {/* Zoom controls - Fixed footer at bottom (always visible for consistent height) */}
+          <div className="p-3 border-t border-border flex items-center gap-2 flex-shrink-0 bg-background">
+            {activeTab === 'image' ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleZoomOut}
+                  disabled={zoom <= 0}
+                  className="h-8 w-8"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <Slider
+                  value={[zoom]}
+                  onValueChange={(value) => setZoom(value[0])}
+                  min={0}
+                  max={100}
+                  step={5}
+                  className="flex-1"
+                />
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleZoomIn}
+                  disabled={zoom >= 100}
+                  className="h-8 w-8"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+                <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
+              </>
+            ) : (
+              <div className="h-8" />
+            )}
+          </div>
         </div>
       </div>
     );
