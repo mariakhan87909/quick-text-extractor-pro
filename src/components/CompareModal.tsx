@@ -150,14 +150,13 @@ const CompareModal: React.FC<CompareModalProps> = ({
             </Button>
           </div>
 
-          {/* Tab Content with smooth swipe animation - Fixed height for both panels */}
+          {/* Tab Content with smooth swipe animation */}
           <div 
             ref={containerRef}
             className="flex-1 overflow-hidden relative"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            style={{ minHeight: '300px', maxHeight: 'calc(85vh - 120px)' }}
           >
             <div 
               className="flex h-full"
@@ -186,39 +185,9 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     />
                   </div>
                 </div>
-                {/* Zoom controls */}
-                <div className="p-3 border-t border-border flex items-center gap-2 flex-shrink-0">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleZoomOut}
-                    disabled={zoom <= 25}
-                    className="h-8 w-8"
-                  >
-                    <ZoomOut className="h-4 w-4" />
-                  </Button>
-                  <Slider
-                    value={[zoom]}
-                    onValueChange={(value) => setZoom(value[0])}
-                    min={25}
-                    max={200}
-                    step={5}
-                    className="flex-1"
-                  />
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={handleZoomIn}
-                    disabled={zoom >= 200}
-                    className="h-8 w-8"
-                  >
-                    <ZoomIn className="h-4 w-4" />
-                  </Button>
-                  <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
-                </div>
               </div>
 
-              {/* Text Panel - Same height as Image Panel */}
+              {/* Text Panel */}
               <div className="w-1/2 h-full flex flex-col">
                 {/* Text actions */}
                 <div className="p-3 border-b border-border flex items-center justify-between flex-shrink-0">
@@ -249,17 +218,48 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     </Tooltip>
                   </div>
                 </div>
-                {/* Text content - matches image panel height */}
+                {/* Text content */}
                 <div className="flex-1 p-3 overflow-auto bg-muted/20">
                   <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
                     {extractedText}
                   </div>
                 </div>
-                {/* Empty footer to match zoom controls height */}
-                <div className="p-3 border-t border-border flex-shrink-0 h-[52px]"></div>
               </div>
             </div>
           </div>
+
+          {/* Zoom controls - Fixed footer at bottom */}
+          {activeTab === 'image' && (
+            <div className="p-3 border-t border-border flex items-center gap-2 flex-shrink-0 bg-background">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleZoomOut}
+                disabled={zoom <= 25}
+                className="h-8 w-8"
+              >
+                <ZoomOut className="h-4 w-4" />
+              </Button>
+              <Slider
+                value={[zoom]}
+                onValueChange={(value) => setZoom(value[0])}
+                min={25}
+                max={200}
+                step={5}
+                className="flex-1"
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleZoomIn}
+                disabled={zoom >= 200}
+                className="h-8 w-8"
+              >
+                <ZoomIn className="h-4 w-4" />
+              </Button>
+              <span className="text-xs text-muted-foreground w-10 text-right">{zoom}%</span>
+            </div>
+          )}
         </div>
       </div>
     );
