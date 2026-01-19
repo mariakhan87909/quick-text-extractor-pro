@@ -297,7 +297,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               <div 
                 className="flex items-center justify-center min-h-[300px]"
                 style={{ 
-                  transform: `scale(${zoom / 100})`,
+                  transform: `scale(${1 + zoom / 100})`,
                   transformOrigin: 'center center',
                   transition: 'transform 0.2s ease'
                 }}
@@ -315,7 +315,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                 variant="outline"
                 size="icon"
                 onClick={handleZoomOut}
-                disabled={zoom <= 25}
+                disabled={zoom <= 0}
                 className="h-8 w-8"
               >
                 <ZoomOut className="h-4 w-4" />
@@ -323,8 +323,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
               <Slider
                 value={[zoom]}
                 onValueChange={(value) => setZoom(value[0])}
-                min={25}
-                max={200}
+                min={0}
+                max={100}
                 step={5}
                 className="flex-1"
               />
@@ -332,7 +332,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                 variant="outline"
                 size="icon"
                 onClick={handleZoomIn}
-                disabled={zoom >= 200}
+                disabled={zoom >= 100}
                 className="h-8 w-8"
               >
                 <ZoomIn className="h-4 w-4" />
