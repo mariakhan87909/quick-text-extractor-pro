@@ -153,7 +153,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
           {/* Tab Content with smooth swipe animation */}
           <div 
             ref={containerRef}
-            className="flex-1 overflow-hidden relative"
+            className="flex-1 overflow-hidden relative min-h-0"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -167,19 +167,21 @@ const CompareModal: React.FC<CompareModalProps> = ({
               }}
             >
               {/* Image Panel */}
-              <div className="w-1/2 h-full flex flex-col">
-                <div className="flex-1 p-3 overflow-auto bg-muted/20">
+              <div className="w-1/2 h-full flex flex-col min-h-0">
+                <div className="flex-1 p-3 overflow-auto bg-muted/20 min-h-0">
                   <div 
                     style={{ 
                       transform: `scale(${1 + zoom / 100})`,
-                      transformOrigin: 'top center',
-                      transition: 'transform 0.2s ease'
+                      transformOrigin: 'top left',
+                      transition: 'transform 0.2s ease',
+                      width: 'fit-content'
                     }}
                   >
                     <img 
                       src={imageUrl} 
                       alt={imageName}
-                      className="max-w-full h-auto rounded-lg shadow-md"
+                      className="max-w-none h-auto rounded-lg shadow-md"
+                      style={{ maxWidth: `calc(100vw - 48px)` }}
                       draggable={false}
                     />
                   </div>
@@ -187,7 +189,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               </div>
 
               {/* Text Panel */}
-              <div className="w-1/2 h-full flex flex-col">
+              <div className="w-1/2 h-full flex flex-col min-h-0">
                 {/* Text actions */}
                 <div className="p-3 border-b border-border flex items-center justify-between flex-shrink-0">
                   <div className="text-sm text-muted-foreground truncate flex-1">{imageName}</div>
@@ -217,8 +219,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     </Tooltip>
                   </div>
                 </div>
-                {/* Text content */}
-                <div className="flex-1 p-3 overflow-auto bg-muted/20">
+                {/* Text content - scrollable */}
+                <div className="flex-1 p-3 overflow-auto bg-muted/20 min-h-0">
                   <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
                     {extractedText}
                   </div>
