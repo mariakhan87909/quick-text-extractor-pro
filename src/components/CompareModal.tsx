@@ -231,20 +231,57 @@ const CompareModal: React.FC<CompareModalProps> = ({
             >
               {/* Image Panel */}
               <div className="w-1/2 h-full flex flex-col min-h-0">
-                <div className="flex-1 p-3 overflow-auto bg-muted/20 min-h-0">
+                <div 
+                  className="flex-1 bg-muted/20 min-h-[300px] overflow-hidden relative"
+                  style={{ 
+                    cursor: zoom > 0 ? 'grab' : 'default',
+                    touchAction: zoom > 0 ? 'none' : 'auto'
+                  }}
+                  onTouchStart={(e) => {
+                    if (zoom > 0) {
+                      e.stopPropagation();
+                      const touch = e.touches[0];
+                      setIsPanning(true);
+                      panStartRef.current = {
+                        x: touch.clientX,
+                        y: touch.clientY,
+                        panX: imagePan.x,
+                        panY: imagePan.y
+                      };
+                    }
+                  }}
+                  onTouchMove={(e) => {
+                    if (zoom > 0 && isPanning) {
+                      e.stopPropagation();
+                      const touch = e.touches[0];
+                      const dx = touch.clientX - panStartRef.current.x;
+                      const dy = touch.clientY - panStartRef.current.y;
+                      setImagePan({
+                        x: panStartRef.current.panX + dx,
+                        y: panStartRef.current.panY + dy
+                      });
+                    }
+                  }}
+                  onTouchEnd={(e) => {
+                    if (zoom > 0) {
+                      e.stopPropagation();
+                      setIsPanning(false);
+                    }
+                  }}
+                >
                   <div 
+                    className="p-3"
                     style={{ 
-                      transform: `scale(${1 + zoom / 100})`,
+                      transform: `scale(${1 + zoom / 100}) translate(${imagePan.x / (1 + zoom / 100)}px, ${imagePan.y / (1 + zoom / 100)}px)`,
                       transformOrigin: 'top left',
-                      transition: 'transform 0.2s ease',
-                      width: 'fit-content'
+                      transition: isPanning ? 'none' : 'transform 0.2s ease'
                     }}
                   >
                     <img 
                       src={imageUrl} 
                       alt={imageName}
-                      className="max-w-none h-auto rounded-lg shadow-md"
-                      style={{ maxWidth: `calc(100vw - 48px)` }}
+                      className="max-w-full h-auto rounded-lg shadow-md"
+                      style={{ userSelect: 'none' }}
                       draggable={false}
                     />
                   </div>
