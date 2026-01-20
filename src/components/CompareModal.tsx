@@ -33,6 +33,11 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   
+  // Desktop image pan state
+  const [imagePan, setImagePan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const panStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  
   // Swipe gesture handling with smooth animation
   const touchStartX = useRef<number | null>(null);
   const touchCurrentX = useRef<number | null>(null);
@@ -105,6 +110,64 @@ const CompareModal: React.FC<CompareModalProps> = ({
   useEffect(() => {
     setSlideOffset(0);
   }, [activeTab]);
+
+  // Reset pan when zoom changes
+  useEffect(() => {
+    if (zoom === 0) {
+      setImagePan({ x: 0, y: 0 });
+    }
+  }, [zoom]);
+
+  // Desktop pan handlers
+  const handlePanStart = useCallback((e: React.MouseEvent) => {
+    if (zoom === 0) return;
+    e.preventDefault();
+    setIsPanning(true);
+    panStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      panX: imagePan.x,
+      panY: imagePan.y
+    };
+  }, [zoom, imagePan]);
+
+  const handlePanMove = useCallback((e: React.MouseEvent) => {
+    if (!isPanning) return;
+    const dx = e.clientX - panStartRef.current.x;
+    const dy = e.clientY - panStartRef.current.y;
+    setImagePan({
+      x: panStartRef.current.panX + dx,
+      y: panStartRef.current.panY + dy
+    });
+  }, [isPanning]);
+
+  const handlePanEnd = useCallback(() => {
+    setIsPanning(false);
+  }, []);
+
+  // Touch pan for desktop (tablet with touch)
+  const handleTouchPanStart = useCallback((e: React.TouchEvent) => {
+    if (zoom === 0) return;
+    const touch = e.touches[0];
+    setIsPanning(true);
+    panStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      panX: imagePan.x,
+      panY: imagePan.y
+    };
+  }, [zoom, imagePan]);
+
+  const handleTouchPanMove = useCallback((e: React.TouchEvent) => {
+    if (!isPanning) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - panStartRef.current.x;
+    const dy = touch.clientY - panStartRef.current.y;
+    setImagePan({
+      x: panStartRef.current.panX + dx,
+      y: panStartRef.current.panY + dy
+    });
+  }, [isPanning]);
 
   if (!isOpen) return null;
 
@@ -287,25 +350,37 @@ const CompareModal: React.FC<CompareModalProps> = ({
         </div>
 
         {/* Content - Side by side */}
-        <div className="flex-1 overflow-auto grid grid-cols-2 gap-0">
+        <div className="flex-1 grid grid-cols-2 gap-0 min-h-0 overflow-hidden">
           {/* Original Image Section */}
-          <div className="border-r border-border flex flex-col">
-            <div className="p-4 border-b border-border">
+          <div className="border-r border-border flex flex-col min-h-0 overflow-hidden">
+            <div className="p-4 border-b border-border flex-shrink-0">
               <h3 className="text-lg font-semibold text-foreground">Original Image</h3>
             </div>
-            <div className="flex-1 p-4 overflow-auto bg-muted/20">
+            <div 
+              className="flex-1 bg-muted/20 overflow-hidden relative"
+              style={{ cursor: zoom > 0 ? (isPanning ? 'grabbing' : 'grab') : 'default' }}
+              onMouseDown={handlePanStart}
+              onMouseMove={handlePanMove}
+              onMouseUp={handlePanEnd}
+              onMouseLeave={handlePanEnd}
+              onTouchStart={handleTouchPanStart}
+              onTouchMove={handleTouchPanMove}
+              onTouchEnd={handlePanEnd}
+            >
               <div 
-                className="flex items-center justify-center min-h-[300px]"
+                className="p-4"
                 style={{ 
-                  transform: `scale(${1 + zoom / 100})`,
-                  transformOrigin: 'center center',
-                  transition: 'transform 0.2s ease'
+                  transform: `scale(${1 + zoom / 100}) translate(${imagePan.x / (1 + zoom / 100)}px, ${imagePan.y / (1 + zoom / 100)}px)`,
+                  transformOrigin: 'top left',
+                  transition: isPanning ? 'none' : 'transform 0.2s ease'
                 }}
               >
                 <img 
                   src={imageUrl} 
                   alt={imageName}
                   className="max-w-full h-auto rounded-lg shadow-md"
+                  draggable={false}
+                  style={{ userSelect: 'none' }}
                 />
               </div>
             </div>
@@ -342,7 +417,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
           </div>
 
           {/* Extracted Text Section */}
-          <div className="flex flex-col">
+          <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
               <div className="flex items-center gap-2">
