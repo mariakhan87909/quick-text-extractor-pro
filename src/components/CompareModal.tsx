@@ -350,7 +350,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
         </div>
 
         {/* Content - Side by side */}
-        <div className="flex-1 grid grid-cols-2 gap-0 min-h-0 overflow-hidden">
+        <div className="flex-1 grid grid-cols-2 gap-0 min-h-[400px] overflow-hidden">
           {/* Original Image Section */}
           <div className="border-r border-border flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex-shrink-0">
