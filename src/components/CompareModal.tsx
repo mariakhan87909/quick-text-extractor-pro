@@ -373,18 +373,16 @@ const CompareModal: React.FC<CompareModalProps> = ({
   // Desktop: Side-by-side view
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-end p-4 border-b border-border">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className="h-8 w-8"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
+      <div className="bg-background rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden relative">
+        {/* Close button - corner */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          className="h-8 w-8 absolute top-2 right-2 z-10"
+        >
+          <X className="h-5 w-5" />
+        </Button>
 
         {/* Content - Side by side */}
         <div className="flex-1 grid grid-cols-2 gap-0 min-h-[400px] overflow-hidden">
@@ -456,8 +454,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
           {/* Extracted Text Section */}
           <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
                 <Button
                   variant="outline"
                   size="icon"
