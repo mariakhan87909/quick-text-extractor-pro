@@ -177,8 +177,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
   // Mobile/Tablet Tab View with equal height panels
   if (isMobile) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-        <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3" onClick={onClose}>
+        <div className="bg-background rounded-lg shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
           {/* Header with Tabs */}
           <div className="flex items-center justify-center border-b border-border relative flex-shrink-0">
             <div className="flex justify-center">
@@ -292,7 +292,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
               <div className="w-1/2 h-full flex flex-col min-h-0">
                 {/* Text actions */}
                 <div className="p-3 border-b border-border flex items-center justify-between flex-shrink-0">
-                  <div className="text-sm text-muted-foreground truncate flex-1">{imageName}</div>
+                  <div className="text-sm text-muted-foreground truncate flex-1 max-w-[120px]">{imageName.length > 15 ? imageName.slice(0, 12) + '...' : imageName}</div>
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
@@ -372,8 +372,8 @@ const CompareModal: React.FC<CompareModalProps> = ({
 
   // Desktop: Side-by-side view
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden relative">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-background rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden relative" onClick={(e) => e.stopPropagation()}>
         {/* Close button - corner */}
         <Button
           variant="ghost"
