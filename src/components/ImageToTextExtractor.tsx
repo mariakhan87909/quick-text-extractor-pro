@@ -498,10 +498,19 @@ const ImageToTextExtractor = () => {
                             variant="outline"
                             size="sm"
                             disabled={hasProcessingImages}
-                            className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm hidden md:flex"
                           >
                             <RotateCcw className="h-4 w-4 mr-2" />
-                            <span className="hidden md:inline">Start Over</span>
+                            <span>Start Over</span>
+                          </Button>
+                          <Button
+                            onClick={startOver}
+                            variant="outline"
+                            size="sm"
+                            disabled={hasProcessingImages}
+                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm md:hidden"
+                          >
+                            <RotateCcw className="h-4 w-4" />
                           </Button>
                           <Button
                             onClick={() => {
@@ -522,7 +531,7 @@ const ImageToTextExtractor = () => {
                           </Button>
                         </div>
                       </div>
-                      {/* Preserve Formatting Checkbox */}
+                  {/* Preserve Formatting Checkbox */}
                       <div className="flex items-center gap-2">
                         <Checkbox 
                           id="preserve-formatting-result" 
@@ -531,9 +540,10 @@ const ImageToTextExtractor = () => {
                         />
                         <Label 
                           htmlFor="preserve-formatting-result" 
-                          className="text-sm text-muted-foreground cursor-pointer select-none"
+                          className="text-xs md:text-sm text-muted-foreground cursor-pointer select-none"
                         >
-                          Preserve formatting (keep original line breaks when copying)
+                          <span className="hidden md:inline">Preserve formatting (keep original line breaks when copying)</span>
+                          <span className="md:hidden">Preserve formatting (keep line breaks when copying)</span>
                         </Label>
                       </div>
                     </div>
@@ -548,9 +558,10 @@ const ImageToTextExtractor = () => {
                         onClick={startOver}
                         variant="outline"
                         size="sm"
-                        className="bg-[#F6F8FC] hover:bg-[#E8ECF4]"
+                        className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm"
                       >
-                        Start Over
+                        <span className="hidden md:inline">Start Over</span>
+                        <RotateCcw className="h-4 w-4 md:hidden" />
                       </Button>
                     </div>
                   )}

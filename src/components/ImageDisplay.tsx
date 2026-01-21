@@ -213,8 +213,16 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                 </div>
                 
+                {/* Preserve Formatting Checkbox - Mobile */}
+                {onPreserveFormattingChange && <div className="flex items-center gap-2 py-3 mt-3">
+                    <Checkbox id="preserve-formatting-mobile" checked={preserveFormatting} onCheckedChange={checked => onPreserveFormattingChange(checked as boolean)} />
+                    <Label htmlFor="preserve-formatting-mobile" className="text-xs text-muted-foreground cursor-pointer select-none">
+                      Preserve formatting (keep line breaks when copying)
+                    </Label>
+                  </div>}
+                
                 {/* Row 2: Image + Icons with border and raised buttons */}
-                <div className="flex items-center justify-between py-3 px-3 bg-muted/30 rounded-lg border border-border mt-4 mb-4 min-h-[52px]">
+                <div className="flex items-center justify-between py-3 px-3 bg-muted/30 rounded-lg border border-border mt-2 mb-4 min-h-[52px]">
                   <div className="flex items-center space-x-2">
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
                       <img src={image.url} alt="Preview" className="w-7 h-7 object-cover" />
@@ -267,7 +275,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 {/* Row 1: Result (1) + Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-primary-foreground text-primary">
+                {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
                       <RotateCcw className="h-4 w-4 mr-2" />
                       Start Over
                     </Button>}
