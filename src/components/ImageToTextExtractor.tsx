@@ -64,6 +64,20 @@ const ImageToTextExtractor = () => {
     }
   }, []);
 
+  // Hide hero description when any image is processing or has been processed
+  const isAnyProcessingOrProcessed = images.some(img => img.isProcessing || img.text);
+  
+  useEffect(() => {
+    const heroDescription = document.querySelector('.hero-description');
+    if (heroDescription) {
+      if (isAnyProcessingOrProcessed || images.length > 0) {
+        heroDescription.classList.add('hidden');
+      } else {
+        heroDescription.classList.remove('hidden');
+      }
+    }
+  }, [isAnyProcessingOrProcessed, images.length]);
+
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
     
