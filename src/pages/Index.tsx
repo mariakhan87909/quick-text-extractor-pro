@@ -81,7 +81,7 @@ const Index = () => {
         {/* Hero Section */}
         <section className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
           <div className="text-center mb-8 sm:mb-12">
-            <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold text-foreground mb-4 sm:mb-6 px-2">
+            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 sm:mb-6 px-2 md:text-4xl">
               Advanced <span className="text-primary">Image to Text</span> Extractor
             </h1>
             {/* Description hidden on mobile/tablet, shown only on PC */}
