@@ -93,7 +93,8 @@ const Index = () => {
             <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold text-foreground mb-4 sm:mb-6 px-2">
               Advanced <span className="text-primary">Image to Text</span> Extractor
             </h1>
-            <p className="text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4">
+            {/* Description hidden on mobile/tablet, shown only on PC */}
+            <p className="hidden lg:block text-xl text-muted-foreground max-w-3xl mx-auto mb-8 px-4 hero-description">
               Extract text from images, documents, and photos with our AI-powered OCR technology. 
               Fast, accurate, and secure text recognition for all your needs.
             </p>
