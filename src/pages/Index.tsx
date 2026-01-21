@@ -86,7 +86,7 @@ const Index = () => {
             </h1>
             {/* Description hidden on mobile/tablet, shown only on PC */}
             <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 hero-description text-base px-[14px] font-medium">
-              Extract text from any image, document, or photo instantly with fast, accurate, and secure AI-powered OCR.
+              Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
 
             </p>
           </div>
