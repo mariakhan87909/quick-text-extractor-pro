@@ -303,9 +303,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   <div className="flex space-x-1.5 md:space-x-2">
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
-                          <Copy className="h-4 w-4 md:mr-2" />
-                          <span className="hidden md:inline">Copy</span>
+                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
+                          <Copy className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top" className="bg-green-600 text-white">
@@ -314,10 +313,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Tooltip>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border">
-                          <Download className="h-4 w-4 md:mr-2" />
-                          <span className="hidden md:inline">Download</span>
-                          <ChevronDown className="h-3 w-3 ml-1 hidden md:inline" />
+                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border">
+                          <Download className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-32">

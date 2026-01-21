@@ -512,7 +512,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
               if (showUrlInput) setImageUrl('');
-            }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
+            }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-black hover:text-gray-700 hover:bg-gray-100 ${showUrlInput ? 'bg-gray-100' : ''}`}>
               <LinkIcon className="h-5 w-5" />
               <span className="text-sm font-medium">Add-Link</span>
             </Button>
