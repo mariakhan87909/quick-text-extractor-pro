@@ -5,10 +5,8 @@ import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-
 const Index = () => {
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
         <meta name="description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text. Fast, accurate, secure. No signup required. Try now!" />
@@ -40,48 +38,41 @@ const Index = () => {
         {/* Structured Data - Organization & WebSite */}
         <script type="application/ld+json">
           {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            "name": "Advance ImageToText",
-            "description": "Free AI-powered OCR tool to extract text from images",
-            "url": window.location.origin,
-            "applicationCategory": "UtilityApplication",
-            "operatingSystem": "Web Browser",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD"
-            },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.8",
-              "reviewCount": "2847",
-              "bestRating": "5",
-              "worstRating": "1"
-            },
-            "featureList": [
-              "AI-Powered OCR",
-              "Multi-language Support",
-              "Batch Processing",
-              "Privacy Focused",
-              "Mobile Friendly",
-              "Free to Use"
-            ]
-          })}
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Advance ImageToText",
+          "description": "Free AI-powered OCR tool to extract text from images",
+          "url": window.location.origin,
+          "applicationCategory": "UtilityApplication",
+          "operatingSystem": "Web Browser",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "reviewCount": "2847",
+            "bestRating": "5",
+            "worstRating": "1"
+          },
+          "featureList": ["AI-Powered OCR", "Multi-language Support", "Batch Processing", "Privacy Focused", "Mobile Friendly", "Free to Use"]
+        })}
         </script>
         
         {/* Structured Data - BreadcrumbList */}
         <script type="application/ld+json">
           {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [{
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": window.location.origin
-            }]
-          })}
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [{
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": window.location.origin
+          }]
+        })}
         </script>
       </Helmet>
       <Header />
@@ -94,9 +85,9 @@ const Index = () => {
               Advanced <span className="text-primary">Image to Text</span> Extractor
             </h1>
             {/* Description hidden on mobile/tablet, shown only on PC */}
-            <p className="hidden lg:block text-xl text-muted-foreground max-w-3xl mx-auto mb-8 px-4 hero-description">
-              Extract text from images, documents, and photos with our AI-powered OCR technology. 
-              Fast, accurate, and secure text recognition for all your needs.
+            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 px-4 hero-description text-lg">
+              Extract text from any image, document, or photo instantly with fast, accurate, and secure AI-powered OCR.
+
             </p>
           </div>
 
@@ -353,8 +344,6 @@ const Index = () => {
       </main>
 
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
