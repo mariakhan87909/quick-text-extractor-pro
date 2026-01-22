@@ -15,7 +15,7 @@ const Footer = () => {
             </div>
             <p className="text-sm sm:text-base text-muted-foreground mb-4 max-w-md">
               Advanced AI-powered image to text extraction tool. Extract text from images, 
-              documents, and photos with high accuracy using cutting-edge OCR technology.
+              PDF documents, and photos with high accuracy using cutting-edge latest OCR technology.
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
