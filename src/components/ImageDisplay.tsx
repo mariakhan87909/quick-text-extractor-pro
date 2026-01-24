@@ -44,9 +44,33 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [isHighlighted, setIsHighlighted] = useState(false);
   const isMobile = useIsMobile();
   const touchStartY = useRef<number | null>(null);
-  const textareaRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Handle copy with highlight animation
+  const handleCopyWithHighlight = useCallback((text: string) => {
+    // Trigger highlight animation
+    setIsHighlighted(true);
+    
+    // Select text in textarea if available
+    if (textareaRef.current) {
+      textareaRef.current.select();
+    }
+    
+    // Call the original copy function
+    onCopyText(text);
+    
+    // Remove highlight after animation
+    setTimeout(() => {
+      setIsHighlighted(false);
+      // Deselect text
+      if (textareaRef.current) {
+        textareaRef.current.setSelectionRange(0, 0);
+      }
+    }, 600);
+  }, [onCopyText]);
   const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
     // On mobile/tablet, always use 10 characters max
     const limit = isMobile ? 10 : maxLength;
@@ -256,7 +280,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       </DropdownMenu>
                       <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                         <TooltipTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
+                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
                             <Copy className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
@@ -303,7 +327,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   <div className="flex space-x-1.5 md:space-x-2">
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border" onClick={() => onCopyText(image.text)}>
+                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
                           <Copy className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -349,11 +373,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
               </>)}
             
-            <div ref={textareaRef} className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}>
+            <div className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}>
               {isMobile && isSingleImage && <div className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing" onTouchStart={handleDragIndicatorTouchStart} onTouchEnd={handleDragIndicatorTouchEnd}>
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
                 </div>}
-              <Textarea value={image.text} onChange={e => onTextChange(e.target.value)} className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'}`} placeholder="Extracted text will appear here..." />
+              <Textarea 
+                ref={textareaRef}
+                value={image.text} 
+                onChange={e => onTextChange(e.target.value)} 
+                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'} ${isHighlighted ? 'bg-blue-500 text-white selection:bg-blue-600' : ''}`} 
+                placeholder="Extracted text will appear here..." 
+              />
             </div>
           </div>}
 
