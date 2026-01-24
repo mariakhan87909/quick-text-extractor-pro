@@ -62,14 +62,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     // Call the original copy function
     onCopyText(text);
     
-    // Remove highlight after animation
+    // Remove highlight after 5 seconds
     setTimeout(() => {
       setIsHighlighted(false);
       // Deselect text
       if (textareaRef.current) {
         textareaRef.current.setSelectionRange(0, 0);
       }
-    }, 600);
+    }, 5000);
   }, [onCopyText]);
   const truncateFilename = useCallback((filename: string, maxLength: number = 15) => {
     // On mobile/tablet, always use 10 characters max
@@ -237,12 +237,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                 </div>
                 
-                {/* Preserve Formatting Checkbox - Mobile */}
-                {onPreserveFormattingChange && <div className="flex items-center gap-2 py-3 mt-3">
-                    <Checkbox id="preserve-formatting-mobile" checked={preserveFormatting} onCheckedChange={checked => onPreserveFormattingChange(checked as boolean)} />
-                    <Label htmlFor="preserve-formatting-mobile" className="text-xs text-muted-foreground cursor-pointer select-none">
-                      Preserve formatting (keep line breaks when copying)
-                    </Label>
+                {/* Smart Formatting Toggle Button - Mobile */}
+                {onPreserveFormattingChange && <div className="py-3 mt-3">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => onPreserveFormattingChange(!preserveFormatting)}
+                      className={`h-8 px-3 text-xs font-medium transition-all ${preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
+                    >
+                      <span className={`mr-1.5 ${preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
+                      Smart Formatting
+                    </Button>
                   </div>}
                 
                 {/* Row 2: Image + Icons with border and raised buttons */}
@@ -305,12 +310,17 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Button>}
                 </div>
                 
-                {/* Row 2: Preserve Formatting Checkbox */}
-                {onPreserveFormattingChange && <div className="flex items-center gap-2 py-4">
-                    <Checkbox id="preserve-formatting-single" checked={preserveFormatting} onCheckedChange={checked => onPreserveFormattingChange(checked as boolean)} />
-                    <Label htmlFor="preserve-formatting-single" className="text-sm text-muted-foreground cursor-pointer select-none">
-                      Preserve formatting (keep original line breaks when copying)
-                    </Label>
+                {/* Smart Formatting Toggle Button - Desktop */}
+                {onPreserveFormattingChange && <div className="py-4">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => onPreserveFormattingChange(!preserveFormatting)}
+                      className={`h-9 px-4 text-sm font-medium transition-all ${preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
+                    >
+                      <span className={`mr-2 ${preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
+                      Smart Formatting
+                    </Button>
                   </div>}
                 
                 {/* Row 3: Image + Icon buttons only */}
