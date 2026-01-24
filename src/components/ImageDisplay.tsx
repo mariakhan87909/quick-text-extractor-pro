@@ -381,7 +381,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 ref={textareaRef}
                 value={image.text} 
                 onChange={e => onTextChange(e.target.value)} 
-                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'} ${isHighlighted ? 'bg-blue-500 text-white selection:bg-blue-600' : ''}`} 
+                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} 
                 placeholder="Extracted text will appear here..." 
               />
             </div>
