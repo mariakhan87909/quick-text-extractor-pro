@@ -30,7 +30,7 @@ const ImageToTextExtractor = () => {
   const [batchProcessing, setBatchProcessing] = useState(false);
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
-  const [preserveFormatting, setPreserveFormatting] = useState(false);
+  const [preserveFormatting, setPreserveFormatting] = useState(true);
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();

@@ -243,9 +243,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="outline" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-8 px-3 text-xs font-medium transition-all ${preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
+                      className={`h-8 px-3 text-xs font-medium transition-all ${!preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
                     >
-                      <span className={`mr-1.5 ${preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
+                      <span className={`mr-1.5 ${!preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
                       Smart Formatting
                     </Button>
                   </div>}
@@ -316,9 +316,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="outline" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-9 px-4 text-sm font-medium transition-all ${preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
+                      className={`h-9 px-4 text-sm font-medium transition-all ${!preserveFormatting ? 'bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50' : 'bg-background border-border text-muted-foreground hover:bg-muted'}`}
                     >
-                      <span className={`mr-2 ${preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
+                      <span className={`mr-2 ${!preserveFormatting ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>✎</span>
                       Smart Formatting
                     </Button>
                   </div>}
