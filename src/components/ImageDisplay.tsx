@@ -118,8 +118,20 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     // Estimate lines based on character count (roughly 80 chars per line)
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
     if (isExpanded) {
-      // When expanded, use auto height to show all content without scroll
-      return 'h-auto min-h-[5rem]';
+      // When expanded, calculate height to fit all content
+      const lineHeight = 24; // approximate line height in pixels
+      const padding = 24; // padding inside textarea
+      const calculatedHeight = estimatedLines * lineHeight + padding;
+
+      // Convert to Tailwind classes based on calculated height
+      if (calculatedHeight <= 160) return 'h-40'; // 10rem
+      if (calculatedHeight <= 240) return 'h-60'; // 15rem
+      if (calculatedHeight <= 320) return 'h-80'; // 20rem
+      if (calculatedHeight <= 384) return 'h-96'; // 24rem
+      if (calculatedHeight <= 512) return 'h-[32rem]';
+      if (calculatedHeight <= 640) return 'h-[40rem]';
+      if (calculatedHeight <= 768) return 'h-[48rem]';
+      return 'h-[56rem]'; // Maximum reasonable height
     } else {
       // Collapsed state - show reasonable preview
       if (charCount < 100) return 'h-20';
