@@ -243,9 +243,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="ghost" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-6 text-xs font-medium transition-all rounded ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-2' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
+                      className={`h-6 text-xs font-medium transition-all rounded gap-0 ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-2' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
                     >
-                      <span className="mr-1">✎</span>
+                      <span>✎</span>
                       Smart Formatting
                     </Button>
                   </div>}
@@ -316,9 +316,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="ghost" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-8 text-sm font-medium transition-all rounded ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-3' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
+                      className={`h-8 text-sm font-medium transition-all rounded gap-1 ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-3' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
                     >
-                      <span className="mr-1.5">✎</span>
+                      <span>✎</span>
                       Smart Formatting
                     </Button>
                   </div>}
