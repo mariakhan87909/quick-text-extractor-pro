@@ -42,7 +42,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
   const isMobile = useIsMobile();
