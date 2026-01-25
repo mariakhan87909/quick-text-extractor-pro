@@ -243,7 +243,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="ghost" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-6 text-xs font-medium transition-all rounded gap-0 ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-2' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
+                      className={`h-6 text-xs font-medium transition-all rounded-md gap-0 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-2' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-2'}`}
                     >
                       <span>✎</span>
                       Smart Formatting
@@ -316,7 +316,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       variant="ghost" 
                       size="sm"
                       onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-8 text-sm font-medium transition-all rounded gap-1 ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 px-3' : 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground px-0'}`}
+                      className={`h-8 text-sm font-medium transition-all rounded-md gap-1 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-3' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-3'}`}
                     >
                       <span>✎</span>
                       Smart Formatting
