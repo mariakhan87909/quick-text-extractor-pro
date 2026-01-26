@@ -179,13 +179,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               </div>
 
               {/* Action buttons */}
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex space-x-2">
-                  {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-primary-foreground text-primary">
-                      Start Over
-                    </Button>}
-                </div>
-                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-blue-500 hover:bg-blue-600 text-white ${isMobile ? 'px-4 text-xs h-8' : 'px-6'}`} size="sm">
+              <div className="flex items-center justify-end pt-2">
+                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-xs h-8' : 'px-6'}`} size="sm">
                   {image.isProcessing ? <>
                       <Loader2 className={`${isMobile ? 'mr-1.5 h-3 w-3' : 'mr-2 h-4 w-4'} animate-spin`} />
                       {isMobile ? 'Processing' : 'Processing...'}
