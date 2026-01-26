@@ -545,20 +545,17 @@ const ImageToTextExtractor = () => {
                           </Button>
                         </div>
                       </div>
-                  {/* Preserve Formatting Checkbox */}
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="preserve-formatting-result" 
-                          checked={preserveFormatting} 
-                          onCheckedChange={(checked) => setPreserveFormatting(checked as boolean)}
-                        />
-                        <Label 
-                          htmlFor="preserve-formatting-result" 
-                          className="text-xs md:text-sm text-muted-foreground cursor-pointer select-none"
+                  {/* Smart Formatting Toggle Button */}
+                      <div className="py-1">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => setPreserveFormatting(!preserveFormatting)}
+                          className={`h-7 md:h-8 text-xs md:text-sm font-medium transition-all rounded-md gap-0 md:gap-1 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 hover:text-white border-green-500 px-2 md:px-3' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-2 md:px-3'}`}
                         >
-                          <span className="hidden md:inline">Preserve formatting (keep original line breaks when copying)</span>
-                          <span className="md:hidden">Preserve formatting (keep line breaks when copying)</span>
-                        </Label>
+                          <span>✎</span>
+                          Smart Formatting
+                        </Button>
                       </div>
                     </div>
                   )}
