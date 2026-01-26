@@ -165,11 +165,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Show Processing status OR Crop + Delete buttons */}
                 {image.isProcessing ?
-            // Hide processing status on mobile/tablet for single image
-            !(isSingleImage && isMobile) && <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
-                      <span className="text-sm font-medium">Processing</span>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    </div> : <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2 text-muted-foreground">
+                    <span className="text-sm font-medium">Processing</span>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div> : <div className="flex items-center space-x-2">
                     <Button variant="outline" size="icon" onClick={onOpenCrop} className="text-gray-600 dark:text-gray-300 h-8 w-8">
                       <Crop className="h-4 w-4" />
                     </Button>
@@ -179,17 +178,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>}
               </div>
 
-              {/* Processing progress */}
-              {image.isProcessing && <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {progress < 25 ? 'Analyzing image...' : progress < 80 ? 'Extracting text with precision...' : 'Validating results...'}
-                    </span>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{progress}%</span>
-                  </div>
-                  <Progress value={progress} className="w-full" />
-                </div>}
-
               {/* Action buttons */}
               <div className="flex items-center justify-between pt-2">
                 <div className="flex space-x-2">
@@ -197,11 +185,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       Start Over
                     </Button>}
                 </div>
-                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white ${isMobile ? 'px-4 text-xs h-8' : 'px-6'}`} size="sm">
+                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-blue-500 hover:bg-blue-600 text-white ${isMobile ? 'px-4 text-xs h-8' : 'px-6'}`} size="sm">
                   {image.isProcessing ? <>
                       <Loader2 className={`${isMobile ? 'mr-1.5 h-3 w-3' : 'mr-2 h-4 w-4'} animate-spin`} />
                       {isMobile ? 'Processing' : 'Processing...'}
-                    </> : 'Convert'}
+                    </> : 'Submit and Extract'}
                 </Button>
               </div>
             </div>
