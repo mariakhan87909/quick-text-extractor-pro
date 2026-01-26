@@ -165,7 +165,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Show Processing status OR Crop + Delete buttons */}
                 {image.isProcessing ?
-                  <div className="flex items-center space-x-2 text-muted-foreground">
+                  <div className="flex items-center space-x-2 text-muted-foreground animate-pulse">
                     <span className="text-sm font-medium">Processing</span>
                     <Loader2 className="h-4 w-4 animate-spin" />
                   </div> : <div className="flex items-center space-x-2">
