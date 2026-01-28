@@ -10,13 +10,6 @@ const Privacy = () => {
       <Helmet>
         <title>Privacy Policy - Data Protection & Security | ImageToText Pro</title>
         <meta name="description" content="ImageToText Pro privacy policy. All image processing happens locally in your browser. Your images are never uploaded or stored. Complete privacy and security guaranteed." />
-        <link rel="canonical" href="https://www.advimagetotext.com/privacy" />
-        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/privacy" />
-        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
-        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
-        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
-        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.advimagetotext.com/privacy" />
         <meta name="robots" content="index, follow" />
         
         {/* Open Graph */}

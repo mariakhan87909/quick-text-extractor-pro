@@ -12,12 +12,7 @@ const IndexES = () => {
       <Helmet>
         <title>Convertidor de Imagen a Texto Gratis - Herramienta OCR con IA | Advance ImagetoText</title>
         <meta name="description" content="Extrae texto de imágenes instantáneamente con nuestra herramienta OCR gratuita con IA. Convierte fotos JPG, PNG a texto editable. Rápido, preciso, seguro. Sin registro." />
-        <link rel="canonical" href="https://www.advimagetotext.com/es" />
-        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
-        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/" />
-        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
-        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
-        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
+        
         <meta property="og:locale" content="es_ES" />
         <meta property="og:title" content="Convertidor de Imagen a Texto Gratis - Herramienta OCR con IA" />
         <meta property="og:description" content="Extrae texto de imágenes instantáneamente con nuestra herramienta OCR gratuita con IA." />

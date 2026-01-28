@@ -40,13 +40,6 @@ const Blog = () => {
       <Helmet>
         <title>OCR & AI Blog - Tips & Insights | ImageToText Pro</title>
         <meta name="description" content="Read expert articles about OCR technology, AI-powered text extraction, document digitization tips, and the latest advances in image to text conversion." />
-        <link rel="canonical" href="https://www.advimagetotext.com/blog" />
-        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/blog" />
-        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
-        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
-        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
-        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.advimagetotext.com/blog" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
