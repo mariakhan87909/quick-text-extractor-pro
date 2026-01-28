@@ -12,13 +12,6 @@ const About = () => {
       <Helmet>
         <title>About Us - Our Mission & Technology | ImageToText Pro</title>
         <meta name="description" content="Learn about ImageToText Pro's mission to make OCR technology accessible to everyone. Discover our AI-powered technology and privacy-first approach to text extraction." />
-        <link rel="canonical" href="https://www.advimagetotext.com/about" />
-        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/about" />
-        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
-        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
-        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
-        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.advimagetotext.com/about" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
