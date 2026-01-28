@@ -50,6 +50,12 @@ const Contact = () => {
         <title>Contact Us - Get Help & Support | Advance ImageToText</title>
         <meta name="description" content="Contact ImageToText Pro for technical support, questions, or feedback. Email, live chat, and phone support available. We're here to help with your OCR needs." />
         <link rel="canonical" href="https://www.advimagetotext.com/contact" />
+        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/contact" />
+        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
+        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
+        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
+        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.advimagetotext.com/contact" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />

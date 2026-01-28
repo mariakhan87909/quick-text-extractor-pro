@@ -13,7 +13,12 @@ const Features = () => {
         <title>Features - Advanced OCR Capabilities | ImageToText Prorrr</title>
         <meta name="description" content="Discover powerful features: AI-powered OCR, multi-language support, batch processing, privacy-focused text extraction. Fast, accurate, secure image to text conversion." />
         <link rel="canonical" href="https://www.advimagetotext.com/features" />
-
+        <link rel="alternate" hrefLang="en" href="https://www.advimagetotext.com/features" />
+        <link rel="alternate" hrefLang="es" href="https://www.advimagetotext.com/es" />
+        <link rel="alternate" hrefLang="fr" href="https://www.advimagetotext.com/fr" />
+        <link rel="alternate" hrefLang="ru" href="https://www.advimagetotext.com/ru" />
+        <link rel="alternate" hrefLang="pt" href="https://www.advimagetotext.com/pt" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.advimagetotext.com/features" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
