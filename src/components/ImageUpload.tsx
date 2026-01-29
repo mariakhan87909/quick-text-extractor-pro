@@ -439,7 +439,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
   if (isMinimal) {
     return <div className="w-full max-w-4xl mx-auto mb-4 px-4 sm:px-6">
-        <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 dark:border-blue-400 dark:hover:border-blue-500 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
+        <div className="bg-background border-2 border-dashed border-upload-border hover:border-upload-border/80 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
           <div className="grid grid-cols-3 gap-2 mb-4 lg:hidden">
@@ -474,7 +474,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="bg-background border-2 border-dashed border-[#7D1AE8] hover:border-[#6B15C7] dark:border-[#7D1AE8] dark:hover:border-[#9B4DED] rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div className="bg-background border-2 border-dashed border-upload-border hover:border-upload-border/80 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
