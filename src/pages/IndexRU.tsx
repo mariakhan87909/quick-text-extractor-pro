@@ -25,7 +25,7 @@ const IndexRU = () => {
             <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold text-foreground mb-4 sm:mb-6 px-2">
               Продвинутый Экстрактор <span className="text-primary">Изображения в Текст</span>
             </h1>
-            <p className="text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4">
+            <p className="hidden lg:block text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4 hero-description">
               Извлекайте текст из изображений, документов и фотографий с помощью нашей технологии OCR на базе ИИ. 
               Быстрое, точное и безопасное распознавание текста для всех ваших нужд.
             </p>

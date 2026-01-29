@@ -27,7 +27,7 @@ const IndexFR = () => {
             <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold text-foreground mb-4 sm:mb-6 px-2">
               Extracteur Avancé <span className="text-primary">Image vers Texte</span>
             </h1>
-            <p className="text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4">
+            <p className="hidden lg:block text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4 hero-description">
               Extrayez du texte à partir d'images, de documents et de photos avec notre technologie OCR alimentée par l'IA. 
               Reconnaissance de texte rapide, précise et sécurisée pour tous vos besoins.
             </p>

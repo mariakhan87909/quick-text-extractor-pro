@@ -74,9 +74,11 @@ const ImageToTextExtractor = () => {
     const heroDescription = document.querySelector('.hero-description');
     if (heroDescription) {
       if (isAnyProcessingOrProcessed || images.length > 0) {
-        heroDescription.classList.add('hidden');
+        // Force-hide even on desktop breakpoints (overrides responsive display)
+        heroDescription.classList.add('!hidden');
       } else {
-        heroDescription.classList.remove('hidden');
+        // Only remove the forced hide; responsive classes decide visibility
+        heroDescription.classList.remove('!hidden');
       }
     }
   }, [isAnyProcessingOrProcessed, images.length]);
