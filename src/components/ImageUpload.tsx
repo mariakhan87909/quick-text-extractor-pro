@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, memo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText, ClipboardList } from 'lucide-react';
+import { Upload, Paperclip, Plus, Link as LinkIcon, Image, Camera, Loader2, ArrowRight, Lock, Info, AlertTriangle, FileText, ClipboardList, PenTool } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,8 @@ interface ImageUploadProps {
   onOcrModeChange?: (mode: 'simple' | 'formatted') => void;
   preserveFormatting?: boolean;
   onPreserveFormattingChange?: (value: boolean) => void;
+  handwritingMode?: boolean;
+  onHandwritingModeChange?: (value: boolean) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -27,7 +29,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   ocrMode = 'simple',
   onOcrModeChange,
   preserveFormatting = false,
-  onPreserveFormattingChange
+  onPreserveFormattingChange,
+  handwritingMode = false,
+  onHandwritingModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -555,9 +559,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
+        {/* Handwriting Mode Toggle */}
+        <div className="mt-4 flex justify-center">
+          <Button 
+            variant="outline"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onHandwritingModeChange?.(!handwritingMode);
+            }}
+            className={`h-8 text-xs font-medium transition-all rounded-md gap-1.5 border ${handwritingMode ? 'bg-purple-500 dark:bg-purple-600 text-white hover:bg-purple-600 dark:hover:bg-purple-700 hover:text-white border-purple-500' : 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30'}`}
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            Handwriting Mode
+          </Button>
+        </div>
 
         {/* Footer row with privacy and supported files */}
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between">
           {/* Left - Privacy text */}
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <div className="flex items-center justify-center h-5 w-5 rounded-full flex-shrink-0 bg-[#949494]">
