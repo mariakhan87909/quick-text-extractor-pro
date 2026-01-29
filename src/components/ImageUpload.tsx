@@ -494,9 +494,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className="flex flex-col items-center gap-3 mt-6">
           {/* Browse Button */}
           <Button onClick={e => {
-            e.stopPropagation();
-            fileInputRef.current?.click();
-          }} className="px-8 py-2 bg-[#7D1AE8] hover:bg-[#6B15C7] dark:bg-[#7D1AE8] dark:hover:bg-[#6B15C7] text-white font-medium rounded-lg shadow-sm">
+          e.stopPropagation();
+          fileInputRef.current?.click();
+        }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-primary">
             <Upload className="h-4 w-4 mr-2" />
             Browse
           </Button>
@@ -509,10 +509,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </Button>
             <div className="h-5 w-px bg-border" />
             <Button onClick={e => {
-              e.stopPropagation();
-              setShowUrlInput(!showUrlInput);
-              if (showUrlInput) setImageUrl('');
-            }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-black hover:text-gray-700 hover:bg-gray-100 ${showUrlInput ? 'bg-gray-100' : ''}`}>
+            e.stopPropagation();
+            setShowUrlInput(!showUrlInput);
+            if (showUrlInput) setImageUrl('');
+          }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-black hover:text-gray-700 hover:bg-gray-100 ${showUrlInput ? 'bg-gray-100' : ''}`}>
               <LinkIcon className="h-5 w-5" />
               <span className="text-sm font-medium">Add-Link</span>
             </Button>
