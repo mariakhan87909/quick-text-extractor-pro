@@ -5,8 +5,10 @@ import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+
 const IndexFR = () => {
-  return <div className="min-h-screen bg-background">
+  return (
+    <div className="min-h-screen bg-background">
       <Helmet>
         <title>Convertisseur Image en Texte Gratuit - Outil OCR IA | Advance ImagetoText</title>
         <meta name="description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA. Convertissez des photos JPG, PNG en texte éditable. Rapide, précis, sécurisé." />
@@ -17,12 +19,11 @@ const IndexFR = () => {
       </Helmet>
       <Header />
 
-
-      
       <main>
         <section className="container mx-auto px-2 sm:px-4 py-8 sm:py-16">
-          <div className="text-center mb-8 sm:mb-12">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 sm:mb-6 px-2 md:text-4xl">Extracteur Image vers Texte<span className="text-primary">Image vers Texte</span>
+          <div className="text-center mb-0 lg:mb-12">
+            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-0 lg:mb-6 px-2 md:text-4xl">
+              <span className="text-primary">Image vers Texte</span> Extracteur
             </h1>
             <p className="hidden lg:block text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4 hero-description">
               Extrayez du texte à partir d'images, de documents et de photos avec notre technologie OCR alimentée par l'IA. 
@@ -277,6 +278,8 @@ const IndexFR = () => {
       </main>
 
       <Footer />
-    </div>;
+    </div>
+  );
 };
+
 export default IndexFR;
