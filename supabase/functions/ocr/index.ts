@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName, preserveFormatting = true } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -35,7 +35,31 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    const systemPrompt = preserveFormatting 
+    // Choose system prompt based on handwriting mode
+    const systemPrompt = handwritingMode
+      ? `You are an advanced handwriting recognition expert specializing in extracting handwritten text from images.
+
+HANDWRITING RECOGNITION RULES:
+1. Focus on recognizing handwritten text, notes, and cursive writing
+2. Handle messy, cursive, or stylized handwriting with high accuracy
+3. Preserve the natural flow and structure of handwritten content
+4. Recognize both printed and cursive styles
+5. Handle mixed handwriting styles within the same image
+6. Do NOT add any explanations or commentary - return only the extracted text
+
+LANGUAGE SUPPORT:
+- Arabic/Urdu handwriting: Recognize connected cursive scripts
+- Latin handwriting: Handle both print and cursive styles
+- Other scripts: Chinese, Japanese, Korean handwriting styles
+- Preserve the original language - do not translate
+
+FORMATTING:
+- Maintain paragraph structure as written
+- Preserve bullet points or numbering if present
+- Keep line breaks where logical breaks occur in handwriting
+
+Fix obvious OCR artifacts but preserve the author's intended text.`
+      : preserveFormatting 
       ? `You are a precise multilingual OCR engine specialized in extracting text from images.
 
 CRITICAL RULES:

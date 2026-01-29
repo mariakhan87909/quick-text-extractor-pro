@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, PenTool } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ImageToTextExtractor = () => {
@@ -31,6 +31,9 @@ const ImageToTextExtractor = () => {
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
   const [preserveFormatting, setPreserveFormatting] = useState(true);
+  const [handwritingMode, setHandwritingMode] = useState(false);
+  const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
+  const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -86,6 +89,8 @@ const ImageToTextExtractor = () => {
     // Set batch processing state if processing multiple images
     if (imagesToProcess.length > 1) {
       setBatchProcessing(true);
+      setTotalToProcess(imagesToProcess.length);
+      setCurrentProcessingIndex(0);
     }
 
     // Update processing state
@@ -97,13 +102,14 @@ const ImageToTextExtractor = () => {
 
     for (let i = 0; i < imagesToProcess.length; i++) {
       const image = imagesToProcess[i];
+      setCurrentProcessingIndex(i + 1);
       setProgress((i / imagesToProcess.length) * 100);
 
       try {
         const resultText = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
-        }, preserveFormatting);
+        }, preserveFormatting, handwritingMode);
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
@@ -138,6 +144,8 @@ const ImageToTextExtractor = () => {
 
     setProgress(100);
     setBatchProcessing(false);
+    setCurrentProcessingIndex(0);
+    setTotalToProcess(0);
     setTimeout(() => setProgress(0), 2000);
   };
 
@@ -366,6 +374,8 @@ const ImageToTextExtractor = () => {
     setProgress(0);
     setBatchProcessing(false);
     setExpandedImages(new Set());
+    setCurrentProcessingIndex(0);
+    setTotalToProcess(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -477,6 +487,8 @@ const ImageToTextExtractor = () => {
               onOcrModeChange={setOcrMode}
               preserveFormatting={preserveFormatting}
               onPreserveFormattingChange={setPreserveFormatting}
+              handwritingMode={handwritingMode}
+              onHandwritingModeChange={setHandwritingMode}
             />
           ) : (
             <ImageUpload 
@@ -487,6 +499,8 @@ const ImageToTextExtractor = () => {
               onOcrModeChange={setOcrMode}
               preserveFormatting={preserveFormatting}
               onPreserveFormattingChange={setPreserveFormatting}
+              handwritingMode={handwritingMode}
+              onHandwritingModeChange={setHandwritingMode}
             />
           )
         )}
@@ -561,6 +575,27 @@ const ImageToTextExtractor = () => {
                   )}
 
 
+
+                  {/* Batch Processing Progress - Show during processing */}
+                  {hasProcessingImages && batchProcessing && (
+                    <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                          <span className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                            Processing image {currentProcessingIndex} of {totalToProcess}
+                          </span>
+                        </div>
+                        <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+                          {Math.round(progress)}%
+                        </span>
+                      </div>
+                      <Progress value={progress} className="h-2" />
+                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
+                        {totalToProcess - currentProcessingIndex} remaining
+                      </p>
+                    </div>
+                  )}
 
                   {/* Start Over button during processing - for bulk */}
                   {hasProcessingImages && !hasProcessedImages && (
