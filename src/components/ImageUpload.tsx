@@ -523,13 +523,13 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
           
           {/* Camera and URL icons below - Mobile/Tablet only */}
-          <div className="flex items-center justify-center gap-3 lg:hidden">
-            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-9 w-9 text-[#7D1AE8]">
-              <Camera className="h-5 w-5" />
+          <div className="flex items-center justify-center gap-4 lg:hidden">
+            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-11 w-11 text-[#7D1AE8]">
+              <Camera className="h-7 w-7" />
             </Button>
-            <div className="h-5 w-px bg-border" />
-            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-9 w-9 text-[#7D1AE8]">
-              <LinkIcon className="h-5 w-5" />
+            <div className="h-6 w-px bg-border" />
+            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-11 w-11 text-[#7D1AE8]">
+              <LinkIcon className="h-7 w-7" />
             </Button>
           </div>
           
