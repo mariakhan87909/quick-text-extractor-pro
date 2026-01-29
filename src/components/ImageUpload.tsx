@@ -559,21 +559,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
-        {/* Handwriting Mode Toggle */}
-        <div className="mt-4 flex justify-center">
-          <Button 
-            variant="outline"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onHandwritingModeChange?.(!handwritingMode);
-            }}
-            className={`h-8 text-xs font-medium transition-all rounded-md gap-1.5 border ${handwritingMode ? 'bg-purple-500 dark:bg-purple-600 text-white hover:bg-purple-600 dark:hover:bg-purple-700 hover:text-white border-purple-500' : 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30'}`}
-          >
-            <PenTool className="h-3.5 w-3.5" />
-            Handwriting Mode
-          </Button>
-        </div>
 
         {/* Footer row with privacy and supported files */}
         <div className="mt-4 flex items-center justify-between">
