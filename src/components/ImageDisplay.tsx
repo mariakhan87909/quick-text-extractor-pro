@@ -146,7 +146,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   return <Card className="p-6">
       <div className="space-y-4">
         {/* Show card-style interface when text hasn't been extracted yet */}
-        {!image.text && <div className="rounded-lg">
+        {!image.text && <div className="rounded-lg bg-[#FBFBFB] p-4">
             <div className="space-y-4">
               {/* Uploaded Files Header */}
               <div className="flex items-center justify-between pb-3 border-b border-border">
@@ -154,7 +154,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 <span className="text-sm text-muted-foreground">1 file</span>
               </div>
               {/* File preview card */}
-              <div className="flex items-center justify-between py-3">
+              <div className="flex items-center justify-between py-3 px-3 bg-white dark:bg-card rounded-lg">
                 <div className="flex items-center space-x-3">
                   <div className="relative border rounded overflow-hidden flex-shrink-0">
                     <img src={image.url} alt="Uploaded" className="w-12 h-12 object-cover" />
