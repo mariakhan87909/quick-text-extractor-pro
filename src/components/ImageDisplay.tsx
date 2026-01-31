@@ -146,7 +146,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   return <Card className="p-6">
       <div className="space-y-4">
         {/* Show card-style interface when text hasn't been extracted yet */}
-        {!image.text && <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-6">
+        {!image.text && <div className="rounded-lg p-6">
             <div className="space-y-4">
               {/* File preview card */}
               <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between shadow-sm">
