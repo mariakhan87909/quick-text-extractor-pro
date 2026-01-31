@@ -143,7 +143,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
-  return <Card className="p-6 rounded-t-none border-t-0">
+  return <Card className="p-6">
       <div className="space-y-4">
         {/* Show card-style interface when text hasn't been extracted yet */}
         {!image.text && <div className="rounded-lg">
