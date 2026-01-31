@@ -149,7 +149,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
         {!image.text && <div className="rounded-lg">
             <div className="space-y-4">
               {/* Uploaded Files Header */}
-              <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-upload-border">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
                 <span className="text-sm font-medium text-primary">Uploaded Files</span>
                 <span className="text-sm text-muted-foreground">1 file</span>
               </div>
