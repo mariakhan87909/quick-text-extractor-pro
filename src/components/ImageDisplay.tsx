@@ -54,15 +54,15 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const handleCopyWithHighlight = useCallback((text: string) => {
     // Trigger highlight animation
     setIsHighlighted(true);
-    
+
     // Select text in textarea if available
     if (textareaRef.current) {
       textareaRef.current.select();
     }
-    
+
     // Call the original copy function
     onCopyText(text);
-    
+
     // Remove highlight after 5 seconds
     setTimeout(() => {
       setIsHighlighted(false);
@@ -165,8 +165,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
                 
                 {/* Show Processing status OR Crop + Delete buttons */}
-                {image.isProcessing ?
-                  <div className="flex items-center space-x-2 text-muted-foreground animate-pulse">
+                {image.isProcessing ? <div className="flex items-center space-x-2 text-muted-foreground animate-pulse">
                     <span className="text-sm font-medium">Processing</span>
                     <Loader2 className="h-4 w-4 animate-spin" />
                   </div> : <div className="flex items-center space-x-2">
@@ -220,12 +219,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Smart Formatting Toggle Button - Mobile */}
                 {onPreserveFormattingChange && <div className="py-3 mt-3">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-7 text-xs font-medium transition-all rounded-md gap-0 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-2' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-2'}`}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => onPreserveFormattingChange(!preserveFormatting)} className={`h-7 text-xs font-medium transition-all rounded-md gap-0 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-2' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-2'}`}>
                       <span>✎</span>
                       Smart Formatting
                     </Button>
@@ -293,19 +287,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Smart Formatting Toggle Button - Desktop */}
                 {onPreserveFormattingChange && <div className="py-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => onPreserveFormattingChange(!preserveFormatting)}
-                      className={`h-8 text-sm font-medium transition-all rounded-md gap-1 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-3' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-3'}`}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => onPreserveFormattingChange(!preserveFormatting)} className={`h-8 text-sm font-medium transition-all rounded-md gap-1 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-3' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-3'}`}>
                       <span>✎</span>
                       Smart Formatting
                     </Button>
                   </div>}
                 
                 {/* Row 3: Image + Icon buttons only */}
-                <div className="flex items-center justify-between py-3 md:py-4 px-3 md:px-4 bg-muted/30 rounded-lg border border-border min-h-[56px] md:min-h-[60px]">
+                <div className="flex items-center justify-between py-3 md:py-4 px-3 md:px-4 bg-muted/30 border border-border min-h-[56px] md:min-h-[60px] rounded-none">
                   <div className="flex items-center space-x-2">
                     {/* Small image preview with filename */}
                     <div className="relative border rounded overflow-hidden flex-shrink-0">
@@ -368,13 +357,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {isMobile && isSingleImage && <div className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing" onTouchStart={handleDragIndicatorTouchStart} onTouchEnd={handleDragIndicatorTouchEnd}>
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
                 </div>}
-              <Textarea 
-                ref={textareaRef}
-                value={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text} 
-                onChange={e => onTextChange(e.target.value)} 
-                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out shadow-none ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} 
-                placeholder="Extracted text will appear here..." 
-              />
+              <Textarea ref={textareaRef} value={!preserveFormatting ? normalizeTextForClipboard(image.text, {
+            preserveFormatting: false
+          }) : image.text} onChange={e => onTextChange(e.target.value)} className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out shadow-none ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} placeholder="Extracted text will appear here..." />
             </div>
           </div>}
 
