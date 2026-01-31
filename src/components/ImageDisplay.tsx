@@ -154,33 +154,23 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 <span className="text-sm text-muted-foreground">1 file</span>
               </div>
               {/* File preview card */}
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between shadow-sm">
+              <div className="flex items-center justify-between py-3">
                 <div className="flex items-center space-x-3">
                   <div className="relative border rounded overflow-hidden flex-shrink-0">
                     <img src={image.url} alt="Uploaded" className="w-12 h-12 object-cover" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                      {truncateFilename(image.file.name)}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      {(image.file.size / (1024 * 1024)).toFixed(2)} MB
-                    </div>
-                  </div>
+                  <span className="text-sm text-foreground">
+                    {truncateFilename(image.file.name, 20)}
+                  </span>
                 </div>
                 
-                {/* Show Processing status OR Crop + Delete buttons */}
+                {/* Show Processing status OR Delete button */}
                 {image.isProcessing ? <div className="flex items-center space-x-2 text-muted-foreground animate-pulse">
                     <span className="text-sm font-medium">Processing</span>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                  </div> : <div className="flex items-center space-x-2">
-                    <Button variant="outline" size="icon" onClick={onOpenCrop} className="text-gray-600 dark:text-gray-300 h-8 w-8">
-                      <Crop className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={onRemove} className="text-red-400 hover:text-red-600 dark:hover:text-red-400">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>}
+                  </div> : <Button variant="ghost" size="icon" onClick={onRemove} className="text-red-400 hover:text-red-600 dark:hover:text-red-400 h-8 w-8">
+                    <Trash2 className="h-5 w-5" />
+                  </Button>}
               </div>
 
               {/* Action buttons */}
