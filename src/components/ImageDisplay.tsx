@@ -372,7 +372,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 ref={textareaRef}
                 value={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text} 
                 onChange={e => onTextChange(e.target.value)} 
-                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} 
+                className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out shadow-none ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} 
                 placeholder="Extracted text will appear here..." 
               />
             </div>
