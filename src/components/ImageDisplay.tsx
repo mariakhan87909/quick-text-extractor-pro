@@ -12,6 +12,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { downloadAsTxt, downloadAsPdf, downloadAsWord } from '@/utils/downloadFormats';
 import { ImageFile } from '@/types/ImageTypes';
+import { normalizeTextForClipboard } from '@/utils/clipboardText';
 interface ImageDisplayProps {
   image: ImageFile;
   progress: number;
@@ -369,7 +370,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>}
               <Textarea 
                 ref={textareaRef}
-                value={image.text} 
+                value={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text} 
                 onChange={e => onTextChange(e.target.value)} 
                 className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isExpanded ? 'shadow-lg border-primary/20' : 'shadow-sm'} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} 
                 placeholder="Extracted text will appear here..." 
