@@ -442,8 +442,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     }
   };
   if (isMinimal) {
-    return <div className="w-full mx-auto mb-4">
-        <div className="bg-background border-2 border-dashed border-upload-border hover:border-upload-border/80 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
+    return <div className="w-full mx-auto">
+        <div className="bg-background border-2 border-b-0 border-dashed border-upload-border hover:border-upload-border/80 rounded-t-lg rounded-b-none p-4 md:p-6 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
           <div className="grid grid-cols-3 gap-2 mb-4 lg:hidden">
