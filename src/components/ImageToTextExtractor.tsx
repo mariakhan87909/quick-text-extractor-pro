@@ -746,7 +746,7 @@ const ImageToTextExtractor = () => {
                               value={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text}
                               onChange={(e) => handleTextChange(image.id, e.target.value)}
                               style={{ height: calculateTextareaHeight(!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text, expandedImages.has(image.id)) }}
-                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0"
+                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0 shadow-none"
                               placeholder="Extracted text will appear here..."
                             />
                           </div>
