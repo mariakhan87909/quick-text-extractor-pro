@@ -478,14 +478,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="bg-background border-[3px] lg:border-2 border-dashed border-upload-border hover:border-upload-border/80 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div className="bg-background border-[3px] lg:border-2 border-dashed border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
             <p className="text-lg font-medium text-foreground group-hover:text-[#7D1AE8] dark:group-hover:text-[#9B4DED] transition-colors duration-200">
-              Drag and drop files, <span className="text-[#7D1AE8] dark:text-[#9B4DED] font-semibold">​Ctrl+V</span>, or <Paperclip className="inline h-4 w-4" />
+              Drag and drop files, <span className="text-[#7D1AE8] dark:text-[#9B4DED] font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload images or PDFs to convert them to text
@@ -496,31 +496,35 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
         
         <div className="flex flex-col items-center gap-3 mt-6">
-          {/* Browse Button */}
+          {/* Browse Button + Icon buttons - Desktop */}
+          <div className="hidden lg:flex items-center justify-center gap-2">
+            <Button onClick={e => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-black hover:bg-gray-800">
+              <Upload className="h-4 w-4 mr-2" />
+              Browse
+            </Button>
+            <Button onClick={e => {
+              e.stopPropagation();
+              setShowUrlInput(!showUrlInput);
+              if (showUrlInput) setImageUrl('');
+            }} variant="outline" size="icon" className={`h-10 w-10 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
+              <LinkIcon className="h-5 w-5" />
+            </Button>
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10">
+              {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
+            </Button>
+          </div>
+          
+          {/* Browse Button - Mobile/Tablet */}
           <Button onClick={e => {
-          e.stopPropagation();
-          fileInputRef.current?.click();
-        }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-primary">
+            e.stopPropagation();
+            fileInputRef.current?.click();
+          }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-black hover:bg-gray-800 lg:hidden">
             <Upload className="h-4 w-4 mr-2" />
             Browse
           </Button>
-          
-          {/* Icons with labels below - Desktop */}
-          <div className="hidden lg:flex items-center justify-center gap-4 mt-2">
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="ghost" className="h-auto px-3 py-2 flex items-center gap-2 text-[#7D1AE8] hover:text-[#6B15C7] hover:bg-[#7D1AE8]/10">
-              {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
-              <span className="text-sm font-medium">Paste</span>
-            </Button>
-            <div className="h-5 w-px bg-border" />
-            <Button onClick={e => {
-            e.stopPropagation();
-            setShowUrlInput(!showUrlInput);
-            if (showUrlInput) setImageUrl('');
-          }} variant="ghost" className={`h-auto px-3 py-2 flex items-center gap-2 text-black hover:text-gray-700 hover:bg-gray-100 ${showUrlInput ? 'bg-gray-100' : ''}`}>
-              <LinkIcon className="h-5 w-5" />
-              <span className="text-sm font-medium">Add-Link</span>
-            </Button>
-          </div>
           
           {/* Camera and URL icons below - Mobile/Tablet only */}
           <div className="flex items-center justify-center gap-5 lg:hidden">
@@ -549,7 +553,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <Button onClick={e => {
               e.stopPropagation();
               handleUrlSubmit();
-            }} disabled={isLoadingUrl || !imageUrl.trim()} size="icon" className="h-7 w-7 bg-blue-600 hover:bg-blue-700 text-white flex-shrink-0 rounded-full">
+            }} disabled={isLoadingUrl || !imageUrl.trim()} size="icon" className="h-7 w-7 bg-[#7D1AE8] hover:bg-[#6B15C7] text-white flex-shrink-0 rounded-full">
                 {isLoadingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
               </Button>
             </div>
