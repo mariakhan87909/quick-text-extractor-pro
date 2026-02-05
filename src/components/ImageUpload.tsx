@@ -497,11 +497,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         
         <div className="flex flex-col items-center gap-3 mt-6">
           {/* Browse Button + Icon buttons - Desktop */}
-          <div className="hidden lg:flex items-center justify-center gap-0">
+          <div className="hidden lg:flex items-center justify-center gap-2">
             <Button onClick={e => {
               e.stopPropagation();
               fileInputRef.current?.click();
-            }} className="px-8 py-2 h-11 text-white font-medium rounded-lg rounded-r-none shadow-sm bg-black hover:bg-gray-800">
+            }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-black hover:bg-gray-800">
               <Upload className="h-4 w-4 mr-2" />
               Browse
             </Button>
@@ -509,10 +509,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
               if (showUrlInput) setImageUrl('');
-            }} variant="outline" size="icon" className={`h-11 w-11 rounded-none border-2 border-l-0 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
+            }} variant="outline" size="icon" className={`h-10 w-10 border-2 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
               <LinkIcon className="h-5 w-5" />
             </Button>
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-11 w-11 rounded-l-none border-2 border-l-0 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10">
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-2 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10">
               {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
             </Button>
           </div>
