@@ -71,22 +71,56 @@ const Contact = () => {
             "@context": "https://schema.org",
             "@type": "ContactPage",
             "name": "Contact Us",
-            "description": "Get in touch with ImageToText Pro support team",
-            "url": `${window.location.origin}/contact`,
+            "description": "Get in touch with Advance ImageToText support team",
+            "url": "https://www.advimagetotext.com/contact",
             "mainEntity": {
               "@type": "Organization",
-              "name": "ImageToText Pro",
-              "email": "support@imagetextpro.com",
-              "telephone": "+1-555-OCR-HELP",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "123 Innovation Drive",
-                "addressLocality": "Tech Valley",
-                "addressRegion": "CA",
-                "postalCode": "94000",
-                "addressCountry": "US"
-              }
+              "name": "Advance ImageToText",
+              "email": "support@advimagetotext.com",
+              "url": "https://www.advimagetotext.com"
             }
+          })}
+        </script>
+
+        {/* FAQPage Schema for AI Overview */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How accurate is the text extraction?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Our OCR technology achieves 95%+ accuracy for clear, well-lit images with standard fonts. Accuracy may vary based on image quality, font type, and text complexity. The AI supports both printed and handwritten text."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my images stored on your servers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No, all OCR processing is done locally in your browser using client-side WebAssembly and JavaScript. Your images never leave your device, ensuring complete privacy and security."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What file formats are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We support all major image formats including JPG/JPEG, PNG, GIF, WebP, BMP, and TIFF files up to 10MB in size."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a file size limit?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, we currently support images up to 10MB in size for optimal processing speed and performance. Images up to 4K resolution are supported."
+                }
+              }
+            ]
           })}
         </script>
       </Helmet>

@@ -10,8 +10,8 @@ const About = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>About Us - Our Mission & Technology | ImageToText Pro</title>
-        <meta name="description" content="Learn about ImageToText Pro's mission to make OCR technology accessible to everyone. Discover our AI-powered technology and privacy-first approach to text extraction." />
+        <title>About Us - AI OCR Technology & Mission | Advance ImageToText</title>
+        <meta name="description" content="Learn about Advance ImageToText's mission to make OCR technology accessible to everyone. AI-powered text extraction with privacy-first local browser processing. Free, no signup." />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
@@ -34,10 +34,9 @@ const About = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
-            "name": "ImageToText Pro",
-            "description": "Advanced AI-powered OCR technology provider",
-            "url": window.location.origin,
-            "logo": `${window.location.origin}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`,
+            "name": "Advance ImageToText",
+            "description": "Advanced AI-powered OCR technology provider offering free image to text conversion with local browser processing for complete privacy",
+            "url": "https://www.advimagetotext.com",
             "foundingDate": "2024",
             "sameAs": []
           })}
@@ -49,17 +48,33 @@ const About = () => {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.advimagetotext.com/" },
+              { "@type": "ListItem", "position": 2, "name": "About", "item": "https://www.advimagetotext.com/about" }
+            ]
+          })}
+        </script>
+
+        {/* FAQPage Schema for AI Overview */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
               {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": window.location.origin
+                "@type": "Question",
+                "name": "Who created Advance ImageToText?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Advance ImageToText was created by a team of AI researchers, software engineers, and UX designers with the mission to make OCR technology accessible, free, and privacy-focused for everyone."
+                }
               },
               {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "About",
-                "item": `${window.location.origin}/about`
+                "@type": "Question",
+                "name": "Is Advance ImageToText free to use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, Advance ImageToText is completely free to use with no signup required, no usage limits, and no subscription fees. All features including multi-language OCR and batch processing are available at no cost."
+                }
               }
             ]
           })}

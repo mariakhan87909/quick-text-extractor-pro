@@ -70,8 +70,115 @@ const Index = () => {
             "@type": "ListItem",
             "position": 1,
             "name": "Home",
-            "item": window.location.origin
+            "item": "https://www.advimagetotext.com/"
           }]
+        })}
+        </script>
+
+        {/* Structured Data - FAQPage for AI Overview */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is an image to text converter?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "An image to text converter is an online OCR (Optical Character Recognition) tool that extracts text from images such as JPG, PNG, GIF, and scanned documents, and converts it into editable, copyable text. It uses AI-powered technology to recognize printed and handwritten text in 100+ languages."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How to extract text from an image for free?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "To extract text from an image for free: 1) Go to advimagetotext.com, 2) Upload your image by dragging and dropping or clicking browse, 3) The AI automatically processes and extracts all readable text, 4) Copy the extracted text or download it as a TXT file. No signup or payment required."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is image to text converter safe and private?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, our image to text converter is completely safe and private. All image processing happens locally in your browser using client-side technology. Your images are never uploaded to any server, ensuring 100% privacy and security for sensitive documents."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What image formats are supported for text extraction?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Our OCR tool supports all major image formats including JPG/JPEG, PNG, GIF, WebP, BMP, and TIFF. It works with photos, screenshots, scanned documents, and handwritten notes. Maximum file size is 10MB per image."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How accurate is AI-powered OCR text extraction?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Our AI-powered OCR achieves 95%+ accuracy for clear, well-lit images with standard fonts. Accuracy depends on image quality, font type, and text complexity. The tool supports 100+ languages and can handle both printed and handwritten text."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I extract text from images in multiple languages?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, our image to text converter supports text extraction in over 100 languages including English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese, and many more. You can select your target language before processing."
+              }
+            }
+          ]
+        })}
+        </script>
+
+        {/* Structured Data - HowTo for AI Overview */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          "name": "How to Extract Text from an Image Online for Free",
+          "description": "Convert any image to editable text in 3 simple steps using our free AI-powered OCR tool. No signup required.",
+          "totalTime": "PT30S",
+          "tool": [{ "@type": "HowToTool", "name": "Web browser" }],
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Upload Your Image",
+              "text": "Go to advimagetotext.com and upload your image by dragging and dropping it into the upload area, or click Browse to select a file from your device. Supported formats: JPG, PNG, GIF, WebP, BMP, TIFF.",
+              "url": "https://www.advimagetotext.com/"
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "AI Processes the Image",
+              "text": "Our advanced AI-powered OCR engine automatically analyzes your image and extracts all readable text. Processing takes 2-10 seconds depending on image size and complexity.",
+              "url": "https://www.advimagetotext.com/"
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Copy or Download the Extracted Text",
+              "text": "Review the extracted text, make any edits if needed, then copy it to your clipboard or download it as a TXT file. The text is ready to use in any document or application.",
+              "url": "https://www.advimagetotext.com/"
+            }
+          ]
+        })}
+        </script>
+
+        {/* Structured Data - Speakable for voice assistants */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Free Image to Text Converter - AI-Powered OCR Tool",
+          "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1", ".hero-description"]
+          },
+          "url": "https://www.advimagetotext.com/"
         })}
         </script>
       </Helmet>

@@ -16,6 +16,31 @@ const IndexRU = () => {
         <meta property="og:locale" content="ru_RU" />
         <meta property="og:title" content="Бесплатный Конвертер Изображения в Текст - Инструмент OCR с ИИ" />
         <meta property="og:description" content="Мгновенно извлекайте текст из изображений с помощью нашего бесплатного OCR инструмента на базе ИИ." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "Что такое конвертер изображения в текст?", "acceptedAnswer": { "@type": "Answer", "text": "Конвертер изображения в текст — это бесплатный онлайн OCR инструмент, который извлекает текст из изображений JPG, PNG, GIF и сканированных документов, преобразуя его в редактируемый текст. Используется технология ИИ для распознавания печатного и рукописного текста на 100+ языках." } },
+              { "@type": "Question", "name": "Как бесплатно извлечь текст из изображения?", "acceptedAnswer": { "@type": "Answer", "text": "Перейдите на advimagetotext.com/ru, загрузите изображение перетаскиванием или нажатием кнопки, ИИ автоматически извлечет текст, затем скопируйте или скачайте результат. Регистрация не требуется." } },
+              { "@type": "Question", "name": "Безопасен ли конвертер изображения в текст?", "acceptedAnswer": { "@type": "Answer", "text": "Да, все изображения обрабатываются локально в вашем браузере. Они никогда не загружаются на серверы, что обеспечивает 100% конфиденциальность и безопасность." } }
+            ]
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "Advance ImageToText",
+            "url": "https://www.advimagetotext.com/ru",
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Web Browser",
+            "inLanguage": "ru",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          })}
+        </script>
       </Helmet>
       <Header />
       

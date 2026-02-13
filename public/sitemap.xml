@@ -11,7 +11,8 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://www.advimagetotext.com/fr"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://www.advimagetotext.com/ru"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://www.advimagetotext.com/pt"/>
-    <lastmod>2025-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.advimagetotext.com/"/>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -19,7 +20,12 @@
   <!-- Spanish -->
   <url>
     <loc>https://www.advimagetotext.com/es</loc>
-    <lastmod>2025-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.advimagetotext.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.advimagetotext.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.advimagetotext.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.advimagetotext.com/ru"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.advimagetotext.com/pt"/>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -27,7 +33,12 @@
   <!-- French -->
   <url>
     <loc>https://www.advimagetotext.com/fr</loc>
-    <lastmod>2025-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.advimagetotext.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.advimagetotext.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.advimagetotext.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.advimagetotext.com/ru"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.advimagetotext.com/pt"/>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -35,7 +46,12 @@
   <!-- Russian -->
   <url>
     <loc>https://www.advimagetotext.com/ru</loc>
-    <lastmod>2025-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.advimagetotext.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.advimagetotext.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.advimagetotext.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.advimagetotext.com/ru"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.advimagetotext.com/pt"/>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -43,7 +59,12 @@
   <!-- Portuguese -->
   <url>
     <loc>https://www.advimagetotext.com/pt</loc>
-    <lastmod>2025-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.advimagetotext.com/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.advimagetotext.com/es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.advimagetotext.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.advimagetotext.com/ru"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.advimagetotext.com/pt"/>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -51,7 +72,7 @@
   <!-- Features Page -->
   <url>
     <loc>https://www.advimagetotext.com/features</loc>
-    <lastmod>2025-12-04</lastmod>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -59,7 +80,7 @@
   <!-- About Page -->
   <url>
     <loc>https://www.advimagetotext.com/about</loc>
-    <lastmod>2025-12-04</lastmod>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -67,7 +88,7 @@
   <!-- Contact Page -->
   <url>
     <loc>https://www.advimagetotext.com/contact</loc>
-    <lastmod>2025-12-04</lastmod>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -75,7 +96,7 @@
   <!-- Privacy Policy Page -->
   <url>
     <loc>https://www.advimagetotext.com/privacy</loc>
-    <lastmod>2025-12-04</lastmod>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -83,7 +104,7 @@
   <!-- Blog Page -->
   <url>
     <loc>https://www.advimagetotext.com/blog</loc>
-    <lastmod>2025-12-04</lastmod>
+    <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
