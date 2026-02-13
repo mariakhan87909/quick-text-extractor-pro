@@ -478,14 +478,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="bg-background border-[3px] lg:border-2 border-dashed border-[#7D1AE8] hover:border-[#6B15C7] rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
+      <div className="bg-background border-[3px] lg:border-2 border-dashed border-blue-500 hover:border-blue-600 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
           <div>
-            <p className="text-lg font-medium text-foreground group-hover:text-[#7D1AE8] dark:group-hover:text-[#9B4DED] transition-colors duration-200">
-              Drag and drop files, <span className="text-[#7D1AE8] dark:text-[#9B4DED] font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
+            <p className="text-lg font-medium text-foreground group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors duration-200">
+              Drag and drop files, <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>, or <Paperclip className="inline h-4 w-4" />
             </p>
             <p className="text-muted-foreground text-sm mt-2">
               Upload images or PDFs to convert them to text
@@ -509,10 +509,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
               if (showUrlInput) setImageUrl('');
-            }} variant="outline" size="icon" className={`h-10 w-10 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10 ${showUrlInput ? 'bg-[#7D1AE8]/10' : ''}`}>
+            }} variant="outline" size="icon" className={`h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10 ${showUrlInput ? 'bg-blue-500/10' : ''}`}>
               <LinkIcon className="h-5 w-5" />
             </Button>
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/10">
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10">
               {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
             </Button>
           </div>
@@ -528,11 +528,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
           {/* Camera and URL icons below - Mobile/Tablet only */}
           <div className="flex items-center justify-center gap-5 lg:hidden">
-            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-14 w-14 text-[#7D1AE8]">
+            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-14 w-14 text-blue-500">
               <Camera className="h-12 w-12" strokeWidth={1.5} />
             </Button>
             <div className="h-8 w-px bg-border" />
-            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-14 w-14 text-[#7D1AE8]">
+            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-14 w-14 text-blue-500">
               <LinkIcon className="h-12 w-12" strokeWidth={1.5} />
             </Button>
           </div>
@@ -553,7 +553,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <Button onClick={e => {
               e.stopPropagation();
               handleUrlSubmit();
-            }} disabled={isLoadingUrl || !imageUrl.trim()} size="icon" className="h-7 w-7 bg-[#7D1AE8] hover:bg-[#6B15C7] text-white flex-shrink-0 rounded-full">
+            }} disabled={isLoadingUrl || !imageUrl.trim()} size="icon" className="h-7 w-7 bg-blue-500 hover:bg-blue-600 text-white flex-shrink-0 rounded-full">
                 {isLoadingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
               </Button>
             </div>
