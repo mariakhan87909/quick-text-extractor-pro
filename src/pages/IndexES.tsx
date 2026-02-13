@@ -43,9 +43,9 @@ const IndexES = () => {
       <Header />
       
       <main>
-        <section className="container mx-auto px-2 sm:px-4 py-8 sm:py-16">
-          <div className="text-center mb-8 sm:mb-12">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 sm:mb-6 px-2 md:text-4xl">Extractor de Imagen a Texto<span className="text-primary">Imagen a Texto</span>
+        <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
+          <div className="text-center mb-4 lg:mb-12">
+            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">Extractor de Imagen a Texto<span className="text-primary">Imagen a Texto</span>
             </h1>
             <p className="hidden lg:block text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4 hero-description">
               Extrae texto de imágenes, documentos y fotos con nuestra tecnología OCR impulsada por IA. 
