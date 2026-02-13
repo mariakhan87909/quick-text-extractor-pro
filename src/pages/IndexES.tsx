@@ -14,6 +14,31 @@ const IndexES = () => {
         <meta property="og:locale" content="es_ES" />
         <meta property="og:title" content="Convertidor de Imagen a Texto Gratis - Herramienta OCR con IA" />
         <meta property="og:description" content="Extrae texto de imágenes instantáneamente con nuestra herramienta OCR gratuita con IA." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "¿Qué es un convertidor de imagen a texto?", "acceptedAnswer": { "@type": "Answer", "text": "Un convertidor de imagen a texto es una herramienta OCR en línea gratuita que extrae texto de imágenes JPG, PNG, GIF y documentos escaneados, convirtiéndolo en texto editable. Usa tecnología IA para reconocer texto impreso y manuscrito en más de 100 idiomas." } },
+              { "@type": "Question", "name": "¿Cómo extraer texto de una imagen gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Ve a advimagetotext.com/es, sube tu imagen arrastrándola o haciendo clic, la IA extrae automáticamente el texto, luego copia o descarga el resultado. No requiere registro." } },
+              { "@type": "Question", "name": "¿Es seguro el convertidor de imagen a texto?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, todas las imágenes se procesan localmente en tu navegador. Nunca se suben a servidores, lo que garantiza 100% de privacidad y seguridad." } }
+            ]
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "Advance ImageToText",
+            "url": "https://www.advimagetotext.com/es",
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Web Browser",
+            "inLanguage": "es",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          })}
+        </script>
       </Helmet>
       <Header />
       

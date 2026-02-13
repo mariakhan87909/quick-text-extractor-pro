@@ -16,6 +16,31 @@ const IndexFR = () => {
         <meta property="og:locale" content="fr_FR" />
         <meta property="og:title" content="Convertisseur Image en Texte Gratuit - Outil OCR IA" />
         <meta property="og:description" content="Extrayez du texte des images instantanément avec notre outil OCR gratuit alimenté par l'IA." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "Qu'est-ce qu'un convertisseur image en texte ?", "acceptedAnswer": { "@type": "Answer", "text": "Un convertisseur image en texte est un outil OCR en ligne gratuit qui extrait le texte des images JPG, PNG, GIF et documents numérisés, le convertissant en texte éditable. Il utilise la technologie IA pour reconnaître le texte imprimé et manuscrit dans plus de 100 langues." } },
+              { "@type": "Question", "name": "Comment extraire du texte d'une image gratuitement ?", "acceptedAnswer": { "@type": "Answer", "text": "Allez sur advimagetotext.com/fr, téléchargez votre image par glisser-déposer ou en cliquant, l'IA extrait automatiquement le texte, puis copiez ou téléchargez le résultat. Aucune inscription requise." } },
+              { "@type": "Question", "name": "Le convertisseur image en texte est-il sécurisé ?", "acceptedAnswer": { "@type": "Answer", "text": "Oui, toutes les images sont traitées localement dans votre navigateur. Elles ne sont jamais téléchargées sur des serveurs, garantissant 100% de confidentialité et de sécurité." } }
+            ]
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "Advance ImageToText",
+            "url": "https://www.advimagetotext.com/fr",
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Web Browser",
+            "inLanguage": "fr",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          })}
+        </script>
       </Helmet>
       <Header />
 

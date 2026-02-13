@@ -16,6 +16,31 @@ const IndexPT = () => {
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:title" content="Conversor de Imagem para Texto Grátis - Ferramenta OCR com IA" />
         <meta property="og:description" content="Extraia texto de imagens instantaneamente com nossa ferramenta OCR gratuita com IA." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "O que é um conversor de imagem para texto?", "acceptedAnswer": { "@type": "Answer", "text": "Um conversor de imagem para texto é uma ferramenta OCR online gratuita que extrai texto de imagens JPG, PNG, GIF e documentos digitalizados, convertendo-o em texto editável. Usa tecnologia IA para reconhecer texto impresso e manuscrito em mais de 100 idiomas." } },
+              { "@type": "Question", "name": "Como extrair texto de uma imagem gratuitamente?", "acceptedAnswer": { "@type": "Answer", "text": "Acesse advimagetotext.com/pt, faça upload da imagem arrastando ou clicando, a IA extrai o texto automaticamente, depois copie ou baixe o resultado. Sem necessidade de cadastro." } },
+              { "@type": "Question", "name": "O conversor de imagem para texto é seguro?", "acceptedAnswer": { "@type": "Answer", "text": "Sim, todas as imagens são processadas localmente no seu navegador. Nunca são enviadas para servidores, garantindo 100% de privacidade e segurança." } }
+            ]
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "Advance ImageToText",
+            "url": "https://www.advimagetotext.com/pt",
+            "applicationCategory": "UtilityApplication",
+            "operatingSystem": "Web Browser",
+            "inLanguage": "pt",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          })}
+        </script>
       </Helmet>
       <Header />
       

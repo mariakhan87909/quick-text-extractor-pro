@@ -10,8 +10,8 @@ const Features = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Features - Advanced OCR Capabilities | ImageToText Prorrr</title>
-        <meta name="description" content="Discover powerful features: AI-powered OCR, multi-language support, batch processing, privacy-focused text extraction. Fast, accurate, secure image to text conversion." />
+        <title>OCR Features - AI Image to Text Capabilities | Advance ImageToText</title>
+        <meta name="description" content="Explore our advanced OCR features: AI-powered text extraction with 95%+ accuracy, 100+ language support, batch processing, local browser processing for privacy. Free, no signup." />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
@@ -34,26 +34,50 @@ const Features = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": "Features",
+            "name": "OCR Features - AI Image to Text Capabilities",
             "description": "Advanced OCR features and capabilities",
-            "url": `${window.location.origin}/features`,
+            "url": "https://www.advimagetotext.com/features",
             "breadcrumb": {
               "@type": "BreadcrumbList",
               "itemListElement": [
-                {
-                  "@type": "ListItem",
-                  "position": 1,
-                  "name": "Home",
-                  "item": window.location.origin
-                },
-                {
-                  "@type": "ListItem",
-                  "position": 2,
-                  "name": "Features",
-                  "item": `${window.location.origin}/features`
-                }
+                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.advimagetotext.com/" },
+                { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://www.advimagetotext.com/features" }
               ]
             }
+          })}
+        </script>
+
+        {/* FAQPage Schema for AI Overview */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What OCR features does Advance ImageToText offer?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Advance ImageToText offers AI-powered OCR with 95%+ accuracy, support for 100+ languages, batch image processing, multiple export formats (TXT, clipboard), local browser processing for privacy, mobile-optimized interface, and support for JPG, PNG, GIF, WebP, BMP, TIFF formats up to 10MB."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the OCR tool support handwritten text?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, our AI-powered OCR engine can recognize both printed and handwritten text. It uses advanced neural networks trained on millions of text samples for improved accuracy on handwritten content."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How fast is the image to text processing?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Our OCR tool processes images in 2-10 seconds depending on image size and complexity. All processing happens locally in your browser, so speed also depends on your device's processing power."
+                }
+              }
+            ]
           })}
         </script>
       </Helmet>
