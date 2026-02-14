@@ -180,8 +180,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
               {/* Action buttons */}
               <div className="flex items-center justify-end pt-2">
-                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-sm h-10' : 'px-6 h-10'}`} size="sm">
-                  Submit and Extract
+                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-sm h-10' : 'px-6 h-10'}`} size="sm">
+                  Convert
                 </Button>
               </div>
             </div>
