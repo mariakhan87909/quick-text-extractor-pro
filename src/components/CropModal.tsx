@@ -38,6 +38,7 @@ const CropModal: React.FC<CropModalProps> = ({
   const [targetZoom, setTargetZoom] = useState(1);
   const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
   const [initialPinchZoom, setInitialPinchZoom] = useState<number>(1);
+  const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const animationRef = useRef<number | null>(null);
@@ -135,6 +136,7 @@ const CropModal: React.FC<CropModalProps> = ({
       height: 200
     });
     setTargetZoom(1);
+    setImageDimensions(null);
   }, []);
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, handle?: string) => {
     e.preventDefault();
@@ -369,11 +371,13 @@ const CropModal: React.FC<CropModalProps> = ({
           {image && <div className="flex justify-center items-center mx-auto w-full px-1 sm:px-1 py-1 sm:py-0">
               <div 
                 ref={setImageContainerRef} 
-                className="relative border border-muted-foreground/20 rounded-xl overflow-hidden select-none touch-none shadow-sm w-full sm:w-[90%] md:w-[85%] lg:w-auto" 
+                className="relative border border-muted-foreground/20 rounded-xl overflow-hidden select-none touch-none shadow-sm mx-auto" 
                 style={{ 
-                  maxWidth: `${CONTAINER_WIDTH}px`, 
-                  height: 'min(45vh, 420px)',
+                  maxWidth: `${CONTAINER_WIDTH}px`,
+                  width: imageDimensions ? (imageDimensions.width >= imageDimensions.height ? '100%' : 'auto') : '100%',
+                  height: 'min(50vh, 420px)',
                   minHeight: '240px',
+                  aspectRatio: imageDimensions ? `${imageDimensions.width} / ${imageDimensions.height}` : undefined,
                   backgroundImage: 'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)', 
                   backgroundSize: '16px 16px', 
                   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px', 
@@ -396,7 +400,11 @@ const CropModal: React.FC<CropModalProps> = ({
                     transform: `scale(${zoom})`,
                     transformOrigin: 'center'
                   }} 
-                  draggable={false} 
+                  draggable={false}
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                  }}
                 />
                 
                 {/* Dark overlay outside crop area */}
