@@ -3,9 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
+import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 const Index = () => {
+  const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
@@ -52,8 +54,8 @@ const Index = () => {
           },
           "aggregateRating": {
             "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "reviewCount": "2847",
+            "ratingValue": ratingStats.ratingValue,
+            "reviewCount": ratingStats.reviewCount,
             "bestRating": "5",
             "worstRating": "1"
           },
