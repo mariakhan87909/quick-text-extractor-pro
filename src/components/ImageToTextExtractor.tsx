@@ -769,10 +769,10 @@ const ImageToTextExtractor = () => {
                       <Button
                         onClick={() => extractText()}
                         disabled={hasProcessingImages || !hasUnprocessedImages}
-                        className="bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed h-10"
+                        className="bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed h-10"
                         size="sm"
                       >
-                        Submit and Extract
+                        Convert
                       </Button>
                     </div>
                   )}
