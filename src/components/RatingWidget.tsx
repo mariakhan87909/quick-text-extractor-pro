@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
 
 const BROWSER_ID_KEY = 'ocr_rating_browser_id';
 const RATED_KEY = 'ocr_has_rated';
@@ -26,7 +25,7 @@ const RatingWidget: React.FC = () => {
   const [hasRated, setHasRated] = useState(false);
   const [stats, setStats] = useState<RatingStats>({ totalRatings: 0, averageRating: 0 });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { toast } = useToast();
+  
 
   const fetchStats = useCallback(async () => {
     const { data, error } = await supabase
@@ -61,19 +60,15 @@ const RatingWidget: React.FC = () => {
 
     if (error) {
       if (error.code === '23505') {
-        // Duplicate - already rated
         localStorage.setItem(RATED_KEY, String(rating));
         setHasRated(true);
-        toast({ title: 'Already rated', description: 'You have already submitted a rating.' });
       } else {
         console.error('Rating error:', error);
-        toast({ title: 'Error', description: 'Failed to submit rating. Please try again.', variant: 'destructive' });
         setSelectedRating(0);
       }
     } else {
       localStorage.setItem(RATED_KEY, String(rating));
       setHasRated(true);
-      toast({ title: 'Thank you!', description: 'Your rating has been submitted.' });
       fetchStats();
     }
     setIsSubmitting(false);
@@ -82,7 +77,7 @@ const RatingWidget: React.FC = () => {
   return (
     <div className="flex flex-col items-center gap-2 py-4 mt-2">
       <p className="text-sm font-medium text-foreground">
-        {hasRated ? 'Thanks for rating!' : 'How was your experience?'}
+        How was your experience?
       </p>
       
       <div className="flex items-center gap-1">
@@ -111,6 +106,10 @@ const RatingWidget: React.FC = () => {
           );
         })}
       </div>
+
+      {hasRated && (
+        <p className="text-xs text-green-600 dark:text-green-400">Thanks for rating!</p>
+      )}
 
       {stats.totalRatings > 0 && (
         <p className="text-xs text-muted-foreground">
