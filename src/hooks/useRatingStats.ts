@@ -10,21 +10,22 @@ export const useRatingStats = (): RatingStats => {
   const [stats, setStats] = useState<RatingStats>({ ratingValue: '4.8', reviewCount: '100' });
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data, error } = await supabase
-        .from('ratings')
-        .select('rating');
-      
-      if (!error && data && data.length > 0) {
-        const total = data.length;
-        const avg = data.reduce((sum, r) => sum + r.rating, 0) / total;
-        setStats({
-          ratingValue: (Math.round(avg * 10) / 10).toString(),
-          reviewCount: total.toString()
+    const fetchStats = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke('submit-rating', {
+          method: 'GET',
         });
+        if (!error && data && data.totalRatings > 0) {
+          setStats({
+            ratingValue: data.averageRating.toString(),
+            reviewCount: data.totalRatings.toString()
+          });
+        }
+      } catch (e) {
+        console.error('Failed to fetch rating stats:', e);
       }
     };
-    fetch();
+    fetchStats();
   }, []);
 
   return stats;

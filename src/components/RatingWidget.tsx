@@ -2,18 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-const BROWSER_ID_KEY = 'ocr_rating_browser_id';
-const RATED_KEY = 'ocr_has_rated';
-
-const getBrowserId = (): string => {
-  let id = localStorage.getItem(BROWSER_ID_KEY);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(BROWSER_ID_KEY, id);
-  }
-  return id;
-};
-
 interface RatingStats {
   totalRatings: number;
   averageRating: number;
@@ -25,51 +13,48 @@ const RatingWidget: React.FC = () => {
   const [hasRated, setHasRated] = useState(false);
   const [stats, setStats] = useState<RatingStats>({ totalRatings: 0, averageRating: 0 });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
 
-  const fetchStats = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('ratings')
-      .select('rating');
-    
-    if (!error && data && data.length > 0) {
-      const total = data.length;
-      const avg = data.reduce((sum, r) => sum + r.rating, 0) / total;
-      setStats({ totalRatings: total, averageRating: Math.round(avg * 10) / 10 });
+  const fetchStatus = useCallback(async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke('submit-rating', {
+        method: 'GET',
+      });
+      if (!error && data) {
+        setHasRated(data.hasRated);
+        setSelectedRating(data.userRating || 0);
+        setStats({ totalRatings: data.totalRatings, averageRating: data.averageRating });
+      }
+    } catch (e) {
+      console.error('Failed to fetch rating status:', e);
     }
   }, []);
 
   useEffect(() => {
-    const rated = localStorage.getItem(RATED_KEY);
-    if (rated) {
-      setHasRated(true);
-      setSelectedRating(parseInt(rated));
-    }
-    fetchStats();
-  }, [fetchStats]);
+    fetchStatus();
+  }, [fetchStatus]);
 
   const handleRate = async (rating: number) => {
     if (hasRated || isSubmitting) return;
     setIsSubmitting(true);
     setSelectedRating(rating);
 
-    const browserId = getBrowserId();
-    const { error } = await supabase
-      .from('ratings')
-      .insert({ rating, browser_id: browserId });
+    try {
+      const { data, error } = await supabase.functions.invoke('submit-rating', {
+        method: 'POST',
+        body: { rating },
+      });
 
-    if (error) {
-      if (error.code === '23505') {
-        localStorage.setItem(RATED_KEY, String(rating));
+      if (error || (data && data.error === 'already_rated')) {
         setHasRated(true);
+      } else if (data?.success) {
+        setHasRated(true);
+        fetchStatus();
       } else {
-        console.error('Rating error:', error);
         setSelectedRating(0);
       }
-    } else {
-      localStorage.setItem(RATED_KEY, String(rating));
-      setHasRated(true);
-      fetchStats();
+    } catch (e) {
+      console.error('Rating error:', e);
+      setSelectedRating(0);
     }
     setIsSubmitting(false);
   };
