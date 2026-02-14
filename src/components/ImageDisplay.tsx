@@ -1,6 +1,7 @@
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare, FileText, FileType, ChevronDown } from 'lucide-react';
 import CompareModal from './CompareModal';
+import RatingWidget from './RatingWidget';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -361,6 +362,9 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             preserveFormatting: false
           }) : image.text} onChange={e => onTextChange(e.target.value)} className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out shadow-none ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} placeholder="Extracted text will appear here..." />
             </div>
+            
+            {/* Rating widget - show after extraction for single image */}
+            {isSingleImage && <RatingWidget />}
           </div>}
 
         {/* Compare Modal */}
