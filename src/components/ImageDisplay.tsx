@@ -49,6 +49,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const isMobile = useIsMobile();
   const touchStartY = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Handle copy with highlight animation
   const handleCopyWithHighlight = useCallback((text: string) => {
@@ -143,7 +144,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
-  return <Card className="p-6">
+  return <Card ref={cardRef} className="p-6">
       <div className="space-y-4">
         {/* Show card-style interface when text hasn't been extracted yet */}
         {!image.text && <div className="rounded-lg bg-[#FBFBFB] p-4">
@@ -180,7 +181,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
               {/* Action buttons */}
               <div className="flex items-center justify-end pt-2">
-                <Button onClick={onExtractText} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-sm h-10' : 'px-6 h-10'}`} size="sm">
+                <Button onClick={() => {
+                    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    onExtractText();
+                  }} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-sm h-10' : 'px-6 h-10'}`} size="sm">
                   Convert
                 </Button>
               </div>
