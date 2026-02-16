@@ -88,6 +88,9 @@ const ImageToTextExtractor = () => {
     
     if (imagesToProcess.length === 0) return;
 
+    // Auto-scroll to top so processing area is visible
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     // Set batch processing state if processing multiple images
     if (imagesToProcess.length > 1) {
       setBatchProcessing(true);

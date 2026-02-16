@@ -182,8 +182,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {/* Action buttons */}
               <div className="flex items-center justify-end pt-2">
                 <Button onClick={() => {
-                    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
                     onExtractText();
                   }} disabled={image.isProcessing} className={`bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-4 text-sm h-10' : 'px-6 h-10'}`} size="sm">
                   Convert
