@@ -581,26 +581,6 @@ const ImageToTextExtractor = () => {
 
 
 
-                  {/* Batch Processing Progress - Show during processing */}
-                  {hasProcessingImages && batchProcessing && (
-                    <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                          <span className="text-sm font-medium text-blue-800 dark:text-blue-300">
-                            Processing image {currentProcessingIndex} of {totalToProcess}
-                          </span>
-                        </div>
-                        <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
-                          {Math.round(progress)}%
-                        </span>
-                      </div>
-                      <Progress value={progress} className="h-2" />
-                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
-                        {totalToProcess - currentProcessingIndex} remaining
-                      </p>
-                    </div>
-                  )}
 
                   {/* Start Over button during processing - for bulk */}
                   {hasProcessingImages && !hasProcessedImages && (
