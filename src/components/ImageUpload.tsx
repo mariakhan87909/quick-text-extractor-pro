@@ -569,16 +569,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('simple'); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer ${
               ocrMode === 'simple'
-                ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
-                : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/50'
+                ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400'
+                : 'bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-              ocrMode === 'simple' ? 'border-primary' : 'border-muted-foreground/40'
+              ocrMode === 'simple' ? 'border-blue-500' : 'border-muted-foreground/40'
             }`}>
-              {ocrMode === 'simple' && <div className="w-2 h-2 rounded-full bg-primary" />}
+              {ocrMode === 'simple' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
             </div>
             <div className="text-left">
               <div className="font-medium">Simple OCR</div>
@@ -588,16 +588,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('formatted'); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer ${
               ocrMode === 'formatted'
-                ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
-                : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/50'
+                ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400'
+                : 'bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-              ocrMode === 'formatted' ? 'border-primary' : 'border-muted-foreground/40'
+              ocrMode === 'formatted' ? 'border-blue-500' : 'border-muted-foreground/40'
             }`}>
-              {ocrMode === 'formatted' && <div className="w-2 h-2 rounded-full bg-primary" />}
+              {ocrMode === 'formatted' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
             </div>
             <div className="text-left">
               <div className="font-medium">Formatted Text</div>
