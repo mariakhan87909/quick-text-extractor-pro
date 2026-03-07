@@ -67,66 +67,9 @@ export const validateExtractedText = (text: string): string => {
 
 // Enhanced contextual character fixes
 const applyEnhancedContextualFixes = (text: string): string => {
-  console.log('Applying enhanced contextual character fixes...');
-  
+  // Minimal fixes only - do NOT replace digits with letters or vice versa
+  // to preserve original text exactly as extracted
   return text
-    // Fix common word patterns with better context awareness
-    .replace(/\b([Tt])0\b/g, 'to')
-    .replace(/\bt0\b/gi, 'to')
-    .replace(/\b([Tt])he\b/g, 'the')
-    .replace(/\bTh3\b/g, 'The')
-    .replace(/\bth3\b/g, 'the')
-    .replace(/\b([Ff])0r\b/g, 'for')
-    .replace(/\bf0r\b/gi, 'for')
-    .replace(/\b([Aa])nd\b/g, 'and')
-    .replace(/\b0f\b/gi, 'of')
-    .replace(/\bOf\b/g, 'of')
-    .replace(/\b1n\b/gi, 'in')
-    .replace(/\bIn\b/g, 'in')
-    .replace(/\b1s\b/gi, 'is')
-    .replace(/\bIs\b/g, 'is')
-    .replace(/\b1t\b/gi, 'it')
-    .replace(/\bIt\b/g, 'it')
-    .replace(/\b([Ww])1th\b/g, '$1ith')
-    
-    // Fix specific banking/financial terms
-    .replace(/\b([Bb])ank\b/g, 'Bank')
-    .replace(/\b([Uu])BL\b/g, 'UBL')
-    .replace(/\b([Aa])ccount\b/g, 'Account')
-    .replace(/\b([Nn])umber\b/g, 'Number')
-    .replace(/\b([Bb])alance\b/g, 'Balance')
-    
-    // Fix letter-digit confusion in word contexts
-    .replace(/\b([A-Za-z]+)6([A-Za-z]+)\b/g, '$1G$2')  // G as 6 in words
-    .replace(/\b([A-Za-z]+)5([A-Za-z]+)\b/g, '$1S$2')  // S as 5 in words
-    .replace(/\b([A-Za-z]+)0([A-Za-z]+)\b/g, '$1O$2')  // O as 0 in words
-    .replace(/\b([A-Za-z]+)1([A-Za-z]+)\b/g, '$1l$2')  // l as 1 in words
-    .replace(/\b([A-Za-z]+)8([A-Za-z]+)\b/g, '$1B$2')  // B as 8 in words
-    .replace(/\b([A-Za-z]+)2([A-Za-z]+)\b/g, '$1Z$2')  // Z as 2 in words
-    
-    // Fix at word boundaries - starting with digit but should be letter
-    .replace(/\b6([a-z]{2,})\b/g, 'G$1')   // 6 at start -> G
-    .replace(/\b5([a-z]{2,})\b/g, 'S$1')   // 5 at start -> S
-    .replace(/\b0([a-z]{2,})\b/g, 'O$1')   // 0 at start -> O
-    .replace(/\b1([a-z]{2,})\b/g, 'l$1')   // 1 at start -> l
-    .replace(/\b8([a-z]{2,})\b/g, 'B$1')   // 8 at start -> B
-    .replace(/\b2([a-z]{2,})\b/g, 'Z$1')   // 2 at start -> Z
-    
-    // Fix at word boundaries - ending with digit but should be letter
-    .replace(/\b([a-z]{2,})6\b/g, '$1G')   // 6 at end -> G
-    .replace(/\b([a-z]{2,})5\b/g, '$1S')   // 5 at end -> S
-    .replace(/\b([a-z]{2,})0\b/g, '$1O')   // 0 at end -> O
-    .replace(/\b([a-z]{2,})1\b/g, '$1l')   // 1 at end -> l
-    .replace(/\b([a-z]{2,})8\b/g, '$1B')   // 8 at end -> B
-    .replace(/\b([a-z]{2,})2\b/g, '$1Z')   // 2 at end -> Z
-    
-    // Fix isolated character mistakes
-    .replace(/\b6\b(?=\s+[a-zA-Z])/g, 'G') // Standalone 6 before words
-    .replace(/\b5\b(?=\s+[a-zA-Z])/g, 'S') // Standalone 5 before words
-    .replace(/\b0\b(?=\s+[a-zA-Z])/g, 'O') // Standalone 0 before words
-    .replace(/\b1\b(?=\s+[a-zA-Z])/g, 'l') // Standalone 1 before words
-    
-    // Clean up multiple spaces
     .replace(/\s+/g, ' ')
     .trim();
 };
