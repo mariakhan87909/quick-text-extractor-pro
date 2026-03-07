@@ -58,7 +58,7 @@ FORMATTING:
 - Preserve bullet points or numbering if present
 - Keep line breaks where logical breaks occur in handwriting
 
-Fix obvious OCR artifacts but preserve the author's intended text.`
+Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
       : preserveFormatting 
       ? `You are a precise multilingual OCR engine specialized in extracting text from images.
 
