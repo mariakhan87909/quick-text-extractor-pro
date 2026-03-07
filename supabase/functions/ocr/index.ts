@@ -93,11 +93,11 @@ RULES:
 7. Extract EXACTLY what is visible - no modifications allowed`;
 
     const userPrompt = preserveFormatting
-      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary."
-      : "Extract all text from this image. Clean it up into readable paragraphs. Return only the extracted text with no additional commentary.";
+      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing."
+      : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing.";
 
     const body = {
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-3-pro-preview",
       messages: [
         { role: "system", content: systemPrompt },
         {
@@ -108,6 +108,8 @@ RULES:
           ],
         },
       ],
+      temperature: 0,
+      top_p: 1,
       stream: false,
     } as any;
 

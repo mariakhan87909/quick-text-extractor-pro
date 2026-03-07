@@ -364,59 +364,23 @@ export class AdvancedOCREngine {
     return fusedText;
   }
 
-  // Advanced text corrections
+  // Advanced text corrections (strict mode: avoid semantic/character substitutions)
   private applyAdvancedTextCorrections(text: string): string {
-    let corrected = text;
+    if (!text) return '';
 
-    // Fix URL patterns (improved from original)
-    corrected = corrected.replace(/\b(www|WWW)[@\s]+([a-zA-Z0-9.-]+)\b/g, 'www.$2');
-    corrected = corrected.replace(/\b([a-zA-Z0-9-]+)[@\s]+(com|org|net|edu|gov|info|biz)\b/gi, '$1.$2');
-    
-    // Fix email patterns
-    corrected = corrected.replace(/\b([a-zA-Z0-9._-]+)[@\s]+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1@$2');
-    
-    // Fix phone numbers
-    corrected = corrected.replace(/\b(\d{3})[\s-]?(\d{3})[\s-]?(\d{4})\b/g, '$1-$2-$3');
-    
-    // Fix common OCR character mistakes
-    corrected = corrected.replace(/\b0([a-zA-Z])/g, 'o$1');
-    corrected = corrected.replace(/\b([a-zA-Z])0\b/g, '$1o');
-    corrected = corrected.replace(/\b5([a-zA-Z])/g, 's$1');
-    corrected = corrected.replace(/\b1([a-zA-Z])/g, 'l$1');
-    
-    // Clean up spacing
-    corrected = corrected.replace(/\s{2,}/g, ' ').trim();
-    
-    return corrected;
+    return text
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   }
 
   // Cross-validate text with other results
-  private crossValidateText(baseText: string, otherResults: OCRResult[]): string {
-    let validated = baseText;
-    
-    // Look for common patterns across results to fix mistakes
-    for (const result of otherResults) {
-      if (result.confidence > 50) {
-        // Cross-validate URLs, emails, and other patterns
-        const urlMatches = result.text.match(/\b(https?:\/\/|www\.)[^\s]+/gi) || [];
-        const emailMatches = result.text.match(/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/gi) || [];
-        
-        // Replace with higher confidence matches
-        urlMatches.forEach(url => {
-          if (!validated.includes(url) && url.length > 5) {
-            validated += ` ${url}`;
-          }
-        });
-        
-        emailMatches.forEach(email => {
-          if (!validated.includes(email)) {
-            validated += ` ${email}`;
-          }
-        });
-      }
-    }
-    
-    return validated;
+  private crossValidateText(baseText: string, _otherResults: OCRResult[]): string {
+    // Strict mode: never append or mutate content from other OCR outputs
+    // because it can introduce extra characters.
+    return baseText;
   }
 
   // Helper methods for image processing
