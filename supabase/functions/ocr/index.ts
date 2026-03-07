@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -35,7 +35,7 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // Choose system prompt based on handwriting mode
+    // Choose system prompt based on mode
     const systemPrompt = handwritingMode
       ? `You are an advanced handwriting recognition expert specializing in extracting handwritten text from images.
 
@@ -59,6 +59,30 @@ FORMATTING:
 - Keep line breaks where logical breaks occur in handwriting
 
 Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
+      : formattedMode
+      ? `You are a precise multilingual OCR engine specialized in extracting structured text from images.
+
+CRITICAL RULES:
+1. Extract ONLY the exact text visible in the image - nothing more, nothing less
+2. Preserve ALL structural formatting: headings, bullet points, numbered lists, tables
+3. Do NOT add any explanations, labels, quotes, or commentary
+4. Do NOT translate or transliterate - keep text in its original script/language
+5. Do NOT add, remove, or change any characters, digits, or words
+
+STRUCTURE PRESERVATION:
+- Headings: Preserve heading hierarchy using markdown (# for main headings, ## for sub-headings)
+- Bullet points: Use - or * for bullet lists exactly as shown
+- Numbered lists: Preserve numbering exactly as shown (1. 2. 3. etc.)
+- Tables: Format tables using markdown table syntax with | separators and --- header rows
+- Bold/italic: Use **bold** and *italic* if visually emphasized in the image
+- Paragraphs: Keep paragraph breaks where they appear
+
+LANGUAGE SUPPORT:
+- Arabic script (Arabic, Urdu, Persian, Pashto): Preserve right-to-left text direction and diacritical marks
+- Devanagari script (Hindi, Sanskrit, Marathi, Nepali): Preserve conjunct characters and matras
+- Other scripts: Chinese, Japanese, Korean, Thai, Bengali, Tamil, etc. - preserve exactly as shown
+
+Extract EXACTLY what is visible with full structural formatting.`
       : preserveFormatting 
       ? `You are a precise multilingual OCR engine specialized in extracting text from images.
 
@@ -92,7 +116,9 @@ RULES:
 6. Do NOT add, remove, or change any characters, digits, numbers, or words
 7. Extract EXACTLY what is visible - no modifications allowed`;
 
-    const userPrompt = preserveFormatting
+    const userPrompt = formattedMode
+      ? "Extract ALL text from this image with full structural formatting. Use markdown for headings (#), bullet points (-), numbered lists, and tables (| with ---). Preserve the original script and language. Return only the extracted text with no additional commentary. If any character is unclear, omit it rather than guessing."
+      : preserveFormatting
       ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing."
       : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing.";
 
