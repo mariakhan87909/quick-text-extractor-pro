@@ -619,17 +619,12 @@ const cleanupText = (text: string): string => {
 const cleanupTextPreserveLayout = (text: string): string => {
   if (!text || text.trim().length === 0) return '';
 
-  let cleaned = text
+  return text
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ') // Only reduce multiple spaces to single
-    .replace(/\n{4,}/g, '\n\n\n') // Allow more line breaks
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{4,}/g, '\n\n\n')
     .trim();
-    
-  // Fix common URL extraction issues
-  cleaned = fixUrlExtractionIssues(cleaned);
-  
-  return cleaned;
 };
 
 // Advanced text post-processing with character recognition fixes
