@@ -80,17 +80,17 @@ FORMATTING:
 - Preserve bullet points, numbering if present
 - Keep paragraph structure intact
 
-Fix only obvious OCR artifacts like 'www@' -> 'www.' in URLs.`
+Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
       : `You are a precise OCR engine. Extract text from images.
 
 RULES:
-1. Extract all readable text from the image
+1. Extract all readable text from the image EXACTLY as shown
 2. Clean up the text into readable paragraphs
 3. Remove unnecessary line breaks - join text into flowing paragraphs where appropriate
 4. Do NOT add any explanations, labels, quotes, or commentary
 5. Do NOT translate - keep text in its original language
-
-Fix obvious OCR artifacts like 'www@' -> 'www.' in URLs.`;
+6. Do NOT add, remove, or change any characters, digits, numbers, or words
+7. Extract EXACTLY what is visible - no modifications allowed`;
 
     const userPrompt = preserveFormatting
       ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary."
