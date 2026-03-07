@@ -569,10 +569,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('simple'); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
               ocrMode === 'simple'
-                ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400'
-                : 'bg-background text-muted-foreground hover:bg-accent/50'
+                ? 'border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-400'
+                : 'border-muted-foreground/20 bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -588,10 +588,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('formatted'); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
               ocrMode === 'formatted'
-                ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400'
-                : 'bg-background text-muted-foreground hover:bg-accent/50'
+                ? 'border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-400'
+                : 'border-muted-foreground/20 bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
