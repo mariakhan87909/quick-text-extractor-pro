@@ -571,7 +571,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('simple'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
               ocrMode === 'simple'
-                ? 'border-[#7D1AE8]/30 bg-[#7D1AE8]/5 text-[#7D1AE8] dark:border-[#7D1AE8]/50 dark:bg-[#7D1AE8]/10'
+                ? 'border-[#7D1AE8]/30 bg-[#7D1AE8]/5 text-foreground dark:border-[#7D1AE8]/50 dark:bg-[#7D1AE8]/10'
                 : 'border-muted-foreground/20 bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
@@ -590,7 +590,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             onClick={(e) => { e.stopPropagation(); onOcrModeChange?.('formatted'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all duration-200 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ${
               ocrMode === 'formatted'
-                ? 'border-[#7D1AE8]/30 bg-[#7D1AE8]/5 text-[#7D1AE8] dark:border-[#7D1AE8]/50 dark:bg-[#7D1AE8]/10'
+                ? 'border-[#7D1AE8]/30 bg-[#7D1AE8]/5 text-foreground dark:border-[#7D1AE8]/50 dark:bg-[#7D1AE8]/10'
                 : 'border-muted-foreground/20 bg-background text-muted-foreground hover:bg-accent/50'
             }`}
           >
