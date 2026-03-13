@@ -50,13 +50,27 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     toast
   } = useToast();
 
+  // Helper to read image from clipboard
+  const readImageFromClipboard = async (): Promise<File | null> => {
+    if (!navigator.clipboard || !navigator.clipboard.read) return null;
+    const clipboardItems = await navigator.clipboard.read();
+    for (const item of clipboardItems) {
+      const imageType = item.types.find(type => type.startsWith('image/'));
+      if (imageType) {
+        const blob = await item.getType(imageType);
+        const extension = imageType.split('/')[1] || 'png';
+        return new File([blob], `pasted-image-${Date.now()}.${extension}`, { type: imageType });
+      }
+    }
+    return null;
+  };
+
   // Handle paste from clipboard
   const handlePasteFromClipboard = async (e?: React.MouseEvent) => {
     e?.stopPropagation();
     if (isPastingFromClipboard) return;
     setIsPastingFromClipboard(true);
     try {
-      // Check if clipboard API is available
       if (!navigator.clipboard || !navigator.clipboard.read) {
         toast({
           title: "Clipboard not supported",
@@ -66,51 +80,46 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         setIsPastingFromClipboard(false);
         return;
       }
-      const clipboardItems = await navigator.clipboard.read();
-      let foundImage = false;
-      for (const item of clipboardItems) {
-        // Check for image types
-        const imageType = item.types.find(type => type.startsWith('image/'));
-        if (imageType) {
-          const blob = await item.getType(imageType);
-          const extension = imageType.split('/')[1] || 'png';
-          const file = new File([blob], `pasted-image-${Date.now()}.${extension}`, {
-            type: imageType
-          });
-          onImageSelect(file);
-          foundImage = true;
-          toast({
-            title: "Image pasted",
-            description: "Image from clipboard ready for extraction",
-            variant: "default"
-          });
-          break;
+
+      // Ensure focus before reading clipboard (required by browsers)
+      window.focus();
+
+      let file: File | null = null;
+      try {
+        file = await readImageFromClipboard();
+      } catch (firstError: any) {
+        // First attempt may fail due to permission prompt — retry once after a short delay
+        if (firstError.name === 'NotAllowedError') {
+          await new Promise(r => setTimeout(r, 300));
+          try {
+            file = await readImageFromClipboard();
+          } catch {
+            // Retry also failed, will be handled below
+          }
         }
       }
-      if (!foundImage) {
+
+      if (file) {
+        onImageSelect(file);
+        toast({
+          title: "Image pasted",
+          description: "Image from clipboard ready for extraction",
+          variant: "default"
+        });
+      } else {
         toast({
           title: "No image found",
-          description: "No image found in clipboard. Copy an image first.",
+          description: "No image found in clipboard. Copy an image first, then try again.",
           variant: "destructive"
         });
       }
     } catch (error: any) {
       console.error('Clipboard paste error:', error);
-
-      // Handle permission denied
-      if (error.name === 'NotAllowedError') {
-        toast({
-          title: "Permission denied",
-          description: "Please allow clipboard access or use Ctrl+V to paste.",
-          variant: "destructive"
-        });
-      } else {
-        toast({
-          title: "Paste failed",
-          description: "Could not read from clipboard. Try Ctrl+V instead.",
-          variant: "destructive"
-        });
-      }
+      toast({
+        title: "Paste failed",
+        description: "Could not read from clipboard. Try Ctrl+V to paste instead.",
+        variant: "destructive"
+      });
     } finally {
       setIsPastingFromClipboard(false);
     }
