@@ -43,6 +43,7 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   text,
   onChange,
   className = '',
+  style,
   isHighlighted = false,
   textareaRef,
   placeholder = 'Extracted text will appear here...',
