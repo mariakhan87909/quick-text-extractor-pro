@@ -16,7 +16,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, PenTool } from 'lucide-react';
+import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, PenTool, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ImageToTextExtractor = () => {
@@ -662,25 +663,38 @@ const ImageToTextExtractor = () => {
                                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                                 </div>
                               ) : (
-                                <>
+                                <div className="flex items-center space-x-2">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button className="text-muted-foreground hover:text-foreground transition-colors">
+                                        <Info className="h-4 w-4" />
+                                      </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">
+                                      <p className="text-xs">Crop to focus on text area for better results</p>
+                                    </TooltipContent>
+                                  </Tooltip>
                                   {!image.text && (
                                     <Button 
                                       variant="outline" 
                                       size="sm"
                                       onClick={() => openCropModal(image)}
+                                      className="h-8 px-3 gap-1.5"
                                     >
                                       <Crop className="h-4 w-4" />
+                                      <span className="text-sm">Crop</span>
                                     </Button>
                                   )}
                                   <Button 
                                     variant="outline" 
                                     size="sm"
                                     onClick={() => removeImage(image.id)}
-                                    className="text-red-600 hover:text-red-700"
+                                    className="h-8 px-3 gap-1.5"
                                   >
                                     <Trash2 className="h-4 w-4" />
+                                    <span className="text-sm">Delete</span>
                                   </Button>
-                                </>
+                                </div>
                               )}
                             </div>
                           </div>
