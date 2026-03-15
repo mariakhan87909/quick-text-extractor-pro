@@ -53,6 +53,22 @@ const hasDigitAmbiguity = (text: string): boolean => {
   return !!confusionTokens && confusionTokens.length > 0;
 };
 
+const isSuspiciousLeadingToken = (token: string): boolean => {
+  const normalized = token.replace(/[^A-Za-z0-9']/g, "");
+  if (!normalized) return false;
+  if (/^\d+$/.test(normalized)) return false;
+
+  if (normalized.length === 1) {
+    return !/^(?:I|A|a)$/.test(normalized);
+  }
+
+  if (normalized.length === 2) {
+    return !SAFE_SHORT_START_WORDS.has(normalized.toLowerCase());
+  }
+
+  return false;
+};
+
 const hasPotentialLeadingCutoff = (text: string): boolean => {
   const lines = text
     .split("\n")
@@ -61,13 +77,9 @@ const hasPotentialLeadingCutoff = (text: string): boolean => {
 
   return lines.some((line) => {
     const tokens = line.split(/\s+/).filter(Boolean);
-    if (tokens.length < 3) return false;
+    if (tokens.length < 2) return false;
 
-    const firstToken = (tokens[0] ?? "").replace(/[^A-Za-z0-9']/g, "");
-    if (!firstToken) return false;
-    if (/^(?:I|A|a|\d+)$/.test(firstToken)) return false;
-
-    return firstToken.length === 1;
+    return isSuspiciousLeadingToken(tokens[0] ?? "");
   });
 };
 
