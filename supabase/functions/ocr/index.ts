@@ -386,6 +386,7 @@ Output ONLY extracted text.`;
         hasPotentialLeadingCutoff(text));
 
     if (needsUltraVerify) {
+      hadUltraVerify = true;
       const textLines = text.split("\n").map((line) => line.trim());
       const visibleLineCount = textLines.filter(Boolean).length;
 
