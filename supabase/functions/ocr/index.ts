@@ -92,6 +92,14 @@ const extractLineEndings = (raw: string): string[] => {
   return endings.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
 };
 
+const extractLineStarts = (raw: string): string[] => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return [];
+  const starts = parsed.line_starts;
+  if (!Array.isArray(starts)) return [];
+  return starts.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
+};
+
 const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
   const parsed = parseJsonObject(raw);
   if (!parsed) return [];
