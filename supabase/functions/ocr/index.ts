@@ -536,6 +536,7 @@ Rules:
         if (corrected !== text) {
           console.log("Ultra Verify completed – corrected literal text");
           text = corrected;
+          correctionsApplied = true;
         } else {
           console.log("Ultra Verify completed – no literal corrections needed");
         }
