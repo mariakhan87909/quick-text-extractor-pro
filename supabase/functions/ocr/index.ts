@@ -140,6 +140,25 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+
+  if (!current || !candidate) return false;
+
+  const lengthGap = Math.abs(current.length - candidate.length);
+  if (lengthGap > Math.max(2, Math.floor(current.length * 0.7))) return false;
+
+  const currentChars = new Set(current.split(""));
+  let overlap = 0;
+  for (const ch of candidate) {
+    if (currentChars.has(ch)) overlap += 1;
+  }
+
+  const overlapRatio = overlap / Math.max(current.length, candidate.length);
+  return overlapRatio >= 0.45;
+};
+
 const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
   const current = normalizeCompareText(currentLine);
   const candidate = normalizeCompareText(verifiedLine);
