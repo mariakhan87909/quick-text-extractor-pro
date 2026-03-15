@@ -7,10 +7,38 @@ const corsHeaders = {
 };
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const FAST_MODEL = "google/gemini-3-flash-preview";
+const PRECISION_MODEL = "google/gemini-2.5-pro";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
 const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
 const DIGIT_AMBIGUITY_RE = /\b\w*[01568BIlOoZzS]\w*\b/;
+const SAFE_SHORT_START_WORDS = new Set([
+  "am",
+  "an",
+  "as",
+  "at",
+  "by",
+  "do",
+  "go",
+  "he",
+  "if",
+  "in",
+  "is",
+  "it",
+  "me",
+  "my",
+  "no",
+  "of",
+  "ok",
+  "on",
+  "or",
+  "so",
+  "to",
+  "up",
+  "us",
+  "we",
+]);
 
 // Check if extracted text has words that commonly get confused in handwriting
 const hasHandwritingAmbiguity = (text: string): boolean => {
