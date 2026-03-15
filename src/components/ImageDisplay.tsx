@@ -125,13 +125,15 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     const lineCount = displayedText.split('\n').length;
     const charCount = displayedText.length;
 
-    // Estimate lines based on character count (roughly 80 chars per line)
-    const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
+    // Mobile has ~40 chars per line, desktop ~80
+    const charsPerLine = isMobile ? 40 : 80;
+    const estimatedLines = Math.max(lineCount, Math.ceil(charCount / charsPerLine));
     if (isExpanded) {
-      const lineHeight = 24;
+      const lineHeight = isMobile ? 22 : 24;
       const padding = 24;
       const calculatedHeight = estimatedLines * lineHeight + padding;
 
+      if (calculatedHeight <= 120) return 'h-32';
       if (calculatedHeight <= 160) return 'h-40';
       if (calculatedHeight <= 240) return 'h-60';
       if (calculatedHeight <= 320) return 'h-80';
@@ -145,7 +147,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
       if (charCount < 300) return 'h-32';
       return 'h-40';
     }
-  }, [displayedText, isExpanded]);
+  }, [displayedText, isExpanded, isMobile]);
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
