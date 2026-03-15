@@ -141,7 +141,7 @@ const ImageToTextExtractor = () => {
 
         toast({
           title: "Text extracted successfully",
-          description: `${resultText.length} characters extracted from ${image.file.name}`,
+          description: `${ocrResult.text.length} characters extracted from ${image.file.name}`,
           variant: "default"
         });
 
