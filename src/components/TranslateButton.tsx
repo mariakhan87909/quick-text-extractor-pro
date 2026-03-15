@@ -33,6 +33,7 @@ interface TranslateButtonProps {
 const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className, inline = false, isMobile = false }) => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [originalText, setOriginalText] = useState<string | null>(null);
+  const [selectKey, setSelectKey] = useState(0);
   const { toast } = useToast();
 
   const handleTranslate = useCallback(async (langCode: string, langLabel: string) => {
@@ -65,6 +66,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
     if (originalText) {
       onTranslated(originalText);
       setOriginalText(null);
+      setSelectKey(prev => prev + 1);
       toast({ title: 'Restored original text' });
     }
   }, [originalText, onTranslated, toast]);
@@ -81,6 +83,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
           <span className="text-sm font-medium">Translate:</span>
         </div>
         <Select
+          key={selectKey}
           disabled={!text || isTranslating}
           onValueChange={(val) => {
             const lang = LANGUAGES.find(l => l.code === val);
@@ -130,6 +133,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
   return (
     <div className={`flex items-center gap-1 ${className || ''}`}>
       <Select
+        key={selectKey}
         disabled={!text || isTranslating}
         onValueChange={(val) => {
           const lang = LANGUAGES.find(l => l.code === val);
