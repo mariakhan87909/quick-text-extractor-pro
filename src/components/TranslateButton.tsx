@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Languages, Loader2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -26,9 +26,11 @@ interface TranslateButtonProps {
   text: string;
   onTranslated: (translatedText: string) => void;
   className?: string;
+  /** New inline mode: renders as "Translate: [dropdown]" below text */
+  inline?: boolean;
 }
 
-const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className }) => {
+const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className, inline = false }) => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const { toast } = useToast();
@@ -36,7 +38,6 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
   const handleTranslate = useCallback(async (langCode: string, langLabel: string) => {
     if (!text || isTranslating) return;
 
-    // Save original before first translation
     if (!originalText) {
       setOriginalText(text);
     }
@@ -68,27 +69,73 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
     }
   }, [originalText, onTranslated, toast]);
 
-  return (
-    <div className={`flex items-center gap-1 ${className || ''}`}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+  // Inline mode: "Translate: [Language dropdown]" below the text
+  if (inline) {
+    return (
+      <div className={`flex items-center gap-2 ${className || ''}`}>
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          {isTranslating ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Languages className="h-4 w-4" />
+          )}
+          <span className="text-sm font-medium">Translate:</span>
+        </div>
+        <Select
+          disabled={!text || isTranslating}
+          onValueChange={(val) => {
+            const lang = LANGUAGES.find(l => l.code === val);
+            if (lang) handleTranslate(lang.code, lang.label);
+          }}
+        >
+          <SelectTrigger className="w-[130px] h-8 text-sm bg-background border-border">
+            <SelectValue placeholder="Language" />
+          </SelectTrigger>
+          <SelectContent className="max-h-64">
+            {LANGUAGES.map((lang) => (
+              <SelectItem key={lang.code} value={lang.code}>
+                {lang.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {originalText && (
           <Button
             variant="outline"
-            size="icon"
-            className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border"
-            disabled={!text || isTranslating}
+            size="sm"
+            className="h-8 px-2 shadow-sm hover:shadow-md bg-background border-border"
+            onClick={handleUndo}
+            title="Restore original"
           >
-            {isTranslating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
+            <Undo2 className="h-3.5 w-3.5 mr-1" />
+            <span className="text-xs">Undo</span>
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48 max-h-64 overflow-y-auto">
+        )}
+      </div>
+    );
+  }
+
+  // Legacy icon mode (kept for backwards compat but no longer used)
+  return (
+    <div className={`flex items-center gap-1 ${className || ''}`}>
+      <Select
+        disabled={!text || isTranslating}
+        onValueChange={(val) => {
+          const lang = LANGUAGES.find(l => l.code === val);
+          if (lang) handleTranslate(lang.code, lang.label);
+        }}
+      >
+        <SelectTrigger className="w-8 h-8 md:h-9 md:w-9 p-0 justify-center shadow-sm hover:shadow-md bg-background border-border [&>svg:last-child]:hidden">
+          {isTranslating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
+        </SelectTrigger>
+        <SelectContent align="end" className="max-h-64">
           {LANGUAGES.map((lang) => (
-            <DropdownMenuItem key={lang.code} onClick={() => handleTranslate(lang.code, lang.label)}>
+            <SelectItem key={lang.code} value={lang.code}>
               {lang.label}
-            </DropdownMenuItem>
+            </SelectItem>
           ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </SelectContent>
+      </Select>
       {originalText && (
         <Button
           variant="outline"
