@@ -76,7 +76,7 @@ const quickLocalFallbackOCR = async (
       tessedit_ocr_engine_mode: '1',
       user_defined_dpi: handwritingMode ? '420' : '320',
       preserve_interword_spaces: preserveFormatting ? '1' : '0'
-    });
+    } as any);
 
     onProgress(50);
 
