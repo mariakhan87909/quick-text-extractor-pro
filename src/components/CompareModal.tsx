@@ -339,7 +339,7 @@ onClick={() => onDownloadText(finalVerifiedText)}
                         <Button
                           variant="outline"
                           size="icon"
-                          onClick={() => onCopyText(extractedText)}
+onClick={() => onCopyText(finalVerifiedText)}
                           className="h-8 w-8"
                         >
                           <Copy className="h-4 w-4" />
