@@ -409,25 +409,39 @@ Rules:
       };
 
       try {
+        const shouldRunFullLineVerify =
+          hasPotentialCutoff(text) ||
+          hasPotentialLeadingCutoff(text) ||
+          hasDigitAmbiguity(text) ||
+          hasHandwritingAmbiguity(text);
+
         // Step 1: fast literal line-ending verification
         let endings = await runLineEndingVerify("google/gemini-2.5-flash");
         let corrected = applyLineEndingCorrections(text, endings);
 
-        // Step 2: escalate to stronger verifier only if unchanged and still ambiguous
+        // Step 2: escalate line-ending verification only when still ambiguous
         if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
           endings = await runLineEndingVerify("google/gemini-2.5-pro");
           corrected = applyLineEndingCorrections(text, endings);
         }
 
-        // Step 3: full-line literal verification for hidden/cutoff characters (fallback)
-        if (corrected === text && (hasPotentialCutoff(text) || hasDigitAmbiguity(text))) {
+        // Step 3: full-line literal verification for hidden/cutoff characters
+        if (shouldRunFullLineVerify) {
           let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
-          corrected = applyFullLineCorrections(corrected, verifiedLines);
+          let fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
 
-          if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
+          if (
+            fullLineCorrected === corrected &&
+            (hasHandwritingAmbiguity(corrected) ||
+              hasDigitAmbiguity(corrected) ||
+              hasPotentialCutoff(corrected) ||
+              hasPotentialLeadingCutoff(corrected))
+          ) {
             verifiedLines = await runFullLineVerify("google/gemini-2.5-pro");
-            corrected = applyFullLineCorrections(corrected, verifiedLines);
+            fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
           }
+
+          corrected = fullLineCorrected;
         }
 
         if (corrected !== text) {
