@@ -354,6 +354,7 @@ Rules:
 - Read only from image pixels. Ignore sentence meaning.
 - For each visible text line (top to bottom), return exact LAST visible token.
 - If token is cut/partial, return only visible letters/digits.
+- Transcribe a character when any stroke evidence exists (about 20-30% is enough).
 - Never grammar-correct, dictionary-correct, or auto-complete.
 - Example: keep \"hastenew\" as \"hastenew\" (never change to \"hastened\").
 - Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s, 8/B, 2/Z.
@@ -365,7 +366,9 @@ Return STRICT JSON only:
 Rules:
 - Read only from image pixels. Ignore language semantics.
 - Return each visible line exactly (top to bottom).
+- Re-check both first and last visible characters of every word.
 - Keep clipped/partial words exactly as seen; do not complete hidden letters.
+- If a leading character is partially visible (example: \"it\" where \"i\" is faint), keep that visible character.
 - Never grammar-correct or dictionary-correct.
 - Keep digits/symbols exactly as visible.
 - No markdown, no comments, no extra keys.`;
