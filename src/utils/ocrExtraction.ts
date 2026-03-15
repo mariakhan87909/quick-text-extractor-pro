@@ -1,8 +1,10 @@
 import Tesseract from 'tesseract.js';
-import { advancedOCREngine } from './advancedOCREngine';
 import { supabase } from '@/integrations/supabase/client';
 
-// Ultra-precise OCR with multiple advanced extraction engines + server OCR
+const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
+const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
+
+// Fast + accurate OCR: server first, lightweight local fallback
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void,
@@ -10,114 +12,93 @@ export const extractTextFromImage = async (
   handwritingMode: boolean = false,
   formattedMode: boolean = false
 ): Promise<string> => {
-  console.log('Starting ultra-precise advanced OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode);
-  
-  onProgress(5);
-  
-  // 1) Try server-side OCR via Lovable AI (Gemini Vision)
-  try {
-    // Convert file to compressed data URL for faster upload
-    const imageBase64 = await compressImageForOCR(file);
+  console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode);
 
-    // Smooth progress animation while waiting
-    let progressVal = 10;
-    const interval = setInterval(() => {
-      progressVal = Math.min(progressVal + 8, 85);
+  onProgress(5);
+
+  let progressInterval: number | null = null;
+
+  try {
+    const imageBase64 = await compressImageForOCR(file, { handwritingMode });
+
+    let progressVal = 12;
+    progressInterval = window.setInterval(() => {
+      progressVal = Math.min(progressVal + 10, 88);
       onProgress(progressVal);
-    }, 300);
+    }, 220);
 
     const { data, error } = await supabase.functions.invoke('ocr', {
       body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
     });
 
-    clearInterval(interval);
-
     if (error) {
       console.error('Server OCR error:', error);
-      const msg = (error as any)?.message || 'Server OCR failed';
-      if (/429/.test(msg)) throw new Error('Rate limit exceeded. Please wait a moment and try again.');
-      if (/402/.test(msg)) throw new Error('AI credits exhausted. Please add credits and retry.');
-      // Continue to fallback
-    } else if (data?.text && typeof data.text === 'string' && data.text.trim().length > 0) {
-      onProgress(100);
-      return data.text.trim();
+      const message = `${(error as any)?.message || ''} ${(error as any)?.context || ''}`;
+      if (/429|rate limit/i.test(message)) throw new Error(RATE_LIMIT_ERROR);
+      if (/402|payment required|credits/i.test(message)) throw new Error(CREDITS_ERROR);
+      throw new Error('Server OCR failed');
     }
-  } catch (e) {
-    console.warn('Server OCR failed, falling back to client OCR:', e);
-  }
-  
-  // 2) Advanced client OCR engine as fallback
-  try {
-    console.log('Using advanced OCR engine with multiple extraction methods...');
-    const advancedResult = await advancedOCREngine.extractText(file, {
-      onProgress: (progress) => onProgress(Math.min(progress * 0.8, 80)) // Scale to 80%
-    });
-    
-    onProgress(85);
-    
-    if (advancedResult && advancedResult.length > 10 && !advancedResult.includes('No text could be extracted')) {
-      console.log('Advanced OCR successful, extracted text length:', advancedResult.length);
+
+    const text = typeof data?.text === 'string' ? data.text.trim() : '';
+    if (text.length > 0) {
       onProgress(100);
-      return advancedResult;
+      return text;
     }
   } catch (error) {
-    console.error('Advanced OCR extraction failed, using fallback:', error);
+    const message = error instanceof Error ? error.message : '';
+    if (message === RATE_LIMIT_ERROR || message === CREDITS_ERROR) {
+      throw error;
+    }
+    console.warn('Server OCR unavailable, using fast local fallback:', error);
+  } finally {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+    }
   }
 
-  // 3) Fallback to comprehensive Tesseract strategies
-  return await fallbackComprehensiveOCR(file, onProgress, 5, 100);
+  return quickLocalFallbackOCR(file, onProgress, preserveFormatting, handwritingMode);
 };
 
-// Fallback comprehensive OCR (original method)
-const fallbackComprehensiveOCR = async (
+// Lightweight fallback used only when server OCR is unavailable
+const quickLocalFallbackOCR = async (
   file: File,
   onProgress: (progress: number) => void,
-  startProgress: number,
-  endProgress: number
+  preserveFormatting: boolean,
+  handwritingMode: boolean
 ): Promise<string> => {
-  onProgress(startProgress + 5);
-  
+  onProgress(22);
+
+  const worker = await Tesseract.createWorker('eng');
+
   try {
-    // Create multiple optimized versions of the image
-    console.log('Creating optimized image variants...');
-    const imageVariants = await createImageVariants(file);
-    onProgress(startProgress + 15); // Slower initial progress
-    
-    // Add delay based on image size for realism
-    const imageSize = file.size / (1024 * 1024); // MB
-    const baseDelay = Math.min(imageSize * 150, 800); // Reduced delay
-    await new Promise(resolve => setTimeout(resolve, baseDelay));
-    
-    // Run OCR on each variant with different strategies
-    console.log('Running comprehensive OCR analysis...');
-    const progressRange = endProgress - startProgress - 30;
-    const allResults = await runComprehensiveOCR(imageVariants, 
-      (progress) => onProgress(startProgress + 15 + (progress / 100) * progressRange), 
-      0, 100);
-    
-    onProgress(endProgress - 10);
-    
-    // Add processing delay based on extracted text length
-    console.log('Combining and validating results...');
-    await new Promise(resolve => setTimeout(resolve, 600));
-    
-    // Combine and validate results intelligently
-    const finalText = combineResults(allResults);
-    
-    onProgress(endProgress);
+    await worker.setParameters({
+      tessedit_pageseg_mode: handwritingMode ? '6' : preserveFormatting ? '1' : '3',
+      tessedit_ocr_engine_mode: '1',
+      user_defined_dpi: handwritingMode ? '420' : '320',
+      preserve_interword_spaces: preserveFormatting ? '1' : '0'
+    });
 
-    console.log('Fallback OCR completed');
-    console.log('Final extracted text length:', finalText.length);
+    onProgress(50);
 
-    if (finalText.length === 0) {
+    const { data } = await worker.recognize(file);
+    const rawText = data?.text || '';
+
+    const finalText = preserveFormatting
+      ? cleanupTextPreserveLayout(rawText)
+      : cleanupText(rawText);
+
+    onProgress(100);
+
+    if (!finalText) {
       return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
     }
 
     return finalText;
-    
   } catch (error) {
-    console.error('Fallback OCR extraction failed:', error);
+    console.error('Fast local fallback OCR failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');
+  } finally {
+    await worker.terminate();
   }
 };
 
