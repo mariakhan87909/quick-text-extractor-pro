@@ -93,7 +93,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
           <SelectTrigger className="w-[130px] h-8 text-sm bg-background border-border">
             <SelectValue placeholder="Language" />
           </SelectTrigger>
-          <SelectContent className="max-h-64">
+          <SelectContent side="top" className="max-h-64">
             {LANGUAGES.map((lang) => (
               <SelectItem key={lang.code} value={lang.code}>
                 {lang.label}
