@@ -154,6 +154,31 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
   return updated.join("\n");
 };
 
+const applyLineStartCorrections = (text: string, starts: string[]): string => {
+  const lines = text.split("\n");
+  if (lines.length === 0 || starts.length === 0) return text;
+
+  const updated = [...lines];
+  const max = Math.min(lines.length, starts.length);
+
+  for (let i = 0; i < max; i++) {
+    const line = updated[i];
+    const expectedFirstWord = starts[i];
+    if (!line?.trim() || !expectedFirstWord) continue;
+
+    const oldMatch = line.match(/^(\s*)([A-Za-z0-9']+)/);
+    if (!oldMatch) continue;
+
+    const oldWord = oldMatch[2];
+    if (oldWord.toLowerCase() === expectedFirstWord.toLowerCase()) continue;
+    if (!isSafeTokenReplacement(oldWord, expectedFirstWord)) continue;
+
+    updated[i] = replaceFirstWord(line, expectedFirstWord);
+  }
+
+  return updated.join("\n");
+};
+
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
