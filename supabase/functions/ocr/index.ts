@@ -134,7 +134,7 @@ RULES:
       : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only write the letters that are actually visible.";
 
     const body = {
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-3-flash-preview",
       messages: [
         { role: "system", content: systemPrompt },
         {
