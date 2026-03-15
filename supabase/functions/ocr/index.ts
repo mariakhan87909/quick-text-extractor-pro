@@ -304,17 +304,19 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
   if (lines.length === 0 || verifiedLines.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, verifiedLines.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, verifiedLines.length);
 
   for (let i = 0; i < max; i++) {
-    const currentLine = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const currentLine = updated[lineIndex];
     const candidateLine = verifiedLines[i];
 
     if (!currentLine?.trim() || !candidateLine) continue;
     if (currentLine.trim() === candidateLine.trim()) continue;
     if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
 
-    updated[i] = candidateLine;
+    updated[lineIndex] = candidateLine;
   }
 
   return updated.join("\n");
