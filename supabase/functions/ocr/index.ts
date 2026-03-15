@@ -371,7 +371,10 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    let text = data?.choices?.[0]?.message?.content ?? "";
+    const rawText = data?.choices?.[0]?.message?.content ?? "";
+    let text = rawText;
+    let hadUltraVerify = false;
+    let correctionsApplied = false;
 
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
