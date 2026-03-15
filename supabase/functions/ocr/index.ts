@@ -52,7 +52,7 @@ CRITICAL ACCURACY RULES:
 - If a word is cut off at the edge of the image, write only the visible letters, do NOT guess the rest
 - Do NOT add, remove, or change any characters, digits, or words
 - Every single letter must match exactly what is written - no substitutions
-- If a character is unclear, use the most likely match but NEVER skip or add characters
+- If a character is unclear, do NOT guess a different character; only output what is visually present
 
 LANGUAGE SUPPORT:
 - Arabic/Urdu handwriting: Recognize connected cursive scripts
@@ -134,7 +134,7 @@ RULES:
       : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only write the letters that are actually visible.";
 
     const body = {
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-3-flash-preview",
       messages: [
         { role: "system", content: systemPrompt },
         {
