@@ -374,8 +374,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
             </div>
             
             {/* Translate section below extracted text */}
-            <div className="mt-3 pt-3">
-              <TranslateButton text={image.text} onTranslated={onTextChange} inline />
+            <div className="mt-3 pt-3 flex justify-center md:justify-start">
+              <TranslateButton text={image.text} onTranslated={onTextChange} inline isMobile={isMobile} />
             </div>
             
           </div>}

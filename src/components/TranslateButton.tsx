@@ -26,11 +26,11 @@ interface TranslateButtonProps {
   text: string;
   onTranslated: (translatedText: string) => void;
   className?: string;
-  /** New inline mode: renders as "Translate: [dropdown]" below text */
   inline?: boolean;
+  isMobile?: boolean;
 }
 
-const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className, inline = false }) => {
+const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className, inline = false, isMobile = false }) => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const { toast } = useToast();
@@ -69,7 +69,6 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
     }
   }, [originalText, onTranslated, toast]);
 
-  // Inline mode: "Translate: [Language dropdown]" below the text
   if (inline) {
     return (
       <div className={`flex items-center gap-2 ${className || ''}`}>
@@ -100,22 +99,34 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
           </SelectContent>
         </Select>
         {originalText && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-2 shadow-sm hover:shadow-md bg-background border-border"
-            onClick={handleUndo}
-            title="Restore original"
-          >
-            <Undo2 className="h-3.5 w-3.5 mr-1" />
-            <span className="text-xs">Undo</span>
-          </Button>
+          isMobile ? (
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border"
+              onClick={handleUndo}
+              title="Restore original"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2 shadow-sm hover:shadow-md bg-background border-border"
+              onClick={handleUndo}
+              title="Restore original"
+            >
+              <Undo2 className="h-3.5 w-3.5 mr-1" />
+              <span className="text-xs">Undo</span>
+            </Button>
+          )
         )}
       </div>
     );
   }
 
-  // Legacy icon mode (kept for backwards compat but no longer used)
+  // Icon-only mode
   return (
     <div className={`flex items-center gap-1 ${className || ''}`}>
       <Select
