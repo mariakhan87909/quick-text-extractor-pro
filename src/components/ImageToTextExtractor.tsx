@@ -510,6 +510,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              literalLock={literalLock}
+              onLiteralLockChange={setLiteralLock}
             />
           )
         )}

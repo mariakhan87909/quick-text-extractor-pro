@@ -10,9 +10,10 @@ export const extractTextFromImage = async (
   onProgress: (progress: number) => void,
   preserveFormatting: boolean = true,
   handwritingMode: boolean = false,
-  formattedMode: boolean = false
+  formattedMode: boolean = false,
+  literalLock: boolean = false
 ): Promise<string> => {
-  console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode);
+  console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode, 'literalLock:', literalLock);
 
   onProgress(5);
 
@@ -28,7 +29,7 @@ export const extractTextFromImage = async (
     }, 220);
 
     const { data, error } = await supabase.functions.invoke('ocr', {
-      body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
+      body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode, literalLock }
     });
 
     if (error) {
