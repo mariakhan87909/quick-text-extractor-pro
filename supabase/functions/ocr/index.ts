@@ -190,7 +190,7 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
 
     const oldWord = oldMatch[1];
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
-    if (!isSafeTokenReplacement(oldWord, expectedLastWord)) continue;
+    if (!isSafeEndingTokenReplacement(oldWord, expectedLastWord)) continue;
 
     updated[i] = replaceLastWord(line, expectedLastWord);
   }
