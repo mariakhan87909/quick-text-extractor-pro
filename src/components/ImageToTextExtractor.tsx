@@ -102,7 +102,15 @@ const ImageToTextExtractor = () => {
     // Update processing state
     setImages(prev => prev.map(img => 
       imagesToProcess.some(processImg => processImg.id === img.id) 
-        ? { ...img, isProcessing: true, text: '' }
+        ? {
+            ...img,
+            isProcessing: true,
+            text: '',
+            rawText: '',
+            ultraVerifiedText: '',
+            hadUltraVerify: false,
+            correctionsApplied: false,
+          }
         : img
     ));
 
@@ -112,20 +120,28 @@ const ImageToTextExtractor = () => {
       setProgress((i / imagesToProcess.length) * 100);
 
       try {
-        const resultText = await extractTextFromImage(image.file, (imgProgress) => {
+        const ocrResult = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
         }, preserveFormatting, handwritingMode, ocrMode === 'formatted');
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
-            ? { ...img, text: resultText, isProcessing: false }
+            ? {
+                ...img,
+                text: ocrResult.text,
+                rawText: ocrResult.rawText,
+                ultraVerifiedText: ocrResult.verifiedText,
+                hadUltraVerify: ocrResult.hadUltraVerify,
+                correctionsApplied: ocrResult.correctionsApplied,
+                isProcessing: false,
+              }
             : img
         ));
 
         toast({
           title: "Text extracted successfully",
-          description: `${resultText.length} characters extracted from ${image.file.name}`,
+          description: `${ocrResult.text.length} characters extracted from ${image.file.name}`,
           variant: "default"
         });
 
@@ -136,7 +152,15 @@ const ImageToTextExtractor = () => {
         
         setImages(prev => prev.map(img => 
           img.id === image.id 
-            ? { ...img, text: errorText, isProcessing: false }
+            ? {
+                ...img,
+                text: errorText,
+                rawText: '',
+                ultraVerifiedText: '',
+                hadUltraVerify: false,
+                correctionsApplied: false,
+                isProcessing: false,
+              }
             : img
         ));
         

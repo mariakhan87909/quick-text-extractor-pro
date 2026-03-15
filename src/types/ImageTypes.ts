@@ -4,6 +4,10 @@ export interface ImageFile {
   file: File;
   url: string;
   text: string;
+  rawText?: string;
+  ultraVerifiedText?: string;
+  hadUltraVerify?: boolean;
+  correctionsApplied?: boolean;
   isProcessing: boolean;
   uploadTime: number;
   enhanced?: boolean;

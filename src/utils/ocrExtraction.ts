@@ -4,6 +4,14 @@ import { supabase } from '@/integrations/supabase/client';
 const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
 const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
 
+export interface OCRExtractionResult {
+  text: string;
+  rawText: string;
+  verifiedText: string;
+  hadUltraVerify: boolean;
+  correctionsApplied: boolean;
+}
+
 // Fast + accurate OCR: server first, lightweight local fallback
 export const extractTextFromImage = async (
   file: File,
@@ -11,7 +19,7 @@ export const extractTextFromImage = async (
   preserveFormatting: boolean = true,
   handwritingMode: boolean = false,
   formattedMode: boolean = false
-): Promise<string> => {
+): Promise<OCRExtractionResult> => {
   console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode);
 
   onProgress(5);
@@ -40,9 +48,23 @@ export const extractTextFromImage = async (
     }
 
     const text = typeof data?.text === 'string' ? data.text.trim() : '';
+    const rawText = typeof data?.rawText === 'string' ? data.rawText.trim() : text;
+    const verifiedText = typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text;
+    const hadUltraVerify = Boolean(data?.hadUltraVerify);
+    const correctionsApplied =
+      typeof data?.correctionsApplied === 'boolean'
+        ? data.correctionsApplied
+        : rawText.length > 0 && verifiedText.length > 0 && rawText !== verifiedText;
+
     if (text.length > 0) {
       onProgress(100);
-      return text;
+      return {
+        text,
+        rawText,
+        verifiedText,
+        hadUltraVerify,
+        correctionsApplied,
+      };
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
@@ -65,7 +87,7 @@ const quickLocalFallbackOCR = async (
   onProgress: (progress: number) => void,
   preserveFormatting: boolean,
   handwritingMode: boolean
-): Promise<string> => {
+): Promise<OCRExtractionResult> => {
   onProgress(22);
 
   const worker = await Tesseract.createWorker('eng');
@@ -90,10 +112,23 @@ const quickLocalFallbackOCR = async (
     onProgress(100);
 
     if (!finalText) {
-      return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+      const fallback = 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+      return {
+        text: fallback,
+        rawText: fallback,
+        verifiedText: fallback,
+        hadUltraVerify: false,
+        correctionsApplied: false,
+      };
     }
 
-    return finalText;
+    return {
+      text: finalText,
+      rawText: finalText,
+      verifiedText: finalText,
+      hadUltraVerify: false,
+      correctionsApplied: false,
+    };
   } catch (error) {
     console.error('Fast local fallback OCR failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');

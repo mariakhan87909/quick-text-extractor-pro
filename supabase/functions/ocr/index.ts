@@ -92,6 +92,14 @@ const extractLineEndings = (raw: string): string[] => {
   return endings.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
 };
 
+const extractLineStarts = (raw: string): string[] => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return [];
+  const starts = parsed.line_starts;
+  if (!Array.isArray(starts)) return [];
+  return starts.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
+};
+
 const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
   const parsed = parseJsonObject(raw);
   if (!parsed) return [];
@@ -111,6 +119,14 @@ const replaceLastWord = (line: string, newWord: string): string => {
   const punctuation = match[2] || "";
   const trailingSpace = match[3] || "";
   return `${line.slice(0, match.index)}${newWord}${punctuation}${trailingSpace}`;
+};
+
+const replaceFirstWord = (line: string, newWord: string): string => {
+  const match = line.match(/^(\s*)([A-Za-z0-9']+)/);
+  if (!match || typeof match.index !== "number") return line;
+  const leadingSpace = match[1] || "";
+  const consumedLength = leadingSpace.length + (match[2]?.length ?? 0);
+  return `${leadingSpace}${newWord}${line.slice(consumedLength)}`;
 };
 
 const applyLineEndingCorrections = (text: string, endings: string[]): string => {
@@ -133,6 +149,31 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     if (!isSafeTokenReplacement(oldWord, expectedLastWord)) continue;
 
     updated[i] = replaceLastWord(line, expectedLastWord);
+  }
+
+  return updated.join("\n");
+};
+
+const applyLineStartCorrections = (text: string, starts: string[]): string => {
+  const lines = text.split("\n");
+  if (lines.length === 0 || starts.length === 0) return text;
+
+  const updated = [...lines];
+  const max = Math.min(lines.length, starts.length);
+
+  for (let i = 0; i < max; i++) {
+    const line = updated[i];
+    const expectedFirstWord = starts[i];
+    if (!line?.trim() || !expectedFirstWord) continue;
+
+    const oldMatch = line.match(/^(\s*)([A-Za-z0-9']+)/);
+    if (!oldMatch) continue;
+
+    const oldWord = oldMatch[2];
+    if (oldWord.toLowerCase() === expectedFirstWord.toLowerCase()) continue;
+    if (!isSafeTokenReplacement(oldWord, expectedFirstWord)) continue;
+
+    updated[i] = replaceFirstWord(line, expectedFirstWord);
   }
 
   return updated.join("\n");
@@ -330,7 +371,10 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    let text = data?.choices?.[0]?.message?.content ?? "";
+    const rawText = data?.choices?.[0]?.message?.content ?? "";
+    let text = rawText;
+    let hadUltraVerify = false;
+    let correctionsApplied = false;
 
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
@@ -342,6 +386,7 @@ Output ONLY extracted text.`;
         hasPotentialLeadingCutoff(text));
 
     if (needsUltraVerify) {
+      hadUltraVerify = true;
       const textLines = text.split("\n").map((line) => line.trim());
       const visibleLineCount = textLines.filter(Boolean).length;
 
@@ -358,6 +403,17 @@ Rules:
 - Never grammar-correct, dictionary-correct, or auto-complete.
 - Example: keep \"hastenew\" as \"hastenew\" (never change to \"hastened\").
 - Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s, 8/B, 2/Z.
+- No markdown, no comments, no extra keys.`;
+
+      const verifyStartSystem = `You are a literal handwriting verifier.
+Return STRICT JSON only:
+{"line_starts": ["...", "..."]}
+Rules:
+- Read only from image pixels. Ignore sentence meaning.
+- For each visible text line (top to bottom), return exact FIRST visible token.
+- If token is cut/partial, return only visible letters/digits.
+- Capture faint leading letters if any stroke evidence is visible.
+- Never grammar-correct, dictionary-correct, or auto-complete.
 - No markdown, no comments, no extra keys.`;
 
       const fullLineVerifySystem = `You are a strict literal OCR verifier.
@@ -381,6 +437,14 @@ Rules:
         { type: "image_url", image_url: { url: dataUrl } },
       ];
 
+      const verifyStartContent = [
+        {
+          type: "text",
+          text: `Read the image only. There are ${visibleLineCount} visible lines. Return exact first visible token for each line in order. Include faint first letters if any stroke is visible.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
       const fullLineVerifyContent = [
         {
           type: "text",
@@ -390,6 +454,7 @@ Rules:
       ];
 
       const lineEndingMaxTokens = Math.max(320, Math.min(900, visibleLineCount * 24));
+      const lineStartMaxTokens = Math.max(320, Math.min(900, visibleLineCount * 24));
       const fullLineMaxTokens = Math.max(700, Math.min(1800, visibleLineCount * 90));
 
       const runLineEndingVerify = async (model: string): Promise<string[]> => {
@@ -398,6 +463,14 @@ Rules:
         const verifyData = await resp.json();
         const raw = verifyData?.choices?.[0]?.message?.content ?? "";
         return extractLineEndings(raw);
+      };
+
+      const runLineStartVerify = async (model: string): Promise<string[]> => {
+        const resp = await callAI(LOVABLE_API_KEY, model, verifyStartSystem, verifyStartContent, lineStartMaxTokens);
+        if (!resp.ok) return [];
+        const verifyData = await resp.json();
+        const raw = verifyData?.choices?.[0]?.message?.content ?? "";
+        return extractLineStarts(raw);
       };
 
       const runFullLineVerify = async (model: string): Promise<string[]> => {
@@ -415,17 +488,33 @@ Rules:
           hasDigitAmbiguity(text) ||
           hasHandwritingAmbiguity(text);
 
+        const shouldRunStartTokenVerify =
+          hasPotentialLeadingCutoff(text) ||
+          hasHandwritingAmbiguity(text) ||
+          hasDigitAmbiguity(text);
+
         // Step 1: fast literal line-ending verification
         let endings = await runLineEndingVerify("google/gemini-2.5-flash");
         let corrected = applyLineEndingCorrections(text, endings);
 
-        // Step 2: escalate line-ending verification only when still ambiguous
-        if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
-          endings = await runLineEndingVerify("google/gemini-2.5-pro");
-          corrected = applyLineEndingCorrections(text, endings);
+        // Step 2: first-token verification for partially hidden leading letters
+        if (shouldRunStartTokenVerify) {
+          let starts = await runLineStartVerify("google/gemini-2.5-flash");
+          corrected = applyLineStartCorrections(corrected, starts);
+
+          if (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected)) {
+            starts = await runLineStartVerify("google/gemini-2.5-pro");
+            corrected = applyLineStartCorrections(corrected, starts);
+          }
         }
 
-        // Step 3: full-line literal verification for hidden/cutoff characters
+        // Step 3: escalate line-ending verification when still ambiguous
+        if (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected)) {
+          endings = await runLineEndingVerify("google/gemini-2.5-pro");
+          corrected = applyLineEndingCorrections(corrected, endings);
+        }
+
+        // Step 4: full-line literal verification for hidden/cutoff characters
         if (shouldRunFullLineVerify) {
           let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
           let fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
@@ -447,6 +536,7 @@ Rules:
         if (corrected !== text) {
           console.log("Ultra Verify completed – corrected literal text");
           text = corrected;
+          correctionsApplied = true;
         } else {
           console.log("Ultra Verify completed – no literal corrections needed");
         }
@@ -455,9 +545,21 @@ Rules:
       }
     }
 
-    return new Response(JSON.stringify({ text, fileName }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    correctionsApplied = correctionsApplied || (rawText.length > 0 && rawText !== text);
+
+    return new Response(
+      JSON.stringify({
+        text,
+        rawText,
+        verifiedText: text,
+        hadUltraVerify,
+        correctionsApplied,
+        fileName,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   } catch (e) {
     console.error("ocr function error:", e);
     return new Response(

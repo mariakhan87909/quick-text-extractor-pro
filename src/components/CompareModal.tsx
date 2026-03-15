@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { X, Download, Copy, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -11,6 +11,10 @@ interface CompareModalProps {
   imageUrl: string;
   imageName: string;
   extractedText: string;
+  rawText?: string;
+  verifiedText?: string;
+  hadUltraVerify?: boolean;
+  correctionsApplied?: boolean;
   onCopyText: (text: string) => void;
   onDownloadText: (text: string) => void;
   showCopyTooltip: boolean;
@@ -22,6 +26,10 @@ const CompareModal: React.FC<CompareModalProps> = ({
   imageUrl,
   imageName,
   extractedText,
+  rawText,
+  verifiedText,
+  hadUltraVerify = false,
+  correctionsApplied = false,
   onCopyText,
   onDownloadText,
   showCopyTooltip
@@ -32,6 +40,30 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const finalVerifiedText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
+  const finalRawText = (rawText && rawText.trim().length > 0 ? rawText : finalVerifiedText) || '';
+
+  const diffRows = useMemo(() => {
+    const rawLines = finalRawText.split('\n');
+    const verifiedLines = finalVerifiedText.split('\n');
+    const maxLines = Math.max(rawLines.length, verifiedLines.length, 1);
+
+    return Array.from({ length: maxLines }, (_, index) => {
+      const rawLine = rawLines[index] ?? '';
+      const verifiedLine = verifiedLines[index] ?? '';
+      const changed = rawLine !== verifiedLine;
+      return {
+        id: `${index}-${changed ? 'changed' : 'same'}`,
+        lineNumber: index + 1,
+        rawLine,
+        verifiedLine,
+        changed,
+      };
+    });
+  }, [finalRawText, finalVerifiedText]);
+
+  const hasDiffChanges = correctionsApplied || diffRows.some((row) => row.changed);
   
   // Desktop image pan state
   const [imagePan, setImagePan] = useState({ x: 0, y: 0 });
@@ -297,7 +329,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => onDownloadText(extractedText)}
+onClick={() => onDownloadText(finalVerifiedText)}
                       className="h-8 w-8"
                     >
                       <Download className="h-4 w-4" />
@@ -307,7 +339,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                         <Button
                           variant="outline"
                           size="icon"
-                          onClick={() => onCopyText(extractedText)}
+onClick={() => onCopyText(finalVerifiedText)}
                           className="h-8 w-8"
                         >
                           <Copy className="h-4 w-4" />
@@ -319,10 +351,45 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     </Tooltip>
                   </div>
                 </div>
-                {/* Text content - scrollable */}
+                {/* OCR Diff content */}
                 <div className="flex-1 p-3 overflow-auto bg-muted/20 min-h-0">
-                  <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
-                    {extractedText}
+                  <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
+                    <span>{hasDiffChanges ? 'Corrections applied' : 'No corrections detected'}</span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <div className="grid min-w-[520px] grid-cols-2 gap-3">
+                      <div className="rounded-md border border-border bg-background/70">
+                        <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Raw OCR</div>
+                        <div className="max-h-[280px] overflow-auto">
+                          {diffRows.map((row) => (
+                            <div
+                              key={`mobile-raw-${row.id}`}
+                              className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                            >
+                              <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
+                              <span className="whitespace-pre-wrap break-words text-foreground">{row.rawLine || ' '}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-md border border-border bg-background/70">
+                        <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+                        <div className="max-h-[280px] overflow-auto">
+                          {diffRows.map((row) => (
+                            <div
+                              key={`mobile-verified-${row.id}`}
+                              className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                            >
+                              <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
+                              <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -455,11 +522,11 @@ const CompareModal: React.FC<CompareModalProps> = ({
           <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
+                <h3 className="text-lg font-semibold text-foreground">OCR Diff (Raw vs Ultra Verified)</h3>
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => onDownloadText(extractedText)}
+onClick={() => onDownloadText(finalVerifiedText)}
                   className="h-8 w-8 shadow-sm hover:shadow-md"
                 >
                   <Download className="h-4 w-4" />
@@ -469,7 +536,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => onCopyText(extractedText)}
+onClick={() => onCopyText(finalVerifiedText)}
                       className="h-8 w-8 shadow-sm hover:shadow-md"
                     >
                       <Copy className="h-4 w-4" />
@@ -481,10 +548,46 @@ const CompareModal: React.FC<CompareModalProps> = ({
                 </Tooltip>
               </div>
             </div>
-            <div className="flex-1 p-4 overflow-auto bg-muted/20">
-              <div className="text-sm text-muted-foreground mb-2">{imageName}</div>
-              <div className="font-mono text-sm whitespace-pre-wrap text-foreground leading-relaxed">
-                {extractedText}
+            <div className="flex-1 overflow-auto bg-muted/20 p-4">
+              <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+                <span className="truncate">{imageName}</span>
+                <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
+              </div>
+
+              <div className="mb-3 text-xs text-muted-foreground">
+                {hasDiffChanges ? 'Highlighted rows were corrected by Ultra Verify.' : 'No line-level differences detected.'}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-md border border-border bg-background/70">
+                  <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Raw OCR</div>
+                  <div className="max-h-[60vh] overflow-auto">
+                    {diffRows.map((row) => (
+                      <div
+                        key={`desktop-raw-${row.id}`}
+                        className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                      >
+                        <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
+                        <span className="whitespace-pre-wrap break-words text-foreground">{row.rawLine || ' '}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-md border border-border bg-background/70">
+                  <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+                  <div className="max-h-[60vh] overflow-auto">
+                    {diffRows.map((row) => (
+                      <div
+                        key={`desktop-verified-${row.id}`}
+                        className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                      >
+                        <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
+                        <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

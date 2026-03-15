@@ -379,7 +379,20 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
           </div>}
 
         {/* Compare Modal */}
-        <CompareModal isOpen={showCompareModal} onClose={() => setShowCompareModal(false)} imageUrl={image.url} imageName={image.file.name} extractedText={image.text || ''} onCopyText={onCopyText} onDownloadText={onDownloadText} showCopyTooltip={showCopyTooltip} />
+        <CompareModal
+          isOpen={showCompareModal}
+          onClose={() => setShowCompareModal(false)}
+          imageUrl={image.url}
+          imageName={image.file.name}
+          extractedText={image.text || ''}
+          rawText={image.rawText}
+          verifiedText={image.ultraVerifiedText || image.text || ''}
+          hadUltraVerify={image.hadUltraVerify}
+          correctionsApplied={image.correctionsApplied}
+          onCopyText={onCopyText}
+          onDownloadText={onDownloadText}
+          showCopyTooltip={showCopyTooltip}
+        />
       </div>
     </Card>;
 };
