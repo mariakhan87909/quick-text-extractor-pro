@@ -25,6 +25,24 @@ const hasDigitAmbiguity = (text: string): boolean => {
   return !!confusionTokens && confusionTokens.length > 0;
 };
 
+const hasPotentialLeadingCutoff = (text: string): boolean => {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return lines.some((line) => {
+    const tokens = line.split(/\s+/).filter(Boolean);
+    if (tokens.length < 3) return false;
+
+    const firstToken = (tokens[0] ?? "").replace(/[^A-Za-z0-9']/g, "");
+    if (!firstToken) return false;
+    if (/^(?:I|A|a|\d+)$/.test(firstToken)) return false;
+
+    return firstToken.length === 1;
+  });
+};
+
 const hasPotentialCutoff = (text: string): boolean => {
   const lines = text
     .split("\n")
@@ -112,6 +130,7 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
 
     const oldWord = oldMatch[1];
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
+    if (!isSafeTokenReplacement(oldWord, expectedLastWord)) continue;
 
     updated[i] = replaceLastWord(line, expectedLastWord);
   }
@@ -121,6 +140,25 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
 
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+
+  if (!current || !candidate) return false;
+
+  const lengthGap = Math.abs(current.length - candidate.length);
+  if (lengthGap > Math.max(2, Math.floor(current.length * 0.7))) return false;
+
+  const currentChars = new Set(current.split(""));
+  let overlap = 0;
+  for (const ch of candidate) {
+    if (currentChars.has(ch)) overlap += 1;
+  }
+
+  const overlapRatio = overlap / Math.max(current.length, candidate.length);
+  return overlapRatio >= 0.45;
+};
 
 const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
   const current = normalizeCompareText(currentLine);
@@ -221,10 +259,11 @@ serve(async (req) => {
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
 - Output only visible characters.
-- For partial letters/digits, output the same character if stroke shape is visible.
+- For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
-- Re-check the LAST character of each word before final output.
+- Never grammar-correct or dictionary-correct any token.
+- Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - Return only extracted text.`;
 
@@ -297,7 +336,10 @@ Output ONLY extracted text.`;
     const needsUltraVerify =
       handwritingMode &&
       text.length > 0 &&
-      (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text));
+      (hasHandwritingAmbiguity(text) ||
+        hasDigitAmbiguity(text) ||
+        hasPotentialCutoff(text) ||
+        hasPotentialLeadingCutoff(text));
 
     if (needsUltraVerify) {
       const textLines = text.split("\n").map((line) => line.trim());
@@ -312,6 +354,7 @@ Rules:
 - Read only from image pixels. Ignore sentence meaning.
 - For each visible text line (top to bottom), return exact LAST visible token.
 - If token is cut/partial, return only visible letters/digits.
+- Transcribe a character when any stroke evidence exists (about 20-30% is enough).
 - Never grammar-correct, dictionary-correct, or auto-complete.
 - Example: keep \"hastenew\" as \"hastenew\" (never change to \"hastened\").
 - Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s, 8/B, 2/Z.
@@ -323,7 +366,9 @@ Return STRICT JSON only:
 Rules:
 - Read only from image pixels. Ignore language semantics.
 - Return each visible line exactly (top to bottom).
+- Re-check both first and last visible characters of every word.
 - Keep clipped/partial words exactly as seen; do not complete hidden letters.
+- If a leading character is partially visible (example: \"it\" where \"i\" is faint), keep that visible character.
 - Never grammar-correct or dictionary-correct.
 - Keep digits/symbols exactly as visible.
 - No markdown, no comments, no extra keys.`;
@@ -364,25 +409,39 @@ Rules:
       };
 
       try {
+        const shouldRunFullLineVerify =
+          hasPotentialCutoff(text) ||
+          hasPotentialLeadingCutoff(text) ||
+          hasDigitAmbiguity(text) ||
+          hasHandwritingAmbiguity(text);
+
         // Step 1: fast literal line-ending verification
         let endings = await runLineEndingVerify("google/gemini-2.5-flash");
         let corrected = applyLineEndingCorrections(text, endings);
 
-        // Step 2: escalate to stronger verifier only if unchanged and still ambiguous
+        // Step 2: escalate line-ending verification only when still ambiguous
         if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
           endings = await runLineEndingVerify("google/gemini-2.5-pro");
           corrected = applyLineEndingCorrections(text, endings);
         }
 
-        // Step 3: full-line literal verification for hidden/cutoff characters (fallback)
-        if (corrected === text && (hasPotentialCutoff(text) || hasDigitAmbiguity(text))) {
+        // Step 3: full-line literal verification for hidden/cutoff characters
+        if (shouldRunFullLineVerify) {
           let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
-          corrected = applyFullLineCorrections(corrected, verifiedLines);
+          let fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
 
-          if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
+          if (
+            fullLineCorrected === corrected &&
+            (hasHandwritingAmbiguity(corrected) ||
+              hasDigitAmbiguity(corrected) ||
+              hasPotentialCutoff(corrected) ||
+              hasPotentialLeadingCutoff(corrected))
+          ) {
             verifiedLines = await runFullLineVerify("google/gemini-2.5-pro");
-            corrected = applyFullLineCorrections(corrected, verifiedLines);
+            fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
           }
+
+          corrected = fullLineCorrected;
         }
 
         if (corrected !== text) {
