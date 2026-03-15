@@ -113,36 +113,39 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     }
   }, [isMobile, isSingleImage, isExpanded]);
 
-  // Calculate dynamic height based on text content - memoized
+  // Get the actually displayed text
+  const displayedText = useMemo(() => {
+    if (!image.text) return '';
+    return !preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text;
+  }, [image.text, preserveFormatting]);
+
+  // Calculate dynamic height based on displayed text content - memoized
   const heightClass = useMemo(() => {
-    if (!image.text) return 'h-32';
-    const lineCount = image.text.split('\n').length;
-    const charCount = image.text.length;
+    if (!displayedText) return 'h-32';
+    const lineCount = displayedText.split('\n').length;
+    const charCount = displayedText.length;
 
     // Estimate lines based on character count (roughly 80 chars per line)
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / 80));
     if (isExpanded) {
-      // When expanded, calculate height to fit all content
-      const lineHeight = 24; // approximate line height in pixels
-      const padding = 24; // padding inside textarea
+      const lineHeight = 24;
+      const padding = 24;
       const calculatedHeight = estimatedLines * lineHeight + padding;
 
-      // Convert to Tailwind classes based on calculated height
-      if (calculatedHeight <= 160) return 'h-40'; // 10rem
-      if (calculatedHeight <= 240) return 'h-60'; // 15rem
-      if (calculatedHeight <= 320) return 'h-80'; // 20rem
-      if (calculatedHeight <= 384) return 'h-96'; // 24rem
+      if (calculatedHeight <= 160) return 'h-40';
+      if (calculatedHeight <= 240) return 'h-60';
+      if (calculatedHeight <= 320) return 'h-80';
+      if (calculatedHeight <= 384) return 'h-96';
       if (calculatedHeight <= 512) return 'h-[32rem]';
       if (calculatedHeight <= 640) return 'h-[40rem]';
       if (calculatedHeight <= 768) return 'h-[48rem]';
-      return 'h-[56rem]'; // Maximum reasonable height
+      return 'h-[56rem]';
     } else {
-      // Collapsed state - show reasonable preview
       if (charCount < 100) return 'h-20';
       if (charCount < 300) return 'h-32';
       return 'h-40';
     }
-  }, [image.text, isExpanded]);
+  }, [displayedText, isExpanded]);
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
