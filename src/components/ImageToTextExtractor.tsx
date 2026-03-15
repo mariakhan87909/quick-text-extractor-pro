@@ -682,20 +682,20 @@ const ImageToTextExtractor = () => {
                                       variant="outline" 
                                       size="sm"
                                       onClick={() => openCropModal(image)}
-                                      className="h-8 px-3 gap-1.5"
+                                      className="h-8 px-2 sm:px-3 gap-1.5"
                                     >
                                       <Crop className="h-4 w-4" />
-                                      <span className="text-sm">Crop</span>
+                                      <span className="text-sm hidden sm:inline">Crop</span>
                                     </Button>
                                   )}
                                   <Button 
                                     variant="outline" 
                                     size="sm"
                                     onClick={() => removeImage(image.id)}
-                                    className="h-8 px-3 gap-1.5"
+                                    className="h-8 px-2 sm:px-3 gap-1.5"
                                   >
                                     <Trash2 className="h-4 w-4" />
-                                    <span className="text-sm">Delete</span>
+                                    <span className="text-sm hidden sm:inline">Delete</span>
                                   </Button>
                                 </div>
                               )}
