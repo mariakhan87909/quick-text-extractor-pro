@@ -364,7 +364,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement>}
                 text={displayedText}
                 onChange={onTextChange}
-                className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
+                style={heightStyle}
+                className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''}`}
                 isHighlighted={isHighlighted}
                 placeholder="Extracted text will appear here..."
               />
