@@ -6,6 +6,47 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+
+// Regex to detect words that likely contain ambiguous handwriting characters
+const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|d)\w*\b/;
+
+// Check if extracted text has words that commonly get confused in handwriting
+const hasHandwritingAmbiguity = (text: string): boolean => {
+  if (!text || text.length < 5) return false;
+  // Only trigger if the text actually contains characters prone to confusion
+  const confusionWords = text.match(AMBIGUITY_RE);
+  return !!confusionWords && confusionWords.length > 0;
+};
+
+const callAI = async (
+  apiKey: string,
+  model: string,
+  systemPrompt: string,
+  userContent: any[],
+  maxTokens: number
+) => {
+  const resp = await fetch(GATEWAY, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userContent },
+      ],
+      temperature: 0,
+      top_p: 1,
+      max_tokens: maxTokens,
+      stream: false,
+    }),
+  });
+  return resp;
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -33,7 +74,7 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // ── Concise strict rules for speed + character-level precision ──
+    // ── Concise strict rules ──
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
 - Output only visible characters.
@@ -77,32 +118,13 @@ Output ONLY extracted text.`;
 
     const userPrompt = `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
 
-    const body = {
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: systemPrompt },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: userPrompt },
-            { type: "image_url", image_url: { url: dataUrl } },
-          ],
-        },
-      ],
-      temperature: 0,
-      top_p: 1,
-      max_tokens: 1800,
-      stream: false,
-    } as any;
+    const userContent = [
+      { type: "text", text: userPrompt },
+      { type: "image_url", image_url: { url: dataUrl } },
+    ];
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    // ── Pass 1: Fast extraction ──
+    const response = await callAI(LOVABLE_API_KEY, "google/gemini-2.5-flash", systemPrompt, userContent, 1800);
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -126,7 +148,43 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    const text = data?.choices?.[0]?.message?.content ?? "";
+    let text = data?.choices?.[0]?.message?.content ?? "";
+
+    // ── Pass 2: Ultra Verify (only when ambiguity detected in handwriting mode) ──
+    if (handwritingMode && text.length > 0 && hasHandwritingAmbiguity(text)) {
+      console.log("Ultra Verify triggered – re-checking ambiguous characters");
+
+      const verifySystem = `You are a handwriting verification expert. You will receive OCR-extracted text and the original image. Your ONLY job is to fix character-level mistakes in ambiguous letters. Rules:
+- Compare each word in the extracted text against what is ACTUALLY written in the image.
+- Focus ONLY on these common confusions: w↔u, m↔n, rn↔m, d↔cl, 1↔l↔I, 0↔o, 5↔s.
+- For cursive "w": look for 3 valleys/downstrokes. For "u": look for 2.
+- For "m": 3 humps. For "n": 2 humps.
+- If a character is correct, keep it. Only change characters you are CERTAIN are wrong.
+- Keep identical formatting, spacing, and line breaks.
+- Output the corrected text ONLY, no commentary.`;
+
+      const verifyContent = [
+        { type: "text", text: `Here is the OCR-extracted text:\n\n${text}\n\nNow look at the original image below and fix ONLY the ambiguous characters (w/u, m/n, rn/m, d/cl). Output the corrected text only.` },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
+      try {
+        const verifyResp = await callAI(LOVABLE_API_KEY, "google/gemini-2.5-flash", verifySystem, verifyContent, 1800);
+
+        if (verifyResp.ok) {
+          const verifyData = await verifyResp.json();
+          const verifiedText = verifyData?.choices?.[0]?.message?.content ?? "";
+          if (verifiedText.length > 0) {
+            console.log("Ultra Verify completed – applied corrections");
+            text = verifiedText;
+          }
+        } else {
+          console.warn("Ultra Verify call failed, using original extraction");
+        }
+      } catch (verifyErr) {
+        console.warn("Ultra Verify error, using original extraction:", verifyErr);
+      }
+    }
 
     return new Response(JSON.stringify({ text, fileName }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
