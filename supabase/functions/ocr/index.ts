@@ -293,11 +293,11 @@ Output ONLY extracted text.`;
     const data = await response.json();
     let text = data?.choices?.[0]?.message?.content ?? "";
 
-    // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
+    // ── Pass 2: Ultra Verify ──
+    // literalLock = always run deep verify; otherwise only when ambiguity detected
     const needsUltraVerify =
-      handwritingMode &&
       text.length > 0 &&
-      (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text));
+      (literalLock || (handwritingMode && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text))));
 
     if (needsUltraVerify) {
       const textLines = text.split("\n").map((line) => line.trim());
