@@ -522,7 +522,7 @@ onClick={() => onCopyText(finalVerifiedText)}
           <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
+                <h3 className="text-lg font-semibold text-foreground">OCR Diff (Raw vs Ultra Verified)</h3>
                 <Button
                   variant="outline"
                   size="icon"
