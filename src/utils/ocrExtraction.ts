@@ -16,20 +16,15 @@ export const extractTextFromImage = async (
   
   // 1) Try server-side OCR via Lovable AI (Gemini Vision)
   try {
-    // Convert file to data URL
-    const imageBase64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+    // Convert file to compressed data URL for faster upload
+    const imageBase64 = await compressImageForOCR(file);
 
     // Smooth progress animation while waiting
     let progressVal = 10;
     const interval = setInterval(() => {
-      progressVal = Math.min(progressVal + 5, 70);
+      progressVal = Math.min(progressVal + 8, 85);
       onProgress(progressVal);
-    }, 400);
+    }, 300);
 
     const { data, error } = await supabase.functions.invoke('ocr', {
       body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
@@ -705,3 +700,44 @@ const fixUrlExtractionIssues = (text: string): string => {
   return fixed;
 }
 
+// Compress image before sending to server for faster OCR
+const compressImageForOCR = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    // If file is small enough (<500KB), just read as-is
+    if (file.size < 500 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      // Cap dimensions at 2048px for speed while keeping quality
+      const maxDim = 2048;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, width, height);
+      // Use JPEG at 0.85 quality for smaller payload
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => {
+      // Fallback to raw read
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+};
