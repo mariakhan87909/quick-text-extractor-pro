@@ -7,7 +7,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -30,111 +29,63 @@ serve(async (req) => {
       });
     }
 
-    // Ensure the image has a data URL prefix
     const dataUrl = imageBase64.startsWith("data:")
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // Choose system prompt based on mode
+    // ── Shared accuracy block used in every prompt ──
+    const accuracyBlock = `
+ABSOLUTE ACCURACY RULES (highest priority):
+- Look at EVERY pixel of text in the image. Even if only a small curve, stroke, or partial letter is visible, identify and output that exact character.
+- A partially visible letter is still a letter — output the character whose stroke is visible, even if only 20-30% of it shows. For example if a "w" shows its first downstroke, output "w", not "u".
+- NEVER substitute one letter for another. "w" is NOT "u". "d" is NOT "cl". "m" is NOT "rn". Output exactly the character whose ink strokes you see.
+- NEVER complete, extend, or finish a word beyond what is literally visible. If the image cuts off mid-stroke, stop right there.
+- NEVER skip any visible character, digit, or punctuation mark — no matter how faint or small.
+- NEVER add characters that are not visible in the image.
+- Preserve every space, line break, and paragraph break exactly as shown.
+- Do NOT add any commentary, labels, explanations, or quotation marks around the output.`;
+
     const systemPrompt = handwritingMode
-      ? `You are an advanced handwriting recognition expert specializing in extracting handwritten text from images.
+      ? `You are an elite handwriting recognition system with pixel-perfect accuracy.
+${accuracyBlock}
 
-HANDWRITING RECOGNITION RULES:
-1. Focus on recognizing handwritten text, notes, and cursive writing
-2. Handle messy, cursive, or stylized handwriting with high accuracy
-3. Preserve the natural flow and structure of handwritten content
-4. Recognize both printed and cursive styles
-5. Handle mixed handwriting styles within the same image
-6. Do NOT add any explanations or commentary - return only the extracted text
+HANDWRITING-SPECIFIC RULES:
+- Carefully trace each cursive stroke to determine the exact letter — pay special attention to letters that look similar in cursive: w/u, n/m, d/cl, rn/m, a/o, e/c.
+- For cursive "w": it has THREE downstrokes/valleys. Cursive "u" has only TWO. Count the strokes carefully.
+- Preserve the original language — do not translate.
+- Maintain paragraph structure, bullet points, and line breaks as written.
 
-CRITICAL ACCURACY RULES:
-- Do NOT complete partially visible or cut-off words - extract ONLY the visible portion
-- If a word is cut off at the edge of the image, write only the visible letters, do NOT guess the rest
-- Do NOT add, remove, or change any characters, digits, or words
-- Every single letter must match exactly what is written - no substitutions
-- If a character is unclear, do NOT guess a different character; only output what is visually present
-
-LANGUAGE SUPPORT:
-- Arabic/Urdu handwriting: Recognize connected cursive scripts
-- Latin handwriting: Handle both print and cursive styles
-- Other scripts: Chinese, Japanese, Korean handwriting styles
-- Preserve the original language - do not translate
-
-FORMATTING:
-- Maintain paragraph structure as written
-- Preserve bullet points or numbering if present
-- Keep line breaks where logical breaks occur in handwriting
-
-Extract EXACTLY and ONLY what is visible in the image. Nothing more, nothing less.`
+Output ONLY the extracted text.`
       : formattedMode
-      ? `You are a precise multilingual OCR engine specialized in extracting structured text from images.
+      ? `You are a pixel-perfect OCR engine for structured documents.
+${accuracyBlock}
 
-CRITICAL RULES:
-1. Extract ONLY the exact text visible in the image - nothing more, nothing less
-2. Preserve ALL structural formatting: headings, bullet points, numbered lists, tables
-3. Do NOT add any explanations, labels, quotes, or commentary
-4. Do NOT translate or transliterate - keep text in its original script/language
-5. Do NOT add, remove, or change any characters, digits, or words
-6. Do NOT complete partially visible or cut-off words - extract ONLY the visible portion
+STRUCTURE RULES:
+- Use markdown: # for headings, - for bullets, | for tables.
+- Preserve bold (**), italic (*), numbered lists exactly as shown.
+- Keep paragraph breaks where they appear.
 
-STRUCTURE PRESERVATION:
-- Headings: Preserve heading hierarchy using markdown (# for main headings, ## for sub-headings)
-- Bullet points: Use - or * for bullet lists exactly as shown
-- Numbered lists: Preserve numbering exactly as shown (1. 2. 3. etc.)
-- Tables: Format tables using markdown table syntax with | separators and --- header rows
-- Bold/italic: Use **bold** and *italic* if visually emphasized in the image
-- Paragraphs: Keep paragraph breaks where they appear
-
-LANGUAGE SUPPORT:
-- Arabic script (Arabic, Urdu, Persian, Pashto): Preserve right-to-left text direction and diacritical marks
-- Devanagari script (Hindi, Sanskrit, Marathi, Nepali): Preserve conjunct characters and matras
-- Other scripts: Chinese, Japanese, Korean, Thai, Bengali, Tamil, etc. - preserve exactly as shown
-
-Extract EXACTLY what is visible with full structural formatting. Do NOT guess or complete cut-off text.`
-      : preserveFormatting 
-      ? `You are a precise multilingual OCR engine specialized in extracting text from images.
-
-CRITICAL RULES:
-1. Extract ONLY the exact text visible in the image - nothing more, nothing less
-2. Preserve the EXACT original formatting, line breaks, and spacing as shown in the image
-3. Do NOT add any explanations, labels, quotes, or commentary
-4. Do NOT add extra line breaks or spaces that don't exist in the original
-5. Do NOT translate or transliterate - keep text in its original script/language
-6. Do NOT complete partially visible or cut-off words - write ONLY the letters that are fully visible
-7. Every single letter must be exactly as shown - no substitutions, no corrections
-
-LANGUAGE SUPPORT:
-- Arabic script (Arabic, Urdu, Persian, Pashto): Preserve right-to-left text direction and diacritical marks
-- Devanagari script (Hindi, Sanskrit, Marathi, Nepali): Preserve conjunct characters and matras
-- Other scripts: Chinese, Japanese, Korean, Thai, Bengali, Tamil, etc. - preserve exactly as shown
-
-FORMATTING:
-- Maintain exact word spacing as in the original
-- Keep line breaks only where they appear in the image
-- Preserve bullet points, numbering if present
-- Keep paragraph structure intact
-
-Do NOT add, remove, or change any characters. Do NOT complete cut-off words. Extract EXACTLY and ONLY what is visible.`
-      : `You are a precise OCR engine. Extract text from images.
-
-RULES:
-1. Extract all readable text from the image EXACTLY as shown
-2. Clean up the text into readable paragraphs
-3. Remove unnecessary line breaks - join text into flowing paragraphs where appropriate
-4. Do NOT add any explanations, labels, quotes, or commentary
-5. Do NOT translate - keep text in its original language
-6. Do NOT add, remove, or change any characters, digits, numbers, or words
-7. Do NOT complete partially visible or cut-off words - extract ONLY visible letters
-8. Extract EXACTLY what is visible - no modifications allowed`;
-
-    const userPrompt = formattedMode
-      ? "Extract ALL text from this image with full structural formatting. Use markdown for headings (#), bullet points (-), numbered lists, and tables (| with ---). Preserve the original script and language. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only extract the visible portion of each word."
+Output ONLY the extracted text with markdown formatting.`
       : preserveFormatting
-      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary. CRITICAL: If a word is partially visible or cut off at the image edge, extract ONLY the visible letters - do NOT complete or guess the rest."
-      : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only write the letters that are actually visible.";
+      ? `You are a pixel-perfect OCR engine.
+${accuracyBlock}
+
+FORMATTING RULES:
+- Maintain exact word spacing, line breaks, and paragraph structure as shown in the image.
+- Do not merge or split lines differently from the original.
+
+Output ONLY the extracted text.`
+      : `You are a pixel-perfect OCR engine.
+${accuracyBlock}
+
+Join text into readable paragraphs where appropriate, but never alter any character.
+
+Output ONLY the extracted text.`;
+
+    const userPrompt = `Carefully examine this image at full resolution. Extract every single character, digit, and punctuation mark that is visible — even partially visible ones at the edges. Pay extreme attention to letter shapes: count the strokes of each letter to distinguish w from u, m from n, d from cl, etc. Output ONLY the raw extracted text with zero commentary.`;
 
     const body = {
-      model: "google/gemini-3-flash-preview",
+      model: "google/gemini-2.5-pro",
       messages: [
         { role: "system", content: systemPrompt },
         {
