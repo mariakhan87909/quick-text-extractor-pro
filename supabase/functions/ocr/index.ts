@@ -9,13 +9,35 @@ const corsHeaders = {
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
-const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl)\w*\b/;
+const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
+const DIGIT_AMBIGUITY_RE = /\b\w*[01568BIlOoZzS]\w*\b/;
 
 // Check if extracted text has words that commonly get confused in handwriting
 const hasHandwritingAmbiguity = (text: string): boolean => {
   if (!text || text.length < 5) return false;
   const confusionWords = text.match(AMBIGUITY_RE);
   return !!confusionWords && confusionWords.length > 0;
+};
+
+const hasDigitAmbiguity = (text: string): boolean => {
+  if (!text || text.length < 3) return false;
+  const confusionTokens = text.match(DIGIT_AMBIGUITY_RE);
+  return !!confusionTokens && confusionTokens.length > 0;
+};
+
+const hasPotentialCutoff = (text: string): boolean => {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) return false;
+
+  const lastLine = lines[lines.length - 1];
+  if (!/[A-Za-z0-9]$/.test(lastLine)) return false;
+
+  // Usually screenshots with clipped content end without terminal punctuation.
+  return !/[.!?"')\]]$/.test(lastLine);
 };
 
 const parseJsonObject = (raw: string): Record<string, any> | null => {
@@ -52,6 +74,19 @@ const extractLineEndings = (raw: string): string[] => {
   return endings.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
 };
 
+const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return [];
+
+  const lines = parsed.lines;
+  if (!Array.isArray(lines)) return [];
+
+  const cleaned = lines.map((v) => (typeof v === "string" ? v.trim() : ""));
+  if (cleaned.length < expectedCount) return [];
+
+  return cleaned.slice(0, expectedCount);
+};
+
 const replaceLastWord = (line: string, newWord: string): string => {
   const match = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
   if (!match || typeof match.index !== "number") return line;
@@ -79,6 +114,49 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
 
     updated[i] = replaceLastWord(line, expectedLastWord);
+  }
+
+  return updated.join("\n");
+};
+
+const normalizeCompareText = (value: string): string =>
+  value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
+  const current = normalizeCompareText(currentLine);
+  const candidate = normalizeCompareText(verifiedLine);
+
+  if (!current || !candidate) return false;
+
+  const lengthGap = Math.abs(current.length - candidate.length);
+  if (lengthGap > Math.max(8, Math.floor(current.length * 0.65))) return false;
+
+  const currentChars = new Set(current.split(""));
+  let overlap = 0;
+  for (const ch of candidate) {
+    if (currentChars.has(ch)) overlap += 1;
+  }
+
+  const overlapRatio = overlap / Math.max(current.length, candidate.length);
+  return overlapRatio >= 0.35;
+};
+
+const applyFullLineCorrections = (text: string, verifiedLines: string[]): string => {
+  const lines = text.split("\n");
+  if (lines.length === 0 || verifiedLines.length === 0) return text;
+
+  const updated = [...lines];
+  const max = Math.min(lines.length, verifiedLines.length);
+
+  for (let i = 0; i < max; i++) {
+    const currentLine = updated[i];
+    const candidateLine = verifiedLines[i];
+
+    if (!currentLine?.trim() || !candidateLine) continue;
+    if (currentLine.trim() === candidateLine.trim()) continue;
+    if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
+
+    updated[i] = candidateLine;
   }
 
   return updated.join("\n");
