@@ -33,59 +33,53 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // ── Shared accuracy block used in every prompt ──
+    // ── Strict but concise rules to keep responses both fast and accurate ──
     const accuracyBlock = `
-ABSOLUTE ACCURACY RULES (highest priority):
-- Look at EVERY pixel of text in the image. Even if only a small curve, stroke, or partial letter is visible, identify and output that exact character.
-- A partially visible letter is still a letter — output the character whose stroke is visible, even if only 20-30% of it shows. For example if a "w" shows its first downstroke, output "w", not "u".
-- NEVER substitute one letter for another. "w" is NOT "u". "d" is NOT "cl". "m" is NOT "rn". Output exactly the character whose ink strokes you see.
-- NEVER complete, extend, or finish a word beyond what is literally visible. If the image cuts off mid-stroke, stop right there.
-- NEVER skip any visible character, digit, or punctuation mark — no matter how faint or small.
-- NEVER add characters that are not visible in the image.
-- Preserve every space, line break, and paragraph break exactly as shown.
-- Do NOT add any commentary, labels, explanations, or quotation marks around the output.`;
+STRICT OCR RULES (highest priority):
+- Output ONLY characters that are visible in the image.
+- If a character is partially visible, output that same character (do not guess another character).
+- If a word is cut at the edge, output only the visible part; never complete the hidden part.
+- Never substitute lookalikes: w/u, m/n, d/cl, rn/m, 1/l/I, 0/o, 5/s.
+- Never add, remove, or correct letters, digits, punctuation, spaces, or line breaks.
+- Keep original language exactly as written.
+- Return only extracted text, with zero commentary.`;
 
     const systemPrompt = handwritingMode
-      ? `You are an elite handwriting recognition system with pixel-perfect accuracy.
+      ? `You are an expert handwriting OCR engine.
 ${accuracyBlock}
 
-HANDWRITING-SPECIFIC RULES:
-- Carefully trace each cursive stroke to determine the exact letter — pay special attention to letters that look similar in cursive: w/u, n/m, d/cl, rn/m, a/o, e/c.
-- For cursive "w": it has THREE downstrokes/valleys. Cursive "u" has only TWO. Count the strokes carefully.
-- Preserve the original language — do not translate.
-- Maintain paragraph structure, bullet points, and line breaks as written.
+HANDWRITING RULES:
+- Trace each stroke carefully before deciding the letter.
+- For cursive: "w" has three downstrokes; "u" has two.
+- Preserve line breaks and paragraph breaks exactly.
 
 Output ONLY the extracted text.`
       : formattedMode
-      ? `You are a pixel-perfect OCR engine for structured documents.
+      ? `You are an OCR engine for structured documents.
 ${accuracyBlock}
 
 STRUCTURE RULES:
-- Use markdown: # for headings, - for bullets, | for tables.
-- Preserve bold (**), italic (*), numbered lists exactly as shown.
-- Keep paragraph breaks where they appear.
+- Keep headings, bullets, and table layout where visible.
+- Use markdown only to represent visible structure.
 
-Output ONLY the extracted text with markdown formatting.`
+Output ONLY the extracted text.`
       : preserveFormatting
-      ? `You are a pixel-perfect OCR engine.
+      ? `You are a precise OCR engine.
 ${accuracyBlock}
 
 FORMATTING RULES:
-- Maintain exact word spacing, line breaks, and paragraph structure as shown in the image.
-- Do not merge or split lines differently from the original.
+- Preserve exact spacing and line breaks.
 
 Output ONLY the extracted text.`
-      : `You are a pixel-perfect OCR engine.
+      : `You are a precise OCR engine.
 ${accuracyBlock}
-
-Join text into readable paragraphs where appropriate, but never alter any character.
 
 Output ONLY the extracted text.`;
 
-    const userPrompt = `Carefully examine this image at full resolution. Extract every single character, digit, and punctuation mark that is visible — even partially visible ones at the edges. Pay extreme attention to letter shapes: count the strokes of each letter to distinguish w from u, m from n, d from cl, etc. Output ONLY the raw extracted text with zero commentary.`;
+    const userPrompt = `Read this image at full resolution and extract every visible character exactly as written, including faint or partially visible strokes. No guessing. No corrections. Output only the extracted text.`;
 
     const body = {
-      model: "google/gemini-2.5-pro",
+      model: "google/gemini-3-flash-preview",
       messages: [
         { role: "system", content: systemPrompt },
         {
