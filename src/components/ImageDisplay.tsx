@@ -1,5 +1,6 @@
 import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare, FileText, FileType, ChevronDown } from 'lucide-react';
+import RichTextDisplay from './RichTextDisplay';
 import CompareModal from './CompareModal';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -360,9 +361,14 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               {isMobile && isSingleImage && <div className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing" onTouchStart={handleDragIndicatorTouchStart} onTouchEnd={handleDragIndicatorTouchEnd}>
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />
                 </div>}
-              <Textarea ref={textareaRef} value={!preserveFormatting ? normalizeTextForClipboard(image.text, {
-            preserveFormatting: false
-          }) : image.text} onChange={e => onTextChange(e.target.value)} className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 transition-all duration-500 ease-out shadow-none ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`} placeholder="Extracted text will appear here..." />
+              <RichTextDisplay
+                textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement>}
+                text={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text}
+                onChange={onTextChange}
+                className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
+                isHighlighted={isHighlighted}
+                placeholder="Extracted text will appear here..."
+              />
             </div>
             
           </div>}
