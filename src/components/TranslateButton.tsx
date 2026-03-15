@@ -83,6 +83,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
           <span className="text-sm font-medium">Translate:</span>
         </div>
         <Select
+          key={selectKey}
           disabled={!text || isTranslating}
           onValueChange={(val) => {
             const lang = LANGUAGES.find(l => l.code === val);
