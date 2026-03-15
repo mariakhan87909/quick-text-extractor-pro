@@ -196,7 +196,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false, literalLock = false } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
