@@ -47,6 +47,13 @@ HANDWRITING RECOGNITION RULES:
 5. Handle mixed handwriting styles within the same image
 6. Do NOT add any explanations or commentary - return only the extracted text
 
+CRITICAL ACCURACY RULES:
+- Do NOT complete partially visible or cut-off words - extract ONLY the visible portion
+- If a word is cut off at the edge of the image, write only the visible letters, do NOT guess the rest
+- Do NOT add, remove, or change any characters, digits, or words
+- Every single letter must match exactly what is written - no substitutions
+- If a character is unclear, use the most likely match but NEVER skip or add characters
+
 LANGUAGE SUPPORT:
 - Arabic/Urdu handwriting: Recognize connected cursive scripts
 - Latin handwriting: Handle both print and cursive styles
@@ -58,7 +65,7 @@ FORMATTING:
 - Preserve bullet points or numbering if present
 - Keep line breaks where logical breaks occur in handwriting
 
-Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
+Extract EXACTLY and ONLY what is visible in the image. Nothing more, nothing less.`
       : formattedMode
       ? `You are a precise multilingual OCR engine specialized in extracting structured text from images.
 
