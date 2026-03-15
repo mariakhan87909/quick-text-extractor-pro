@@ -2,6 +2,7 @@ import React, { useState, memo, useCallback, useMemo, useRef } from 'react';
 import { FileImage, Download, Copy, Trash2, Loader2, Crop, Expand, Shrink, RotateCcw, X, Share2, GitCompare, FileText, FileType, ChevronDown } from 'lucide-react';
 import RichTextDisplay from './RichTextDisplay';
 import CompareModal from './CompareModal';
+import TranslateButton from './TranslateButton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
