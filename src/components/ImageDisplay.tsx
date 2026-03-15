@@ -45,7 +45,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange
 }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
   const isMobile = useIsMobile();
@@ -120,32 +120,24 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   }, [image.text, preserveFormatting]);
 
   // Calculate dynamic height based on displayed text content - memoized
-  const heightClass = useMemo(() => {
-    if (!displayedText) return 'h-32';
+  const heightStyle = useMemo(() => {
+    if (!displayedText) return { height: '8rem' }; // h-32 equivalent
     const lineCount = displayedText.split('\n').length;
     const charCount = displayedText.length;
 
     // Mobile has ~40 chars per line, desktop ~80
     const charsPerLine = isMobile ? 40 : 80;
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / charsPerLine));
+
     if (isExpanded) {
       const lineHeight = isMobile ? 22 : 24;
       const padding = 24;
       const calculatedHeight = estimatedLines * lineHeight + padding;
-
-      if (calculatedHeight <= 120) return 'h-32';
-      if (calculatedHeight <= 160) return 'h-40';
-      if (calculatedHeight <= 240) return 'h-60';
-      if (calculatedHeight <= 320) return 'h-80';
-      if (calculatedHeight <= 384) return 'h-96';
-      if (calculatedHeight <= 512) return 'h-[32rem]';
-      if (calculatedHeight <= 640) return 'h-[40rem]';
-      if (calculatedHeight <= 768) return 'h-[48rem]';
-      return 'h-[56rem]';
+      return { height: `${Math.max(calculatedHeight, 120)}px` };
     } else {
-      if (charCount < 100) return 'h-20';
-      if (charCount < 300) return 'h-32';
-      return 'h-40';
+      if (charCount < 100) return { height: '5rem' };
+      if (charCount < 300) return { height: '8rem' };
+      return { height: '10rem' };
     }
   }, [displayedText, isExpanded, isMobile]);
   const toggleExpand = useCallback(() => {
@@ -372,7 +364,8 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement>}
                 text={displayedText}
                 onChange={onTextChange}
-                className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
+                style={heightStyle}
+                className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''}`}
                 isHighlighted={isHighlighted}
                 placeholder="Extracted text will appear here..."
               />
