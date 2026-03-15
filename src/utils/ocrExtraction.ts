@@ -112,10 +112,23 @@ const quickLocalFallbackOCR = async (
     onProgress(100);
 
     if (!finalText) {
-      return 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+      const fallback = 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+      return {
+        text: fallback,
+        rawText: fallback,
+        verifiedText: fallback,
+        hadUltraVerify: false,
+        correctionsApplied: false,
+      };
     }
 
-    return finalText;
+    return {
+      text: finalText,
+      rawText: finalText,
+      verifiedText: finalText,
+      hadUltraVerify: false,
+      correctionsApplied: false,
+    };
   } catch (error) {
     console.error('Fast local fallback OCR failed:', error);
     throw new Error('Text extraction failed. Please try with a clearer image.');

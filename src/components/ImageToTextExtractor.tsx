@@ -152,7 +152,15 @@ const ImageToTextExtractor = () => {
         
         setImages(prev => prev.map(img => 
           img.id === image.id 
-            ? { ...img, text: errorText, isProcessing: false }
+            ? {
+                ...img,
+                text: errorText,
+                rawText: '',
+                ultraVerifiedText: '',
+                hadUltraVerify: false,
+                correctionsApplied: false,
+                isProcessing: false,
+              }
             : img
         ));
         
