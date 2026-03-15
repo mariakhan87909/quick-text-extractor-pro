@@ -66,6 +66,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
     if (originalText) {
       onTranslated(originalText);
       setOriginalText(null);
+      setSelectKey(prev => prev + 1);
       toast({ title: 'Restored original text' });
     }
   }, [originalText, onTranslated, toast]);
