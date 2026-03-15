@@ -215,7 +215,7 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 
     const oldWord = oldMatch[2];
     if (oldWord.toLowerCase() === expectedFirstWord.toLowerCase()) continue;
-    if (!isSafeTokenReplacement(oldWord, expectedFirstWord)) continue;
+    if (!isSafeStartTokenReplacement(oldWord, expectedFirstWord)) continue;
 
     updated[i] = replaceFirstWord(line, expectedFirstWord);
   }
