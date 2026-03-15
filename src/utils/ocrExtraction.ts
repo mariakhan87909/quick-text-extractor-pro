@@ -681,7 +681,7 @@ const fixUrlExtractionIssues = (text: string): string => {
   return fixed;
 }
 
-// Prepare image before sending to server for OCR (speed + detail balanced)
+// Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
   file: File,
   options: { handwritingMode?: boolean } = {}
@@ -706,10 +706,11 @@ const compressImageForOCR = (
 
       let { width, height } = img;
       const originalLongest = Math.max(width, height);
+      const isSmallImage = originalLongest <= 1200;
 
-      // Keep detail for small handwriting while reducing upload time on large images
-      const minReadableSide = handwritingMode ? 1400 : 1150;
-      const maxSide = 2048;
+      // Avoid over-upscaling tiny screenshots (which can blur cursive strokes)
+      const minReadableSide = handwritingMode ? 980 : 900;
+      const maxSide = handwritingMode ? 1920 : 1728;
 
       if (originalLongest < minReadableSide) {
         const upscale = minReadableSide / originalLongest;
@@ -727,11 +728,14 @@ const compressImageForOCR = (
       canvas.height = height;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = handwritingMode ? 'contrast(112%) brightness(102%)' : 'contrast(106%) brightness(103%)';
+      ctx.filter = handwritingMode ? 'contrast(116%) brightness(101%)' : 'contrast(106%) brightness(103%)';
       ctx.drawImage(img, 0, 0, width, height);
       ctx.filter = 'none';
 
-      const output = canvas.toDataURL('image/jpeg', handwritingMode ? 0.9 : 0.86);
+      // PNG for tiny screenshots keeps stroke edges crisp (better w/u separation)
+      const output = isSmallImage
+        ? canvas.toDataURL('image/png')
+        : canvas.toDataURL('image/jpeg', handwritingMode ? 0.88 : 0.84);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
