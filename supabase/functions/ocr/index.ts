@@ -9,13 +9,35 @@ const corsHeaders = {
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
-const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl)\w*\b/;
+const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
+const DIGIT_AMBIGUITY_RE = /\b\w*[01568BIlOoZzS]\w*\b/;
 
 // Check if extracted text has words that commonly get confused in handwriting
 const hasHandwritingAmbiguity = (text: string): boolean => {
   if (!text || text.length < 5) return false;
   const confusionWords = text.match(AMBIGUITY_RE);
   return !!confusionWords && confusionWords.length > 0;
+};
+
+const hasDigitAmbiguity = (text: string): boolean => {
+  if (!text || text.length < 3) return false;
+  const confusionTokens = text.match(DIGIT_AMBIGUITY_RE);
+  return !!confusionTokens && confusionTokens.length > 0;
+};
+
+const hasPotentialCutoff = (text: string): boolean => {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) return false;
+
+  const lastLine = lines[lines.length - 1];
+  if (!/[A-Za-z0-9]$/.test(lastLine)) return false;
+
+  // Usually screenshots with clipped content end without terminal punctuation.
+  return !/[.!?"')\]]$/.test(lastLine);
 };
 
 const parseJsonObject = (raw: string): Record<string, any> | null => {
@@ -52,6 +74,19 @@ const extractLineEndings = (raw: string): string[] => {
   return endings.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
 };
 
+const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return [];
+
+  const lines = parsed.lines;
+  if (!Array.isArray(lines)) return [];
+
+  const cleaned = lines.map((v) => (typeof v === "string" ? v.trim() : ""));
+  if (cleaned.length < expectedCount) return [];
+
+  return cleaned.slice(0, expectedCount);
+};
+
 const replaceLastWord = (line: string, newWord: string): string => {
   const match = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
   if (!match || typeof match.index !== "number") return line;
@@ -79,6 +114,49 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
 
     updated[i] = replaceLastWord(line, expectedLastWord);
+  }
+
+  return updated.join("\n");
+};
+
+const normalizeCompareText = (value: string): string =>
+  value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
+  const current = normalizeCompareText(currentLine);
+  const candidate = normalizeCompareText(verifiedLine);
+
+  if (!current || !candidate) return false;
+
+  const lengthGap = Math.abs(current.length - candidate.length);
+  if (lengthGap > Math.max(8, Math.floor(current.length * 0.65))) return false;
+
+  const currentChars = new Set(current.split(""));
+  let overlap = 0;
+  for (const ch of candidate) {
+    if (currentChars.has(ch)) overlap += 1;
+  }
+
+  const overlapRatio = overlap / Math.max(current.length, candidate.length);
+  return overlapRatio >= 0.35;
+};
+
+const applyFullLineCorrections = (text: string, verifiedLines: string[]): string => {
+  const lines = text.split("\n");
+  if (lines.length === 0 || verifiedLines.length === 0) return text;
+
+  const updated = [...lines];
+  const max = Math.min(lines.length, verifiedLines.length);
+
+  for (let i = 0; i < max; i++) {
+    const currentLine = updated[i];
+    const candidateLine = verifiedLines[i];
+
+    if (!currentLine?.trim() || !candidateLine) continue;
+    if (currentLine.trim() === candidateLine.trim()) continue;
+    if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
+
+    updated[i] = candidateLine;
   }
 
   return updated.join("\n");
@@ -215,52 +293,103 @@ Output ONLY extracted text.`;
     const data = await response.json();
     let text = data?.choices?.[0]?.message?.content ?? "";
 
-    // ── Pass 2: Ultra Verify (lightweight + fast, only for handwriting) ──
-    if (handwritingMode && text.length > 0) {
-      console.log("Ultra Verify triggered – checking line-ending ambiguities");
+    // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
+    const needsUltraVerify =
+      handwritingMode &&
+      text.length > 0 &&
+      (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text));
+
+    if (needsUltraVerify) {
+      const textLines = text.split("\n").map((line) => line.trim());
+      const visibleLineCount = textLines.filter(Boolean).length;
+
+      console.log("Ultra Verify triggered – deep literal verification");
 
       const verifySystem = `You are a literal handwriting verifier.
 Return STRICT JSON only:
 {"line_endings": ["...", "..."]}
 Rules:
-- For each visible text line (top to bottom), return the exact LAST visible word.
-- If a word is cut/partial, return only visible letters.
-- Never grammar-correct or dictionary-correct words.
-- Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s.
-- No extra keys, no markdown, no commentary.`;
+- Read only from image pixels. Ignore sentence meaning.
+- For each visible text line (top to bottom), return exact LAST visible token.
+- If token is cut/partial, return only visible letters/digits.
+- Never grammar-correct, dictionary-correct, or auto-complete.
+- Example: keep \"hastenew\" as \"hastenew\" (never change to \"hastened\").
+- Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s, 8/B, 2/Z.
+- No markdown, no comments, no extra keys.`;
+
+      const fullLineVerifySystem = `You are a strict literal OCR verifier.
+Return STRICT JSON only:
+{"lines": ["...", "..."]}
+Rules:
+- Read only from image pixels. Ignore language semantics.
+- Return each visible line exactly (top to bottom).
+- Keep clipped/partial words exactly as seen; do not complete hidden letters.
+- Never grammar-correct or dictionary-correct.
+- Keep digits/symbols exactly as visible.
+- No markdown, no comments, no extra keys.`;
 
       const verifyContent = [
         {
           type: "text",
-          text: `OCR extracted lines:\n\n${text}\n\nNow read the original image and return exact last visible word for each line in order.`
+          text: `Read the image only. There are ${visibleLineCount} visible lines. Return exact last visible token for each line in order.`,
         },
         { type: "image_url", image_url: { url: dataUrl } },
       ];
 
+      const fullLineVerifyContent = [
+        {
+          type: "text",
+          text: `Read the image only. There are ${visibleLineCount} visible lines. Return all lines exactly in reading order.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
+      const lineEndingMaxTokens = Math.max(320, Math.min(900, visibleLineCount * 24));
+      const fullLineMaxTokens = Math.max(700, Math.min(1800, visibleLineCount * 90));
+
       const runLineEndingVerify = async (model: string): Promise<string[]> => {
-        const resp = await callAI(LOVABLE_API_KEY, model, verifySystem, verifyContent, 320);
+        const resp = await callAI(LOVABLE_API_KEY, model, verifySystem, verifyContent, lineEndingMaxTokens);
         if (!resp.ok) return [];
         const verifyData = await resp.json();
         const raw = verifyData?.choices?.[0]?.message?.content ?? "";
         return extractLineEndings(raw);
       };
 
+      const runFullLineVerify = async (model: string): Promise<string[]> => {
+        const resp = await callAI(LOVABLE_API_KEY, model, fullLineVerifySystem, fullLineVerifyContent, fullLineMaxTokens);
+        if (!resp.ok) return [];
+        const verifyData = await resp.json();
+        const raw = verifyData?.choices?.[0]?.message?.content ?? "";
+        return extractVerifiedLines(raw, textLines.length);
+      };
+
       try {
-        // Fast verify first
+        // Step 1: fast literal line-ending verification
         let endings = await runLineEndingVerify("google/gemini-2.5-flash");
         let corrected = applyLineEndingCorrections(text, endings);
 
-        // Escalate only when still ambiguous and unchanged
-        if (corrected === text && hasHandwritingAmbiguity(text)) {
+        // Step 2: escalate to stronger verifier only if unchanged and still ambiguous
+        if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
           endings = await runLineEndingVerify("google/gemini-2.5-pro");
           corrected = applyLineEndingCorrections(text, endings);
         }
 
+        // Step 3: full-line literal verification for hidden/cutoff characters (fallback)
+        if (corrected === text && (hasPotentialCutoff(text) || hasDigitAmbiguity(text))) {
+          let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
+          corrected = applyFullLineCorrections(corrected, verifiedLines);
+
+          if (corrected === text && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text))) {
+            verifiedLines = await runFullLineVerify("google/gemini-2.5-pro");
+            corrected = applyFullLineCorrections(corrected, verifiedLines);
+          }
+        }
+
         if (corrected !== text) {
-          console.log("Ultra Verify completed – corrected line ending(s)");
+          console.log("Ultra Verify completed – corrected literal text");
           text = corrected;
         } else {
-          console.log("Ultra Verify completed – no line-ending corrections");
+          console.log("Ultra Verify completed – no literal corrections needed");
         }
       } catch (verifyErr) {
         console.warn("Ultra Verify error, using original extraction:", verifyErr);
