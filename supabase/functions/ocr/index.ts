@@ -52,7 +52,7 @@ CRITICAL ACCURACY RULES:
 - If a word is cut off at the edge of the image, write only the visible letters, do NOT guess the rest
 - Do NOT add, remove, or change any characters, digits, or words
 - Every single letter must match exactly what is written - no substitutions
-- If a character is unclear, use the most likely match but NEVER skip or add characters
+- If a character is unclear, do NOT guess a different character; only output what is visually present
 
 LANGUAGE SUPPORT:
 - Arabic/Urdu handwriting: Recognize connected cursive scripts
