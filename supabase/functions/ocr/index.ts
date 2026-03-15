@@ -7,10 +7,38 @@ const corsHeaders = {
 };
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const FAST_MODEL = "google/gemini-3-flash-preview";
+const PRECISION_MODEL = "google/gemini-2.5-pro";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
 const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
 const DIGIT_AMBIGUITY_RE = /\b\w*[01568BIlOoZzS]\w*\b/;
+const SAFE_SHORT_START_WORDS = new Set([
+  "am",
+  "an",
+  "as",
+  "at",
+  "by",
+  "do",
+  "go",
+  "he",
+  "if",
+  "in",
+  "is",
+  "it",
+  "me",
+  "my",
+  "no",
+  "of",
+  "ok",
+  "on",
+  "or",
+  "so",
+  "to",
+  "up",
+  "us",
+  "we",
+]);
 
 // Check if extracted text has words that commonly get confused in handwriting
 const hasHandwritingAmbiguity = (text: string): boolean => {
@@ -25,6 +53,22 @@ const hasDigitAmbiguity = (text: string): boolean => {
   return !!confusionTokens && confusionTokens.length > 0;
 };
 
+const isSuspiciousLeadingToken = (token: string): boolean => {
+  const normalized = token.replace(/[^A-Za-z0-9']/g, "");
+  if (!normalized) return false;
+  if (/^\d+$/.test(normalized)) return false;
+
+  if (normalized.length === 1) {
+    return !/^(?:I|A|a)$/.test(normalized);
+  }
+
+  if (normalized.length === 2) {
+    return !SAFE_SHORT_START_WORDS.has(normalized.toLowerCase());
+  }
+
+  return false;
+};
+
 const hasPotentialLeadingCutoff = (text: string): boolean => {
   const lines = text
     .split("\n")
@@ -33,13 +77,9 @@ const hasPotentialLeadingCutoff = (text: string): boolean => {
 
   return lines.some((line) => {
     const tokens = line.split(/\s+/).filter(Boolean);
-    if (tokens.length < 3) return false;
+    if (tokens.length < 2) return false;
 
-    const firstToken = (tokens[0] ?? "").replace(/[^A-Za-z0-9']/g, "");
-    if (!firstToken) return false;
-    if (/^(?:I|A|a|\d+)$/.test(firstToken)) return false;
-
-    return firstToken.length === 1;
+    return isSuspiciousLeadingToken(tokens[0] ?? "");
   });
 };
 
@@ -107,10 +147,14 @@ const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
   const lines = parsed.lines;
   if (!Array.isArray(lines)) return [];
 
-  const cleaned = lines.map((v) => (typeof v === "string" ? v.trim() : ""));
-  if (cleaned.length < expectedCount) return [];
+  const cleaned = lines
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter(Boolean);
 
-  return cleaned.slice(0, expectedCount);
+  if (cleaned.length === 0) return [];
+  if (expectedCount > 0 && cleaned.length < Math.max(1, Math.floor(expectedCount * 0.5))) return [];
+
+  return cleaned;
 };
 
 const replaceLastWord = (line: string, newWord: string): string => {
@@ -129,15 +173,25 @@ const replaceFirstWord = (line: string, newWord: string): string => {
   return `${leadingSpace}${newWord}${line.slice(consumedLength)}`;
 };
 
+const getVisibleLineIndexes = (lines: string[]): number[] => {
+  const indexes: number[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i]?.trim()) indexes.push(i);
+  }
+  return indexes;
+};
+
 const applyLineEndingCorrections = (text: string, endings: string[]): string => {
   const lines = text.split("\n");
   if (lines.length === 0 || endings.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, endings.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, endings.length);
 
   for (let i = 0; i < max; i++) {
-    const line = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const line = updated[lineIndex];
     const expectedLastWord = endings[i];
     if (!line?.trim() || !expectedLastWord) continue;
 
@@ -146,9 +200,9 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
 
     const oldWord = oldMatch[1];
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
-    if (!isSafeTokenReplacement(oldWord, expectedLastWord)) continue;
+    if (!isSafeEndingTokenReplacement(oldWord, expectedLastWord)) continue;
 
-    updated[i] = replaceLastWord(line, expectedLastWord);
+    updated[lineIndex] = replaceLastWord(line, expectedLastWord);
   }
 
   return updated.join("\n");
@@ -159,10 +213,12 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
   if (lines.length === 0 || starts.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, starts.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, starts.length);
 
   for (let i = 0; i < max; i++) {
-    const line = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const line = updated[lineIndex];
     const expectedFirstWord = starts[i];
     if (!line?.trim() || !expectedFirstWord) continue;
 
@@ -171,9 +227,9 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 
     const oldWord = oldMatch[2];
     if (oldWord.toLowerCase() === expectedFirstWord.toLowerCase()) continue;
-    if (!isSafeTokenReplacement(oldWord, expectedFirstWord)) continue;
+    if (!isSafeStartTokenReplacement(oldWord, expectedFirstWord)) continue;
 
-    updated[i] = replaceFirstWord(line, expectedFirstWord);
+    updated[lineIndex] = replaceFirstWord(line, expectedFirstWord);
   }
 
   return updated.join("\n");
@@ -181,6 +237,11 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const hasBoundedGrowth = (current: string, candidate: string, maxGrowth = 4): boolean => {
+  if (candidate.length < current.length) return false;
+  return candidate.length - current.length <= Math.max(maxGrowth, Math.floor(current.length * 1.2));
+};
 
 const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
   const current = normalizeCompareText(currentWord);
@@ -199,6 +260,24 @@ const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boo
 
   const overlapRatio = overlap / Math.max(current.length, candidate.length);
   return overlapRatio >= 0.45;
+};
+
+const isSafeStartTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+  if (!current || !candidate) return false;
+
+  if (candidate.endsWith(current) && hasBoundedGrowth(current, candidate, 4)) return true;
+  return isSafeTokenReplacement(currentWord, candidateWord);
+};
+
+const isSafeEndingTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+  if (!current || !candidate) return false;
+
+  if (candidate.startsWith(current) && hasBoundedGrowth(current, candidate, 4)) return true;
+  return isSafeTokenReplacement(currentWord, candidateWord);
 };
 
 const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
@@ -225,17 +304,19 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
   if (lines.length === 0 || verifiedLines.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, verifiedLines.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, verifiedLines.length);
 
   for (let i = 0; i < max; i++) {
-    const currentLine = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const currentLine = updated[lineIndex];
     const candidateLine = verifiedLines[i];
 
     if (!currentLine?.trim() || !candidateLine) continue;
     if (currentLine.trim() === candidateLine.trim()) continue;
     if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
 
-    updated[i] = candidateLine;
+    updated[lineIndex] = candidateLine;
   }
 
   return updated.join("\n");
@@ -347,7 +428,7 @@ Output ONLY extracted text.`;
     ];
 
     // ── Pass 1: Fast extraction ──
-    const response = await callAI(LOVABLE_API_KEY, "google/gemini-2.5-flash", systemPrompt, userContent, 1800);
+    const response = await callAI(LOVABLE_API_KEY, FAST_MODEL, systemPrompt, userContent, 1800);
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -493,44 +574,43 @@ Rules:
           hasHandwritingAmbiguity(text) ||
           hasDigitAmbiguity(text);
 
-        // Step 1: fast literal line-ending verification
-        let endings = await runLineEndingVerify("google/gemini-2.5-flash");
-        let corrected = applyLineEndingCorrections(text, endings);
+        const [endingsFlash, startsFlash, linesFlash] = await Promise.all([
+          runLineEndingVerify(FAST_MODEL),
+          shouldRunStartTokenVerify ? runLineStartVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
+          shouldRunFullLineVerify ? runFullLineVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
+        ]);
 
-        // Step 2: first-token verification for partially hidden leading letters
-        if (shouldRunStartTokenVerify) {
-          let starts = await runLineStartVerify("google/gemini-2.5-flash");
-          corrected = applyLineStartCorrections(corrected, starts);
+        let corrected = applyLineEndingCorrections(text, endingsFlash);
 
-          if (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected)) {
-            starts = await runLineStartVerify("google/gemini-2.5-pro");
-            corrected = applyLineStartCorrections(corrected, starts);
-          }
+        if (shouldRunStartTokenVerify && startsFlash.length > 0) {
+          corrected = applyLineStartCorrections(corrected, startsFlash);
         }
 
-        // Step 3: escalate line-ending verification when still ambiguous
-        if (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected)) {
-          endings = await runLineEndingVerify("google/gemini-2.5-pro");
-          corrected = applyLineEndingCorrections(corrected, endings);
+        if (shouldRunFullLineVerify && linesFlash.length > 0) {
+          corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        // Step 4: full-line literal verification for hidden/cutoff characters
-        if (shouldRunFullLineVerify) {
-          let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
-          let fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
+        const needsProLineEnding = hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected);
+        const needsProLineStart =
+          shouldRunStartTokenVerify &&
+          (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
+        const needsProFullLine =
+          shouldRunFullLineVerify &&
+          (hasPotentialCutoff(corrected) ||
+            hasPotentialLeadingCutoff(corrected) ||
+            hasHandwritingAmbiguity(corrected) ||
+            hasDigitAmbiguity(corrected));
 
-          if (
-            fullLineCorrected === corrected &&
-            (hasHandwritingAmbiguity(corrected) ||
-              hasDigitAmbiguity(corrected) ||
-              hasPotentialCutoff(corrected) ||
-              hasPotentialLeadingCutoff(corrected))
-          ) {
-            verifiedLines = await runFullLineVerify("google/gemini-2.5-pro");
-            fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
-          }
+        if (needsProLineEnding || needsProLineStart || needsProFullLine) {
+          const [endingsPro, startsPro, linesPro] = await Promise.all([
+            needsProLineEnding ? runLineEndingVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineStart ? runLineStartVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProFullLine ? runFullLineVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+          ]);
 
-          corrected = fullLineCorrected;
+          if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
+          if (startsPro.length > 0) corrected = applyLineStartCorrections(corrected, startsPro);
+          if (linesPro.length > 0) corrected = applyFullLineCorrections(corrected, linesPro);
         }
 
         if (corrected !== text) {
