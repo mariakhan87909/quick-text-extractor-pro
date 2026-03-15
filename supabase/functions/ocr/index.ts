@@ -336,7 +336,10 @@ Output ONLY extracted text.`;
     const needsUltraVerify =
       handwritingMode &&
       text.length > 0 &&
-      (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text));
+      (hasHandwritingAmbiguity(text) ||
+        hasDigitAmbiguity(text) ||
+        hasPotentialCutoff(text) ||
+        hasPotentialLeadingCutoff(text));
 
     if (needsUltraVerify) {
       const textLines = text.split("\n").map((line) => line.trim());
