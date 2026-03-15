@@ -215,36 +215,52 @@ Output ONLY extracted text.`;
     const data = await response.json();
     let text = data?.choices?.[0]?.message?.content ?? "";
 
-    // ── Pass 2: Ultra Verify (only when ambiguity detected in handwriting mode) ──
-    if (handwritingMode && text.length > 0 && hasHandwritingAmbiguity(text)) {
-      console.log("Ultra Verify triggered – re-checking ambiguous characters");
+    // ── Pass 2: Ultra Verify (lightweight + fast, only for handwriting) ──
+    if (handwritingMode && text.length > 0) {
+      console.log("Ultra Verify triggered – checking line-ending ambiguities");
 
-      const verifySystem = `You are a handwriting verification expert. You will receive OCR-extracted text and the original image. Your ONLY job is to fix character-level mistakes in ambiguous letters. Rules:
-- Compare each word in the extracted text against what is ACTUALLY written in the image.
-- Focus ONLY on these common confusions: w↔u, m↔n, rn↔m, d↔cl, 1↔l↔I, 0↔o, 5↔s.
-- For cursive "w": look for 3 valleys/downstrokes. For "u": look for 2.
-- For "m": 3 humps. For "n": 2 humps.
-- If a character is correct, keep it. Only change characters you are CERTAIN are wrong.
-- Keep identical formatting, spacing, and line breaks.
-- Output the corrected text ONLY, no commentary.`;
+      const verifySystem = `You are a literal handwriting verifier.
+Return STRICT JSON only:
+{"line_endings": ["...", "..."]}
+Rules:
+- For each visible text line (top to bottom), return the exact LAST visible word.
+- If a word is cut/partial, return only visible letters.
+- Never grammar-correct or dictionary-correct words.
+- Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s.
+- No extra keys, no markdown, no commentary.`;
 
       const verifyContent = [
-        { type: "text", text: `Here is the OCR-extracted text:\n\n${text}\n\nNow look at the original image below and fix ONLY the ambiguous characters (w/u, m/n, rn/m, d/cl). Output the corrected text only.` },
+        {
+          type: "text",
+          text: `OCR extracted lines:\n\n${text}\n\nNow read the original image and return exact last visible word for each line in order.`
+        },
         { type: "image_url", image_url: { url: dataUrl } },
       ];
 
-      try {
-        const verifyResp = await callAI(LOVABLE_API_KEY, "google/gemini-2.5-flash", verifySystem, verifyContent, 1800);
+      const runLineEndingVerify = async (model: string): Promise<string[]> => {
+        const resp = await callAI(LOVABLE_API_KEY, model, verifySystem, verifyContent, 320);
+        if (!resp.ok) return [];
+        const verifyData = await resp.json();
+        const raw = verifyData?.choices?.[0]?.message?.content ?? "";
+        return extractLineEndings(raw);
+      };
 
-        if (verifyResp.ok) {
-          const verifyData = await verifyResp.json();
-          const verifiedText = verifyData?.choices?.[0]?.message?.content ?? "";
-          if (verifiedText.length > 0) {
-            console.log("Ultra Verify completed – applied corrections");
-            text = verifiedText;
-          }
+      try {
+        // Fast verify first
+        let endings = await runLineEndingVerify("google/gemini-2.5-flash");
+        let corrected = applyLineEndingCorrections(text, endings);
+
+        // Escalate only when still ambiguous and unchanged
+        if (corrected === text && hasHandwritingAmbiguity(text)) {
+          endings = await runLineEndingVerify("google/gemini-2.5-pro");
+          corrected = applyLineEndingCorrections(text, endings);
+        }
+
+        if (corrected !== text) {
+          console.log("Ultra Verify completed – corrected line ending(s)");
+          text = corrected;
         } else {
-          console.warn("Ultra Verify call failed, using original extraction");
+          console.log("Ultra Verify completed – no line-ending corrections");
         }
       } catch (verifyErr) {
         console.warn("Ultra Verify error, using original extraction:", verifyErr);
