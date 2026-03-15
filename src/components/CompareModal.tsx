@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { X, Download, Copy, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -11,6 +11,10 @@ interface CompareModalProps {
   imageUrl: string;
   imageName: string;
   extractedText: string;
+  rawText?: string;
+  verifiedText?: string;
+  hadUltraVerify?: boolean;
+  correctionsApplied?: boolean;
   onCopyText: (text: string) => void;
   onDownloadText: (text: string) => void;
   showCopyTooltip: boolean;
