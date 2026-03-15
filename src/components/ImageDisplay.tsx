@@ -368,7 +368,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>}
               <RichTextDisplay
                 textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement>}
-                text={!preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text}
+                text={displayedText}
                 onChange={onTextChange}
                 className={`transition-all duration-500 ease-out ${isMobile && isSingleImage ? 'pt-4' : ''} ${heightClass}`}
                 isHighlighted={isHighlighted}
