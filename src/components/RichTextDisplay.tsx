@@ -88,11 +88,13 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
           ref={ref as any}
           value={text}
           onChange={(e) => onChange(e.target.value)}
+          style={style}
           className={`font-mono text-sm resize-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none ${className} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`}
           placeholder={placeholder}
         />
       ) : (
         <div
+          style={style}
           className={`font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 ${className} cursor-text`}
           onClick={() => !hasLinks && setIsEditing(true)}
         >
