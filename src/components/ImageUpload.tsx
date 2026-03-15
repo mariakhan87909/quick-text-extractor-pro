@@ -21,6 +21,8 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
+  literalLock?: boolean;
+  onLiteralLockChange?: (value: boolean) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -31,7 +33,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange,
   handwritingMode = false,
-  onHandwritingModeChange
+  onHandwritingModeChange,
+  literalLock = false,
+  onLiteralLockChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
