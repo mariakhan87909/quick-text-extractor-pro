@@ -25,6 +25,24 @@ const hasDigitAmbiguity = (text: string): boolean => {
   return !!confusionTokens && confusionTokens.length > 0;
 };
 
+const hasPotentialLeadingCutoff = (text: string): boolean => {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return lines.some((line) => {
+    const tokens = line.split(/\s+/).filter(Boolean);
+    if (tokens.length < 3) return false;
+
+    const firstToken = (tokens[0] ?? "").replace(/[^A-Za-z0-9']/g, "");
+    if (!firstToken) return false;
+    if (/^(?:I|A|a|\d+)$/.test(firstToken)) return false;
+
+    return firstToken.length === 1;
+  });
+};
+
 const hasPotentialCutoff = (text: string): boolean => {
   const lines = text
     .split("\n")
