@@ -560,44 +560,43 @@ Rules:
           hasHandwritingAmbiguity(text) ||
           hasDigitAmbiguity(text);
 
-        // Step 1: fast literal line-ending verification
-        let endings = await runLineEndingVerify("google/gemini-2.5-flash");
-        let corrected = applyLineEndingCorrections(text, endings);
+        const [endingsFlash, startsFlash, linesFlash] = await Promise.all([
+          runLineEndingVerify(FAST_MODEL),
+          shouldRunStartTokenVerify ? runLineStartVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
+          shouldRunFullLineVerify ? runFullLineVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
+        ]);
 
-        // Step 2: first-token verification for partially hidden leading letters
-        if (shouldRunStartTokenVerify) {
-          let starts = await runLineStartVerify("google/gemini-2.5-flash");
-          corrected = applyLineStartCorrections(corrected, starts);
+        let corrected = applyLineEndingCorrections(text, endingsFlash);
 
-          if (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected)) {
-            starts = await runLineStartVerify("google/gemini-2.5-pro");
-            corrected = applyLineStartCorrections(corrected, starts);
-          }
+        if (shouldRunStartTokenVerify && startsFlash.length > 0) {
+          corrected = applyLineStartCorrections(corrected, startsFlash);
         }
 
-        // Step 3: escalate line-ending verification when still ambiguous
-        if (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected)) {
-          endings = await runLineEndingVerify("google/gemini-2.5-pro");
-          corrected = applyLineEndingCorrections(corrected, endings);
+        if (shouldRunFullLineVerify && linesFlash.length > 0) {
+          corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        // Step 4: full-line literal verification for hidden/cutoff characters
-        if (shouldRunFullLineVerify) {
-          let verifiedLines = await runFullLineVerify("google/gemini-2.5-flash");
-          let fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
+        const needsProLineEnding = hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected);
+        const needsProLineStart =
+          shouldRunStartTokenVerify &&
+          (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
+        const needsProFullLine =
+          shouldRunFullLineVerify &&
+          (hasPotentialCutoff(corrected) ||
+            hasPotentialLeadingCutoff(corrected) ||
+            hasHandwritingAmbiguity(corrected) ||
+            hasDigitAmbiguity(corrected));
 
-          if (
-            fullLineCorrected === corrected &&
-            (hasHandwritingAmbiguity(corrected) ||
-              hasDigitAmbiguity(corrected) ||
-              hasPotentialCutoff(corrected) ||
-              hasPotentialLeadingCutoff(corrected))
-          ) {
-            verifiedLines = await runFullLineVerify("google/gemini-2.5-pro");
-            fullLineCorrected = applyFullLineCorrections(corrected, verifiedLines);
-          }
+        if (needsProLineEnding || needsProLineStart || needsProFullLine) {
+          const [endingsPro, startsPro, linesPro] = await Promise.all([
+            needsProLineEnding ? runLineEndingVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineStart ? runLineStartVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProFullLine ? runFullLineVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+          ]);
 
-          corrected = fullLineCorrected;
+          if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
+          if (startsPro.length > 0) corrected = applyLineStartCorrections(corrected, startsPro);
+          if (linesPro.length > 0) corrected = applyFullLineCorrections(corrected, linesPro);
         }
 
         if (corrected !== text) {
