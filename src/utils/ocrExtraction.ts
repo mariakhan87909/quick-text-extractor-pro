@@ -87,7 +87,7 @@ const quickLocalFallbackOCR = async (
   onProgress: (progress: number) => void,
   preserveFormatting: boolean,
   handwritingMode: boolean
-): Promise<string> => {
+): Promise<OCRExtractionResult> => {
   onProgress(22);
 
   const worker = await Tesseract.createWorker('eng');
