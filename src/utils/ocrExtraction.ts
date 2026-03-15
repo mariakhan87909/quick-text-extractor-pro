@@ -4,6 +4,14 @@ import { supabase } from '@/integrations/supabase/client';
 const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
 const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
 
+export interface OCRExtractionResult {
+  text: string;
+  rawText: string;
+  verifiedText: string;
+  hadUltraVerify: boolean;
+  correctionsApplied: boolean;
+}
+
 // Fast + accurate OCR: server first, lightweight local fallback
 export const extractTextFromImage = async (
   file: File,
@@ -11,7 +19,7 @@ export const extractTextFromImage = async (
   preserveFormatting: boolean = true,
   handwritingMode: boolean = false,
   formattedMode: boolean = false
-): Promise<string> => {
+): Promise<OCRExtractionResult> => {
   console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode);
 
   onProgress(5);

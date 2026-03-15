@@ -102,7 +102,15 @@ const ImageToTextExtractor = () => {
     // Update processing state
     setImages(prev => prev.map(img => 
       imagesToProcess.some(processImg => processImg.id === img.id) 
-        ? { ...img, isProcessing: true, text: '' }
+        ? {
+            ...img,
+            isProcessing: true,
+            text: '',
+            rawText: '',
+            ultraVerifiedText: '',
+            hadUltraVerify: false,
+            correctionsApplied: false,
+          }
         : img
     ));
 
