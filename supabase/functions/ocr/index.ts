@@ -121,6 +121,14 @@ const replaceLastWord = (line: string, newWord: string): string => {
   return `${line.slice(0, match.index)}${newWord}${punctuation}${trailingSpace}`;
 };
 
+const replaceFirstWord = (line: string, newWord: string): string => {
+  const match = line.match(/^(\s*)([A-Za-z0-9']+)/);
+  if (!match || typeof match.index !== "number") return line;
+  const leadingSpace = match[1] || "";
+  const consumedLength = leadingSpace.length + (match[2]?.length ?? 0);
+  return `${leadingSpace}${newWord}${line.slice(consumedLength)}`;
+};
+
 const applyLineEndingCorrections = (text: string, endings: string[]): string => {
   const lines = text.split("\n");
   if (lines.length === 0 || endings.length === 0) return text;
