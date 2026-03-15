@@ -133,6 +133,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
   return (
     <div className={`flex items-center gap-1 ${className || ''}`}>
       <Select
+        key={selectKey}
         disabled={!text || isTranslating}
         onValueChange={(val) => {
           const lang = LANGUAGES.find(l => l.code === val);
