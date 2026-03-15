@@ -437,6 +437,14 @@ Rules:
         { type: "image_url", image_url: { url: dataUrl } },
       ];
 
+      const verifyStartContent = [
+        {
+          type: "text",
+          text: `Read the image only. There are ${visibleLineCount} visible lines. Return exact first visible token for each line in order. Include faint first letters if any stroke is visible.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
       const fullLineVerifyContent = [
         {
           type: "text",
