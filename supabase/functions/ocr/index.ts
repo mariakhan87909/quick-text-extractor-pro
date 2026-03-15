@@ -545,9 +545,21 @@ Rules:
       }
     }
 
-    return new Response(JSON.stringify({ text, fileName }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    correctionsApplied = correctionsApplied || (rawText.length > 0 && rawText !== text);
+
+    return new Response(
+      JSON.stringify({
+        text,
+        rawText,
+        verifiedText: text,
+        hadUltraVerify,
+        correctionsApplied,
+        fileName,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   } catch (e) {
     console.error("ocr function error:", e);
     return new Response(
