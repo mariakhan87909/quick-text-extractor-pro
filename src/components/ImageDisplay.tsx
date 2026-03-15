@@ -168,12 +168,24 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 {image.isProcessing ? <div className="flex items-center space-x-2 text-muted-foreground animate-pulse">
                     <span className="text-sm font-medium">Processing</span>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                  </div> : <div className="flex items-center space-x-1">
-                    <Button variant="ghost" size="icon" onClick={onOpenCrop} className="text-blue-500 hover:text-blue-600 h-8 w-8">
-                      <Crop className="h-5 w-5" />
+                  </div> : <div className="flex items-center space-x-2">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button className="text-muted-foreground hover:text-foreground transition-colors">
+                          <Info className="h-4 w-4" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">
+                        <p className="text-xs">Crop to focus on text area for better results</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <Button variant="outline" size="sm" onClick={onOpenCrop} className="h-8 px-3 gap-1.5 text-foreground border-border">
+                      <Crop className="h-4 w-4" />
+                      <span className="text-sm">Crop</span>
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={onRemove} className="text-red-400 hover:text-red-600 dark:hover:text-red-400 h-8 w-8">
-                      <Trash2 className="h-5 w-5" />
+                    <Button variant="outline" size="sm" onClick={onRemove} className="h-8 px-3 gap-1.5 text-foreground border-border">
+                      <Trash2 className="h-4 w-4" />
+                      <span className="text-sm">Delete</span>
                     </Button>
                   </div>}
               </div>
