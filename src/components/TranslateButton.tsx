@@ -93,7 +93,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
           <SelectTrigger className="w-[130px] h-8 text-sm bg-background border-border">
             <SelectValue placeholder="Language" />
           </SelectTrigger>
-          <SelectContent side="top" className="max-h-64">
+          <SelectContent side="bottom" className="max-h-64">
             {LANGUAGES.map((lang) => (
               <SelectItem key={lang.code} value={lang.code}>
                 {lang.label}
@@ -143,7 +143,7 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
         <SelectTrigger className="w-8 h-8 md:h-9 md:w-9 p-0 justify-center shadow-sm hover:shadow-md bg-background border-border [&>svg:last-child]:hidden">
           {isTranslating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
         </SelectTrigger>
-        <SelectContent side="top" align="end" className="max-h-64">
+        <SelectContent side="bottom" align="end" className="max-h-64">
           {LANGUAGES.map((lang) => (
             <SelectItem key={lang.code} value={lang.code}>
               {lang.label}
