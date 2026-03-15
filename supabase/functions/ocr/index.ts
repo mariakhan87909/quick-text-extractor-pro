@@ -147,10 +147,14 @@ const extractVerifiedLines = (raw: string, expectedCount: number): string[] => {
   const lines = parsed.lines;
   if (!Array.isArray(lines)) return [];
 
-  const cleaned = lines.map((v) => (typeof v === "string" ? v.trim() : ""));
-  if (cleaned.length < expectedCount) return [];
+  const cleaned = lines
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter(Boolean);
 
-  return cleaned.slice(0, expectedCount);
+  if (cleaned.length === 0) return [];
+  if (expectedCount > 0 && cleaned.length < Math.max(1, Math.floor(expectedCount * 0.5))) return [];
+
+  return cleaned;
 };
 
 const replaceLastWord = (line: string, newWord: string): string => {
