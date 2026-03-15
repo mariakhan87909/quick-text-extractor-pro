@@ -236,6 +236,13 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Usage Stats Counter */}
+        <section className="py-4 sm:py-8">
+          <div className="container mx-auto px-2 sm:px-4">
+            <UsageCounter />
+          </div>
+        </section>
+
         {/* Use Cases Section */}
         <section className="bg-muted/30 py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
