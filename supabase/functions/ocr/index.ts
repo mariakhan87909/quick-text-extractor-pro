@@ -259,10 +259,11 @@ serve(async (req) => {
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
 - Output only visible characters.
-- For partial letters/digits, output the same character if stroke shape is visible.
+- For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
-- Re-check the LAST character of each word before final output.
+- Never grammar-correct or dictionary-correct any token.
+- Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - Return only extracted text.`;
 
