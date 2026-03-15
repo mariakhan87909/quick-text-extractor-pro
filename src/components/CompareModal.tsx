@@ -26,6 +26,10 @@ const CompareModal: React.FC<CompareModalProps> = ({
   imageUrl,
   imageName,
   extractedText,
+  rawText,
+  verifiedText,
+  hadUltraVerify = false,
+  correctionsApplied = false,
   onCopyText,
   onDownloadText,
   showCopyTooltip
@@ -36,6 +40,30 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const finalVerifiedText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
+  const finalRawText = (rawText && rawText.trim().length > 0 ? rawText : finalVerifiedText) || '';
+
+  const diffRows = useMemo(() => {
+    const rawLines = finalRawText.split('\n');
+    const verifiedLines = finalVerifiedText.split('\n');
+    const maxLines = Math.max(rawLines.length, verifiedLines.length, 1);
+
+    return Array.from({ length: maxLines }, (_, index) => {
+      const rawLine = rawLines[index] ?? '';
+      const verifiedLine = verifiedLines[index] ?? '';
+      const changed = rawLine !== verifiedLine;
+      return {
+        id: `${index}-${changed ? 'changed' : 'same'}`,
+        lineNumber: index + 1,
+        rawLine,
+        verifiedLine,
+        changed,
+      };
+    });
+  }, [finalRawText, finalVerifiedText]);
+
+  const hasDiffChanges = correctionsApplied || diffRows.some((row) => row.changed);
   
   // Desktop image pan state
   const [imagePan, setImagePan] = useState({ x: 0, y: 0 });
