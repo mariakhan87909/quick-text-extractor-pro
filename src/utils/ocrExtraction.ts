@@ -460,8 +460,8 @@ const runComprehensiveOCR = async (
         if (result.text && result.text.trim().length > 0) {
           let processedText = result.text;
           
-          // Apply URL-specific corrections if this is URL mode
-          if (strategy.isUrlMode) {
+          // Apply URL-specific corrections only when text actually looks like a URL/email
+          if (strategy.isUrlMode && /(?:https?:\/\/|www\.|@[a-zA-Z0-9.-]+|\.(?:com|org|net|edu|gov|info|biz)\b)/i.test(processedText)) {
             processedText = fixUrlExtractionIssues(processedText);
           }
           
