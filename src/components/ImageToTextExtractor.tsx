@@ -670,8 +670,11 @@ const ImageToTextExtractor = () => {
                                         <Info className="h-4 w-4" />
                                       </button>
                                     </TooltipTrigger>
-                                    <TooltipContent side="top">
-                                      <p className="text-xs">Crop to focus on text area for better results</p>
+                                    <TooltipContent side="top" className="bg-gray-900 text-white border-gray-900 max-w-[260px] px-4 py-3 rounded-lg">
+                                      <div className="flex flex-col gap-1">
+                                        <span className="flex items-center gap-1.5 font-semibold text-sm">💡 Quick Tip:</span>
+                                        <span className="text-xs text-gray-200 leading-relaxed">For best results, crop the image and ensure the text is clearly visible.</span>
+                                      </div>
                                     </TooltipContent>
                                   </Tooltip>
                                   {!image.text && (
