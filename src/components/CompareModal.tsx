@@ -329,7 +329,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => onDownloadText(extractedText)}
+onClick={() => onDownloadText(finalVerifiedText)}
                       className="h-8 w-8"
                     >
                       <Download className="h-4 w-4" />
