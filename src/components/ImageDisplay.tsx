@@ -182,13 +182,13 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         </div>
                       </TooltipContent>
                     </Tooltip>
-                    <Button variant="outline" size="sm" onClick={onOpenCrop} className="h-8 px-3 gap-1.5 text-foreground border-border">
+                    <Button variant="outline" size="sm" onClick={onOpenCrop} className="h-8 px-2 sm:px-3 gap-1.5 text-foreground border-border">
                       <Crop className="h-4 w-4" />
-                      <span className="text-sm">Crop</span>
+                      <span className="text-sm hidden sm:inline">Crop</span>
                     </Button>
-                    <Button variant="outline" size="sm" onClick={onRemove} className="h-8 px-3 gap-1.5 text-foreground border-border">
+                    <Button variant="outline" size="sm" onClick={onRemove} className="h-8 px-2 sm:px-3 gap-1.5 text-foreground border-border">
                       <Trash2 className="h-4 w-4" />
-                      <span className="text-sm">Delete</span>
+                      <span className="text-sm hidden sm:inline">Delete</span>
                     </Button>
                   </div>}
               </div>
