@@ -491,7 +491,7 @@ onClick={() => onCopyText(finalVerifiedText)}
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => onDownloadText(extractedText)}
+onClick={() => onDownloadText(finalVerifiedText)}
                   className="h-8 w-8 shadow-sm hover:shadow-md"
                 >
                   <Download className="h-4 w-4" />
