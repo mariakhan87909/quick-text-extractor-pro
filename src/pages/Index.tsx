@@ -202,6 +202,9 @@ const Index = () => {
 
           {/* Main Tool */}
           <ImageToTextExtractor />
+          
+          {/* Usage Stats Counter */}
+          <UsageCounter />
         </section>
 
         {/* What is Image to Text Converter Section */}
