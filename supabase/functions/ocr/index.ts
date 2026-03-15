@@ -33,36 +33,35 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // ── Strict but concise rules to keep responses both fast and accurate ──
+    // ── Concise strict rules for speed + character-level precision ──
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
-- Output ONLY characters that are visible in the image.
-- If a character is partially visible, output that same character (do not guess another character).
-- If a word is cut at the edge, output only the visible part; never complete the hidden part.
-- Never substitute lookalikes: w/u, m/n, d/cl, rn/m, 1/l/I, 0/o, 5/s.
-- Never add, remove, or correct letters, digits, punctuation, spaces, or line breaks.
-- Keep original language exactly as written.
-- Return only extracted text, with zero commentary.`;
+- Output only visible characters.
+- For partial letters/digits, output the same character if stroke shape is visible.
+- Never complete hidden parts of a cut word.
+- Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
+- Re-check the LAST character of each word before final output.
+- Do not add/remove/correct any character, space, or line break.
+- Return only extracted text.`;
 
     const systemPrompt = handwritingMode
-      ? `You are an expert handwriting OCR engine.
+      ? `You are a high-precision handwriting OCR engine.
 ${accuracyBlock}
 
 HANDWRITING RULES:
-- Trace each stroke carefully before deciding the letter.
-- For cursive: "w" has three downstrokes; "u" has two.
-- Preserve line breaks and paragraph breaks exactly.
+- Decide each letter from pen-stroke count/shape.
+- Cursive "w" usually has 3 valleys/downstrokes; "u" usually has 2.
+- Preserve original line breaks and paragraph breaks exactly.
 
-Output ONLY the extracted text.`
+Output ONLY extracted text.`
       : formattedMode
       ? `You are an OCR engine for structured documents.
 ${accuracyBlock}
 
 STRUCTURE RULES:
-- Keep headings, bullets, and table layout where visible.
-- Use markdown only to represent visible structure.
+- Preserve visible headings, bullets, and table structure.
 
-Output ONLY the extracted text.`
+Output ONLY extracted text.`
       : preserveFormatting
       ? `You are a precise OCR engine.
 ${accuracyBlock}
@@ -70,16 +69,16 @@ ${accuracyBlock}
 FORMATTING RULES:
 - Preserve exact spacing and line breaks.
 
-Output ONLY the extracted text.`
+Output ONLY extracted text.`
       : `You are a precise OCR engine.
 ${accuracyBlock}
 
-Output ONLY the extracted text.`;
+Output ONLY extracted text.`;
 
-    const userPrompt = `Read this image at full resolution and extract every visible character exactly as written, including faint or partially visible strokes. No guessing. No corrections. Output only the extracted text.`;
+    const userPrompt = `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
 
     const body = {
-      model: "google/gemini-3-flash-preview",
+      model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: systemPrompt },
         {
