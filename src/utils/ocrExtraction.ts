@@ -35,15 +35,34 @@ export const extractTextFromImage = async (
       onProgress(progressVal);
     }, 220);
 
-    const { data, error } = await supabase.functions.invoke('ocr', {
-      body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
-    });
+    let data: any = null;
+    let lastError: any = null;
 
-    if (error) {
-      console.error('Server OCR error:', error);
-      const message = `${(error as any)?.message || ''} ${(error as any)?.context || ''}`;
+    // Retry once on transient failures
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const result = await supabase.functions.invoke('ocr', {
+        body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
+      });
+
+      if (!result.error) {
+        data = result.data;
+        lastError = null;
+        break;
+      }
+
+      lastError = result.error;
+      const message = `${(result.error as any)?.message || ''} ${(result.error as any)?.context || ''}`;
       if (/429|rate limit/i.test(message)) throw new Error(RATE_LIMIT_ERROR);
       if (/402|payment required|credits/i.test(message)) throw new Error(CREDITS_ERROR);
+
+      if (attempt === 0) {
+        console.warn('Server OCR attempt 1 failed, retrying...', result.error);
+        await new Promise(r => setTimeout(r, 1000));
+      }
+    }
+
+    if (lastError) {
+      console.error('Server OCR error after retries:', lastError);
       throw new Error('Server OCR failed');
     }
 
