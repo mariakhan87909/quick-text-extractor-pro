@@ -405,6 +405,17 @@ Rules:
 - Focus on confusions: w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s, 8/B, 2/Z.
 - No markdown, no comments, no extra keys.`;
 
+      const verifyStartSystem = `You are a literal handwriting verifier.
+Return STRICT JSON only:
+{"line_starts": ["...", "..."]}
+Rules:
+- Read only from image pixels. Ignore sentence meaning.
+- For each visible text line (top to bottom), return exact FIRST visible token.
+- If token is cut/partial, return only visible letters/digits.
+- Capture faint leading letters if any stroke evidence is visible.
+- Never grammar-correct, dictionary-correct, or auto-complete.
+- No markdown, no comments, no extra keys.`;
+
       const fullLineVerifySystem = `You are a strict literal OCR verifier.
 Return STRICT JSON only:
 {"lines": ["...", "..."]}
