@@ -9,14 +9,79 @@ const corsHeaders = {
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
-const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|d)\w*\b/;
+const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl)\w*\b/;
 
 // Check if extracted text has words that commonly get confused in handwriting
 const hasHandwritingAmbiguity = (text: string): boolean => {
   if (!text || text.length < 5) return false;
-  // Only trigger if the text actually contains characters prone to confusion
   const confusionWords = text.match(AMBIGUITY_RE);
   return !!confusionWords && confusionWords.length > 0;
+};
+
+const parseJsonObject = (raw: string): Record<string, any> | null => {
+  if (!raw) return null;
+
+  const cleaned = raw
+    .trim()
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+};
+
+const extractLineEndings = (raw: string): string[] => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return [];
+  const endings = parsed.line_endings;
+  if (!Array.isArray(endings)) return [];
+  return endings.map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
+};
+
+const replaceLastWord = (line: string, newWord: string): string => {
+  const match = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
+  if (!match || typeof match.index !== "number") return line;
+  const punctuation = match[2] || "";
+  const trailingSpace = match[3] || "";
+  return `${line.slice(0, match.index)}${newWord}${punctuation}${trailingSpace}`;
+};
+
+const applyLineEndingCorrections = (text: string, endings: string[]): string => {
+  const lines = text.split("\n");
+  if (lines.length === 0 || endings.length === 0) return text;
+
+  const updated = [...lines];
+  const max = Math.min(lines.length, endings.length);
+
+  for (let i = 0; i < max; i++) {
+    const line = updated[i];
+    const expectedLastWord = endings[i];
+    if (!line?.trim() || !expectedLastWord) continue;
+
+    const oldMatch = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
+    if (!oldMatch) continue;
+
+    const oldWord = oldMatch[1];
+    if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
+
+    updated[i] = replaceLastWord(line, expectedLastWord);
+  }
+
+  return updated.join("\n");
 };
 
 const callAI = async (
