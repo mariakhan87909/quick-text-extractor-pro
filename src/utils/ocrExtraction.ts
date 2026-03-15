@@ -48,9 +48,23 @@ export const extractTextFromImage = async (
     }
 
     const text = typeof data?.text === 'string' ? data.text.trim() : '';
+    const rawText = typeof data?.rawText === 'string' ? data.rawText.trim() : text;
+    const verifiedText = typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text;
+    const hadUltraVerify = Boolean(data?.hadUltraVerify);
+    const correctionsApplied =
+      typeof data?.correctionsApplied === 'boolean'
+        ? data.correctionsApplied
+        : rawText.length > 0 && verifiedText.length > 0 && rawText !== verifiedText;
+
     if (text.length > 0) {
       onProgress(100);
-      return text;
+      return {
+        text,
+        rawText,
+        verifiedText,
+        hadUltraVerify,
+        correctionsApplied,
+      };
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
