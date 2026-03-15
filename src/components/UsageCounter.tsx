@@ -48,7 +48,7 @@ const UsageCounter: React.FC = () => {
           <Zap className="h-5 w-5 text-orange-500" />
         </div>
         <div>
-          <div className="text-xl md:text-2xl font-bold text-foreground">99.2%</div>
+          <div className="text-xl md:text-2xl font-bold text-foreground">100%</div>
           <div className="text-xs text-muted-foreground">Accuracy Rate</div>
         </div>
       </div>
