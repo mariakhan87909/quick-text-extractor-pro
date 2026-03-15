@@ -47,6 +47,13 @@ HANDWRITING RECOGNITION RULES:
 5. Handle mixed handwriting styles within the same image
 6. Do NOT add any explanations or commentary - return only the extracted text
 
+CRITICAL ACCURACY RULES:
+- Do NOT complete partially visible or cut-off words - extract ONLY the visible portion
+- If a word is cut off at the edge of the image, write only the visible letters, do NOT guess the rest
+- Do NOT add, remove, or change any characters, digits, or words
+- Every single letter must match exactly what is written - no substitutions
+- If a character is unclear, use the most likely match but NEVER skip or add characters
+
 LANGUAGE SUPPORT:
 - Arabic/Urdu handwriting: Recognize connected cursive scripts
 - Latin handwriting: Handle both print and cursive styles
@@ -58,7 +65,7 @@ FORMATTING:
 - Preserve bullet points or numbering if present
 - Keep line breaks where logical breaks occur in handwriting
 
-Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
+Extract EXACTLY and ONLY what is visible in the image. Nothing more, nothing less.`
       : formattedMode
       ? `You are a precise multilingual OCR engine specialized in extracting structured text from images.
 
@@ -68,6 +75,7 @@ CRITICAL RULES:
 3. Do NOT add any explanations, labels, quotes, or commentary
 4. Do NOT translate or transliterate - keep text in its original script/language
 5. Do NOT add, remove, or change any characters, digits, or words
+6. Do NOT complete partially visible or cut-off words - extract ONLY the visible portion
 
 STRUCTURE PRESERVATION:
 - Headings: Preserve heading hierarchy using markdown (# for main headings, ## for sub-headings)
@@ -82,7 +90,7 @@ LANGUAGE SUPPORT:
 - Devanagari script (Hindi, Sanskrit, Marathi, Nepali): Preserve conjunct characters and matras
 - Other scripts: Chinese, Japanese, Korean, Thai, Bengali, Tamil, etc. - preserve exactly as shown
 
-Extract EXACTLY what is visible with full structural formatting.`
+Extract EXACTLY what is visible with full structural formatting. Do NOT guess or complete cut-off text.`
       : preserveFormatting 
       ? `You are a precise multilingual OCR engine specialized in extracting text from images.
 
@@ -92,6 +100,8 @@ CRITICAL RULES:
 3. Do NOT add any explanations, labels, quotes, or commentary
 4. Do NOT add extra line breaks or spaces that don't exist in the original
 5. Do NOT translate or transliterate - keep text in its original script/language
+6. Do NOT complete partially visible or cut-off words - write ONLY the letters that are fully visible
+7. Every single letter must be exactly as shown - no substitutions, no corrections
 
 LANGUAGE SUPPORT:
 - Arabic script (Arabic, Urdu, Persian, Pashto): Preserve right-to-left text direction and diacritical marks
@@ -104,7 +114,7 @@ FORMATTING:
 - Preserve bullet points, numbering if present
 - Keep paragraph structure intact
 
-Do NOT add, remove, or change any characters, digits, or words. Extract EXACTLY what is visible.`
+Do NOT add, remove, or change any characters. Do NOT complete cut-off words. Extract EXACTLY and ONLY what is visible.`
       : `You are a precise OCR engine. Extract text from images.
 
 RULES:
@@ -114,13 +124,14 @@ RULES:
 4. Do NOT add any explanations, labels, quotes, or commentary
 5. Do NOT translate - keep text in its original language
 6. Do NOT add, remove, or change any characters, digits, numbers, or words
-7. Extract EXACTLY what is visible - no modifications allowed`;
+7. Do NOT complete partially visible or cut-off words - extract ONLY visible letters
+8. Extract EXACTLY what is visible - no modifications allowed`;
 
     const userPrompt = formattedMode
-      ? "Extract ALL text from this image with full structural formatting. Use markdown for headings (#), bullet points (-), numbered lists, and tables (| with ---). Preserve the original script and language. Return only the extracted text with no additional commentary. If any character is unclear, omit it rather than guessing."
+      ? "Extract ALL text from this image with full structural formatting. Use markdown for headings (#), bullet points (-), numbered lists, and tables (| with ---). Preserve the original script and language. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only extract the visible portion of each word."
       : preserveFormatting
-      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing."
-      : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing.";
+      ? "Extract ALL text from this image exactly as it appears. Preserve the original script, language, formatting, and spacing. Return only the extracted text with no additional commentary. CRITICAL: If a word is partially visible or cut off at the image edge, extract ONLY the visible letters - do NOT complete or guess the rest."
+      : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. CRITICAL: Do NOT complete cut-off words - only write the letters that are actually visible.";
 
     const body = {
       model: "google/gemini-2.5-flash",
