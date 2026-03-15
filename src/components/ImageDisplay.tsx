@@ -311,6 +311,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </span>
                   </div>
                   <div className="flex space-x-1.5 md:space-x-2">
+                    <TranslateButton text={image.text} onTranslated={onTextChange} />
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
                         <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
