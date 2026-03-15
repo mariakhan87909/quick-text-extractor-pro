@@ -700,44 +700,68 @@ const fixUrlExtractionIssues = (text: string): string => {
   return fixed;
 }
 
-// Compress image before sending to server for faster OCR
+// Prepare image before sending to server for OCR (accuracy-first)
 const compressImageForOCR = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
-    // If file is small enough (<500KB), just read as-is
-    if (file.size < 500 * 1024) {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-      return;
-    }
-
     const img = new Image();
+
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      // Cap dimensions at 2048px for speed while keeping quality
-      const maxDim = 2048;
-      let { width, height } = img;
-      if (width > maxDim || height > maxDim) {
-        const scale = maxDim / Math.max(width, height);
-        width = Math.round(width * scale);
-        height = Math.round(height * scale);
+      const ctx = canvas.getContext('2d');
+
+      if (!ctx) {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        URL.revokeObjectURL(img.src);
+        return;
       }
+
+      let { width, height } = img;
+      const longestSide = Math.max(width, height);
+
+      // Upscale very small images so thin letters stay readable
+      const minReadableSide = 1800;
+      if (longestSide < minReadableSide) {
+        const upscale = minReadableSide / longestSide;
+        width = Math.round(width * upscale);
+        height = Math.round(height * upscale);
+      }
+
+      // Keep payload bounded for stable latency
+      const maxSide = 2560;
+      if (Math.max(width, height) > maxSide) {
+        const downscale = maxSide / Math.max(width, height);
+        width = Math.round(width * downscale);
+        height = Math.round(height * downscale);
+      }
+
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext('2d')!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.filter = 'contrast(108%) brightness(104%)';
       ctx.drawImage(img, 0, 0, width, height);
-      // Use JPEG at 0.85 quality for smaller payload
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      ctx.filter = 'none';
+
+      // Preserve more character detail than previous aggressive compression
+      const output = file.type === 'image/png'
+        ? canvas.toDataURL('image/png')
+        : canvas.toDataURL('image/jpeg', 0.94);
+
       URL.revokeObjectURL(img.src);
+      resolve(output);
     };
+
     img.onerror = () => {
-      // Fallback to raw read
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = reject;
       reader.readAsDataURL(file);
+      URL.revokeObjectURL(img.src);
     };
+
     img.src = URL.createObjectURL(file);
   });
 };
