@@ -21,8 +21,6 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
-  literalLock?: boolean;
-  onLiteralLockChange?: (value: boolean) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -33,9 +31,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange,
   handwritingMode = false,
-  onHandwritingModeChange,
-  literalLock = false,
-  onLiteralLockChange
+  onHandwritingModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -577,37 +573,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
 
-        {/* Literal Lock toggle */}
-        <div className="mt-4 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onLiteralLockChange?.(!literalLock);
-            }}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium
-              border transition-all duration-200 select-none
-              ${literalLock
-                ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-400 shadow-sm'
-                : 'bg-muted/40 border-border text-muted-foreground hover:bg-muted/70'}
-            `}
-          >
-            <Lock className={`h-3.5 w-3.5 ${literalLock ? 'text-amber-600 dark:text-amber-400' : ''}`} />
-            <span>Literal Lock</span>
-            <span className={`
-              inline-block w-8 h-[18px] rounded-full relative transition-colors duration-200
-              ${literalLock ? 'bg-amber-500' : 'bg-muted-foreground/30'}
-            `}>
-              <span className={`
-                absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-transform duration-200
-                ${literalLock ? 'translate-x-[15px]' : 'translate-x-[2px]'}
-              `} />
-            </span>
-          </button>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between">
           {/* Left - Privacy text */}
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <div className="flex items-center justify-center h-5 w-5 rounded-full flex-shrink-0 bg-[#949494]">

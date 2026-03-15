@@ -196,7 +196,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false, literalLock = false } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -293,11 +293,11 @@ Output ONLY extracted text.`;
     const data = await response.json();
     let text = data?.choices?.[0]?.message?.content ?? "";
 
-    // ── Pass 2: Ultra Verify ──
-    // literalLock = always run deep verify; otherwise only when ambiguity detected
+    // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
+      handwritingMode &&
       text.length > 0 &&
-      (literalLock || (handwritingMode && (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text))));
+      (hasHandwritingAmbiguity(text) || hasDigitAmbiguity(text) || hasPotentialCutoff(text));
 
     if (needsUltraVerify) {
       const textLines = text.split("\n").map((line) => line.trim());
