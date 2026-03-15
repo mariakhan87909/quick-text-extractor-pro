@@ -681,8 +681,13 @@ const fixUrlExtractionIssues = (text: string): string => {
   return fixed;
 }
 
-// Prepare image before sending to server for OCR (accuracy-first)
-const compressImageForOCR = (file: File): Promise<string> => {
+// Prepare image before sending to server for OCR (speed + detail balanced)
+const compressImageForOCR = (
+  file: File,
+  options: { handwritingMode?: boolean } = {}
+): Promise<string> => {
+  const { handwritingMode = false } = options;
+
   return new Promise((resolve, reject) => {
     const img = new Image();
 
@@ -700,18 +705,18 @@ const compressImageForOCR = (file: File): Promise<string> => {
       }
 
       let { width, height } = img;
-      const longestSide = Math.max(width, height);
+      const originalLongest = Math.max(width, height);
 
-      // Upscale very small images so thin letters stay readable
-      const minReadableSide = 1800;
-      if (longestSide < minReadableSide) {
-        const upscale = minReadableSide / longestSide;
+      // Keep detail for small handwriting while reducing upload time on large images
+      const minReadableSide = handwritingMode ? 1400 : 1150;
+      const maxSide = 2048;
+
+      if (originalLongest < minReadableSide) {
+        const upscale = minReadableSide / originalLongest;
         width = Math.round(width * upscale);
         height = Math.round(height * upscale);
       }
 
-      // Keep payload bounded for stable latency
-      const maxSide = 2560;
       if (Math.max(width, height) > maxSide) {
         const downscale = maxSide / Math.max(width, height);
         width = Math.round(width * downscale);
@@ -722,14 +727,11 @@ const compressImageForOCR = (file: File): Promise<string> => {
       canvas.height = height;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = 'contrast(108%) brightness(104%)';
+      ctx.filter = handwritingMode ? 'contrast(112%) brightness(102%)' : 'contrast(106%) brightness(103%)';
       ctx.drawImage(img, 0, 0, width, height);
       ctx.filter = 'none';
 
-      // Preserve more character detail than previous aggressive compression
-      const output = file.type === 'image/png'
-        ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.94);
+      const output = canvas.toDataURL('image/jpeg', handwritingMode ? 0.9 : 0.86);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
