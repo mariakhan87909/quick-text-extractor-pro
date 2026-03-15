@@ -33,6 +33,7 @@ const ImageToTextExtractor = () => {
   const [preserveFormatting, setPreserveFormatting] = useState(true);
   // Keep handwriting mode enabled by default for cursive-heavy uploads
   const [handwritingMode, setHandwritingMode] = useState(true);
+  const [literalLock, setLiteralLock] = useState(false);
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
