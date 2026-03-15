@@ -16,20 +16,15 @@ export const extractTextFromImage = async (
   
   // 1) Try server-side OCR via Lovable AI (Gemini Vision)
   try {
-    // Convert file to data URL
-    const imageBase64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+    // Convert file to compressed data URL for faster upload
+    const imageBase64 = await compressImageForOCR(file);
 
     // Smooth progress animation while waiting
     let progressVal = 10;
     const interval = setInterval(() => {
-      progressVal = Math.min(progressVal + 5, 70);
+      progressVal = Math.min(progressVal + 8, 85);
       onProgress(progressVal);
-    }, 400);
+    }, 300);
 
     const { data, error } = await supabase.functions.invoke('ocr', {
       body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }

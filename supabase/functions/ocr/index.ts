@@ -123,7 +123,7 @@ RULES:
       : "Extract all text from this image into readable paragraphs. Return only the extracted text with no additional commentary. If any character is unclear, omit that character rather than guessing.";
 
     const body = {
-      model: "google/gemini-3-pro-preview",
+      model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: systemPrompt },
         {
