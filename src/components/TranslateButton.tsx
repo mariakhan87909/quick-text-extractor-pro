@@ -33,6 +33,7 @@ interface TranslateButtonProps {
 const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, className, inline = false, isMobile = false }) => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [originalText, setOriginalText] = useState<string | null>(null);
+  const [selectKey, setSelectKey] = useState(0);
   const { toast } = useToast();
 
   const handleTranslate = useCallback(async (langCode: string, langLabel: string) => {
