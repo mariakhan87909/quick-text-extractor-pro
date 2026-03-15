@@ -41,16 +41,22 @@ const SAFE_SHORT_START_WORDS = new Set([
 ]);
 
 // Check if extracted text has words that commonly get confused in handwriting
+// Require a meaningful density of ambiguous tokens before triggering verify
 const hasHandwritingAmbiguity = (text: string): boolean => {
-  if (!text || text.length < 5) return false;
+  if (!text || text.length < 20) return false;
   const confusionWords = text.match(AMBIGUITY_RE);
-  return !!confusionWords && confusionWords.length > 0;
+  if (!confusionWords) return false;
+  const totalWords = text.split(/\s+/).filter(Boolean).length;
+  // Only flag when ≥15% of words are ambiguous (avoids triggering on common English)
+  return confusionWords.length >= Math.max(3, Math.ceil(totalWords * 0.15));
 };
 
 const hasDigitAmbiguity = (text: string): boolean => {
-  if (!text || text.length < 3) return false;
+  if (!text || text.length < 10) return false;
   const confusionTokens = text.match(DIGIT_AMBIGUITY_RE);
-  return !!confusionTokens && confusionTokens.length > 0;
+  if (!confusionTokens) return false;
+  // Require at least 2 ambiguous digit-like tokens
+  return confusionTokens.length >= 2;
 };
 
 const isSuspiciousLeadingToken = (token: string): boolean => {
@@ -600,11 +606,16 @@ Rules:
           corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        const needsProLineEnding = hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected);
+        // Only escalate to Pro if Flash verify actually made corrections
+        const flashMadeCorrections = corrected !== text;
+
+        const needsProLineEnding = flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProLineStart =
+          flashMadeCorrections &&
           shouldRunStartTokenVerify &&
           (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProFullLine =
+          flashMadeCorrections &&
           shouldRunFullLineVerify &&
           (hasPotentialCutoff(corrected) ||
             hasPotentialLeadingCutoff(corrected) ||
