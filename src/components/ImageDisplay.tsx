@@ -242,7 +242,6 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                   </div>
                   <div className="flex items-center">
                     <div className="flex items-center space-x-1.5">
-                      <TranslateButton text={image.text} onTranslated={onTextChange} />
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border">
