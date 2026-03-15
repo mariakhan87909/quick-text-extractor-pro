@@ -120,14 +120,22 @@ const ImageToTextExtractor = () => {
       setProgress((i / imagesToProcess.length) * 100);
 
       try {
-        const resultText = await extractTextFromImage(image.file, (imgProgress) => {
+        const ocrResult = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
         }, preserveFormatting, handwritingMode, ocrMode === 'formatted');
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
-            ? { ...img, text: resultText, isProcessing: false }
+            ? {
+                ...img,
+                text: ocrResult.text,
+                rawText: ocrResult.rawText,
+                ultraVerifiedText: ocrResult.verifiedText,
+                hadUltraVerify: ocrResult.hadUltraVerify,
+                correctionsApplied: ocrResult.correctionsApplied,
+                isProcessing: false,
+              }
             : img
         ));
 
