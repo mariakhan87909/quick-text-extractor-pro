@@ -7,6 +7,7 @@ interface RichTextDisplayProps {
   text: string;
   onChange: (text: string) => void;
   className?: string;
+  style?: React.CSSProperties;
   isHighlighted?: boolean;
   textareaRef?: React.RefObject<HTMLTextAreaElement>;
   placeholder?: string;
