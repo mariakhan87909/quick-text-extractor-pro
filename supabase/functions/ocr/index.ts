@@ -226,6 +226,11 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+const hasBoundedGrowth = (current: string, candidate: string, maxGrowth = 4): boolean => {
+  if (candidate.length < current.length) return false;
+  return candidate.length - current.length <= Math.max(maxGrowth, Math.floor(current.length * 1.2));
+};
+
 const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
   const current = normalizeCompareText(currentWord);
   const candidate = normalizeCompareText(candidateWord);
@@ -243,6 +248,24 @@ const isSafeTokenReplacement = (currentWord: string, candidateWord: string): boo
 
   const overlapRatio = overlap / Math.max(current.length, candidate.length);
   return overlapRatio >= 0.45;
+};
+
+const isSafeStartTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+  if (!current || !candidate) return false;
+
+  if (candidate.endsWith(current) && hasBoundedGrowth(current, candidate, 4)) return true;
+  return isSafeTokenReplacement(currentWord, candidateWord);
+};
+
+const isSafeEndingTokenReplacement = (currentWord: string, candidateWord: string): boolean => {
+  const current = normalizeCompareText(currentWord);
+  const candidate = normalizeCompareText(candidateWord);
+  if (!current || !candidate) return false;
+
+  if (candidate.startsWith(current) && hasBoundedGrowth(current, candidate, 4)) return true;
+  return isSafeTokenReplacement(currentWord, candidateWord);
 };
 
 const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boolean => {
