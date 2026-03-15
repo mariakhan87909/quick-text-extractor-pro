@@ -454,6 +454,7 @@ Rules:
       ];
 
       const lineEndingMaxTokens = Math.max(320, Math.min(900, visibleLineCount * 24));
+      const lineStartMaxTokens = Math.max(320, Math.min(900, visibleLineCount * 24));
       const fullLineMaxTokens = Math.max(700, Math.min(1800, visibleLineCount * 90));
 
       const runLineEndingVerify = async (model: string): Promise<string[]> => {
@@ -462,6 +463,14 @@ Rules:
         const verifyData = await resp.json();
         const raw = verifyData?.choices?.[0]?.message?.content ?? "";
         return extractLineEndings(raw);
+      };
+
+      const runLineStartVerify = async (model: string): Promise<string[]> => {
+        const resp = await callAI(LOVABLE_API_KEY, model, verifyStartSystem, verifyStartContent, lineStartMaxTokens);
+        if (!resp.ok) return [];
+        const verifyData = await resp.json();
+        const raw = verifyData?.choices?.[0]?.message?.content ?? "";
+        return extractLineStarts(raw);
       };
 
       const runFullLineVerify = async (model: string): Promise<string[]> => {
