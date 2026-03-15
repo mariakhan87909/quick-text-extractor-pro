@@ -606,11 +606,16 @@ Rules:
           corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        const needsProLineEnding = hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected);
+        // Only escalate to Pro if Flash verify actually made corrections
+        const flashMadeCorrections = corrected !== text;
+
+        const needsProLineEnding = flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProLineStart =
+          flashMadeCorrections &&
           shouldRunStartTokenVerify &&
           (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProFullLine =
+          flashMadeCorrections &&
           shouldRunFullLineVerify &&
           (hasPotentialCutoff(corrected) ||
             hasPotentialLeadingCutoff(corrected) ||
