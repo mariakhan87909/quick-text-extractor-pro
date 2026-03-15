@@ -173,15 +173,25 @@ const replaceFirstWord = (line: string, newWord: string): string => {
   return `${leadingSpace}${newWord}${line.slice(consumedLength)}`;
 };
 
+const getVisibleLineIndexes = (lines: string[]): number[] => {
+  const indexes: number[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i]?.trim()) indexes.push(i);
+  }
+  return indexes;
+};
+
 const applyLineEndingCorrections = (text: string, endings: string[]): string => {
   const lines = text.split("\n");
   if (lines.length === 0 || endings.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, endings.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, endings.length);
 
   for (let i = 0; i < max; i++) {
-    const line = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const line = updated[lineIndex];
     const expectedLastWord = endings[i];
     if (!line?.trim() || !expectedLastWord) continue;
 
@@ -192,7 +202,7 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     if (oldWord.toLowerCase() === expectedLastWord.toLowerCase()) continue;
     if (!isSafeEndingTokenReplacement(oldWord, expectedLastWord)) continue;
 
-    updated[i] = replaceLastWord(line, expectedLastWord);
+    updated[lineIndex] = replaceLastWord(line, expectedLastWord);
   }
 
   return updated.join("\n");
@@ -203,10 +213,12 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
   if (lines.length === 0 || starts.length === 0) return text;
 
   const updated = [...lines];
-  const max = Math.min(lines.length, starts.length);
+  const visibleIndexes = getVisibleLineIndexes(lines);
+  const max = Math.min(visibleIndexes.length, starts.length);
 
   for (let i = 0; i < max; i++) {
-    const line = updated[i];
+    const lineIndex = visibleIndexes[i];
+    const line = updated[lineIndex];
     const expectedFirstWord = starts[i];
     if (!line?.trim() || !expectedFirstWord) continue;
 
@@ -217,7 +229,7 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
     if (oldWord.toLowerCase() === expectedFirstWord.toLowerCase()) continue;
     if (!isSafeStartTokenReplacement(oldWord, expectedFirstWord)) continue;
 
-    updated[i] = replaceFirstWord(line, expectedFirstWord);
+    updated[lineIndex] = replaceFirstWord(line, expectedFirstWord);
   }
 
   return updated.join("\n");
