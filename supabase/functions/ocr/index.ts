@@ -91,6 +91,7 @@ Output ONLY extracted text.`;
       ],
       temperature: 0,
       top_p: 1,
+      max_tokens: 1800,
       stream: false,
     } as any;
 
