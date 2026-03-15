@@ -414,7 +414,7 @@ Output ONLY extracted text.`;
     ];
 
     // ── Pass 1: Fast extraction ──
-    const response = await callAI(LOVABLE_API_KEY, "google/gemini-2.5-flash", systemPrompt, userContent, 1800);
+    const response = await callAI(LOVABLE_API_KEY, FAST_MODEL, systemPrompt, userContent, 1800);
 
     if (!response.ok) {
       if (response.status === 429) {
