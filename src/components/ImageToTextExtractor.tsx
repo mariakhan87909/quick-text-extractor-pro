@@ -33,6 +33,7 @@ const ImageToTextExtractor = () => {
   const [preserveFormatting, setPreserveFormatting] = useState(true);
   // Keep handwriting mode enabled by default for cursive-heavy uploads
   const [handwritingMode, setHandwritingMode] = useState(true);
+  const [literalLock, setLiteralLock] = useState(false);
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
@@ -115,7 +116,7 @@ const ImageToTextExtractor = () => {
         const resultText = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
-        }, preserveFormatting, handwritingMode, ocrMode === 'formatted');
+        }, preserveFormatting, handwritingMode, ocrMode === 'formatted', literalLock);
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
@@ -495,6 +496,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              literalLock={literalLock}
+              onLiteralLockChange={setLiteralLock}
             />
           ) : (
             <ImageUpload 
@@ -507,6 +510,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              literalLock={literalLock}
+              onLiteralLockChange={setLiteralLock}
             />
           )
         )}
