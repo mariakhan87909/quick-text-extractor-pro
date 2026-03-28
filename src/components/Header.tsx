@@ -1,7 +1,7 @@
 import React, { useState, memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Menu, X, Home, Star, Info } from 'lucide-react';
-import ThemeToggle from './ThemeToggle';
+
 import LanguageSelector from './LanguageSelector';
 
 const Header = memo(() => {
@@ -14,7 +14,7 @@ const Header = memo(() => {
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
-  return <header className="bg-white dark:bg-gray-900 shadow-sm border-b border-border">
+  return <header className="bg-white shadow-sm border-b border-border">
       <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
@@ -43,7 +43,6 @@ const Header = memo(() => {
               </Link>
             </nav>
             <LanguageSelector />
-            <ThemeToggle />
           </div>
 
           {/* Mobile Menu - Language and Hamburger (no dark mode on mobile/tablet) */}
