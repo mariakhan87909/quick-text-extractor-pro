@@ -236,7 +236,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 
                 {/* Smart Formatting Toggle Button - Mobile */}
                 {onPreserveFormattingChange && <div className="py-3 mt-3">
-                    <Button variant="ghost" size="sm" onClick={() => onPreserveFormattingChange(!preserveFormatting)} className={`h-7 text-xs font-medium transition-all rounded-md gap-0 border ${!preserveFormatting ? 'bg-green-500 dark:bg-green-600 text-white hover:bg-green-600 dark:hover:bg-green-700 border-green-500 px-2' : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 px-2'}`}>
+                    <Button variant="ghost" size="sm" onClick={() => onPreserveFormattingChange(!preserveFormatting)} className={`h-7 text-xs font-medium transition-all rounded-md gap-0 border ${!preserveFormatting ? 'bg-green-500 text-white hover:bg-green-600 border-green-500 px-2' : 'bg-green-50 text-green-600 border-green-200 hover:bg-green-100 px-2'}`}>
                       <span>✎</span>
                       Smart Formatting
                     </Button>
