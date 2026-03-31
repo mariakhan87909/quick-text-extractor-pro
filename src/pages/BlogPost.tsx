@@ -187,7 +187,7 @@ const BlogPost = () => {
             </Button>
           </Link>
 
-          <article className="prose prose-lg dark:prose-invert max-w-none">
+          <article className="prose prose-lg max-w-none">
             <img 
               src={post.featuredImage} 
               alt={post.title}

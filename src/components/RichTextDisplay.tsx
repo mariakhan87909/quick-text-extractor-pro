@@ -28,7 +28,7 @@ const renderTextWithLinks = (text: string) => {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-2 break-all"
+          className="text-blue-500 hover:text-blue-600 underline underline-offset-2 break-all"
           onClick={(e) => e.stopPropagation()}
         >
           {part}
