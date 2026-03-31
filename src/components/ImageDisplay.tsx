@@ -154,7 +154,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 <span className="text-sm text-muted-foreground">1 file</span>
               </div>
               {/* File preview card */}
-              <div className="flex items-center justify-between py-3 px-3 bg-white dark:bg-card rounded-lg">
+              <div className="flex items-center justify-between py-3 px-3 bg-white rounded-lg">
                 <div className="flex items-center space-x-3">
                   <div className="relative border rounded overflow-hidden flex-shrink-0">
                     <img src={image.url} alt="Uploaded" className="w-12 h-12 object-cover" />
