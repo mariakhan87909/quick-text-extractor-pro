@@ -45,7 +45,7 @@ const Header = memo(() => {
             <LanguageSelector />
           </div>
 
-          {/* Mobile Menu - Language and Hamburger (no dark mode on mobile/tablet) */}
+          {/* Mobile Menu - Language and Hamburger */}
           <div className="md:hidden flex items-center space-x-2">
             <LanguageSelector />
             <button onClick={toggleMenu} className="p-2 rounded-md hover:bg-accent transition-colors">

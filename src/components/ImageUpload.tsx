@@ -475,9 +475,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
           {/* Desktop view - clickable drag-drop */}
           <div className="hidden lg:flex items-center justify-center space-x-3 cursor-pointer" onClick={handleUploadAreaClick}>
-            <Upload className="h-5 w-5 text-blue-500 dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
-            <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-              Add more images or <span className="text-blue-500 dark:text-blue-400 font-semibold">Browse</span>
+            <Upload className="h-5 w-5 text-blue-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+            <p className="text-sm font-medium text-foreground group-hover:text-blue-600 transition-colors duration-200">
+              Add more images or <span className="text-blue-500 font-semibold">Browse</span>
             </p>
           </div>
           
