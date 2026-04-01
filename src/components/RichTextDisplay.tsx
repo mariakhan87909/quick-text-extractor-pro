@@ -13,20 +13,26 @@ interface RichTextDisplayProps {
   placeholder?: string;
 }
 
-// Combined regex: URLs (with or without protocol), and email addresses
-const LINK_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+\.[a-z]{2,}[^\s<>"{}|\\^`\[\]]*|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,})/gi;
+// Detect URLs: with protocol, www., or domain-like patterns (e.g. pinterest.com/something)
+const LINK_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+\.[a-z]{2,}[^\s<>"{}|\\^`\[\]]*|[a-zA-Z0-9-]+\.[a-z]{2,}(?:\/[^\s<>"{}|\\^`\[\]]*)?)/gi;
+
+// Validate that a match is actually a URL-like string (not just "word.word")
+const isLikelyURL = (text: string): boolean => {
+  // Has protocol or www → definitely a link
+  if (/^https?:\/\//i.test(text) || /^www\./i.test(text)) return true;
+  // Must have a known TLD and a path, or look like a real domain
+  if (/^[a-zA-Z0-9-]+\.(com|org|net|io|co|info|biz|me|app|dev|edu|gov|xyz|tech|online|store|shop|site|us|uk|ca|au|de|fr|es|it|nl|ru|br|in|jp|kr|cn|za|ng|pk|bd|ph|vn|id|mx|ar|cl|co\.uk|co\.in|com\.br|com\.au|com\.pk)(\/[^\s]*)?$/i.test(text)) return true;
+  return false;
+};
 
 const renderTextWithLinks = (text: string) => {
   const parts = text.split(LINK_REGEX);
   return parts.map((part, i) => {
     LINK_REGEX.lastIndex = 0;
-    if (LINK_REGEX.test(part)) {
+    if (LINK_REGEX.test(part) && isLikelyURL(part)) {
       LINK_REGEX.lastIndex = 0;
-      // Determine href
       let href = part;
-      if (part.includes('@') && !part.startsWith('http')) {
-        href = `mailto:${part}`;
-      } else if (!part.startsWith('http')) {
+      if (!part.startsWith('http')) {
         href = `https://${part}`;
       }
       return (
@@ -35,7 +41,7 @@ const renderTextWithLinks = (text: string) => {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-500 hover:text-blue-600 underline underline-offset-2 break-all"
+          className="text-blue-500 hover:text-blue-600 break-all"
           onClick={(e) => e.stopPropagation()}
         >
           {part}
