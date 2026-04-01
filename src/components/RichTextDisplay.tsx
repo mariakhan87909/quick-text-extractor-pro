@@ -59,9 +59,8 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   const internalRef = useRef<HTMLTextAreaElement>(null);
   const ref = textareaRef || internalRef;
 
-  const hasLinks = URL_REGEX.test(text || '');
-  // Reset regex
-  URL_REGEX.lastIndex = 0;
+  const hasLinks = LINK_REGEX.test(text || '');
+  LINK_REGEX.lastIndex = 0;
 
   const handleToggle = useCallback(() => {
     setIsEditing((prev) => !prev);
