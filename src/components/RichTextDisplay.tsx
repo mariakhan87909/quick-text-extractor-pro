@@ -13,19 +13,26 @@ interface RichTextDisplayProps {
   placeholder?: string;
 }
 
-// URL regex pattern
-const URL_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+)/g;
+// Combined regex: URLs (with or without protocol), and email addresses
+const LINK_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+\.[a-z]{2,}[^\s<>"{}|\\^`\[\]]*|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,})/gi;
 
 const renderTextWithLinks = (text: string) => {
-  const parts = text.split(URL_REGEX);
+  const parts = text.split(LINK_REGEX);
   return parts.map((part, i) => {
-    if (URL_REGEX.test(part)) {
-      // Reset regex lastIndex
-      URL_REGEX.lastIndex = 0;
+    LINK_REGEX.lastIndex = 0;
+    if (LINK_REGEX.test(part)) {
+      LINK_REGEX.lastIndex = 0;
+      // Determine href
+      let href = part;
+      if (part.includes('@') && !part.startsWith('http')) {
+        href = `mailto:${part}`;
+      } else if (!part.startsWith('http')) {
+        href = `https://${part}`;
+      }
       return (
         <a
           key={i}
-          href={part}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           className="text-blue-500 hover:text-blue-600 underline underline-offset-2 break-all"
@@ -52,9 +59,8 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   const internalRef = useRef<HTMLTextAreaElement>(null);
   const ref = textareaRef || internalRef;
 
-  const hasLinks = URL_REGEX.test(text || '');
-  // Reset regex
-  URL_REGEX.lastIndex = 0;
+  const hasLinks = LINK_REGEX.test(text || '');
+  LINK_REGEX.lastIndex = 0;
 
   const handleToggle = useCallback(() => {
     setIsEditing((prev) => !prev);
