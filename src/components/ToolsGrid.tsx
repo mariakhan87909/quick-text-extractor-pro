@@ -199,6 +199,7 @@ const ToolsGrid: React.FC = () => {
                 <Link
                   key={tool.name}
                   to={tool.href}
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
                   className="group bg-accent/30 hover:bg-accent/50 rounded-xl border border-border/50 hover:border-border hover:shadow-md transition-all duration-200"
                 >
                   {content}
