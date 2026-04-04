@@ -206,7 +206,7 @@ const ImageToPdfConverter: React.FC = () => {
   // Results view
   if (pdfResults.length > 0) {
     return (
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-0">
         <div className="bg-background border border-border rounded-2xl p-4 sm:p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
@@ -263,7 +263,7 @@ const ImageToPdfConverter: React.FC = () => {
   // Converting - show progress
   if (isConverting) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 lg:px-0">
         <div className="bg-background border border-border rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="shrink-0 w-12 h-14 rounded-lg border border-border bg-muted/30 flex items-center justify-center relative">
@@ -287,7 +287,7 @@ const ImageToPdfConverter: React.FC = () => {
   // No images - show upload box
   if (images.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 lg:px-0">
         <div
           className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
@@ -318,8 +318,8 @@ const ImageToPdfConverter: React.FC = () => {
 
   // Images uploaded - show two-column layout
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex flex-col lg:flex-row gap-6">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
         {/* Left Column - Upload + File List */}
         <div className="flex-1 min-w-0">
           <div
@@ -366,23 +366,23 @@ const ImageToPdfConverter: React.FC = () => {
         </div>
 
         {/* Right Column - Settings */}
-        <div className="w-full lg:w-72 shrink-0 space-y-5">
+        <div className="w-full lg:w-72 shrink-0 space-y-4 sm:space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-foreground mb-3">Page Orientation</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <h3 className="text-sm font-bold text-foreground mb-2 sm:mb-3">Page Orientation</h3>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 onClick={() => setOrientation('portrait')}
-                className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
                   orientation === 'portrait' ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-8 h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-primary' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-4 w-4 ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-6 h-8 sm:w-8 sm:h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-primary' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'portrait' && (
-                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
-                      <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-primary rounded-full flex items-center justify-center">
+                      <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
@@ -390,17 +390,17 @@ const ImageToPdfConverter: React.FC = () => {
               </button>
               <button
                 onClick={() => setOrientation('landscape')}
-                className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
                   orientation === 'landscape' ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-10 h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-primary' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-4 w-4 ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-8 h-6 sm:w-10 sm:h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-primary' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'landscape' && (
-                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
-                      <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-primary rounded-full flex items-center justify-center">
+                      <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
