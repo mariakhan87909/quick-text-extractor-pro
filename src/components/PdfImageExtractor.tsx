@@ -25,7 +25,6 @@ const PdfImageExtractor: React.FC = () => {
     setIsExtracting(true);
     setExtractedImages([]);
     setFileName(file.name.replace('.pdf', ''));
-    setShowAll(false);
 
     try {
       const pdfjsLib = await import('pdfjs-dist');
