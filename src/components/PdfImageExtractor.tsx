@@ -195,12 +195,22 @@ const PdfImageExtractor: React.FC = () => {
     link.click();
   }, [fileName]);
 
-  const downloadAll = useCallback(() => {
+  const downloadAll = useCallback(async () => {
+    const zip = new JSZip();
+    const baseName = fileName.replace(/\.pdf$/i, '');
     extractedImages.forEach((img, index) => {
-      setTimeout(() => downloadImage(img), index * 300);
+      const ext = img.format.toLowerCase();
+      zip.file(`${baseName}_image_${index + 1}.${ext}`, img.blob);
     });
-    toast({ title: 'Downloading All', description: `Downloading ${extractedImages.length} images...` });
-  }, [extractedImages, downloadImage]);
+    const content = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(content);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${baseName}_images.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast({ title: 'Download Complete', description: `${extractedImages.length} images saved as ZIP.` });
+  }, [extractedImages, fileName]);
 
   const clearAll = useCallback(() => {
     setExtractedImages([]);
