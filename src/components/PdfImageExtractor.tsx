@@ -18,13 +18,15 @@ const PdfImageExtractor: React.FC = () => {
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractedImages, setExtractedImages] = useState<ExtractedImage[]>([]);
   const [fileName, setFileName] = useState('');
+  const [fileSize, setFileSize] = useState(0);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const extractImages = useCallback(async (file: File) => {
     setIsExtracting(true);
     setExtractedImages([]);
-    setFileName(file.name.replace('.pdf', ''));
+    setFileName(file.name);
+    setFileSize(file.size);
 
     try {
       const pdfjsLib = await import('pdfjs-dist');
