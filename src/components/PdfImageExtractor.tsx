@@ -18,11 +18,8 @@ const PdfImageExtractor: React.FC = () => {
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractedImages, setExtractedImages] = useState<ExtractedImage[]>([]);
   const [fileName, setFileName] = useState('');
-  const [showAll, setShowAll] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const VISIBLE_COUNT = 6;
 
   const extractImages = useCallback(async (file: File) => {
     setIsExtracting(true);
