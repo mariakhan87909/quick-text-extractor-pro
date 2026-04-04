@@ -117,4 +117,12 @@
     <priority>0.8</priority>
   </url>
   
+  <!-- PDF to JPG Converter -->
+  <url>
+    <loc>https://www.advimagetotext.com/pdf-to-jpg</loc>
+    <lastmod>2026-04-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
 </urlset>
