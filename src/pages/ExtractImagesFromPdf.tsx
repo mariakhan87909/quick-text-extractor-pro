@@ -97,10 +97,10 @@ const ExtractImagesFromPdf: React.FC = () => {
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
           <div className="text-center mb-4 lg:mb-12">
             <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">
-              <span className="text-primary">Extract Images</span> from PDF
+              <span className="text-primary">PDF to Image</span> — Extract Images from PDF
             </h1>
             <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 text-base px-[14px] font-medium">
-              Pull out every embedded photo, graphic, and illustration from your PDF files. Original quality, instant download, 100% browser-based.
+              Pull out every embedded photo, graphic, and illustration from your PDF files. Original quality, ZIP download, 100% browser-based.
             </p>
           </div>
           <PdfImageExtractor />
