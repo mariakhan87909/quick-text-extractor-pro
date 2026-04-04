@@ -427,7 +427,7 @@ const ImageToPdfConverter: React.FC = () => {
             </select>
           </div>
 
-          <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-foreground hover:bg-foreground/90 text-background py-3 text-base font-semibold" size="lg">
+          <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 text-base font-semibold" size="lg">
             {isConverting ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting...</>) : 'Convert'}
           </Button>
         </div>
