@@ -121,22 +121,21 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
 
   // Calculate dynamic height based on displayed text content - memoized
   const heightStyle = useMemo(() => {
-    if (!displayedText) return { height: '8rem' };
+    if (!displayedText) return { height: '3rem' };
     const lineCount = displayedText.split('\n').length;
     const charCount = displayedText.length;
 
     const charsPerLine = isMobile ? 40 : 80;
     const estimatedLines = Math.max(lineCount, Math.ceil(charCount / charsPerLine));
     const lineHeight = isMobile ? 22 : 24;
-    const padding = 24;
+    const padding = 16;
 
     if (isExpanded) {
       const calculatedHeight = estimatedLines * lineHeight + padding;
-      return { height: `${Math.max(calculatedHeight, 60)}px` };
+      return { height: `${Math.max(calculatedHeight, 40)}px` };
     } else {
-      // Auto-fit: use actual content height, cap at 10rem for long text
       const calculatedHeight = estimatedLines * lineHeight + padding;
-      const maxCollapsed = 160; // ~10rem
+      const maxCollapsed = 160;
       return { height: `${Math.min(calculatedHeight, maxCollapsed)}px` };
     }
   }, [displayedText, isExpanded, isMobile]);
