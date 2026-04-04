@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
+import JSZip from 'jszip';
 import { Upload, Download, Loader2, RefreshCw, X, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
