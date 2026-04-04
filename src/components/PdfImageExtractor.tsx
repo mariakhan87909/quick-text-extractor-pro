@@ -219,11 +219,11 @@ const PdfImageExtractor: React.FC = () => {
   }, []);
 
   return (
-    <div className={`mx-auto ${extractedImages.length > 0 ? 'max-w-5xl' : 'max-w-3xl'}`}>
+    <div className={`mx-auto px-3 sm:px-4 lg:px-0 ${extractedImages.length > 0 ? 'max-w-5xl' : 'max-w-3xl'}`}>
       {/* Upload Area */}
       {extractedImages.length === 0 && !isExtracting && (
         <div
-          className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
+          className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 lg:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
               ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
               : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
@@ -240,13 +240,13 @@ const PdfImageExtractor: React.FC = () => {
             className="hidden"
             onChange={handleFileInput}
           />
-          <div className="flex flex-col items-center gap-4">
-            <img src={pdfIcon} alt="PDF to Image" className="h-20 w-auto" />
+          <div className="flex flex-col items-center gap-3 sm:gap-4">
+            <img src={pdfIcon} alt="PDF to Image" className="h-16 sm:h-20 w-auto" />
             <div>
-              <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">
+              <p className="text-base sm:text-lg lg:text-xl font-semibold text-foreground mb-1">
                 Drop, Upload or Paste PDF
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Supported format: PDF • Max 50MB
               </p>
             </div>
@@ -254,17 +254,20 @@ const PdfImageExtractor: React.FC = () => {
               <Upload className="h-4 w-4" />
               Browse
             </Button>
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic">
+              *Your privacy is protected! No data is transmitted or stored.
+            </p>
           </div>
         </div>
       )}
 
       {/* Extracting State */}
       {isExtracting && (
-        <div className="bg-muted/30 border border-border rounded-xl p-4 sm:p-5">
+        <div className="bg-muted/30 border border-border rounded-xl p-3 sm:p-4 lg:p-5">
           {/* File info row */}
-          <div className="flex items-center gap-3 mb-3">
-            <div className="shrink-0 w-10 h-10 bg-white border border-border rounded-lg flex items-center justify-center">
-              <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+          <div className="flex items-center gap-2 sm:gap-3 mb-3">
+            <div className="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white border border-border rounded-lg flex items-center justify-center">
+              <svg className="w-4 h-5 sm:w-5 sm:h-6" viewBox="0 0 20 24" fill="none">
                 <path d="M12 0H2C0.9 0 0 0.9 0 2v20c0 1.1 0.9 2 2 2h16c1.1 0 2-0.9 2-2V8l-8-8z" fill="#E8E8E8"/>
                 <path d="M12 0v8h8L12 0z" fill="#BDBDBD"/>
                 <rect x="2" y="14" width="8" height="4" rx="1" fill="#E53935"/>
@@ -272,12 +275,12 @@ const PdfImageExtractor: React.FC = () => {
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground truncate">{fileName}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{fileName}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">
                 {(fileSize / (1024 * 1024)).toFixed(2)} MB
               </p>
             </div>
-            <div className="shrink-0 text-xs text-muted-foreground font-medium">
+            <div className="shrink-0 text-[10px] sm:text-xs text-muted-foreground font-medium">
               {progress.total > 0 ? `${progress.current}/${progress.total} pages` : 'Starting...'}
             </div>
           </div>
@@ -288,9 +291,6 @@ const PdfImageExtractor: React.FC = () => {
               style={{ width: progress.total > 0 ? `${(progress.current / progress.total) * 100}%` : '10%' }}
             />
           </div>
-          <p className="text-xs text-muted-foreground mt-2 italic">
-            *Your privacy is protected! No data is transmitted or stored.
-          </p>
         </div>
       )}
 
@@ -298,8 +298,8 @@ const PdfImageExtractor: React.FC = () => {
       {extractedImages.length > 0 && (
         <div>
           {/* Header Row - Result count & Start Over */}
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-foreground">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
+            <h3 className="text-base sm:text-lg font-bold text-foreground">
               Result ({extractedImages.length})
             </h3>
             <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
@@ -309,13 +309,13 @@ const PdfImageExtractor: React.FC = () => {
           </div>
 
           {/* File Card */}
-          <div className="bg-muted/30 border border-border rounded-xl p-4 sm:p-5">
+          <div className="bg-muted/30 border border-border rounded-xl p-3 sm:p-4 lg:p-5">
             {/* Filename & Download */}
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm sm:text-base font-semibold text-foreground truncate mr-4">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
+              <p className="text-xs sm:text-sm lg:text-base font-semibold text-foreground truncate mr-3">
                 {fileName}
               </p>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {extractedImages.length > 1 && (
                   <Button onClick={downloadAll} variant="outline" size="sm" className="gap-2">
                     <Download className="h-4 w-4" />
@@ -330,14 +330,14 @@ const PdfImageExtractor: React.FC = () => {
 
             {/* Horizontal Scrollable Image Strip */}
             <div className="relative">
-              <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-thin">
+              <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-3 scrollbar-thin">
                 {extractedImages.map((img) => (
                   <div
                     key={img.id}
                     className="shrink-0 group relative"
                     title={`Page ${img.pageNumber} • ${img.width}×${img.height}`}
                   >
-                    <div className="w-20 h-28 sm:w-22 sm:h-30 lg:w-24 lg:h-32 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
+                    <div className="w-16 h-22 sm:w-20 sm:h-28 lg:w-24 lg:h-32 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
                       <img
                         src={img.dataUrl}
                         alt={`Extracted image from page ${img.pageNumber}`}
@@ -346,20 +346,20 @@ const PdfImageExtractor: React.FC = () => {
                       />
                     </div>
                     {/* Hover overlay with view & download */}
-                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-1.5 sm:gap-2">
                       <button
                         onClick={() => setViewImage(img)}
-                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                         title="View"
                       >
-                        <Eye className="h-4 w-4 text-foreground" />
+                        <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-foreground" />
                       </button>
                       <button
                         onClick={() => downloadImage(img)}
-                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Download"
                       >
-                        <Download className="h-4 w-4 text-foreground" />
+                        <Download className="h-3 w-3 sm:h-4 sm:w-4 text-foreground" />
                       </button>
                     </div>
                   </div>
@@ -373,8 +373,8 @@ const PdfImageExtractor: React.FC = () => {
           </div>
 
           {/* Upload another */}
-          <div className="flex justify-center mt-4">
-            <Button onClick={() => fileInputRef.current?.click()} variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+          <div className="flex justify-center mt-3 sm:mt-4">
+            <Button onClick={() => fileInputRef.current?.click()} variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground text-xs sm:text-sm">
               <Upload className="h-4 w-4" />
               Extract from another PDF
             </Button>
