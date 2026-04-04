@@ -219,11 +219,11 @@ const PdfImageExtractor: React.FC = () => {
   }, []);
 
   return (
-    <div className={`mx-auto ${extractedImages.length > 0 ? 'max-w-5xl' : 'max-w-3xl'}`}>
+    <div className={`mx-auto px-3 sm:px-4 lg:px-0 ${extractedImages.length > 0 ? 'max-w-5xl' : 'max-w-3xl'}`}>
       {/* Upload Area */}
       {extractedImages.length === 0 && !isExtracting && (
         <div
-          className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
+          className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 lg:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
               ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
               : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
@@ -240,13 +240,13 @@ const PdfImageExtractor: React.FC = () => {
             className="hidden"
             onChange={handleFileInput}
           />
-          <div className="flex flex-col items-center gap-4">
-            <img src={pdfIcon} alt="PDF to Image" className="h-20 w-auto" />
+          <div className="flex flex-col items-center gap-3 sm:gap-4">
+            <img src={pdfIcon} alt="PDF to Image" className="h-16 sm:h-20 w-auto" />
             <div>
-              <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">
+              <p className="text-base sm:text-lg lg:text-xl font-semibold text-foreground mb-1">
                 Drop, Upload or Paste PDF
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Supported format: PDF • Max 50MB
               </p>
             </div>
@@ -254,17 +254,20 @@ const PdfImageExtractor: React.FC = () => {
               <Upload className="h-4 w-4" />
               Browse
             </Button>
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic">
+              *Your privacy is protected! No data is transmitted or stored.
+            </p>
           </div>
         </div>
       )}
 
       {/* Extracting State */}
       {isExtracting && (
-        <div className="bg-muted/30 border border-border rounded-xl p-4 sm:p-5">
+        <div className="bg-muted/30 border border-border rounded-xl p-3 sm:p-4 lg:p-5">
           {/* File info row */}
-          <div className="flex items-center gap-3 mb-3">
-            <div className="shrink-0 w-10 h-10 bg-white border border-border rounded-lg flex items-center justify-center">
-              <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+          <div className="flex items-center gap-2 sm:gap-3 mb-3">
+            <div className="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white border border-border rounded-lg flex items-center justify-center">
+              <svg className="w-4 h-5 sm:w-5 sm:h-6" viewBox="0 0 20 24" fill="none">
                 <path d="M12 0H2C0.9 0 0 0.9 0 2v20c0 1.1 0.9 2 2 2h16c1.1 0 2-0.9 2-2V8l-8-8z" fill="#E8E8E8"/>
                 <path d="M12 0v8h8L12 0z" fill="#BDBDBD"/>
                 <rect x="2" y="14" width="8" height="4" rx="1" fill="#E53935"/>
@@ -272,12 +275,12 @@ const PdfImageExtractor: React.FC = () => {
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground truncate">{fileName}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{fileName}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">
                 {(fileSize / (1024 * 1024)).toFixed(2)} MB
               </p>
             </div>
-            <div className="shrink-0 text-xs text-muted-foreground font-medium">
+            <div className="shrink-0 text-[10px] sm:text-xs text-muted-foreground font-medium">
               {progress.total > 0 ? `${progress.current}/${progress.total} pages` : 'Starting...'}
             </div>
           </div>
@@ -288,9 +291,6 @@ const PdfImageExtractor: React.FC = () => {
               style={{ width: progress.total > 0 ? `${(progress.current / progress.total) * 100}%` : '10%' }}
             />
           </div>
-          <p className="text-xs text-muted-foreground mt-2 italic">
-            *Your privacy is protected! No data is transmitted or stored.
-          </p>
         </div>
       )}
 
