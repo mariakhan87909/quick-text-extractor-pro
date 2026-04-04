@@ -52,22 +52,37 @@ const ImageToTextExtractor = () => {
     });
   }, []);
 
+  const getDisplayedText = useCallback((text: string) => {
+    if (!text) return '';
+
+    const baseText = !preserveFormatting
+      ? normalizeTextForClipboard(text, { preserveFormatting: false })
+      : text.replace(/\r\n?/g, '\n');
+
+    return baseText
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+$/g, ''))
+      .join('\n')
+      .trimEnd();
+  }, [preserveFormatting]);
+
   const calculateTextareaHeight = useCallback((text: string, isExpanded: boolean) => {
-    if (!text) return '120px';
-    
-    const lineHeight = 20;
-    const padding = 24;
-    const lines = text.split('\n').length;
-    const wordsPerLine = 80;
-    const estimatedLines = Math.max(lines, Math.ceil(text.length / wordsPerLine));
-    
+    const displayedText = getDisplayedText(text);
+    if (!displayedText) return '40px';
+
+    const lineCount = displayedText.split('\n').length;
+    const charsPerLine = isMobile ? 40 : 80;
+    const estimatedLines = Math.max(lineCount, Math.ceil(displayedText.length / charsPerLine));
+    const lineHeight = isMobile ? 22 : 24;
+    const padding = 16;
+    const calculatedHeight = estimatedLines * lineHeight + padding;
+
     if (isExpanded) {
-      const expandedHeight = Math.min(Math.max(estimatedLines * lineHeight + padding, 250), 500);
-      return `${expandedHeight}px`;
-    } else {
-      return '120px';
+      return `${Math.min(Math.max(calculatedHeight, 40), 500)}px`;
     }
-  }, []);
+
+    return `${Math.max(Math.min(calculatedHeight, 160), 40)}px`;
+  }, [getDisplayedText, isMobile]);
 
   // Hide hero description when any image is processing or has been processed
   const isAnyProcessingOrProcessed = images.some(img => img.isProcessing || img.text);
@@ -770,8 +785,8 @@ const ImageToTextExtractor = () => {
                             <Textarea
                               value={getDisplayedText(image.text)}
                               onChange={(e) => handleTextChange(image.id, e.target.value)}
-                              style={{ height: calculateTextareaHeight(getDisplayedText(image.text), expandedImages.has(image.id)) }}
-                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0 shadow-none min-h-0"
+                              style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)), minHeight: 0 }}
+                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0 shadow-none"
                               placeholder="Extracted text will appear here..."
                             />
                           </div>

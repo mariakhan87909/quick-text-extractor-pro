@@ -100,7 +100,7 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
           ref={ref as any}
           value={text}
           onChange={(e) => onChange(e.target.value)}
-          style={style}
+          style={{ ...style, minHeight: 0 }}
           className={`font-mono text-sm resize-none min-h-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none ${className} ${isHighlighted ? 'selection:bg-blue-500 selection:text-white' : ''}`}
           placeholder={placeholder}
         />
