@@ -21,6 +21,7 @@ import NotFound from "./pages/NotFound";
 import PdfToText from "./pages/PdfToText";
 
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
+import ImageToPdf from "./pages/ImageToPdf";
 
 const queryClient = new QueryClient();
 
