@@ -219,7 +219,7 @@ const PdfImageExtractor: React.FC = () => {
   }, []);
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-3xl mx-auto">
       {/* Upload Area */}
       {extractedImages.length === 0 && !isExtracting && (
         <div
@@ -250,7 +250,7 @@ const PdfImageExtractor: React.FC = () => {
                 Supported format: PDF • Max 50MB
               </p>
             </div>
-            <Button type="button" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 px-6">
+            <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6">
               <Upload className="h-4 w-4" />
               Browse
             </Button>
