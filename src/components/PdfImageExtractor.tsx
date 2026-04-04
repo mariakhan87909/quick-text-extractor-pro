@@ -320,9 +320,8 @@ const PdfImageExtractor: React.FC = () => {
                 {extractedImages.map((img) => (
                   <div
                     key={img.id}
-                    className="shrink-0 group relative cursor-pointer"
-                    onClick={() => downloadImage(img)}
-                    title={`Page ${img.pageNumber} • ${img.width}×${img.height} • Click to download`}
+                    className="shrink-0 group relative"
+                    title={`Page ${img.pageNumber} • ${img.width}×${img.height}`}
                   >
                     <div className="w-24 h-32 sm:w-28 sm:h-36 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
                       <img
@@ -332,9 +331,22 @@ const PdfImageExtractor: React.FC = () => {
                         loading="lazy"
                       />
                     </div>
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                      <Download className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {/* Hover overlay with view & download */}
+                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => setViewImage(img)}
+                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="View"
+                      >
+                        <Eye className="h-4 w-4 text-foreground" />
+                      </button>
+                      <button
+                        onClick={() => downloadImage(img)}
+                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Download"
+                      >
+                        <Download className="h-4 w-4 text-foreground" />
+                      </button>
                     </div>
                   </div>
                 ))}
