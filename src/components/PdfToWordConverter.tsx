@@ -198,11 +198,13 @@ const PdfToWordConverter: React.FC = () => {
               <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{fileName}</p>
               <p className="text-[10px] sm:text-xs text-muted-foreground">{formatSize(fileSize)}</p>
             </div>
-            <div className="shrink-0 text-[10px] sm:text-xs text-muted-foreground font-medium">
-              Converting...
+            <div className="shrink-0 text-xs sm:text-sm font-semibold text-primary">
+              {progress}%
             </div>
           </div>
-          <Progress value={progress} className="h-1.5 sm:h-2" />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Progress value={progress} className="h-1.5 sm:h-2 flex-1" />
+          </div>
           <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 italic">
             *Your file is being converted securely.
           </p>
