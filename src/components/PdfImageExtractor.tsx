@@ -245,14 +245,37 @@ const PdfImageExtractor: React.FC = () => {
 
       {/* Extracting State */}
       {isExtracting && (
-        <div className="flex flex-col items-center justify-center py-16 gap-4">
-          <Loader2 className="h-10 w-10 text-primary animate-spin" />
-          <p className="text-lg font-medium text-foreground">Extracting images from PDF...</p>
-          {progress.total > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Processing page {progress.current} of {progress.total}
-            </p>
-          )}
+        <div className="bg-muted/30 border border-border rounded-xl p-4 sm:p-5">
+          {/* File info row */}
+          <div className="flex items-center gap-3 mb-3">
+            <div className="shrink-0 w-10 h-10 bg-white border border-border rounded-lg flex items-center justify-center">
+              <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+                <path d="M12 0H2C0.9 0 0 0.9 0 2v20c0 1.1 0.9 2 2 2h16c1.1 0 2-0.9 2-2V8l-8-8z" fill="#E8E8E8"/>
+                <path d="M12 0v8h8L12 0z" fill="#BDBDBD"/>
+                <rect x="2" y="14" width="8" height="4" rx="1" fill="#E53935"/>
+                <text x="6" y="17.2" fill="white" fontSize="3.5" fontWeight="bold" textAnchor="middle">PDF</text>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">{fileName}</p>
+              <p className="text-xs text-muted-foreground">
+                {(fileSize / (1024 * 1024)).toFixed(2)} MB
+              </p>
+            </div>
+            <div className="shrink-0 text-xs text-muted-foreground font-medium">
+              {progress.total > 0 ? `${progress.current}/${progress.total} pages` : 'Starting...'}
+            </div>
+          </div>
+          {/* Progress bar */}
+          <div className="w-full bg-border rounded-full h-1.5 overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
+              style={{ width: progress.total > 0 ? `${(progress.current / progress.total) * 100}%` : '10%' }}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-2 italic">
+            *Your privacy is protected! No data is transmitted or stored.
+          </p>
         </div>
       )}
 
