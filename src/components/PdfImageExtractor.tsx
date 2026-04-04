@@ -319,7 +319,7 @@ const PdfImageExtractor: React.FC = () => {
                 {extractedImages.length > 1 && (
                   <Button onClick={downloadAll} variant="outline" size="sm" className="gap-2">
                     <Download className="h-4 w-4" />
-                    Download
+                    <span className="hidden sm:inline">Download</span>
                   </Button>
                 )}
                 <Button onClick={clearAll} variant="ghost" size="sm" className="h-8 w-8 p-0">

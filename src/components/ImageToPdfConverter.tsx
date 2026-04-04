@@ -278,17 +278,19 @@ const ImageToPdfConverter: React.FC = () => {
               onClick={convertToPdf}
               disabled={isConverting}
               size="lg"
-              className="gap-2 px-8"
+              className="gap-2 px-6 sm:px-8"
             >
               {isConverting ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  Creating PDF...
+                  <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
+                  <span className="hidden sm:inline">Creating PDF...</span>
+                  <span className="sm:hidden">Converting...</span>
                 </>
               ) : (
                 <>
-                  <FileText className="h-5 w-5" />
-                  Convert to PDF
+                  <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <span className="hidden sm:inline">Convert to PDF</span>
+                  <span className="sm:hidden">Convert</span>
                 </>
               )}
             </Button>
