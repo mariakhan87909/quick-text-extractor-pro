@@ -4,12 +4,12 @@ import pdfIcon from '@/assets/pdf-to-text-icon-new.png';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 interface WordResult {
   name: string;
   blob: Blob;
   size: number;
-  pageCount: number;
 }
 
 const PdfToWordConverter: React.FC = () => {
@@ -23,93 +23,58 @@ const PdfToWordConverter: React.FC = () => {
 
   const convertToWord = useCallback(async (file: File) => {
     setIsConverting(true);
-    setProgress(0);
+    setProgress(10);
     setFileName(file.name);
     setFileSize(file.size);
     setResult(null);
 
     try {
-      const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+      setProgress(20);
 
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const totalPages = pdf.numPages;
+      const formData = new FormData();
+      formData.append('file', file, file.name);
 
-      setProgress(10);
+      setProgress(30);
 
-      // Extract text from all pages
-      const pageTexts: string[] = [];
-      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        const textContent = await page.getTextContent();
-        const pageText = textContent.items
-          .map((item: any) => item.str)
-          .join(' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (pageText) pageTexts.push(pageText);
-        setProgress(10 + Math.round((pageNum / totalPages) * 60));
-      }
+      // Call the edge function
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-      if (pageTexts.length === 0) {
-        toast({ title: 'No Text Found', description: 'This PDF does not contain extractable text. Try a different file.', variant: 'destructive' });
-        setIsConverting(false);
-        return;
-      }
-
-      setProgress(75);
-
-      // Build DOCX
-      const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import('docx');
-
-      const children: any[] = [];
-
-      pageTexts.forEach((text, idx) => {
-        if (idx > 0) {
-          children.push(new Paragraph({ children: [] })); // spacer
-        }
-        // Split text into paragraphs by double spaces or long gaps
-        const paragraphs = text.split(/(?:\.\s{2,}|\n\n|\r\n\r\n)/).filter(Boolean);
-        paragraphs.forEach((para) => {
-          children.push(
-            new Paragraph({
-              children: [new TextRun({ text: para.trim(), font: 'Arial', size: 24 })],
-              spacing: { after: 200 },
-            })
-          );
-        });
+      const response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${anonKey}`,
+        },
+        body: formData,
       });
 
-      const doc = new Document({
-        sections: [{
-          properties: {
-            page: {
-              size: { width: 12240, height: 15840 },
-              margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
-            },
-          },
-          children,
-        }],
-      });
+      setProgress(70);
 
-      setProgress(90);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Conversion failed' }));
+        throw new Error(errorData.error || 'Conversion failed');
+      }
 
-      const buffer = await Packer.toBlob(doc);
+      const blob = await response.blob();
       const baseName = file.name.replace(/\.pdf$/i, '');
+
+      setProgress(100);
 
       setResult({
         name: `${baseName}.docx`,
-        blob: buffer,
-        size: buffer.size,
-        pageCount: totalPages,
+        blob,
+        size: blob.size,
       });
 
-      setProgress(100);
-      toast({ title: 'Conversion Complete!', description: `${totalPages} page${totalPages > 1 ? 's' : ''} converted to Word.` });
+      toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word.' });
     } catch (error) {
       console.error('PDF to Word conversion error:', error);
-      toast({ title: 'Conversion Failed', description: 'Could not convert the PDF. Please try another file.', variant: 'destructive' });
+      toast({
+        title: 'Conversion Failed',
+        description: error instanceof Error ? error.message : 'Could not convert the PDF. Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setIsConverting(false);
     }
@@ -188,7 +153,6 @@ const PdfToWordConverter: React.FC = () => {
             {/* File Name */}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">{result.name}</p>
-              <p className="text-xs text-muted-foreground">{result.pageCount} page{result.pageCount > 1 ? 's' : ''}</p>
             </div>
             {/* Status */}
             <span className="text-sm text-blue-500 font-medium shrink-0 hidden sm:inline">Finished</span>
@@ -203,7 +167,7 @@ const PdfToWordConverter: React.FC = () => {
 
           {/* Privacy */}
           <p className="text-xs text-muted-foreground mt-4 italic">
-            *Your privacy is protected! No data is transmitted or stored.
+            *Your privacy is protected! Files are processed securely and not stored.
           </p>
         </div>
       </div>
@@ -234,7 +198,7 @@ const PdfToWordConverter: React.FC = () => {
           </div>
           <Progress value={progress} className="h-1.5 sm:h-2" />
           <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 italic">
-            *Your privacy is protected! No data is transmitted or stored.
+            *Your file is being converted securely.
           </p>
         </div>
       </div>
@@ -271,7 +235,7 @@ const PdfToWordConverter: React.FC = () => {
             Browse
           </Button>
           <p className="text-[10px] sm:text-xs text-muted-foreground italic">
-            *Your privacy is protected! No data is transmitted or stored.
+            *Your privacy is protected! No data is stored after conversion.
           </p>
         </div>
       </div>
