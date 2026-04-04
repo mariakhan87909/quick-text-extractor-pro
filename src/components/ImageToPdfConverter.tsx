@@ -318,8 +318,8 @@ const ImageToPdfConverter: React.FC = () => {
 
   // Images uploaded - show two-column layout
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex flex-col lg:flex-row gap-6">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
         {/* Left Column - Upload + File List */}
         <div className="flex-1 min-w-0">
           <div
