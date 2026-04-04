@@ -263,7 +263,7 @@ const ImageToPdfConverter: React.FC = () => {
   // Converting - show progress
   if (isConverting) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 lg:px-0">
         <div className="bg-background border border-border rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="shrink-0 w-12 h-14 rounded-lg border border-border bg-muted/30 flex items-center justify-center relative">
