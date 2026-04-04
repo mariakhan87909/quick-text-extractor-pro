@@ -140,6 +140,7 @@ const tools: ToolItem[] = [
   { name: 'Image To Text', href: '/', icon: <ImageTextIcon /> },
   { name: 'Jpg To Word', href: '#', icon: <JpgWordIcon /> },
   { name: 'Pdf To Word', href: '#', icon: <PdfWordIcon /> },
+  { name: 'Pdf To Text', href: '/pdf-to-text', icon: <TextPdfIcon /> },
   { name: 'Text To Pdf', href: '#', icon: <TextPdfIcon /> },
   { name: 'Text To Word', href: '#', icon: <TextWordIcon /> },
   { name: 'Invert Image', href: '#', icon: <InvertImageIcon /> },
