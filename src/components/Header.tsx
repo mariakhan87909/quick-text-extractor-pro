@@ -41,6 +41,10 @@ const Header = memo(() => {
                 <Image className="h-4 w-4" />
                 <span>PDF to JPG</span>
               </Link>
+              <Link to="/extract-images-from-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <Images className="h-4 w-4" />
+                <span>Extract Images</span>
+              </Link>
             </nav>
             <LanguageSelector />
           </div>
