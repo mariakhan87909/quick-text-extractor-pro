@@ -18,6 +18,7 @@ import Contact from "./pages/Contact";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
+import PdfToText from "./pages/PdfToText";
 
 const queryClient = new QueryClient();
 
