@@ -125,4 +125,12 @@
     <priority>0.8</priority>
   </url>
   
+  <!-- Extract Images from PDF -->
+  <url>
+    <loc>https://www.advimagetotext.com/extract-images-from-pdf</loc>
+    <lastmod>2026-04-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
 </urlset>
