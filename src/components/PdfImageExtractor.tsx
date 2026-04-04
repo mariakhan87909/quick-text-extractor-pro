@@ -337,7 +337,7 @@ const PdfImageExtractor: React.FC = () => {
                     className="shrink-0 group relative"
                     title={`Page ${img.pageNumber} • ${img.width}×${img.height}`}
                   >
-                    <div className="w-24 h-32 sm:w-28 sm:h-36 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
+                    <div className="w-20 h-28 sm:w-22 sm:h-30 lg:w-24 lg:h-32 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
                       <img
                         src={img.dataUrl}
                         alt={`Extracted image from page ${img.pageNumber}`}
