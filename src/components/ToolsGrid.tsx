@@ -157,7 +157,7 @@ const tools: ToolItem[] = [
   { name: 'Text To Word', href: '#', icon: <TextWordIcon /> },
   { name: 'Invert Image', href: '#', icon: <InvertImageIcon /> },
   { name: 'Text To Image', href: '#', icon: <TextImageIcon /> },
-  { name: 'Image To Pdf', href: '#', icon: <ImagePdfIcon /> },
+  { name: 'Image To Pdf', href: '/image-to-pdf', icon: <ImagePdfIcon /> },
   { name: 'Image Translator', href: '#', icon: <ImageTranslatorIcon /> },
   { name: 'Qr Code Scanner', href: '#', icon: <QrCodeIcon /> },
   { name: 'Word To Pdf', href: '#', icon: <WordPdfIcon /> },
