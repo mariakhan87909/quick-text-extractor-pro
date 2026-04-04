@@ -239,7 +239,7 @@ const ImageToPdfConverter: React.FC = () => {
                   <p className="text-sm font-semibold text-foreground truncate">{truncateName(result.name, 24)}</p>
                 </div>
                 {/* Status */}
-                <span className="text-sm text-blue-500 font-medium shrink-0">Finished</span>
+                <span className="text-sm text-blue-500 font-medium shrink-0 hidden sm:inline">Finished</span>
                 {/* Size */}
                 <span className="text-xs sm:text-sm text-muted-foreground shrink-0">PDF / {formatSize(result.size)}</span>
                 {/* Download */}
