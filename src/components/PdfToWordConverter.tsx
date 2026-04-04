@@ -23,21 +23,24 @@ const PdfToWordConverter: React.FC = () => {
 
   const convertToWord = useCallback(async (file: File) => {
     setIsConverting(true);
-    setProgress(10);
+    setProgress(5);
     setFileName(file.name);
     setFileSize(file.size);
     setResult(null);
 
-    try {
-      setProgress(20);
+    // Simulate smooth progress while waiting for API
+    let currentProgress = 5;
+    const progressInterval = setInterval(() => {
+      currentProgress += Math.random() * 3 + 0.5;
+      if (currentProgress > 85) currentProgress = 85 + Math.random() * 0.3;
+      if (currentProgress > 90) { clearInterval(progressInterval); return; }
+      setProgress(Math.round(currentProgress));
+    }, 400);
 
+    try {
       const formData = new FormData();
       formData.append('file', file, file.name);
 
-      setProgress(30);
-
-      // Call the edge function
-      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -49,13 +52,15 @@ const PdfToWordConverter: React.FC = () => {
         body: formData,
       });
 
-      setProgress(70);
+      clearInterval(progressInterval);
+      setProgress(92);
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ error: 'Conversion failed' }));
         throw new Error(errorData.error || 'Conversion failed');
       }
 
+      setProgress(95);
       const blob = await response.blob();
       const baseName = file.name.replace(/\.pdf$/i, '');
 
@@ -69,6 +74,7 @@ const PdfToWordConverter: React.FC = () => {
 
       toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word.' });
     } catch (error) {
+      clearInterval(progressInterval);
       console.error('PDF to Word conversion error:', error);
       toast({
         title: 'Conversion Failed',
