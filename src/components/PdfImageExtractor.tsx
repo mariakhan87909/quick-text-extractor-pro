@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Upload, Download, Loader2, RefreshCw, X, ImageIcon } from 'lucide-react';
+import { Upload, Download, Loader2, RefreshCw, X, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
@@ -20,6 +20,7 @@ const PdfImageExtractor: React.FC = () => {
   const [fileName, setFileName] = useState('');
   const [fileSize, setFileSize] = useState(0);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const [viewImage, setViewImage] = useState<ExtractedImage | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const extractImages = useCallback(async (file: File) => {
@@ -319,9 +320,8 @@ const PdfImageExtractor: React.FC = () => {
                 {extractedImages.map((img) => (
                   <div
                     key={img.id}
-                    className="shrink-0 group relative cursor-pointer"
-                    onClick={() => downloadImage(img)}
-                    title={`Page ${img.pageNumber} • ${img.width}×${img.height} • Click to download`}
+                    className="shrink-0 group relative"
+                    title={`Page ${img.pageNumber} • ${img.width}×${img.height}`}
                   >
                     <div className="w-24 h-32 sm:w-28 sm:h-36 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
                       <img
@@ -331,9 +331,22 @@ const PdfImageExtractor: React.FC = () => {
                         loading="lazy"
                       />
                     </div>
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                      <Download className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {/* Hover overlay with view & download */}
+                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => setViewImage(img)}
+                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="View"
+                      >
+                        <Eye className="h-4 w-4 text-foreground" />
+                      </button>
+                      <button
+                        onClick={() => downloadImage(img)}
+                        className="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Download"
+                      >
+                        <Download className="h-4 w-4 text-foreground" />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -358,6 +371,43 @@ const PdfImageExtractor: React.FC = () => {
               className="hidden"
               onChange={handleFileInput}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Image View Modal */}
+      {viewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          onClick={() => setViewImage(null)}
+        >
+          <div
+            className="relative bg-background rounded-xl max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-3 border-b border-border">
+              <p className="text-sm font-medium text-foreground">
+                Page {viewImage.pageNumber} • {viewImage.width}×{viewImage.height} • {viewImage.format}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button onClick={() => downloadImage(viewImage)} size="sm" variant="outline" className="gap-1.5 h-8">
+                  <Download className="h-3.5 w-3.5" />
+                  Download
+                </Button>
+                <button onClick={() => setViewImage(null)} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            {/* Image */}
+            <div className="flex items-center justify-center p-4 max-h-[80vh] overflow-auto">
+              <img
+                src={viewImage.dataUrl}
+                alt={`Extracted image from page ${viewImage.pageNumber}`}
+                className="max-w-full max-h-[75vh] object-contain"
+              />
+            </div>
           </div>
         </div>
       )}
