@@ -298,7 +298,7 @@ const PdfImageExtractor: React.FC = () => {
             {/* Filename & Download */}
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm sm:text-base font-semibold text-foreground truncate mr-4">
-                {fileName}.pdf
+                {fileName}
               </p>
               <div className="flex items-center gap-2 shrink-0">
                 {extractedImages.length > 1 && (
