@@ -287,7 +287,7 @@ const ImageToPdfConverter: React.FC = () => {
   // No images - show upload box
   if (images.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 lg:px-0">
         <div
           className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
