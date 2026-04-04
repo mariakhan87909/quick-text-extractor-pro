@@ -50,7 +50,7 @@ const PdfImageExtractor: React.FC = () => {
 
         for (let i = 0; i < fnArray.length; i++) {
           if (
-            fnArray[i] === pdfjsLib.OPS.paintJpegXObject ||
+            fnArray[i] === (pdfjsLib.OPS as any).paintJpegXObject ||
             fnArray[i] === pdfjsLib.OPS.paintImageXObject
           ) {
             const imgName = argsArray[i][0];
