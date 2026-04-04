@@ -149,7 +149,7 @@ const tools: ToolItem[] = [
   { name: 'Image Translator', href: '#', icon: <ImageTranslatorIcon /> },
   { name: 'Qr Code Scanner', href: '#', icon: <QrCodeIcon /> },
   { name: 'Word To Pdf', href: '#', icon: <WordPdfIcon /> },
-  { name: 'Pdf To Jpg', href: '#', icon: <PdfJpgIcon /> },
+  { name: 'Pdf To Jpg', href: '/pdf-to-jpg', icon: <PdfJpgIcon /> },
 ];
 
 const ToolsGrid: React.FC = () => {

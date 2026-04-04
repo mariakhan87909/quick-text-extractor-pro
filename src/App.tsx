@@ -39,6 +39,7 @@ const App = () => (
               <Route path="/features" element={<Features />} />
               <Route path="/about" element={<About />} />
               <Route path="/pdf-to-text" element={<PdfToText />} />
+              <Route path="/pdf-to-jpg" element={<PdfToJpg />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
