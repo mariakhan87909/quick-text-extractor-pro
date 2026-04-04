@@ -37,6 +37,10 @@ const Header = memo(() => {
                 <FileUp className="h-4 w-4" />
                 <span>PDF to Text</span>
               </Link>
+              <Link to="/pdf-to-jpg" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <Image className="h-4 w-4" />
+                <span>PDF to JPG</span>
+              </Link>
             </nav>
             <LanguageSelector />
           </div>
