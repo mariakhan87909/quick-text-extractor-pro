@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Upload, Download, Loader2, RefreshCw, X, ImageIcon } from 'lucide-react';
+import { Upload, Download, Loader2, RefreshCw, X, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
