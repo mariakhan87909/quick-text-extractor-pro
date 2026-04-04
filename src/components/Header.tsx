@@ -33,13 +33,9 @@ const Header = memo(() => {
                 <Home className="h-4 w-4" />
                 <span>Home</span>
               </Link>
-              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-                <Star className="h-4 w-4" />
-                <span>Features</span>
-              </Link>
-              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-                <Info className="h-4 w-4" />
-                <span>About</span>
+              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <FileUp className="h-4 w-4" />
+                <span>PDF to Text</span>
               </Link>
             </nav>
             <LanguageSelector />
