@@ -1,6 +1,6 @@
 import React, { useState, memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X, Home, FileUp, Image } from 'lucide-react';
+import { FileText, Menu, X, Home, FileUp, Image, Images } from 'lucide-react';
 
 import LanguageSelector from './LanguageSelector';
 
