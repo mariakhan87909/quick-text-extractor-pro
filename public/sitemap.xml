@@ -118,9 +118,9 @@
   </url>
   
   
-  <!-- Extract Images from PDF -->
+  <!-- PDF to Image - Extract Images from PDF -->
   <url>
-    <loc>https://www.advimagetotext.com/extract-images-from-pdf</loc>
+    <loc>https://www.advimagetotext.com/pdf-to-image</loc>
     <lastmod>2026-04-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

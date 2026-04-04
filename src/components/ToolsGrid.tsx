@@ -162,7 +162,7 @@ const tools: ToolItem[] = [
   { name: 'Qr Code Scanner', href: '#', icon: <QrCodeIcon /> },
   { name: 'Word To Pdf', href: '#', icon: <WordPdfIcon /> },
   { name: 'Pdf To Jpg', href: '#', icon: <PdfJpgIcon /> },
-  { name: 'Extract Images', href: '/extract-images-from-pdf', icon: <PdfExtractImagesIcon /> },
+  { name: 'Extract Images', href: '/pdf-to-image', icon: <PdfExtractImagesIcon /> },
 ];
 
 const ToolsGrid: React.FC = () => {
