@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import JSZip from 'jszip';
 import { Upload, Download, Loader2, RefreshCw, X, Eye } from 'lucide-react';
-import toolBoxImage from '@/assets/tool-box-image-new.png';
+import pdfIcon from '@/assets/pdf-to-text-icon-new.png';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
