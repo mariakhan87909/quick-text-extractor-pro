@@ -362,18 +362,26 @@ const ExtractImagesFromPdf: React.FC = () => {
                 Frequently Asked Questions
               </h2>
               <div className="space-y-4 sm:space-y-6">
-                {[
-                  { q: "How do I extract images from a PDF?", a: "Upload your PDF to the tool above. It automatically scans every page and identifies all embedded images. You'll see a preview of each image with its dimensions and format. Download them individually or all at once." },
-                  { q: "What's the difference between PDF to JPG and extracting images?", a: "PDF to JPG converts entire pages into images — text, background, everything becomes one flat image. Extracting images finds and pulls out only the embedded images (photos, charts, logos) from inside the PDF at their original resolution." },
-                  { q: "Does it preserve the original image quality?", a: "Yes. Images are extracted directly from the PDF's internal data at their native resolution and quality. There is no re-compression or downscaling applied during extraction." },
-                  { q: "What if my PDF has no images?", a: "If the PDF contains only text (no embedded images), the tool will let you know that no extractable images were found. If you need the text content, try our PDF to Text tool instead." },
-                  { q: "Is this tool free and private?", a: "Completely free — no signup, no limits, no watermarks. Your PDF is processed entirely in your browser using local processing. No files are uploaded to any server, ensuring complete privacy." },
-                ].map((faq, i) => (
-                  <div key={i} className="border border-border rounded-xl p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">{faq.q}</h3>
-                    <p className="text-sm sm:text-base text-muted-foreground">{faq.a}</p>
-                  </div>
-                ))}
+                <div className="border border-border rounded-xl p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">How do I extract images from a PDF?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">Upload your PDF to the tool above. It automatically scans every page and identifies all embedded images. You'll see a preview of each image with its dimensions and format. Download them individually or all at once as a ZIP.</p>
+                </div>
+                <div className="border border-border rounded-xl p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">What's the difference between PDF to Image and PDF to Text?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">PDF to Image extracts the embedded photos, graphics, and illustrations at their original resolution. <Link to="/pdf-to-text" className="text-primary hover:underline">PDF to Text</Link> extracts the readable text content from your PDF. Use both tools together for complete document processing.</p>
+                </div>
+                <div className="border border-border rounded-xl p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">Does it preserve the original image quality?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">Yes. Images are extracted directly from the PDF's internal data at their native resolution and quality. There is no re-compression or downscaling applied during extraction.</p>
+                </div>
+                <div className="border border-border rounded-xl p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">What if my PDF has no images?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">If the PDF contains only text (no embedded images), the tool will let you know. For text extraction, use our <Link to="/pdf-to-text" className="text-primary hover:underline">PDF to Text converter</Link>. For extracting text from images, try our <Link to="/" className="text-primary hover:underline">Image to Text tool</Link>.</p>
+                </div>
+                <div className="border border-border rounded-xl p-4 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">Can I download all images at once?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">Yes! Use the Download button to get all extracted images bundled in a single ZIP file. You can also click on individual images to preview or download them separately.</p>
+                </div>
               </div>
             </div>
           </div>
