@@ -119,10 +119,10 @@ const ExtractImagesFromPdf: React.FC = () => {
                   A PDF Image Extractor is a tool that digs into your PDF files and <span className="text-primary">pulls out every embedded image</span> — photographs, charts, logos, illustrations, and graphics — as separate, downloadable files. Unlike converting pages to images, this tool finds the actual image objects stored inside the PDF structure.
                 </p>
                 <p>
-                  PDFs often contain high-resolution images that are locked inside the document format. Copying them manually results in blurry screenshots. Our extractor retrieves the original image data at its native resolution, giving you the exact same quality the PDF creator used. 🎯
+                  PDFs often contain high-resolution images that are locked inside the document format. Copying them manually results in blurry screenshots. Our extractor retrieves the original image data at its native resolution, giving you the exact same quality the PDF creator used. If you need the text content instead, try our <Link to="/pdf-to-text" className="text-primary hover:underline font-medium">PDF to Text converter</Link>. 🎯
                 </p>
                 <p>
-                  Whether you need product photos from a catalog, charts from a report, or logos from a brand guide, this tool saves you from the screenshot-and-crop approach that degrades image quality. Every extracted image comes out clean, at full resolution, ready to use. ✨
+                  Whether you need product photos from a catalog, charts from a report, or logos from a brand guide, this tool saves you from the screenshot-and-crop approach that degrades image quality. You can also use our <Link to="/" className="text-primary hover:underline font-medium">Image to Text tool</Link> to extract text from the images you download. Every extracted image comes out clean, at full resolution, ready to use. ✨
                 </p>
               </div>
             </div>
