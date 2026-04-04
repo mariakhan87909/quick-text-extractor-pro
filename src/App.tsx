@@ -19,7 +19,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import PdfToText from "./pages/PdfToText";
-import PdfToJpg from "./pages/PdfToJpg";
+
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
 
 const queryClient = new QueryClient();
@@ -40,7 +40,7 @@ const App = () => (
               <Route path="/features" element={<Features />} />
               <Route path="/about" element={<About />} />
               <Route path="/pdf-to-text" element={<PdfToText />} />
-              <Route path="/pdf-to-jpg" element={<PdfToJpg />} />
+              
               <Route path="/extract-images-from-pdf" element={<ExtractImagesFromPdf />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />

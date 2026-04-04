@@ -1,6 +1,6 @@
 import React, { useState, memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X, Home, FileUp, Image, Images } from 'lucide-react';
+import { FileText, Menu, X, Home, FileUp, Images } from 'lucide-react';
 
 import LanguageSelector from './LanguageSelector';
 
@@ -37,10 +37,6 @@ const Header = memo(() => {
                 <FileUp className="h-4 w-4" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/pdf-to-jpg" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-                <Image className="h-4 w-4" />
-                <span>PDF to JPG</span>
-              </Link>
               <Link to="/extract-images-from-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Images className="h-4 w-4" />
                 <span>Extract Images</span>
@@ -68,10 +64,6 @@ const Header = memo(() => {
               <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <FileUp className="h-5 w-5" />
                 <span>PDF to Text</span>
-              </Link>
-              <Link to="/pdf-to-jpg" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
-                <Image className="h-5 w-5" />
-                <span>PDF to JPG</span>
               </Link>
               <Link to="/extract-images-from-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Images className="h-5 w-5" />
