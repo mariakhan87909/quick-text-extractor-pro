@@ -201,11 +201,7 @@ const PdfImageExtractor: React.FC = () => {
   const clearAll = useCallback(() => {
     setExtractedImages([]);
     setFileName('');
-    setShowAll(false);
   }, []);
-
-  const visibleImages = showAll ? extractedImages : extractedImages.slice(0, VISIBLE_COUNT);
-  const hiddenCount = extractedImages.length - VISIBLE_COUNT;
 
   return (
     <div className="max-w-5xl mx-auto">
