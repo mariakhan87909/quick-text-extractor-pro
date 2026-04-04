@@ -304,7 +304,7 @@ const PdfImageExtractor: React.FC = () => {
             </h3>
             <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
               <RefreshCw className="h-4 w-4" />
-              Start over
+              <span className="hidden sm:inline">Start over</span>
             </Button>
           </div>
 
