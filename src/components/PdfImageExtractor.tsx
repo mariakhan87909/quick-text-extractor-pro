@@ -113,7 +113,7 @@ const PdfImageExtractor: React.FC = () => {
                 continue;
               }
 
-              const isJpeg = fnArray[i] === pdfjsLib.OPS.paintJpegXObject;
+              const isJpeg = fnArray[i] === (pdfjsLib.OPS as any).paintJpegXObject;
               const mimeType = isJpeg ? 'image/jpeg' : 'image/png';
               const format = isJpeg ? 'JPG' : 'PNG';
               const dataUrl = canvas.toDataURL(mimeType, 0.95);
