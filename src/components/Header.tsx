@@ -37,7 +37,7 @@ const Header = memo(() => {
                 <FileUp className="h-4 w-4" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/extract-images-from-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Images className="h-4 w-4" />
                 <span>Extract Images</span>
               </Link>
@@ -65,7 +65,7 @@ const Header = memo(() => {
                 <FileUp className="h-5 w-5" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/extract-images-from-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+              <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Images className="h-5 w-5" />
                 <span>Extract Images</span>
               </Link>

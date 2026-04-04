@@ -41,7 +41,7 @@ const App = () => (
               <Route path="/about" element={<About />} />
               <Route path="/pdf-to-text" element={<PdfToText />} />
               
-              <Route path="/extract-images-from-pdf" element={<ExtractImagesFromPdf />} />
+              <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
