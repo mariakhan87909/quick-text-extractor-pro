@@ -157,6 +157,7 @@ const ToolsGrid: React.FC = () => {
     <section className="py-8 sm:py-12">
       <div className="container mx-auto px-2 sm:px-4">
         <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 sm:mb-8 text-center">Other Tools</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {tools.map((tool) => {
               const content = (
