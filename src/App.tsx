@@ -19,7 +19,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import PdfToText from "./pages/PdfToText";
-import PdfToJpg from "./pages/PdfToJpg";
+
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
 
 const queryClient = new QueryClient();
