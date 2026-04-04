@@ -116,28 +116,34 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
   // Get the actually displayed text
   const displayedText = useMemo(() => {
     if (!image.text) return '';
-    return !preserveFormatting ? normalizeTextForClipboard(image.text, { preserveFormatting: false }) : image.text;
+
+    const baseText = !preserveFormatting
+      ? normalizeTextForClipboard(image.text, { preserveFormatting: false })
+      : image.text.replace(/\r\n?/g, '\n');
+
+    return baseText
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+$/g, ''))
+      .join('\n')
+      .trimEnd();
   }, [image.text, preserveFormatting]);
 
   // Calculate dynamic height based on displayed text content - memoized
   const heightStyle = useMemo(() => {
-    if (!displayedText) return { height: '3rem' };
-    const lineCount = displayedText.split('\n').length;
-    const charCount = displayedText.length;
+    if (!displayedText) return { height: '40px' };
 
+    const lineCount = displayedText.split('\n').length;
     const charsPerLine = isMobile ? 40 : 80;
-    const estimatedLines = Math.max(lineCount, Math.ceil(charCount / charsPerLine));
+    const estimatedLines = Math.max(lineCount, Math.ceil(displayedText.length / charsPerLine));
     const lineHeight = isMobile ? 22 : 24;
     const padding = 16;
+    const calculatedHeight = estimatedLines * lineHeight + padding;
 
     if (isExpanded) {
-      const calculatedHeight = estimatedLines * lineHeight + padding;
       return { height: `${Math.max(calculatedHeight, 40)}px` };
-    } else {
-      const calculatedHeight = estimatedLines * lineHeight + padding;
-      const maxCollapsed = 160;
-      return { height: `${Math.min(calculatedHeight, maxCollapsed)}px` };
     }
+
+    return { height: `${Math.max(Math.min(calculatedHeight, 160), 40)}px` };
   }, [displayedText, isExpanded, isMobile]);
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
