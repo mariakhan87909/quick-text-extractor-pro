@@ -136,6 +136,18 @@ const PdfJpgIcon = () => (
   </svg>
 );
 
+const PdfExtractImagesIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className={toolIconStyle}>
+    <rect x="6" y="10" width="26" height="32" rx="3" stroke="currentColor" strokeWidth="2" />
+    <text x="10" y="31" fontSize="10" fontWeight="bold" fill="currentColor" fontFamily="Arial">PDF</text>
+    <rect x="34" y="20" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M37 28 l3-4 3 3 2-2 3 3" stroke="currentColor" strokeWidth="1" fill="none" strokeLinejoin="round" />
+    <rect x="40" y="34" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="47" cy="39" r="2" stroke="currentColor" strokeWidth="1" />
+    <path d="M43 43 l3-3 2 2 2-2 3 3" stroke="currentColor" strokeWidth="1" fill="none" strokeLinejoin="round" />
+  </svg>
+);
+
 const tools: ToolItem[] = [
   { name: 'Image To Text', href: '/', icon: <ImageTextIcon /> },
   { name: 'Jpg To Word', href: '#', icon: <JpgWordIcon /> },
