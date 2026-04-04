@@ -206,7 +206,7 @@ const ImageToPdfConverter: React.FC = () => {
   // Results view
   if (pdfResults.length > 0) {
     return (
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-0">
         <div className="bg-background border border-border rounded-2xl p-4 sm:p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
