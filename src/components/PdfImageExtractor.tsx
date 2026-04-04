@@ -265,95 +265,83 @@ const PdfImageExtractor: React.FC = () => {
       {/* Results */}
       {extractedImages.length > 0 && (
         <div>
-          {/* Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <p className="text-sm text-muted-foreground font-medium">
-              <span className="text-foreground font-semibold">{extractedImages.length}</span> image{extractedImages.length > 1 ? 's' : ''} extracted
-            </p>
-            <div className="flex gap-2">
-              {extractedImages.length > 1 && (
-                <Button onClick={downloadAll} size="sm" className="gap-2">
-                  <FileDown className="h-4 w-4" />
-                  Download All
-                </Button>
-              )}
-              <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
-                <Trash2 className="h-4 w-4" />
-                Clear
-              </Button>
-              <Button onClick={() => fileInputRef.current?.click()} variant="outline" size="sm" className="gap-2">
-                <Upload className="h-4 w-4" />
-                New PDF
-              </Button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf"
-                className="hidden"
-                onChange={handleFileInput}
-              />
-            </div>
+          {/* Header Row - Result count & Start Over */}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-foreground">
+              Result ({extractedImages.length})
+            </h3>
+            <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              Start over
+            </Button>
           </div>
 
-          {/* Image Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleImages.map((img) => (
-              <div
-                key={img.id}
-                className="group relative bg-background border border-border rounded-xl overflow-hidden hover:shadow-lg transition-shadow"
-              >
-                <div className="relative aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                  <img
-                    src={img.dataUrl}
-                    alt={`Extracted image from page ${img.pageNumber}`}
-                    className="max-w-full max-h-full object-contain"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="flex items-center justify-between p-3">
-                  <div className="text-xs text-muted-foreground">
-                    <span className="font-medium">Page {img.pageNumber}</span>
-                    <span className="mx-1.5">•</span>
-                    <span>{img.width}×{img.height}</span>
-                    <span className="mx-1.5">•</span>
-                    <span>{img.format}</span>
-                  </div>
-                  <Button
-                    onClick={() => downloadImage(img)}
-                    size="sm"
-                    variant="ghost"
-                    className="gap-1.5 text-primary hover:text-primary"
-                  >
+          {/* File Card */}
+          <div className="bg-muted/30 border border-border rounded-xl p-4 sm:p-5">
+            {/* Filename & Download */}
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm sm:text-base font-semibold text-foreground truncate mr-4">
+                {fileName}.pdf
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
+                {extractedImages.length > 1 && (
+                  <Button onClick={downloadAll} variant="outline" size="sm" className="gap-2">
                     <Download className="h-4 w-4" />
-                    Save
+                    Download
                   </Button>
-                </div>
+                )}
+                <Button onClick={clearAll} variant="ghost" size="sm" className="h-8 w-8 p-0">
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
-            ))}
+            </div>
+
+            {/* Horizontal Scrollable Image Strip */}
+            <div className="relative">
+              <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-thin">
+                {extractedImages.map((img) => (
+                  <div
+                    key={img.id}
+                    className="shrink-0 group relative cursor-pointer"
+                    onClick={() => downloadImage(img)}
+                    title={`Page ${img.pageNumber} • ${img.width}×${img.height} • Click to download`}
+                  >
+                    <div className="w-24 h-32 sm:w-28 sm:h-36 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
+                      <img
+                        src={img.dataUrl}
+                        alt={`Extracted image from page ${img.pageNumber}`}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    {/* Hover overlay */}
+                    <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                      <Download className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {/* Scroll fade indicator */}
+              {extractedImages.length > 8 && (
+                <div className="absolute right-0 top-0 bottom-3 w-12 bg-gradient-to-l from-muted/30 to-transparent pointer-events-none rounded-r-xl" />
+              )}
+            </div>
           </div>
 
-          {/* Show More / Less */}
-          {extractedImages.length > VISIBLE_COUNT && (
-            <div className="flex justify-center mt-6">
-              <Button
-                onClick={() => setShowAll(!showAll)}
-                variant="outline"
-                className="gap-2"
-              >
-                {showAll ? (
-                  <>
-                    <ChevronUp className="h-4 w-4" />
-                    Show Less
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="h-4 w-4" />
-                    Show {hiddenCount} More Image{hiddenCount > 1 ? 's' : ''}
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
+          {/* Upload another */}
+          <div className="flex justify-center mt-4">
+            <Button onClick={() => fileInputRef.current?.click()} variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+              <Upload className="h-4 w-4" />
+              Extract from another PDF
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf"
+              className="hidden"
+              onChange={handleFileInput}
+            />
+          </div>
         </div>
       )}
     </div>
