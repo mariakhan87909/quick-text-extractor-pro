@@ -337,7 +337,7 @@ const ImageToPdfConverter: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
+          <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1 scrollbar-thin">
             {images.map((img) => (
               <div key={img.id} className="flex items-center gap-3 border border-border rounded-xl p-3 bg-background">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border border-border shrink-0 bg-muted/30">
