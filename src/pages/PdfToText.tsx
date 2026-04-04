@@ -334,6 +334,7 @@ const PdfToText: React.FC = () => {
                     </Card>
                   ))}
                 </div>
+              </div>
             )}
           </div>
         )}
