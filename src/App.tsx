@@ -22,6 +22,7 @@ import PdfToText from "./pages/PdfToText";
 
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
 import ImageToPdf from "./pages/ImageToPdf";
+import PdfToWord from "./pages/PdfToWord";
 
 const queryClient = new QueryClient();
 
