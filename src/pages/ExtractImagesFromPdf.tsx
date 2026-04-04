@@ -11,14 +11,14 @@ const ExtractImagesFromPdf: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Extract Images from PDF Online Free - PDF Image Extractor | Advance ImageToText</title>
-        <meta name="description" content="Extract all embedded images from any PDF file online for free. Download photos, graphics, and illustrations from PDFs instantly. No signup, no watermarks. Fast and private." />
-        <link rel="canonical" href="https://www.advimagetotext.com/extract-images-from-pdf" />
+        <title>PDF to Image Converter Online Free - Extract Images from PDF | Advance ImageToText</title>
+        <meta name="description" content="Convert PDF to images online for free. Extract all embedded photos, graphics, logos and illustrations from any PDF file at original quality. No signup, no watermarks, 100% private." />
+        <link rel="canonical" href="https://www.advimagetotext.com/pdf-to-image" />
 
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Extract Images from PDF Online Free - PDF Image Extractor" />
-        <meta property="og:description" content="Pull out every embedded image from your PDF files. Free, private, no signup needed." />
-        <meta property="og:url" content="https://www.advimagetotext.com/extract-images-from-pdf" />
+        <meta property="og:title" content="PDF to Image Converter - Extract Images from PDF Free" />
+        <meta property="og:description" content="Extract every embedded image from your PDF files at original resolution. Free, private, browser-based. No signup needed." />
+        <meta property="og:url" content="https://www.advimagetotext.com/pdf-to-image" />
         <meta property="og:site_name" content="Advance ImageToText" />
         <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
@@ -26,11 +26,11 @@ const ExtractImagesFromPdf: React.FC = () => {
         <meta property="og:locale" content="en_US" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Extract Images from PDF Online Free" />
-        <meta name="twitter:description" content="Pull embedded images from PDF files instantly. Free, private, no watermarks." />
+        <meta name="twitter:title" content="PDF to Image - Extract Images from PDF Online Free" />
+        <meta name="twitter:description" content="Pull embedded photos, charts, logos from PDFs instantly. Free, private, no watermarks." />
         <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
 
-        <meta name="keywords" content="extract images from pdf, pdf image extractor, get images from pdf, download images from pdf, pull images from pdf, pdf to images, save images from pdf, free pdf image extractor, online pdf image extractor" />
+        <meta name="keywords" content="pdf to image, extract images from pdf, pdf image extractor, get images from pdf, download images from pdf, pull images from pdf, save images from pdf, free pdf image converter, online pdf to image" />
         <meta name="author" content="Advance ImageToText" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
@@ -38,13 +38,13 @@ const ExtractImagesFromPdf: React.FC = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "Extract Images from PDF",
-            "description": "Free online tool to extract embedded images from PDF files. No signup required.",
-            "url": "https://www.advimagetotext.com/extract-images-from-pdf",
+            "name": "PDF to Image - Extract Images from PDF",
+            "description": "Free online tool to extract embedded images from PDF files at original quality. No signup required.",
+            "url": "https://www.advimagetotext.com/pdf-to-image",
             "applicationCategory": "UtilityApplication",
             "operatingSystem": "Web Browser",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "featureList": ["Extract Embedded Images", "Original Quality", "Multi-page Support", "No Watermarks", "Browser-Based", "100% Free"]
+            "featureList": ["Extract Embedded Images", "Original Quality", "Multi-page Support", "ZIP Download", "No Watermarks", "Browser-Based", "100% Free"]
           })}
         </script>
 
@@ -54,7 +54,7 @@ const ExtractImagesFromPdf: React.FC = () => {
             "@type": "BreadcrumbList",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.advimagetotext.com/" },
-              { "@type": "ListItem", "position": 2, "name": "Extract Images from PDF", "item": "https://www.advimagetotext.com/extract-images-from-pdf" }
+              { "@type": "ListItem", "position": 2, "name": "PDF to Image", "item": "https://www.advimagetotext.com/pdf-to-image" }
             ]
           })}
         </script>
@@ -68,9 +68,9 @@ const ExtractImagesFromPdf: React.FC = () => {
             "totalTime": "PT30S",
             "tool": [{ "@type": "HowToTool", "name": "Web browser" }],
             "step": [
-              { "@type": "HowToStep", "position": 1, "name": "Upload Your PDF", "text": "Drag and drop your PDF into the upload area or click to browse. PDFs up to 50MB are supported.", "url": "https://www.advimagetotext.com/extract-images-from-pdf" },
-              { "@type": "HowToStep", "position": 2, "name": "Images Are Detected & Extracted", "text": "The tool scans every page of your PDF and identifies all embedded images — photos, logos, charts, illustrations, and graphics.", "url": "https://www.advimagetotext.com/extract-images-from-pdf" },
-              { "@type": "HowToStep", "position": 3, "name": "Download Your Images", "text": "Preview each extracted image with its dimensions and format. Download them individually or all at once.", "url": "https://www.advimagetotext.com/extract-images-from-pdf" }
+              { "@type": "HowToStep", "position": 1, "name": "Upload Your PDF", "text": "Drag and drop your PDF into the upload area or click to browse. PDFs up to 50MB are supported.", "url": "https://www.advimagetotext.com/pdf-to-image" },
+              { "@type": "HowToStep", "position": 2, "name": "Images Are Detected & Extracted", "text": "The tool scans every page and identifies all embedded images — photos, logos, charts, illustrations, and graphics.", "url": "https://www.advimagetotext.com/pdf-to-image" },
+              { "@type": "HowToStep", "position": 3, "name": "Download Your Images", "text": "Preview each extracted image. Download them individually or all at once as a ZIP file.", "url": "https://www.advimagetotext.com/pdf-to-image" }
             ]
           })}
         </script>
@@ -80,11 +80,11 @@ const ExtractImagesFromPdf: React.FC = () => {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-              { "@type": "Question", "name": "How do I extract images from a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Upload your PDF to our tool. It automatically scans every page and pulls out all embedded images — photos, charts, logos, and graphics. You can download each image individually or all at once." } },
-              { "@type": "Question", "name": "What's the difference between PDF to JPG and extracting images from PDF?", "acceptedAnswer": { "@type": "Answer", "text": "PDF to JPG converts entire pages into images. Extracting images from PDF pulls out only the embedded images (photos, graphics, illustrations) that are placed inside the document, preserving their original resolution and quality." } },
+              { "@type": "Question", "name": "How do I extract images from a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Upload your PDF to our tool. It automatically scans every page and pulls out all embedded images — photos, charts, logos, and graphics. You can download each image individually or all at once as a ZIP." } },
+              { "@type": "Question", "name": "What's the difference between PDF to Image and PDF to Text?", "acceptedAnswer": { "@type": "Answer", "text": "PDF to Image extracts the embedded photos, graphics, and illustrations from a PDF at original quality. PDF to Text extracts the readable text content. Use both together for complete document processing." } },
               { "@type": "Question", "name": "Does this tool preserve original image quality?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Images are extracted at their original resolution and quality as embedded in the PDF. No downscaling or re-compression is applied." } },
               { "@type": "Question", "name": "Is it free and private?", "acceptedAnswer": { "@type": "Answer", "text": "Completely free with no signup, no limits, and no watermarks. Your PDF is processed entirely in your browser — no files are uploaded to any server." } },
-              { "@type": "Question", "name": "What image formats are extracted?", "acceptedAnswer": { "@type": "Answer", "text": "The tool extracts images in their native format — typically JPEG for photographs and PNG for graphics with transparency. Each image retains its original quality." } }
+              { "@type": "Question", "name": "Can I download all images at once?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Use the Download button to get all extracted images bundled in a single ZIP file for convenience." } }
             ]
           })}
         </script>
