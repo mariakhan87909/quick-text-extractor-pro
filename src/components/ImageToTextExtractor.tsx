@@ -640,7 +640,7 @@ const ImageToTextExtractor = () => {
 
                   {/* Images with Output Boxes - Only show if not all processed */}
                   {!allImagesProcessed && (
-                    <div className="space-y-4">
+                    <div className="space-y-4 max-h-[280px] overflow-y-auto pr-1">
                       {images.filter(img => !img.text).map((image) => (
                         <div key={image.id} className="space-y-3">
                           {/* Image Row */}
