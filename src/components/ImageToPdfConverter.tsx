@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Upload, Download, Loader2, Trash2, X, GripVertical, FileText } from 'lucide-react';
+import { Upload, Loader2, Trash2, X, FileText, ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
+import toolBoxImage from '@/assets/tool-box-image-new.png';
 
 interface ImageItem {
   id: string;
@@ -16,10 +17,9 @@ const ImageToPdfConverter: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
   const [pageSize, setPageSize] = useState<'fit' | 'a4' | 'letter'>('a4');
+  const [margin, setMargin] = useState<'none' | 'small' | 'normal'>('normal');
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dragItem = useRef<number | null>(null);
-  const dragOver = useRef<number | null>(null);
 
   const loadImageDimensions = (file: File): Promise<{ width: number; height: number }> => {
     return new Promise((resolve) => {
@@ -37,12 +37,10 @@ const ImageToPdfConverter: React.FC = () => {
     const validFiles = Array.from(files).filter(f =>
       f.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(f.name)
     );
-
     if (validFiles.length === 0) {
       toast({ title: 'Invalid Files', description: 'Please upload image files (JPG, PNG, WEBP, etc.)', variant: 'destructive' });
       return;
     }
-
     const newImages: ImageItem[] = [];
     for (const file of validFiles) {
       const dims = await loadImageDimensions(file);
@@ -54,7 +52,6 @@ const ImageToPdfConverter: React.FC = () => {
         height: dims.height,
       });
     }
-
     setImages(prev => [...prev, ...newImages]);
     toast({ title: `${newImages.length} image${newImages.length > 1 ? 's' : ''} added` });
   }, []);
@@ -62,15 +59,11 @@ const ImageToPdfConverter: React.FC = () => {
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    if (e.dataTransfer.files.length > 0) {
-      addFiles(e.dataTransfer.files);
-    }
+    if (e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
   }, [addFiles]);
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      addFiles(e.target.files);
-    }
+    if (e.target.files && e.target.files.length > 0) addFiles(e.target.files);
     if (e.target) e.target.value = '';
   }, [addFiles]);
 
@@ -87,62 +80,46 @@ const ImageToPdfConverter: React.FC = () => {
     setImages([]);
   }, [images]);
 
-  const handleDragStart = (index: number) => {
-    dragItem.current = index;
+  const truncateName = (name: string, max: number = 18) => {
+    if (name.length <= max) return name;
+    const ext = name.split('.').pop() || '';
+    const base = name.slice(0, max - ext.length - 4);
+    return `${base}....${ext}`;
   };
 
-  const handleDragEnter = (index: number) => {
-    dragOver.current = index;
-  };
-
-  const handleDragEnd = () => {
-    if (dragItem.current !== null && dragOver.current !== null && dragItem.current !== dragOver.current) {
-      setImages(prev => {
-        const copy = [...prev];
-        const dragged = copy.splice(dragItem.current!, 1)[0];
-        copy.splice(dragOver.current!, 0, dragged);
-        return copy;
-      });
-    }
-    dragItem.current = null;
-    dragOver.current = null;
+  const formatSize = (bytes: number) => {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
   const convertToPdf = useCallback(async () => {
     if (images.length === 0) return;
     setIsConverting(true);
-
     try {
       const { jsPDF } = await import('jspdf');
+      const marginValues = { none: 0, small: 5, normal: 10 };
+      const marginMm = marginValues[margin];
 
-      // Page dimensions in mm
       const pageSizes = {
-        a4: { portrait: [210, 297], landscape: [297, 210] },
-        letter: { portrait: [215.9, 279.4], landscape: [279.4, 215.9] },
-        fit: { portrait: [210, 297], landscape: [297, 210] },
+        a4: { portrait: [210, 297] as [number, number], landscape: [297, 210] as [number, number] },
+        letter: { portrait: [215.9, 279.4] as [number, number], landscape: [279.4, 215.9] as [number, number] },
+        fit: { portrait: [210, 297] as [number, number], landscape: [297, 210] as [number, number] },
       };
 
       const [pageW, pageH] = pageSizes[pageSize][orientation];
       const doc = new jsPDF({ orientation, unit: 'mm', format: pageSize === 'fit' ? 'a4' : pageSize });
-      const margin = 10;
 
       for (let i = 0; i < images.length; i++) {
         if (i > 0) doc.addPage();
-
         const img = images[i];
-        const availW = pageW - margin * 2;
-        const availH = pageH - margin * 2;
-
-        // Calculate scaled dimensions to fit
+        const availW = pageW - marginMm * 2;
+        const availH = pageH - marginMm * 2;
         const ratio = Math.min(availW / img.width, availH / img.height);
         const imgW = img.width * ratio;
         const imgH = img.height * ratio;
+        const x = marginMm + (availW - imgW) / 2;
+        const y = marginMm + (availH - imgH) / 2;
 
-        // Center on page
-        const x = margin + (availW - imgW) / 2;
-        const y = margin + (availH - imgH) / 2;
-
-        // Read image as data URL
         const dataUrl = await new Promise<string>((resolve) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
@@ -161,142 +138,202 @@ const ImageToPdfConverter: React.FC = () => {
     } finally {
       setIsConverting(false);
     }
-  }, [images, pageSize, orientation]);
+  }, [images, pageSize, orientation, margin]);
 
-  return (
-    <div className="max-w-5xl mx-auto">
-      {/* Upload Area */}
-      <div
-        className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-10 text-center transition-all duration-200 cursor-pointer ${
-          isDragging
-            ? 'border-primary bg-primary/5 scale-[1.01]'
-            : 'border-border hover:border-primary/50 hover:bg-accent/30'
-        }`}
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={handleFileInput}
-        />
-        <div className="flex flex-col items-center gap-3">
-          <div className="bg-primary/10 rounded-full p-4">
-            <Upload className="h-8 w-8 text-primary" />
-          </div>
-          <div>
-            <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">
-              {images.length > 0 ? 'Add more images' : 'Drop your images here'}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              JPG, PNG, WEBP, GIF • Multiple files supported
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Images List & Settings */}
-      {images.length > 0 && (
-        <div className="mt-6 space-y-4">
-          {/* Settings Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/30 border border-border rounded-xl p-3 sm:p-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-medium text-muted-foreground">Page Size</label>
-                <select
-                  value={pageSize}
-                  onChange={(e) => setPageSize(e.target.value as any)}
-                  className="text-sm bg-background border border-border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="a4">A4</option>
-                  <option value="letter">Letter</option>
-                  <option value="fit">Fit to Image</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-medium text-muted-foreground">Orientation</label>
-                <select
-                  value={orientation}
-                  onChange={(e) => setOrientation(e.target.value as any)}
-                  className="text-sm bg-background border border-border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="portrait">Portrait</option>
-                  <option value="landscape">Landscape</option>
-                </select>
-              </div>
+  // No images - show upload box
+  if (images.length === 0) {
+    return (
+      <div className="max-w-3xl mx-auto">
+        <div
+          className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
+            isDragging
+              ? 'border-primary bg-primary/5 scale-[1.01]'
+              : 'border-border hover:border-primary/50 hover:bg-accent/30'
+          }`}
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileInput} />
+          <div className="flex flex-col items-center gap-4">
+            <img src={toolBoxImage} alt="Image to PDF" className="h-16 w-auto opacity-80" />
+            <div>
+              <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">Drop, Upload or Paste Images</p>
+              <p className="text-sm text-muted-foreground">Supported formats: JPG, PNG, WEBP, GIF</p>
             </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">{images.length} image{images.length > 1 ? 's' : ''}</span>
-              <Button onClick={clearAll} variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive h-8 px-2">
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Image thumbnails - horizontal scroll */}
-          <div className="bg-muted/30 border border-border rounded-xl p-3 sm:p-4">
-            <p className="text-xs text-muted-foreground mb-3 font-medium">Drag to reorder • Images will appear in this order in PDF</p>
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
-              {images.map((img, index) => (
-                <div
-                  key={img.id}
-                  className="shrink-0 relative group cursor-grab active:cursor-grabbing"
-                  draggable
-                  onDragStart={() => handleDragStart(index)}
-                  onDragEnter={() => handleDragEnter(index)}
-                  onDragEnd={handleDragEnd}
-                  onDragOver={(e) => e.preventDefault()}
-                >
-                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-lg overflow-hidden border border-border bg-background shadow-sm hover:shadow-md transition-shadow relative">
-                    <img src={img.url} alt={img.file.name} className="w-full h-full object-cover" loading="lazy" />
-                    {/* Page number badge */}
-                    <div className="absolute top-1 left-1 bg-primary text-primary-foreground text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                      {index + 1}
-                    </div>
-                  </div>
-                  {/* Remove button */}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Convert Button */}
-          <div className="flex justify-center">
-            <Button
-              onClick={convertToPdf}
-              disabled={isConverting}
-              size="lg"
-              className="gap-2 px-6 sm:px-8"
-            >
-              {isConverting ? (
-                <>
-                  <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
-                  <span className="hidden sm:inline">Creating PDF...</span>
-                  <span className="sm:hidden">Converting...</span>
-                </>
-              ) : (
-                <>
-                  <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
-                  <span className="hidden sm:inline">Convert to PDF</span>
-                  <span className="sm:hidden">Convert</span>
-                </>
-              )}
+            <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6">
+              <Upload className="h-4 w-4" />
+              Browse
             </Button>
           </div>
         </div>
-      )}
+      </div>
+    );
+  }
+
+  // Images uploaded - show two-column layout
+  return (
+    <div className="max-w-5xl mx-auto">
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left Column - Upload + File List */}
+        <div className="flex-1 min-w-0">
+          {/* Compact Upload Area */}
+          <div
+            className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all duration-200 mb-4 ${
+              isDragging
+                ? 'border-primary bg-primary/5'
+                : 'border-border hover:border-primary/50'
+            }`}
+            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileInput} />
+            <p className="text-sm text-muted-foreground">
+              Drag & Drop, or <span className="text-primary font-medium cursor-pointer hover:underline">Upload more files...</span>
+            </p>
+          </div>
+
+          {/* File List */}
+          <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
+            {images.map((img) => (
+              <div key={img.id} className="flex items-center gap-3 border border-border rounded-xl p-3 bg-background">
+                {/* Thumbnail */}
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border border-border shrink-0 bg-muted/30">
+                  <img src={img.url} alt={img.file.name} className="w-full h-full object-cover" />
+                </div>
+                {/* File Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground truncate">{truncateName(img.file.name)}</p>
+                  <p className="text-xs text-muted-foreground">{formatSize(img.file.size)}</p>
+                </div>
+                {/* Remove */}
+                <button
+                  onClick={() => removeImage(img.id)}
+                  className="shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Clear All */}
+          <div className="mt-4">
+            <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
+              <Trash2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Clear All</span>
+            </Button>
+          </div>
+
+          {/* Privacy */}
+          <p className="text-xs text-muted-foreground mt-3 italic">
+            *Your privacy is protected! No data is transmitted or stored.
+          </p>
+        </div>
+
+        {/* Right Column - Settings */}
+        <div className="w-full lg:w-72 shrink-0 space-y-5">
+          {/* Page Orientation */}
+          <div>
+            <h3 className="text-sm font-bold text-foreground mb-3">Page Orientation</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => setOrientation('portrait')}
+                className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                  orientation === 'portrait'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-muted-foreground/30'
+                }`}
+              >
+                <div className="relative">
+                  <div className={`w-8 h-10 border-2 rounded-sm flex items-center justify-center ${
+                    orientation === 'portrait' ? 'border-primary' : 'border-muted-foreground/50'
+                  }`}>
+                    <ImageIcon className={`h-4 w-4 ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  </div>
+                  {orientation === 'portrait' && (
+                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
+                      <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                    </div>
+                  )}
+                </div>
+                <span className={`text-xs font-medium ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground'}`}>Portrait</span>
+              </button>
+
+              <button
+                onClick={() => setOrientation('landscape')}
+                className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                  orientation === 'landscape'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-muted-foreground/30'
+                }`}
+              >
+                <div className="relative">
+                  <div className={`w-10 h-8 border-2 rounded-sm flex items-center justify-center ${
+                    orientation === 'landscape' ? 'border-primary' : 'border-muted-foreground/50'
+                  }`}>
+                    <ImageIcon className={`h-4 w-4 ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  </div>
+                  {orientation === 'landscape' && (
+                    <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
+                      <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                    </div>
+                  )}
+                </div>
+                <span className={`text-xs font-medium ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground'}`}>Landscape</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Page Size */}
+          <div>
+            <h3 className="text-sm font-bold text-foreground mb-2">Page Size</h3>
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(e.target.value as any)}
+              className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            >
+              <option value="a4">A4</option>
+              <option value="letter">Letter</option>
+              <option value="fit">Fit to Image</option>
+            </select>
+          </div>
+
+          {/* Page Margin */}
+          <div>
+            <h3 className="text-sm font-bold text-foreground mb-2">Page Margin</h3>
+            <select
+              value={margin}
+              onChange={(e) => setMargin(e.target.value as any)}
+              className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            >
+              <option value="none">No Margin</option>
+              <option value="small">Small</option>
+              <option value="normal">Normal</option>
+            </select>
+          </div>
+
+          {/* Convert Button */}
+          <Button
+            onClick={convertToPdf}
+            disabled={isConverting}
+            className="w-full gap-2 bg-foreground hover:bg-foreground/90 text-background py-3 text-base font-semibold"
+            size="lg"
+          >
+            {isConverting ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Converting...
+              </>
+            ) : (
+              'Convert'
+            )}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };
