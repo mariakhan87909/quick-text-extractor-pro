@@ -7,7 +7,7 @@ interface ToolItem {
   icon: React.ReactNode;
 }
 
-const toolIconStyle = "h-12 w-12 sm:h-14 sm:w-14 text-primary/70";
+const toolIconStyle = "h-12 w-12 sm:h-14 sm:w-14 text-primary";
 
 const ImageTextIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className={toolIconStyle}>
