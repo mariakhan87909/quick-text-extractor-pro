@@ -231,6 +231,9 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Tools Grid */}
+        <ToolsGrid />
+
         {/* Usage Stats Counter */}
         <section className="py-4 sm:py-8">
           <div className="container mx-auto px-2 sm:px-4">
