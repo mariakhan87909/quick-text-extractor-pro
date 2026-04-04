@@ -358,39 +358,20 @@ onClick={() => onCopyText(finalVerifiedText)}
                     <span>{hasDiffChanges ? 'Corrections applied' : 'No corrections detected'}</span>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <div className="grid min-w-[520px] grid-cols-2 gap-3">
-                      <div className="rounded-md border border-border bg-background/70">
-                        <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Raw OCR</div>
-                        <div className="max-h-[280px] overflow-auto">
-                          {diffRows.map((row) => (
-                            <div
-                              key={`mobile-raw-${row.id}`}
-                              className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
-                            >
-                              <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                              <span className="whitespace-pre-wrap break-words text-foreground">{row.rawLine || ' '}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="rounded-md border border-border bg-background/70">
-                        <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
-                        <div className="max-h-[280px] overflow-auto">
-                          {diffRows.map((row) => (
-                            <div
-                              key={`mobile-verified-${row.id}`}
-                              className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
-                            >
-                              <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                              <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
-                            </div>
-                          ))}
-                        </div>
+                    <div className="rounded-md border border-border bg-background/70">
+                      <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+                      <div className="max-h-[280px] overflow-auto">
+                        {diffRows.map((row) => (
+                          <div
+                            key={`mobile-verified-${row.id}`}
+                            className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                          >
+                            <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
+                            <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </div>
                 </div>
               </div>
             </div>
