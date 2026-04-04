@@ -84,6 +84,17 @@ The tool interface is available in:
 - Contact: https://www.advimagetotext.com/contact
 - Privacy Policy: https://www.advimagetotext.com/privacy
 - Blog: https://www.advimagetotext.com/blog
+- PDF to Text: https://www.advimagetotext.com/pdf-to-text
+- PDF to Image: https://www.advimagetotext.com/pdf-to-image
+- Image to PDF: https://www.advimagetotext.com/image-to-pdf
+- PDF to Word: https://www.advimagetotext.com/pdf-to-word
+
+## PDF & Document Tools
+
+- **PDF to Text**: Extract readable text from PDF documents using AI-powered OCR
+- **PDF to Image**: Extract all embedded images from PDF files at original quality
+- **Image to PDF**: Convert images (JPG, PNG, WEBP) to PDF documents with page orientation and size options
+- **PDF to Word**: Convert PDF files to editable Word (.docx) documents with AI layout analysis, preserving images and formatting
 
 ## Contact
 
