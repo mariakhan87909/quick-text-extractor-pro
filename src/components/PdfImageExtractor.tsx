@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import JSZip from 'jszip';
 import { Upload, Download, Loader2, RefreshCw, X, Eye } from 'lucide-react';
-import toolBoxImage from '@/assets/tool-box-image-new.png';
+import pdfIcon from '@/assets/pdf-to-text-icon-new.png';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
@@ -241,7 +241,7 @@ const PdfImageExtractor: React.FC = () => {
             onChange={handleFileInput}
           />
           <div className="flex flex-col items-center gap-4">
-            <img src={toolBoxImage} alt="PDF to Image" className="h-16 w-auto opacity-80" />
+            <img src={pdfIcon} alt="PDF to Image" className="h-16 w-auto opacity-80" />
             <div>
               <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">
                 Drop, Upload or Paste PDF
