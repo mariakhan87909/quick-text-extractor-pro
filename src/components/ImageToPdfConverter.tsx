@@ -324,7 +324,7 @@ const ImageToPdfConverter: React.FC = () => {
         <div className="flex-1 min-w-0">
           <div
             className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all duration-200 mb-4 ${
-              isDragging ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+              isDragging ? 'border-blue-500 bg-blue-50/50' : 'border-blue-400 hover:border-blue-500'
             }`}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}

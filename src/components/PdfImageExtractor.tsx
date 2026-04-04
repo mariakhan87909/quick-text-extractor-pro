@@ -225,8 +225,8 @@ const PdfImageExtractor: React.FC = () => {
         <div
           className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-primary bg-primary/5 scale-[1.01]'
-              : 'border-border hover:border-primary/50 hover:bg-accent/30'
+              ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
+              : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
           }`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
