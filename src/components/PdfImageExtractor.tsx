@@ -374,6 +374,43 @@ const PdfImageExtractor: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Image View Modal */}
+      {viewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          onClick={() => setViewImage(null)}
+        >
+          <div
+            className="relative bg-background rounded-xl max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-3 border-b border-border">
+              <p className="text-sm font-medium text-foreground">
+                Page {viewImage.pageNumber} • {viewImage.width}×{viewImage.height} • {viewImage.format}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button onClick={() => downloadImage(viewImage)} size="sm" variant="outline" className="gap-1.5 h-8">
+                  <Download className="h-3.5 w-3.5" />
+                  Download
+                </Button>
+                <button onClick={() => setViewImage(null)} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            {/* Image */}
+            <div className="flex items-center justify-center p-4 max-h-[80vh] overflow-auto">
+              <img
+                src={viewImage.dataUrl}
+                alt={`Extracted image from page ${viewImage.pageNumber}`}
+                className="max-w-full max-h-[75vh] object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
