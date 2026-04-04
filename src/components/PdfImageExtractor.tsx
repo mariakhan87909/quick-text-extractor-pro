@@ -219,7 +219,7 @@ const PdfImageExtractor: React.FC = () => {
   }, []);
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className={`mx-auto ${extractedImages.length > 0 ? 'max-w-5xl' : 'max-w-3xl'}`}>
       {/* Upload Area */}
       {extractedImages.length === 0 && !isExtracting && (
         <div
