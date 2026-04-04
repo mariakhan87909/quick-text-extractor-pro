@@ -21,6 +21,7 @@ import NotFound from "./pages/NotFound";
 import PdfToText from "./pages/PdfToText";
 
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
+import ImageToPdf from "./pages/ImageToPdf";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="/pdf-to-text" element={<PdfToText />} />
               
               <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
+              <Route path="/image-to-pdf" element={<ImageToPdf />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />

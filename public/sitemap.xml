@@ -116,8 +116,15 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  
-  
+
+  <!-- Image to PDF Converter -->
+  <url>
+    <loc>https://www.advimagetotext.com/image-to-pdf</loc>
+    <lastmod>2026-04-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- PDF to Image - Extract Images from PDF -->
   <url>
     <loc>https://www.advimagetotext.com/pdf-to-image</loc>
