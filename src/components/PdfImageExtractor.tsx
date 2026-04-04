@@ -189,7 +189,7 @@ const PdfImageExtractor: React.FC = () => {
     const ext = img.format.toLowerCase();
     const link = document.createElement('a');
     link.href = img.dataUrl;
-    link.download = `${fileName}_image_${img.id}.${ext}`;
+    link.download = `${fileName.replace(/\.pdf$/i, '')}_image_${img.id}.${ext}`;
     link.click();
   }, [fileName]);
 
