@@ -312,26 +312,28 @@ const PdfToText: React.FC = () => {
                   )}
                 </div>
 
-                {extractedTexts.map((result, i) => (
-                  <Card key={i}>
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium text-foreground text-sm truncate flex-1">{result.name}</span>
-                        <div className="flex gap-1 shrink-0 ml-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopy(result.text)}>
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDownload(result.text, result.name)}>
-                            <Download className="h-4 w-4" />
-                          </Button>
+                <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+                  {extractedTexts.map((result, i) => (
+                    <Card key={i}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-foreground text-sm truncate flex-1">{result.name}</span>
+                          <div className="flex gap-1 shrink-0 ml-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopy(result.text)}>
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDownload(result.text, result.name)}>
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                      <pre className="font-mono text-xs text-foreground whitespace-pre-wrap bg-muted/30 border border-border rounded-md p-3 max-h-64 overflow-auto">
-                        {result.text || 'No text found in this PDF.'}
-                      </pre>
-                    </CardContent>
-                  </Card>
-                ))}
+                        <pre className="font-mono text-xs text-foreground whitespace-pre-wrap bg-muted/30 border border-border rounded-md p-3 max-h-64 overflow-auto">
+                          {result.text || 'No text found in this PDF.'}
+                        </pre>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
               </div>
             )}
           </div>
