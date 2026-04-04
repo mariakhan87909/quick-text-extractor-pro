@@ -20,6 +20,7 @@ const PdfImageExtractor: React.FC = () => {
   const [fileName, setFileName] = useState('');
   const [fileSize, setFileSize] = useState(0);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const [viewImage, setViewImage] = useState<ExtractedImage | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const extractImages = useCallback(async (file: File) => {
