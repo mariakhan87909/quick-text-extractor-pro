@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
+import ToolsGrid from '@/components/ToolsGrid';
 import UsageCounter from '@/components/UsageCounter';
 import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
@@ -204,7 +205,8 @@ const Index = () => {
           <ImageToTextExtractor />
         </section>
 
-        {/* What is Image to Text Converter Section */}
+        {/* Tools Grid */}
+        <ToolsGrid />
         <section className="py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
             <div className="max-w-4xl mx-auto px-2 sm:px-0">
