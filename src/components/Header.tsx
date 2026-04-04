@@ -1,6 +1,6 @@
 import React, { useState, memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X, Home, Star, Info } from 'lucide-react';
+import { FileText, Menu, X, Home, FileUp } from 'lucide-react';
 
 import LanguageSelector from './LanguageSelector';
 
@@ -33,13 +33,9 @@ const Header = memo(() => {
                 <Home className="h-4 w-4" />
                 <span>Home</span>
               </Link>
-              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-                <Star className="h-4 w-4" />
-                <span>Features</span>
-              </Link>
-              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
-                <Info className="h-4 w-4" />
-                <span>About</span>
+              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+                <FileUp className="h-4 w-4" />
+                <span>PDF to Text</span>
               </Link>
             </nav>
             <LanguageSelector />
@@ -61,13 +57,9 @@ const Header = memo(() => {
                 <Home className="h-5 w-5" />
                 <span>Home</span>
               </Link>
-              <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
-                <Star className="h-5 w-5" />
-                <span>Features</span>
-              </Link>
-              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
-                <Info className="h-5 w-5" />
-                <span>About</span>
+              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+                <FileUp className="h-5 w-5" />
+                <span>PDF to Text</span>
               </Link>
             </nav>
           </div>}
