@@ -15,9 +15,15 @@ const ShareGateModal: React.FC<ShareGateModalProps> = ({ open, onClose, onSkip }
 
   if (!open) return null;
 
-  const handleShare = (platform: 'twitter' | 'facebook' | 'linkedin') => {
+  const handleShare = (platform: 'twitter' | 'facebook' | 'linkedin' | 'whatsapp' | 'telegram') => {
     let url = '';
     switch (platform) {
+      case 'whatsapp':
+        url = `https://wa.me/?text=${encodeURIComponent(SHARE_TEXT + ' ' + SHARE_URL)}`;
+        break;
+      case 'telegram':
+        url = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(SHARE_TEXT)}`;
+        break;
       case 'twitter':
         url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(SHARE_TEXT)}&url=${encodeURIComponent(SHARE_URL)}`;
         break;
