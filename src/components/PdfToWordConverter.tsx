@@ -99,13 +99,32 @@ const PdfToWordConverter: React.FC = () => {
       toast({ title: 'File Too Large', description: 'Maximum file size is 50MB.', variant: 'destructive' });
       return;
     }
+    // Check if share gate needed (3rd+ conversion without sharing)
+    if (getConvertCount() >= 2 && !hasShared()) {
+      setPendingFile(file);
+      setShowShareModal(true);
+      return;
+    }
     setSelectedFile(file);
     setFileName(file.name);
     setFileSize(file.size);
   }, []);
 
+  const handleShareComplete = useCallback(() => {
+    setShowShareModal(false);
+    if (pendingFile) {
+      setSelectedFile(pendingFile);
+      setFileName(pendingFile.name);
+      setFileSize(pendingFile.size);
+      setPendingFile(null);
+    }
+  }, [pendingFile]);
+
   const handleConvert = useCallback(() => {
-    if (selectedFile) convertToWord(selectedFile, mode);
+    if (selectedFile) {
+      incrementCount();
+      convertToWord(selectedFile, mode);
+    }
   }, [selectedFile, mode, convertToWord]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
