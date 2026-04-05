@@ -12,13 +12,10 @@ async function getAccessToken(): Promise<string> {
     throw new Error('ComPDF API keys are not configured');
   }
 
-  const form = new FormData();
-  form.append('publicKey', publicKey);
-  form.append('secretKey', secretKey);
-
   const res = await fetch('https://api-server.compdf.com/server/v1/oauth/token', {
     method: 'POST',
-    body: form,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ publicKey, secretKey }),
   });
   const data = await res.json();
   console.log('Auth response:', JSON.stringify(data));
