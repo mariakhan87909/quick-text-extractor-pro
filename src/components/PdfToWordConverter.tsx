@@ -184,12 +184,15 @@ const PdfToWordConverter: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground truncate">{result.name}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">DOCX / {formatSize(result.size)}</p>
               </div>
-              <span className="text-sm text-blue-500 font-medium shrink-0 hidden sm:inline">Finished</span>
-              <span className="text-xs sm:text-sm text-muted-foreground shrink-0">DOCX / {formatSize(result.size)}</span>
-              <Button onClick={downloadResult} variant="outline" size="sm" className="shrink-0">
-                <Download className="h-4 w-4 lg:hidden" />
-                <span className="hidden lg:inline">Download</span>
+            </div>
+
+            <div className="flex flex-col items-center gap-3 mt-5">
+              <span className="text-sm text-blue-500 font-semibold">Finished</span>
+              <Button onClick={downloadResult} className="bg-foreground hover:bg-foreground/90 text-background gap-2 px-8 py-5 text-base font-semibold rounded-xl">
+                <Download className="h-5 w-5" />
+                <span className="hidden sm:inline">Download</span>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-4 italic">
