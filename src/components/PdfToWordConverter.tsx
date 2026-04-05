@@ -1,16 +1,17 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Upload, Download, RefreshCw, X, FileText, Loader2 } from 'lucide-react';
+import { Upload, Download, RefreshCw, FileText, X } from 'lucide-react';
 import pdfIcon from '@/assets/pdf-to-text-icon-new.png';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 
 interface WordResult {
   name: string;
   blob: Blob;
   size: number;
 }
+
+type ConvertMode = 'standard' | 'advanced';
 
 const PdfToWordConverter: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
@@ -19,16 +20,15 @@ const PdfToWordConverter: React.FC = () => {
   const [fileName, setFileName] = useState('');
   const [fileSize, setFileSize] = useState(0);
   const [result, setResult] = useState<WordResult | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<ConvertMode>('standard');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const convertToWord = useCallback(async (file: File) => {
+  const convertToWord = useCallback(async (file: File, convertMode: ConvertMode) => {
     setIsConverting(true);
     setProgress(5);
-    setFileName(file.name);
-    setFileSize(file.size);
     setResult(null);
 
-    // Simulate smooth progress while waiting for API
     let currentProgress = 5;
     const progressInterval = setInterval(() => {
       currentProgress += Math.random() * 3 + 0.5;
@@ -40,15 +40,14 @@ const PdfToWordConverter: React.FC = () => {
     try {
       const formData = new FormData();
       formData.append('file', file, file.name);
+      formData.append('mode', convertMode);
 
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
       const response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${anonKey}`,
-        },
+        headers: { 'Authorization': `Bearer ${anonKey}` },
         body: formData,
       });
 
@@ -63,15 +62,9 @@ const PdfToWordConverter: React.FC = () => {
       setProgress(95);
       const blob = await response.blob();
       const baseName = file.name.replace(/\.pdf$/i, '');
-
       setProgress(100);
 
-      setResult({
-        name: `${baseName}.docx`,
-        blob,
-        size: blob.size,
-      });
-
+      setResult({ name: `${baseName}.docx`, blob, size: blob.size });
       toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word.' });
     } catch (error) {
       clearInterval(progressInterval);
@@ -95,8 +88,14 @@ const PdfToWordConverter: React.FC = () => {
       toast({ title: 'File Too Large', description: 'Maximum file size is 50MB.', variant: 'destructive' });
       return;
     }
-    convertToWord(file);
-  }, [convertToWord]);
+    setSelectedFile(file);
+    setFileName(file.name);
+    setFileSize(file.size);
+  }, []);
+
+  const handleConvert = useCallback(() => {
+    if (selectedFile) convertToWord(selectedFile, mode);
+  }, [selectedFile, mode, convertToWord]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -123,9 +122,11 @@ const PdfToWordConverter: React.FC = () => {
 
   const startOver = useCallback(() => {
     setResult(null);
+    setSelectedFile(null);
     setFileName('');
     setFileSize(0);
     setProgress(0);
+    setMode('standard');
   }, []);
 
   const formatSize = (bytes: number) => {
@@ -138,40 +139,28 @@ const PdfToWordConverter: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-0">
         <div className="bg-background border border-border rounded-2xl p-4 sm:p-6">
-          {/* Header */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             <h3 className="text-lg sm:text-xl font-bold text-foreground">Result</h3>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Button onClick={startOver} variant="outline" size="sm" className="gap-2">
-                <RefreshCw className="h-4 w-4" />
-                <span className="hidden sm:inline">Start Over</span>
-              </Button>
-            </div>
+            <Button onClick={startOver} variant="outline" size="sm" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              <span className="hidden sm:inline">Start Over</span>
+            </Button>
           </div>
-
-          {/* Result Card */}
           <div className="flex items-center gap-3 sm:gap-4 border border-border rounded-xl p-3 sm:p-4 bg-background">
-            {/* DOCX Icon */}
             <div className="shrink-0 w-10 h-12 sm:w-11 sm:h-14 rounded-lg border border-border bg-muted/30 flex items-center justify-center relative">
               <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground" />
               <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold text-blue-600 bg-white px-0.5 rounded">DOCX</span>
             </div>
-            {/* File Name */}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">{result.name}</p>
             </div>
-            {/* Status */}
             <span className="text-sm text-blue-500 font-medium shrink-0 hidden sm:inline">Finished</span>
-            {/* Size */}
             <span className="text-xs sm:text-sm text-muted-foreground shrink-0">DOCX / {formatSize(result.size)}</span>
-            {/* Download */}
             <Button onClick={downloadResult} variant="outline" size="sm" className="shrink-0">
               <Download className="h-4 w-4 lg:hidden" />
               <span className="hidden lg:inline">Download</span>
             </Button>
           </div>
-
-          {/* Privacy */}
           <p className="text-xs text-muted-foreground mt-4 italic">
             *Your privacy is protected! Files are processed securely and not stored.
           </p>
@@ -198,16 +187,103 @@ const PdfToWordConverter: React.FC = () => {
               <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{fileName}</p>
               <p className="text-[10px] sm:text-xs text-muted-foreground">{formatSize(fileSize)}</p>
             </div>
-            <div className="shrink-0 text-xs sm:text-sm font-semibold text-primary">
-              {progress}%
-            </div>
+            <div className="shrink-0 text-xs sm:text-sm font-semibold text-primary">{progress}%</div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Progress value={progress} className="h-1.5 sm:h-2 flex-1" />
-          </div>
+          <Progress value={progress} className="h-1.5 sm:h-2 flex-1" />
           <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 italic">
             *Your file is being converted securely.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  // File selected — show mode selection + convert button
+  if (selectedFile) {
+    return (
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 lg:px-0">
+        <div className="bg-muted/20 border border-border rounded-2xl p-4 sm:p-6 lg:p-8">
+          {/* File info */}
+          <div className="flex items-center gap-3 mb-5 bg-background border border-border rounded-xl p-3">
+            <div className="shrink-0 w-9 h-11 bg-white border border-border rounded-lg flex items-center justify-center">
+              <svg className="w-4 h-5" viewBox="0 0 20 24" fill="none">
+                <path d="M12 0H2C0.9 0 0 0.9 0 2v20c0 1.1 0.9 2 2 2h16c1.1 0 2-0.9 2-2V8l-8-8z" fill="#E8E8E8"/>
+                <path d="M12 0v8h8L12 0z" fill="#BDBDBD"/>
+                <rect x="2" y="14" width="8" height="4" rx="1" fill="#E53935"/>
+                <text x="6" y="17.2" fill="white" fontSize="3.5" fontWeight="bold" textAnchor="middle">PDF</text>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">{fileName}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">{formatSize(fileSize)}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0 h-8 w-8 text-muted-foreground hover:text-foreground"
+              onClick={startOver}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Mode selection */}
+          <p className="text-sm sm:text-base font-semibold text-foreground text-center mb-3">Select convert mode</p>
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            <button
+              onClick={() => setMode('standard')}
+              className={`text-left rounded-xl border-2 p-3 sm:p-4 transition-all ${
+                mode === 'standard'
+                  ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
+                  : 'border-border bg-background hover:border-blue-300'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                  mode === 'standard' ? 'border-blue-500' : 'border-muted-foreground/40'
+                }`}>
+                  {mode === 'standard' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base font-semibold text-foreground">Standard</p>
+                  <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">Fast and common for most documents.</p>
+                </div>
+              </div>
+            </button>
+            <button
+              onClick={() => setMode('advanced')}
+              className={`text-left rounded-xl border-2 p-3 sm:p-4 transition-all ${
+                mode === 'advanced'
+                  ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
+                  : 'border-border bg-background hover:border-blue-300'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                  mode === 'advanced' ? 'border-blue-500' : 'border-muted-foreground/40'
+                }`}>
+                  {mode === 'advanced' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base font-semibold text-foreground">Advanced</p>
+                  <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">Enable OCR to recognize text from scans.</p>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Convert button */}
+          <div className="flex flex-col items-center gap-3">
+            <Button
+              onClick={handleConvert}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-10 sm:px-14 py-5 sm:py-6 text-base sm:text-lg font-semibold rounded-full"
+            >
+              Convert
+            </Button>
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic">
+              *Your privacy is protected! No data is stored after conversion.
+            </p>
+          </div>
         </div>
       </div>
     );
