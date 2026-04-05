@@ -107,6 +107,23 @@ const ShareGateModal: React.FC<ShareGateModalProps> = ({ open, onClose, onSkip }
           </button>
         </div>
 
+        {/* Copy Link */}
+        <button
+          onClick={async () => {
+            await navigator.clipboard.writeText(SHARE_URL);
+            setCopied(true);
+            localStorage.setItem('pdf2word_shared', 'true');
+            setTimeout(() => {
+              setCopied(false);
+              onClose();
+            }, 1200);
+          }}
+          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-border bg-muted/30 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors mb-4"
+        >
+          {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+          {copied ? 'Link Copied!' : 'Copy Link'}
+        </button>
+
         {/* Skip */}
         <button
           onClick={() => {
