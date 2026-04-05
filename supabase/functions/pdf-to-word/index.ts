@@ -57,7 +57,7 @@ serve(async (req) => {
         isContainAnnot: 1,
         enableOcr: 0,
         ocrRecognitionLang: "AUTO",
-        wordLayoutMode: 3,
+        wordLayoutMode: 1,
         pageLayoutMode: "e_Box",
         formulaToImage: 1,
         isOutputDocumentPerPage: 0,
