@@ -37,6 +37,7 @@ serve(async (req) => {
 
     const formData = await req.formData();
     const file = formData.get("file");
+    const mode = formData.get("mode")?.toString() || "standard";
 
     if (!(file instanceof File)) {
       return new Response(JSON.stringify({ error: "No file provided" }), {
@@ -44,6 +45,8 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const isAdvanced = mode === "advanced";
 
     const apiForm = new FormData();
     apiForm.append("file", file, file.name);
@@ -55,13 +58,14 @@ serve(async (req) => {
         enableAiLayout: 1,
         isContainImg: 1,
         isContainAnnot: 1,
-        enableOcr: 0,
+        enableOcr: isAdvanced ? 1 : 0,
         ocrRecognitionLang: "AUTO",
         wordLayoutMode: 1,
         pageLayoutMode: "e_Box",
         formulaToImage: 1,
         isOutputDocumentPerPage: 0,
         containPageBackgroundImage: 1,
+        ...(isAdvanced ? { ocrOption: "ALL" } : {}),
       }),
     );
 
