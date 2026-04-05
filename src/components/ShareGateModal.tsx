@@ -12,6 +12,7 @@ const SHARE_TEXT = 'Convert PDF to Word for free — try this amazing tool!';
 
 const ShareGateModal: React.FC<ShareGateModalProps> = ({ open, onClose, onSkip }) => {
   const [shared, setShared] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   if (!open) return null;
 
