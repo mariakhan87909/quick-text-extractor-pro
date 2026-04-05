@@ -1,163 +1,132 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-async function getAccessToken(): Promise<string> {
-  const publicKey = Deno.env.get('COMPDF_PUBLIC_KEY');
-  const secretKey = Deno.env.get('COMPDF_SECRET_KEY');
-  if (!publicKey || !secretKey) {
-    throw new Error('ComPDF API keys are not configured');
-  }
+type ComPdfFileInfo = {
+  downloadUrl?: string;
+  downFileName?: string;
+  failureReason?: string;
+  status?: string;
+};
 
-  const res = await fetch('https://api-server.compdf.com/server/v1/oauth/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicKey, secretKey }),
-  });
-  const data = await res.json();
-  console.log('Auth response:', JSON.stringify(data));
-  if (!data.data?.accessToken) {
-    throw new Error('Failed to get access token');
-  }
-  return data.data.accessToken;
-}
+type ComPdfResponse = {
+  code?: string;
+  msg?: string;
+  data?: {
+    taskStatus?: string;
+    fileInfoDTOList?: ComPdfFileInfo[];
+  };
+};
 
-async function createTask(token: string): Promise<string> {
-  const res = await fetch('https://api-server.compdf.com/server/v1/task/pdf/docx', {
-    method: 'GET',
-    headers: { 'Authorization': `Bearer ${token}` },
-  });
-  const data = await res.json();
-  console.log('Create task response:', JSON.stringify(data));
-  if (!data.data?.taskId) {
-    throw new Error('Failed to create task: ' + (data.msg || 'Unknown error'));
-  }
-  return data.data.taskId;
-}
-
-async function uploadFile(token: string, taskId: string, file: File): Promise<void> {
-  const form = new FormData();
-  form.append('file', file, file.name);
-  form.append('taskId', taskId);
-  form.append('password', '');
-  form.append('parameter', JSON.stringify({
-    isContainAnnot: 1,
-    isContainImg: 1,
-    wordLayoutMode: 1,
-  }));
-
-  const res = await fetch('https://api-server.compdf.com/server/v1/file/upload', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${token}` },
-    body: form,
-  });
-  const data = await res.json();
-  console.log('Upload response:', JSON.stringify(data));
-  if (data.code !== '200') {
-    throw new Error('Upload failed: ' + (data.msg || 'Unknown error'));
-  }
-}
-
-async function executeTask(token: string, taskId: string): Promise<void> {
-  const res = await fetch(`https://api-server.compdf.com/server/v1/execute/start?taskId=${taskId}`, {
-    method: 'GET',
-    headers: { 'Authorization': `Bearer ${token}` },
-  });
-  const data = await res.json();
-  console.log('Execute response:', JSON.stringify(data));
-  if (data.code !== '200') {
-    throw new Error('Execute failed: ' + (data.msg || 'Unknown error'));
-  }
-}
-
-async function pollTaskInfo(token: string, taskId: string): Promise<any> {
-  const maxAttempts = 30;
-  for (let i = 0; i < maxAttempts; i++) {
-    await new Promise(r => setTimeout(r, 2000));
-    const res = await fetch(`https://api-server.compdf.com/server/v1/task/taskInfo?taskId=${taskId}`, {
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-    const data = await res.json();
-    console.log(`Poll attempt ${i + 1}:`, JSON.stringify(data));
-    
-    if (data.data?.taskStatus === 'TaskFinish') {
-      return data.data;
-    }
-    if (data.data?.taskStatus === 'TaskFail') {
-      throw new Error('Conversion failed on server');
-    }
-  }
-  throw new Error('Conversion timed out');
-}
+const sanitizeFilename = (name: string) =>
+  name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\/]/g, "_");
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
+    const apiKey = Deno.env.get("COMPDF_PUBLIC_KEY");
+    if (!apiKey) {
+      throw new Error("COMPDF_PUBLIC_KEY is not configured");
+    }
+
     const formData = await req.formData();
-    const file = formData.get('file') as File;
-    if (!file) {
-      return new Response(JSON.stringify({ error: 'No file provided' }), {
+    const file = formData.get("file");
+
+    if (!(file instanceof File)) {
+      return new Response(JSON.stringify({ error: "No file provided" }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Step 1: Auth
-    const token = await getAccessToken();
+    const apiForm = new FormData();
+    apiForm.append("file", file, file.name);
+    apiForm.append("password", "");
+    apiForm.append("language", "1");
+    apiForm.append(
+      "parameter",
+      JSON.stringify({
+        enableAiLayout: 1,
+        isContainImg: 1,
+        isContainAnnot: 1,
+        enableOcr: 0,
+        ocrRecognitionLang: "AUTO",
+        wordLayoutMode: 1,
+        pageLayoutMode: "e_Box",
+        formulaToImage: 1,
+        isOutputDocumentPerPage: 0,
+        containPageBackgroundImage: 1,
+      }),
+    );
 
-    // Step 2: Create task
-    const taskId = await createTask(token);
+    const response = await fetch("https://api-server.compdf.com/server/v2/process/pdf/docx", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        Accept: "*/*",
+      },
+      body: apiForm,
+    });
 
-    // Step 3: Upload file
-    await uploadFile(token, taskId, file);
+    const result: ComPdfResponse = await response.json();
 
-    // Step 4: Execute task
-    await executeTask(token, taskId);
+    if (!response.ok || result.code !== "200" || !result.data) {
+      console.error("ComPDF API error:", JSON.stringify(result));
+      return new Response(
+        JSON.stringify({ error: "Conversion failed", details: result.msg || "Unknown error" }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
 
-    // Step 5: Poll for result
-    const taskInfo = await pollTaskInfo(token, taskId);
+    const fileInfo = result.data.fileInfoDTOList?.find((item) => item.downloadUrl) ?? result.data.fileInfoDTOList?.[0];
 
-    const fileInfo = taskInfo.fileInfoDTOList?.[0];
     if (!fileInfo?.downloadUrl) {
-      return new Response(JSON.stringify({ error: 'No download URL in response' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error("ComPDF missing download URL:", JSON.stringify(result));
+      return new Response(
+        JSON.stringify({
+          error: fileInfo?.failureReason || result.data.taskStatus || result.msg || "No download URL in response",
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
 
-    // Step 6: Download converted file
     const docxResponse = await fetch(fileInfo.downloadUrl);
     if (!docxResponse.ok) {
-      return new Response(JSON.stringify({ error: 'Failed to download converted file' }), {
+      return new Response(JSON.stringify({ error: "Failed to download converted file" }), {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const docxBuffer = await docxResponse.arrayBuffer();
-    const safeName = (fileInfo.downFileName || 'converted.docx').replace(/[^\x20-\x7E]/g, '_');
+    const safeName = sanitizeFilename(fileInfo.downFileName || "converted.docx");
 
     return new Response(docxBuffer, {
       status: 200,
       headers: {
         ...corsHeaders,
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'Content-Disposition': `attachment; filename="${safeName}"`,
+        "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Content-Disposition": `attachment; filename="${safeName}"`,
       },
     });
   } catch (error: unknown) {
-    console.error('PDF to Word error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error("PDF to Word error:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
