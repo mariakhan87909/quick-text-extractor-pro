@@ -81,12 +81,14 @@ serve(async (req) => {
 
     const docxBuffer = await docxResponse.arrayBuffer();
 
+    const safeName = (fileInfo.downFileName || 'converted.docx').replace(/[^\x20-\x7E]/g, '_');
+
     return new Response(docxBuffer, {
       status: 200,
       headers: {
         ...corsHeaders,
         'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'Content-Disposition': `attachment; filename="${fileInfo.downFileName || 'converted.docx'}"`,
+        'Content-Disposition': `attachment; filename="${safeName}"`,
       },
     });
   } catch (error: unknown) {
