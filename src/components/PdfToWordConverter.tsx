@@ -23,7 +23,17 @@ const PdfToWordConverter: React.FC = () => {
   const [result, setResult] = useState<WordResult | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [mode, setMode] = useState<ConvertMode>('standard');
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getConvertCount = () => parseInt(localStorage.getItem('pdf2word_count') || '0', 10);
+  const hasShared = () => localStorage.getItem('pdf2word_shared') === 'true';
+  const incrementCount = () => {
+    const c = getConvertCount() + 1;
+    localStorage.setItem('pdf2word_count', c.toString());
+    return c;
+  };
 
   const convertToWord = useCallback(async (file: File, convertMode: ConvertMode) => {
     setIsConverting(true);
