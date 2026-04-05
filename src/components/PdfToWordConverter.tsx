@@ -4,6 +4,7 @@ import pdfIcon from '@/assets/pdf-to-text-icon-new.png';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
+import ShareGateModal from '@/components/ShareGateModal';
 
 interface WordResult {
   name: string;
