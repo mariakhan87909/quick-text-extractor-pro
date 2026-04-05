@@ -36,7 +36,7 @@ serve(async (req) => {
       isContainAnnot: 1,
       enableOcr: 0,
       ocrRecognitionLang: "AUTO",
-      pageLayoutMode: "e_Flow",
+      pageLayoutMode: "e_RetainPageLayout",
       formulaToImage: 1,
       isOutputDocumentPerPage: 0,
       containPageBackgroundImage: 1,
