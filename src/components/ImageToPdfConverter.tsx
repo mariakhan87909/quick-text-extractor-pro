@@ -440,8 +440,8 @@ const ImageToPdfConverter: React.FC = () => {
           <div>
             <h3 className="text-sm font-bold text-foreground mb-2">Page Size</h3>
             <select value={pageSize} onChange={(e) => setPageSize(e.target.value as any)} className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
-              <option value="a4">A4</option>
-              <option value="letter">Letter</option>
+              <option value="a4">A4 (297x210 mm)</option>
+              <option value="letter">Letter (279x216 mm)</option>
               <option value="fit">Fit to Image</option>
             </select>
           </div>
