@@ -11,6 +11,8 @@ interface RichTextDisplayProps {
 }
 
 const LINK_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+\.[a-z]{2,}[^\s<>"{}|\\^`\[\]]*|[a-zA-Z0-9-]+\.[a-z]{2,}(?:\/[^\s<>"{}|\\^`\[\]]*)?)/gi;
+const EMAIL_REGEX = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+const COMBINED_REGEX = new RegExp(`(${EMAIL_REGEX.source}|${LINK_REGEX.source})`, 'gi');
 
 const isLikelyURL = (text: string): boolean => {
   if (/^https?:\/\//i.test(text) || /^www\./i.test(text)) return true;
@@ -18,9 +20,26 @@ const isLikelyURL = (text: string): boolean => {
   return false;
 };
 
+const isEmail = (text: string): boolean => {
+  EMAIL_REGEX.lastIndex = 0;
+  return EMAIL_REGEX.test(text) && text.includes('@');
+};
+
 const renderTextWithLinks = (text: string) => {
-  const parts = text.split(LINK_REGEX);
-  return parts.map((part, i) => {
+  const parts = text.split(COMBINED_REGEX);
+  return parts.filter(Boolean).map((part, i) => {
+    if (isEmail(part)) {
+      return (
+        <a
+          key={i}
+          href={`mailto:${part}`}
+          className="text-green-600 hover:text-green-700 underline break-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {part}
+        </a>
+      );
+    }
     LINK_REGEX.lastIndex = 0;
     if (LINK_REGEX.test(part) && isLikelyURL(part)) {
       LINK_REGEX.lastIndex = 0;
