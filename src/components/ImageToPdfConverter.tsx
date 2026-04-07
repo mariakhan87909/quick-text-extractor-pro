@@ -125,7 +125,7 @@ const ImageToPdfConverter: React.FC = () => {
 
     try {
       const { jsPDF } = await import('jspdf');
-      const marginValues = { none: 0, small: 5, normal: 10 };
+      const marginValues = { none: 0, small: 5, normal: 10, big: 20 };
       const marginMm = marginValues[margin];
       const pageSizes = {
         a4: { portrait: [210, 297] as [number, number], landscape: [297, 210] as [number, number] },
