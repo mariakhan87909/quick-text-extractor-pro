@@ -27,7 +27,8 @@ const ImageToPdfConverter: React.FC = () => {
   const [convertedCount, setConvertedCount] = useState(0);
   const [pdfResults, setPdfResults] = useState<PdfResult[]>([]);
   const [pageSize, setPageSize] = useState<'fit' | 'a4' | 'letter'>('a4');
-  const [margin, setMargin] = useState<'none' | 'small' | 'normal'>('normal');
+  const [margin, setMargin] = useState<'none' | 'small' | 'normal' | 'big'>('normal');
+  const [mergeAll, setMergeAll] = useState(true);
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -124,7 +125,7 @@ const ImageToPdfConverter: React.FC = () => {
 
     try {
       const { jsPDF } = await import('jspdf');
-      const marginValues = { none: 0, small: 5, normal: 10 };
+      const marginValues = { none: 0, small: 5, normal: 10, big: 20 };
       const marginMm = marginValues[margin];
       const pageSizes = {
         a4: { portrait: [210, 297] as [number, number], landscape: [297, 210] as [number, number] },
@@ -135,36 +136,63 @@ const ImageToPdfConverter: React.FC = () => {
 
       const results: PdfResult[] = [];
 
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i];
+      if (mergeAll && images.length > 1) {
+        // Merge all images into one PDF
         const doc = new jsPDF({ orientation, unit: 'mm', format: pageSize === 'fit' ? 'a4' : pageSize });
 
-        const availW = pageW - marginMm * 2;
-        const availH = pageH - marginMm * 2;
-        const ratio = Math.min(availW / img.width, availH / img.height);
-        const imgW = img.width * ratio;
-        const imgH = img.height * ratio;
-        const x = marginMm + (availW - imgW) / 2;
-        const y = marginMm + (availH - imgH) / 2;
+        for (let i = 0; i < images.length; i++) {
+          if (i > 0) doc.addPage();
+          const img = images[i];
+          const availW = pageW - marginMm * 2;
+          const availH = pageH - marginMm * 2;
+          const ratio = Math.min(availW / img.width, availH / img.height);
+          const imgW = img.width * ratio;
+          const imgH = img.height * ratio;
+          const x = marginMm + (availW - imgW) / 2;
+          const y = marginMm + (availH - imgH) / 2;
 
-        const dataUrl = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(img.file);
-        });
+          const dataUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsDataURL(img.file);
+          });
 
-        const format = img.file.type.includes('png') ? 'PNG' : 'JPEG';
-        doc.addImage(dataUrl, format, x, y, imgW, imgH);
+          const format = img.file.type.includes('png') ? 'PNG' : 'JPEG';
+          doc.addImage(dataUrl, format, x, y, imgW, imgH);
+          setConvertedCount(i + 1);
+          setConvertProgress(Math.round(((i + 1) / images.length) * 100));
+        }
 
         const blob = doc.output('blob');
-        results.push({
-          name: getPdfName(img.file.name),
-          blob,
-          size: blob.size,
-        });
+        results.push({ name: 'merged-images.pdf', blob, size: blob.size });
+      } else {
+        // Separate PDF per image
+        for (let i = 0; i < images.length; i++) {
+          const img = images[i];
+          const doc = new jsPDF({ orientation, unit: 'mm', format: pageSize === 'fit' ? 'a4' : pageSize });
 
-        setConvertedCount(i + 1);
-        setConvertProgress(Math.round(((i + 1) / images.length) * 100));
+          const availW = pageW - marginMm * 2;
+          const availH = pageH - marginMm * 2;
+          const ratio = Math.min(availW / img.width, availH / img.height);
+          const imgW = img.width * ratio;
+          const imgH = img.height * ratio;
+          const x = marginMm + (availW - imgW) / 2;
+          const y = marginMm + (availH - imgH) / 2;
+
+          const dataUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsDataURL(img.file);
+          });
+
+          const format = img.file.type.includes('png') ? 'PNG' : 'JPEG';
+          doc.addImage(dataUrl, format, x, y, imgW, imgH);
+
+          const blob = doc.output('blob');
+          results.push({ name: getPdfName(img.file.name), blob, size: blob.size });
+          setConvertedCount(i + 1);
+          setConvertProgress(Math.round(((i + 1) / images.length) * 100));
+        }
       }
 
       setPdfResults(results);
@@ -175,7 +203,7 @@ const ImageToPdfConverter: React.FC = () => {
     } finally {
       setIsConverting(false);
     }
-  }, [images, pageSize, orientation, margin]);
+  }, [images, pageSize, orientation, margin, mergeAll]);
 
   const downloadPdf = (result: PdfResult) => {
     const url = URL.createObjectURL(result.blob);
@@ -424,8 +452,27 @@ const ImageToPdfConverter: React.FC = () => {
               <option value="none">No Margin</option>
               <option value="small">Small</option>
               <option value="normal">Normal</option>
+              <option value="big">Big</option>
             </select>
           </div>
+
+          {images.length > 1 && (
+            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <div
+                onClick={() => setMergeAll(!mergeAll)}
+                className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
+                  mergeAll ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground'
+                }`}
+              >
+                {mergeAll && (
+                  <svg className="w-3 h-3 text-primary-foreground" viewBox="0 0 12 12" fill="none">
+                    <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
+              </div>
+              <span className="text-sm text-foreground">Merge all images in one PDF</span>
+            </label>
+          )}
 
           <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 text-base font-semibold" size="lg">
             {isConverting ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting...</>) : 'Convert'}
