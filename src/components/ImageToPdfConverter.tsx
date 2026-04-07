@@ -401,38 +401,38 @@ const ImageToPdfConverter: React.FC = () => {
               <button
                 onClick={() => setOrientation('portrait')}
                 className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
-                  orientation === 'portrait' ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/30'
+                  orientation === 'portrait' ? 'border-blue-500 bg-blue-50' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-6 h-8 sm:w-8 sm:h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-primary' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-6 h-8 sm:w-8 sm:h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-blue-500' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'portrait' ? 'text-blue-500' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'portrait' && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-primary rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-blue-500 rounded-full flex items-center justify-center">
                       <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
-                <span className={`text-xs font-medium ${orientation === 'portrait' ? 'text-primary' : 'text-muted-foreground'}`}>Portrait</span>
+                <span className={`text-xs font-medium ${orientation === 'portrait' ? 'text-blue-500' : 'text-muted-foreground'}`}>Portrait</span>
               </button>
               <button
                 onClick={() => setOrientation('landscape')}
                 className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
-                  orientation === 'landscape' ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/30'
+                  orientation === 'landscape' ? 'border-blue-500 bg-blue-50' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-8 h-6 sm:w-10 sm:h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-primary' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-8 h-6 sm:w-10 sm:h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-blue-500' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'landscape' ? 'text-blue-500' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'landscape' && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-primary rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-blue-500 rounded-full flex items-center justify-center">
                       <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
-                <span className={`text-xs font-medium ${orientation === 'landscape' ? 'text-primary' : 'text-muted-foreground'}`}>Landscape</span>
+                <span className={`text-xs font-medium ${orientation === 'landscape' ? 'text-blue-500' : 'text-muted-foreground'}`}>Landscape</span>
               </button>
             </div>
           </div>
@@ -461,7 +461,7 @@ const ImageToPdfConverter: React.FC = () => {
               <div
                 onClick={() => setMergeAll(!mergeAll)}
                 className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                  mergeAll ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground'
+                  mergeAll ? 'bg-green-500 border-green-500' : 'border-border hover:border-muted-foreground'
                 }`}
               >
                 {mergeAll && (
