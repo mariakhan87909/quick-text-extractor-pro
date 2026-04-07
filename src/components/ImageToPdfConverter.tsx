@@ -27,7 +27,8 @@ const ImageToPdfConverter: React.FC = () => {
   const [convertedCount, setConvertedCount] = useState(0);
   const [pdfResults, setPdfResults] = useState<PdfResult[]>([]);
   const [pageSize, setPageSize] = useState<'fit' | 'a4' | 'letter'>('a4');
-  const [margin, setMargin] = useState<'none' | 'small' | 'normal'>('normal');
+  const [margin, setMargin] = useState<'none' | 'small' | 'normal' | 'big'>('normal');
+  const [mergeAll, setMergeAll] = useState(true);
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
