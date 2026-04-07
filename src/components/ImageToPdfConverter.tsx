@@ -461,7 +461,7 @@ const ImageToPdfConverter: React.FC = () => {
               <div
                 onClick={() => setMergeAll(!mergeAll)}
                 className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                  mergeAll ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground'
+                  mergeAll ? 'bg-green-500 border-green-500' : 'border-border hover:border-muted-foreground'
                 }`}
               >
                 {mergeAll && (
