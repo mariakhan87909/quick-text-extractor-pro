@@ -452,8 +452,27 @@ const ImageToPdfConverter: React.FC = () => {
               <option value="none">No Margin</option>
               <option value="small">Small</option>
               <option value="normal">Normal</option>
+              <option value="big">Big</option>
             </select>
           </div>
+
+          {images.length > 1 && (
+            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <div
+                onClick={() => setMergeAll(!mergeAll)}
+                className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
+                  mergeAll ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground'
+                }`}
+              >
+                {mergeAll && (
+                  <svg className="w-3 h-3 text-primary-foreground" viewBox="0 0 12 12" fill="none">
+                    <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
+              </div>
+              <span className="text-sm text-foreground">Merge all images in one PDF</span>
+            </label>
+          )}
 
           <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 text-base font-semibold" size="lg">
             {isConverting ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting...</>) : 'Convert'}
