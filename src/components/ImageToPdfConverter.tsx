@@ -203,7 +203,7 @@ const ImageToPdfConverter: React.FC = () => {
     } finally {
       setIsConverting(false);
     }
-  }, [images, pageSize, orientation, margin]);
+  }, [images, pageSize, orientation, margin, mergeAll]);
 
   const downloadPdf = (result: PdfResult) => {
     const url = URL.createObjectURL(result.blob);
