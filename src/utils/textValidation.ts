@@ -67,13 +67,19 @@ export const validateExtractedText = (text: string): string => {
 
 // Enhanced contextual character fixes
 const joinWrappedUrls = (text: string): string => {
-  // Join URLs that are split across lines — a line ending with a URL-like
-  // fragment followed by a continuation line that looks like part of the URL
-  // (no space-separated words, starts with path/query chars)
-  return text.replace(
-    /(https?:\/\/[^\s]*)\n\s*([^\s]+(?:\/[^\s]*|[?&#][^\s]*)?)(?=\s|$)/g,
-    '$1$2'
-  );
+  // Repeatedly join URL lines that got wrapped/split across multiple lines
+  let result = text;
+  let prev = '';
+  while (prev !== result) {
+    prev = result;
+    // Match a line ending with a URL fragment, followed by a continuation
+    // that looks like part of the same URL (starts with path/query/underscore chars, no spaces)
+    result = result.replace(
+      /(https?:\/\/[^\s]+)\n\s*([^\s]*[\/\-_.?&#=%+][^\s]*)(?=\s|\n|$)/g,
+      '$1$2'
+    );
+  }
+  return result;
 };
 
 const applyEnhancedContextualFixes = (text: string): string => {
