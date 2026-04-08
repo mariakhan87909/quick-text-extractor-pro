@@ -67,9 +67,9 @@ export const extractTextFromImage = async (
       throw new Error('Server OCR failed');
     }
 
-    const text = typeof data?.text === 'string' ? data.text.trim() : '';
+    const text = validateExtractedText(typeof data?.text === 'string' ? data.text.trim() : '');
     const rawText = typeof data?.rawText === 'string' ? data.rawText.trim() : text;
-    const verifiedText = typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text;
+    const verifiedText = validateExtractedText(typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text);
     const hadUltraVerify = Boolean(data?.hadUltraVerify);
     const correctionsApplied =
       typeof data?.correctionsApplied === 'boolean'
