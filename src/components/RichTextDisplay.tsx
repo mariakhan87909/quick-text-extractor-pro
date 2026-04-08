@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Pencil, Eye } from 'lucide-react';
 
 interface RichTextDisplayProps {
   text: string;
@@ -66,19 +67,45 @@ const renderTextWithLinks = (text: string) => {
 
 const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   text,
+  onChange,
   className = '',
   style,
   placeholder = 'Extracted text will appear here...',
 }) => {
+  const [isEditing, setIsEditing] = useState(false);
+
   return (
-    <div
-      style={style}
-      className={`font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 ${className}`}
-    >
-      {text ? (
-        renderTextWithLinks(text)
+    <div className={`relative ${className}`}>
+      {/* Edit toggle button - top right corner */}
+      {text && (
+        <button
+          onClick={() => setIsEditing(!isEditing)}
+          className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          title={isEditing ? 'View mode' : 'Edit mode'}
+        >
+          {isEditing ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+        </button>
+      )}
+
+      {isEditing ? (
+        <textarea
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+          style={style}
+          className="font-mono text-sm whitespace-pre-wrap w-full border rounded-md bg-background p-3 pr-10 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder={placeholder}
+        />
       ) : (
-        <span className="text-muted-foreground">{placeholder}</span>
+        <div
+          style={style}
+          className="font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 pr-10"
+        >
+          {text ? (
+            renderTextWithLinks(text)
+          ) : (
+            <span className="text-muted-foreground">{placeholder}</span>
+          )}
+        </div>
       )}
     </div>
   );
