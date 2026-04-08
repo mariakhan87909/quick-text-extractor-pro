@@ -84,33 +84,21 @@ const joinWrappedUrls = (text: string): string => {
 
 // Remove consecutive duplicate URLs/emails that OCR sometimes produces
 const deduplicateInlineRepeats = (text: string): string => {
-  let result = text;
-  // Deduplicate URLs: if a URL is immediately followed by itself (concatenated)
-  // e.g. https://example.com/pathhttps://example.com/path → https://example.com/path
-  result = result.replace(
-    /(https?:\/\/[^\s]+?)(?=https?:\/\/)\1/g,
-    '$1'
-  );
-  // Also handle: https://x.comhttps://x.com where second starts right after first
-  result = result.replace(
-    /(https?:\/\/\S+?)(https?:\/\/)/g,
-    (match, first, secondStart) => {
-      // Check if the rest after secondStart duplicates first
-      const rest = match.slice(first.length);
-      if (rest === first || first.endsWith(rest.replace(/https?:\/\//, ''))) {
-        return first;
-      }
-      // Check if it's the same URL repeated
-      if (match === first + first) return first;
-      return match;
+  return text.replace(/\S+/g, (token) => {
+    // Check for duplicate URL: url1url2 where url2 starts with http
+    const httpSplit = token.match(/^(https?:\/\/.+?)(https?:\/\/.+)$/);
+    if (httpSplit) {
+      const [, first, second] = httpSplit;
+      if (second === first) return first;
+      if (second.startsWith(first)) return second;
+      // The second URL is the complete one (first was a truncated prefix)
+      return second;
     }
-  );
-  // Deduplicate emails: user@domain.comuser@domain.com → user@domain.com
-  result = result.replace(
-    /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\1/g,
-    '$1'
-  );
-  return result;
+    // Check for duplicate email: email@x.comemail@x.com
+    const emailMatch = token.match(/^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\1$/);
+    if (emailMatch) return emailMatch[1];
+    return token;
+  });
 };
 
 const applyEnhancedContextualFixes = (text: string): string => {
