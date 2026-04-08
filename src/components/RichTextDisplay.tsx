@@ -11,9 +11,11 @@ interface RichTextDisplayProps {
   placeholder?: string;
 }
 
-const LINK_REGEX = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+\.[a-z]{2,}[^\s<>"{}|\\^`\[\]]*|[a-zA-Z0-9-]+\.[a-z]{2,}(?:\/[^\s<>"{}|\\^`\[\]]*)?)/gi;
-const EMAIL_REGEX = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
-const COMBINED_REGEX = new RegExp(`(${EMAIL_REGEX.source}|${LINK_REGEX.source})`, 'gi');
+const LINK_PATTERN = 'https?:\\/\\/[^\\s<>"{}|\\\\^`\\[\\]]+|www\\.[^\\s<>"{}|\\\\^`\\[\\]]+\\.[a-z]{2,}[^\\s<>"{}|\\\\^`\\[\\]]*|[a-zA-Z0-9-]+\\.[a-z]{2,}(?:\\/[^\\s<>"{}|\\\\^`\\[\\]]*)?';
+const EMAIL_PATTERN = '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}';
+const LINK_REGEX = new RegExp(`^(?:${LINK_PATTERN})$`, 'i');
+const EMAIL_REGEX = new RegExp(`^(?:${EMAIL_PATTERN})$`, 'i');
+const COMBINED_REGEX = new RegExp(`(?:${EMAIL_PATTERN})|(?:${LINK_PATTERN})`, 'gi');
 
 const isLikelyURL = (text: string): boolean => {
   if (/^https?:\/\//i.test(text) || /^www\./i.test(text)) return true;
@@ -22,31 +24,55 @@ const isLikelyURL = (text: string): boolean => {
 };
 
 const isEmail = (text: string): boolean => {
-  EMAIL_REGEX.lastIndex = 0;
   return EMAIL_REGEX.test(text) && text.includes('@');
 };
 
+const getTextSegments = (text: string) => {
+  const segments: Array<{ text: string; isMatch: boolean }> = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(COMBINED_REGEX)) {
+    const matchText = match[0];
+    const start = match.index ?? 0;
+
+    if (start > lastIndex) {
+      segments.push({ text: text.slice(lastIndex, start), isMatch: false });
+    }
+
+    segments.push({ text: matchText, isMatch: true });
+    lastIndex = start + matchText.length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ text: text.slice(lastIndex), isMatch: false });
+  }
+
+  return segments;
+};
+
 const renderTextWithLinks = (text: string) => {
-  const parts = text.split(COMBINED_REGEX);
-  return parts.filter(Boolean).map((part, i) => {
-    if (isEmail(part)) {
+  const parts = getTextSegments(text);
+  return parts.filter((part) => part.text).map((part, i) => {
+    if (!part.isMatch) {
+      return <span key={i}>{part.text}</span>;
+    }
+
+    if (isEmail(part.text)) {
       return (
         <a
           key={i}
-          href={`mailto:${part}`}
+          href={`mailto:${part.text}`}
           className="text-green-600 hover:text-green-700 underline break-all"
           onClick={(e) => e.stopPropagation()}
         >
-          {part}
+          {part.text}
         </a>
       );
     }
-    LINK_REGEX.lastIndex = 0;
-    if (LINK_REGEX.test(part) && isLikelyURL(part)) {
-      LINK_REGEX.lastIndex = 0;
-      let href = part;
-      if (!part.startsWith('http')) {
-        href = `https://${part}`;
+    if (LINK_REGEX.test(part.text) && isLikelyURL(part.text)) {
+      let href = part.text;
+      if (!part.text.startsWith('http')) {
+        href = `https://${part.text}`;
       }
       return (
         <a
@@ -57,11 +83,11 @@ const renderTextWithLinks = (text: string) => {
           className="text-blue-500 hover:text-blue-600 break-all"
           onClick={(e) => e.stopPropagation()}
         >
-          {part}
+          {part.text}
         </a>
       );
     }
-    return <span key={i}>{part}</span>;
+    return <span key={i}>{part.text}</span>;
   });
 };
 
