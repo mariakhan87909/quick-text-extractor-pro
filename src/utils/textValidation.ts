@@ -84,15 +84,26 @@ const joinWrappedUrls = (text: string): string => {
 
 // Remove consecutive duplicate URLs/emails that OCR sometimes produces
 const deduplicateInlineRepeats = (text: string): string => {
-  // Deduplicate URLs: https://example.comhttps://example.com → https://example.com
-  let result = text.replace(
-    /(https?:\/\/[^\s]+?)(https?:\/\/\1)/gi,
+  let result = text;
+  // Deduplicate URLs: if a URL is immediately followed by itself (concatenated)
+  // e.g. https://example.com/pathhttps://example.com/path → https://example.com/path
+  result = result.replace(
+    /(https?:\/\/[^\s]+?)(?=https?:\/\/)\1/g,
     '$1'
   );
-  // More generic: detect any URL immediately repeated (concatenated)
+  // Also handle: https://x.comhttps://x.com where second starts right after first
   result = result.replace(
-    /(https?:\/\/[^\s]{5,?})\1/g,
-    '$1'
+    /(https?:\/\/\S+?)(https?:\/\/)/g,
+    (match, first, secondStart) => {
+      // Check if the rest after secondStart duplicates first
+      const rest = match.slice(first.length);
+      if (rest === first || first.endsWith(rest.replace(/https?:\/\//, ''))) {
+        return first;
+      }
+      // Check if it's the same URL repeated
+      if (match === first + first) return first;
+      return match;
+    }
   );
   // Deduplicate emails: user@domain.comuser@domain.com → user@domain.com
   result = result.replace(
