@@ -1,5 +1,6 @@
 import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
+import { validateExtractedText } from '@/utils/textValidation';
 
 const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
 const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
@@ -66,9 +67,9 @@ export const extractTextFromImage = async (
       throw new Error('Server OCR failed');
     }
 
-    const text = typeof data?.text === 'string' ? data.text.trim() : '';
+    const text = validateExtractedText(typeof data?.text === 'string' ? data.text.trim() : '');
     const rawText = typeof data?.rawText === 'string' ? data.rawText.trim() : text;
-    const verifiedText = typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text;
+    const verifiedText = validateExtractedText(typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text);
     const hadUltraVerify = Boolean(data?.hadUltraVerify);
     const correctionsApplied =
       typeof data?.correctionsApplied === 'boolean'
