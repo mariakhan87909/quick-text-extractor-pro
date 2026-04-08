@@ -1,5 +1,6 @@
 import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
+import { validateExtractedText } from '@/utils/textValidation';
 
 const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
 const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
