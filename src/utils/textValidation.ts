@@ -82,6 +82,25 @@ const joinWrappedUrls = (text: string): string => {
   return result;
 };
 
+// Remove consecutive duplicate URLs/emails that OCR sometimes produces
+const deduplicateInlineRepeats = (text: string): string => {
+  return text.replace(/\S+/g, (token) => {
+    // Check for duplicate URL: url1url2 where url2 starts with http
+    const httpSplit = token.match(/^(https?:\/\/.+?)(https?:\/\/.+)$/);
+    if (httpSplit) {
+      const [, first, second] = httpSplit;
+      if (second === first) return first;
+      if (second.startsWith(first)) return second;
+      // The second URL is the complete one (first was a truncated prefix)
+      return second;
+    }
+    // Check for duplicate email: email@x.comemail@x.com
+    const emailMatch = token.match(/^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\1$/);
+    if (emailMatch) return emailMatch[1];
+    return token;
+  });
+};
+
 const applyEnhancedContextualFixes = (text: string): string => {
   // Minimal fixes only - do NOT replace digits with letters or vice versa
   // to preserve original text exactly as extracted
@@ -91,6 +110,9 @@ const applyEnhancedContextualFixes = (text: string): string => {
 
   // Join URLs that wrap across lines
   result = joinWrappedUrls(result);
+
+  // Remove duplicate URLs/emails from OCR artifacts
+  result = deduplicateInlineRepeats(result);
 
   return result.trim();
 };
