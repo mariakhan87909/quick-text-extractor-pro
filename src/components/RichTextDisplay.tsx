@@ -121,46 +121,57 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
 
   return (
     <div className={`relative ${className}`}>
-      {/* Edit toggle button - top right corner */}
-      {text && (
-        <div className="absolute top-2 right-4 z-10 flex items-center gap-1.5">
-          {hasChanges && (
-            <button
-              onClick={handleUndo}
-              className="p-1.5 rounded-md transition-colors bg-destructive/10 hover:bg-destructive/20 text-destructive"
-              title="Undo changes"
-            >
-              <Undo2 className="h-4 w-4" />
-            </button>
-          )}
-          <button
-            onClick={handleToggleEdit}
-            className={`p-1.5 rounded-md transition-colors ${isEditing ? 'bg-foreground text-background hover:bg-foreground/90' : 'bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground'}`}
-            title={isEditing ? 'View mode' : 'Edit mode'}
-          >
-            {isEditing ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-          </button>
-        </div>
-      )}
-
       {isEditing ? (
+        <div className="relative">
+          <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+            {hasChanges && (
+              <button
+                onClick={handleUndo}
+                className="p-1 sm:p-1.5 rounded-md transition-colors bg-destructive/10 hover:bg-destructive/20 text-destructive"
+                title="Undo changes"
+              >
+                <Undo2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </button>
+            )}
+            <button
+              onClick={handleToggleEdit}
+              className="p-1 sm:p-1.5 rounded-md transition-colors bg-foreground text-background hover:bg-foreground/90"
+              title="View mode"
+            >
+              <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </button>
+          </div>
         <textarea
           value={text}
           onChange={(e) => onChange(e.target.value)}
           style={style}
-          className="font-mono text-sm whitespace-pre-wrap w-full border rounded-md bg-background p-3 pr-10 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="font-mono text-sm whitespace-pre-wrap w-full border rounded-md bg-background p-3 pr-16 sm:pr-20 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
           placeholder={placeholder}
         />
+        </div>
       ) : (
-        <div
-          style={style}
-          className="font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 pr-10"
-        >
-          {text ? (
-            renderTextWithLinks(text)
-          ) : (
-            <span className="text-muted-foreground">{placeholder}</span>
+        <div className="relative">
+          {text && (
+            <div className="absolute top-2 right-2 z-10">
+              <button
+                onClick={handleToggleEdit}
+                className="p-1 sm:p-1.5 rounded-md transition-colors bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground"
+                title="Edit mode"
+              >
+                <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </button>
+            </div>
           )}
+          <div
+            style={style}
+            className="font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 pr-12 sm:pr-14"
+          >
+            {text ? (
+              renderTextWithLinks(text)
+            ) : (
+              <span className="text-muted-foreground">{placeholder}</span>
+            )}
+          </div>
         </div>
       )}
     </div>
