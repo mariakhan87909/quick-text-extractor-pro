@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pencil, Eye } from 'lucide-react';
+import React, { useState, useRef, useCallback } from 'react';
+import { Pencil, Eye, Undo2 } from 'lucide-react';
 
 interface RichTextDisplayProps {
   text: string;
@@ -99,18 +99,48 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   placeholder = 'Extracted text will appear here...',
 }) => {
   const [isEditing, setIsEditing] = useState(false);
+  const originalTextRef = useRef<string | null>(null);
+  const hasChanges = isEditing && originalTextRef.current !== null && text !== originalTextRef.current;
+
+  const handleToggleEdit = useCallback(() => {
+    if (!isEditing) {
+      // Entering edit mode - save original
+      originalTextRef.current = text;
+    } else {
+      // Leaving edit mode
+      originalTextRef.current = null;
+    }
+    setIsEditing(!isEditing);
+  }, [isEditing, text]);
+
+  const handleUndo = useCallback(() => {
+    if (originalTextRef.current !== null) {
+      onChange(originalTextRef.current);
+    }
+  }, [onChange]);
 
   return (
     <div className={`relative ${className}`}>
       {/* Edit toggle button - top right corner */}
       {text && (
-        <button
-          onClick={() => setIsEditing(!isEditing)}
-          className={`absolute top-2 right-4 z-10 p-1.5 rounded-md transition-colors ${isEditing ? 'bg-foreground text-background hover:bg-foreground/90' : 'bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground'}`}
-          title={isEditing ? 'View mode' : 'Edit mode'}
-        >
-          {isEditing ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-        </button>
+        <div className="absolute top-2 right-4 z-10 flex items-center gap-1.5">
+          {hasChanges && (
+            <button
+              onClick={handleUndo}
+              className="p-1.5 rounded-md transition-colors bg-destructive/10 hover:bg-destructive/20 text-destructive"
+              title="Undo changes"
+            >
+              <Undo2 className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            onClick={handleToggleEdit}
+            className={`p-1.5 rounded-md transition-colors ${isEditing ? 'bg-foreground text-background hover:bg-foreground/90' : 'bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground'}`}
+            title={isEditing ? 'View mode' : 'Edit mode'}
+          >
+            {isEditing ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+          </button>
+        </div>
       )}
 
       {isEditing ? (

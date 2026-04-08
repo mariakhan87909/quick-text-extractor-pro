@@ -140,10 +140,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
     const calculatedHeight = estimatedLines * lineHeight + padding;
 
     if (isExpanded) {
-      return { height: `${Math.max(calculatedHeight, 40)}px` };
+      return { height: `${Math.max(calculatedHeight, 200)}px`, maxHeight: 'none' };
     }
 
-    return { height: `${Math.max(Math.min(calculatedHeight, 160), 40)}px` };
+    return { height: `${Math.max(Math.min(calculatedHeight, 160), 40)}px`, maxHeight: '160px', overflow: 'hidden' as const };
   }, [displayedText, isExpanded, isMobile]);
   const toggleExpand = useCallback(() => {
     setIsExpanded(prev => !prev);
