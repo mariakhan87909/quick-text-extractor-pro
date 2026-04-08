@@ -80,7 +80,7 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
       {text && (
         <button
           onClick={() => setIsEditing(!isEditing)}
-          className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          className={`absolute top-2 right-4 z-10 p-1.5 rounded-md transition-colors ${isEditing ? 'bg-foreground text-background hover:bg-foreground/90' : 'bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground'}`}
           title={isEditing ? 'View mode' : 'Edit mode'}
         >
           {isEditing ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
