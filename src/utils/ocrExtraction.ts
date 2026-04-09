@@ -13,6 +13,21 @@ export interface OCRExtractionResult {
   correctionsApplied: boolean;
 }
 
+interface OCRPreparedImagePayload {
+  imageBase64: string;
+  segmentBase64List: string[];
+  denseTextMode: boolean;
+  effectiveHandwritingMode: boolean;
+}
+
+interface OCRImageProfile {
+  originalWidth: number;
+  originalHeight: number;
+  whiteRatio: number;
+  saturationRatio: number;
+  darkRatio: number;
+}
+
 // Fast + accurate OCR: server first, lightweight local fallback
 export const extractTextFromImage = async (
   file: File,
@@ -26,9 +41,24 @@ export const extractTextFromImage = async (
   onProgress(5);
 
   let progressInterval: number | null = null;
+  let preparedImage: OCRPreparedImagePayload | null = null;
 
   try {
-    const imageBase64 = await compressImageForOCR(file, { handwritingMode });
+    preparedImage = await compressImageForOCR(file, { handwritingMode, preserveFormatting });
+
+    const {
+      imageBase64,
+      segmentBase64List,
+      denseTextMode,
+      effectiveHandwritingMode,
+    } = preparedImage;
+
+    console.log('OCR image profile prepared:', {
+      fileName: file.name,
+      denseTextMode,
+      segmentCount: segmentBase64List.length,
+      handwritingMode: effectiveHandwritingMode,
+    });
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
@@ -42,7 +72,15 @@ export const extractTextFromImage = async (
     // Retry once on transient failures
     for (let attempt = 0; attempt < 2; attempt++) {
       const result = await supabase.functions.invoke('ocr', {
-        body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode }
+        body: {
+          imageBase64,
+          segmentBase64List,
+          fileName: file.name,
+          preserveFormatting,
+          handwritingMode: effectiveHandwritingMode,
+          formattedMode,
+          denseTextMode,
+        }
       });
 
       if (!result.error) {
@@ -98,7 +136,18 @@ export const extractTextFromImage = async (
     }
   }
 
-  return quickLocalFallbackOCR(file, onProgress, preserveFormatting, handwritingMode);
+  const fallbackPreparedImage = preparedImage ?? await compressImageForOCR(file, {
+    handwritingMode,
+    preserveFormatting,
+  });
+
+  return quickLocalFallbackOCR(
+    file,
+    onProgress,
+    preserveFormatting,
+    fallbackPreparedImage.effectiveHandwritingMode,
+    fallbackPreparedImage.denseTextMode,
+  );
 };
 
 // Lightweight fallback used only when server OCR is unavailable
@@ -106,7 +155,8 @@ const quickLocalFallbackOCR = async (
   file: File,
   onProgress: (progress: number) => void,
   preserveFormatting: boolean,
-  handwritingMode: boolean
+  handwritingMode: boolean,
+  denseTextMode: boolean
 ): Promise<OCRExtractionResult> => {
   onProgress(22);
 
@@ -114,10 +164,10 @@ const quickLocalFallbackOCR = async (
 
   try {
     await worker.setParameters({
-      tessedit_pageseg_mode: handwritingMode ? '6' : preserveFormatting ? '1' : '3',
+      tessedit_pageseg_mode: denseTextMode ? '11' : handwritingMode ? '6' : preserveFormatting ? '1' : '3',
       tessedit_ocr_engine_mode: '1',
-      user_defined_dpi: handwritingMode ? '420' : '320',
-      preserve_interword_spaces: preserveFormatting ? '1' : '0'
+      user_defined_dpi: denseTextMode ? '650' : handwritingMode ? '420' : '320',
+      preserve_interword_spaces: preserveFormatting || denseTextMode ? '1' : '0'
     } as any);
 
     onProgress(50);
@@ -736,69 +786,221 @@ const fixUrlExtractionIssues = (text: string): string => {
   return fixed;
 }
 
+const buildOCRImageProfile = (img: HTMLImageElement): OCRImageProfile => {
+  const sampleCanvas = document.createElement('canvas');
+  const sampleContext = sampleCanvas.getContext('2d');
+
+  if (!sampleContext) {
+    return {
+      originalWidth: img.width,
+      originalHeight: img.height,
+      whiteRatio: 0,
+      saturationRatio: 0,
+      darkRatio: 1,
+    };
+  }
+
+  const maxSampleSide = 240;
+  const scale = Math.min(1, maxSampleSide / Math.max(img.width, img.height));
+
+  sampleCanvas.width = Math.max(1, Math.round(img.width * scale));
+  sampleCanvas.height = Math.max(1, Math.round(img.height * scale));
+  sampleContext.drawImage(img, 0, 0, sampleCanvas.width, sampleCanvas.height);
+
+  const { data } = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height);
+  const totalPixels = Math.max(1, data.length / 4);
+
+  let whitePixels = 0;
+  let saturatedPixels = 0;
+  let darkPixels = 0;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const red = data[i];
+    const green = data[i + 1];
+    const blue = data[i + 2];
+    const brightness = (red + green + blue) / 3;
+    const saturation = Math.max(red, green, blue) - Math.min(red, green, blue);
+
+    if (brightness >= 242) whitePixels += 1;
+    if (saturation >= 36) saturatedPixels += 1;
+    if (brightness <= 125) darkPixels += 1;
+  }
+
+  return {
+    originalWidth: img.width,
+    originalHeight: img.height,
+    whiteRatio: whitePixels / totalPixels,
+    saturationRatio: saturatedPixels / totalPixels,
+    darkRatio: darkPixels / totalPixels,
+  };
+};
+
+const shouldUseDenseTextMode = (profile: OCRImageProfile, preserveFormatting: boolean): boolean => {
+  if (!preserveFormatting) return false;
+
+  const longestSide = Math.max(profile.originalWidth, profile.originalHeight);
+  const totalArea = profile.originalWidth * profile.originalHeight;
+  const largeCapture = longestSide >= 1450 || totalArea >= 1_250_000;
+  const documentLikeBackground = profile.whiteRatio >= 0.42 && profile.saturationRatio <= 0.16;
+  const finePrintedText = profile.darkRatio <= 0.04;
+  const screenshotShape =
+    profile.originalHeight >= profile.originalWidth * 1.05 || profile.originalWidth >= 1200;
+
+  return largeCapture && documentLikeBackground && finePrintedText && screenshotShape;
+};
+
+const renderImageForOCR = (
+  img: HTMLImageElement,
+  options: { handwritingMode: boolean; denseTextMode: boolean }
+): { canvas: HTMLCanvasElement; isSmallImage: boolean } | null => {
+  const { handwritingMode, denseTextMode } = options;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) return null;
+
+  let { width, height } = img;
+  const originalLongest = Math.max(width, height);
+  const isSmallImage = originalLongest <= 1200;
+
+  const minReadableSide = denseTextMode ? 2200 : handwritingMode ? 1280 : 900;
+  const maxSide = denseTextMode ? 3000 : handwritingMode ? 2200 : 1728;
+
+  if (originalLongest < minReadableSide) {
+    const upscale = minReadableSide / originalLongest;
+    width = Math.round(width * upscale);
+    height = Math.round(height * upscale);
+  }
+
+  if (Math.max(width, height) > maxSide) {
+    const downscale = maxSide / Math.max(width, height);
+    width = Math.round(width * downscale);
+    height = Math.round(height * downscale);
+  }
+
+  canvas.width = width;
+  canvas.height = height;
+  ctx.imageSmoothingEnabled = !handwritingMode;
+  ctx.imageSmoothingQuality = denseTextMode ? 'high' : handwritingMode ? 'medium' : 'high';
+  ctx.filter = denseTextMode
+    ? 'contrast(132%) brightness(104%) saturate(92%)'
+    : handwritingMode
+      ? 'contrast(108%) brightness(102%)'
+      : 'contrast(106%) brightness(103%)';
+  ctx.drawImage(img, 0, 0, width, height);
+  ctx.filter = 'none';
+
+  return { canvas, isSmallImage };
+};
+
+const createDenseTextSegments = (canvas: HTMLCanvasElement): string[] => {
+  if (canvas.height <= canvas.width * 1.1) return [];
+
+  const segmentCount = canvas.height >= 2400 ? 3 : 2;
+  const segmentHeight = Math.ceil(canvas.height / segmentCount);
+  const overlap = Math.min(140, Math.max(72, Math.round(segmentHeight * 0.08)));
+  const segments: string[] = [];
+
+  for (let index = 0; index < segmentCount; index++) {
+    const startY = Math.max(0, index * segmentHeight - (index === 0 ? 0 : overlap));
+    const endY = Math.min(
+      canvas.height,
+      (index + 1) * segmentHeight + (index === segmentCount - 1 ? 0 : overlap)
+    );
+    const currentHeight = Math.max(1, endY - startY);
+    const segmentCanvas = document.createElement('canvas');
+    const segmentContext = segmentCanvas.getContext('2d');
+
+    if (!segmentContext) continue;
+
+    segmentCanvas.width = canvas.width;
+    segmentCanvas.height = currentHeight;
+    segmentContext.drawImage(
+      canvas,
+      0,
+      startY,
+      canvas.width,
+      currentHeight,
+      0,
+      0,
+      segmentCanvas.width,
+      segmentCanvas.height
+    );
+
+    segments.push(segmentCanvas.toDataURL('image/png'));
+  }
+
+  return segments;
+};
+
+const getOCRCanvasOutput = (
+  canvas: HTMLCanvasElement,
+  options: { handwritingMode: boolean; denseTextMode: boolean; isSmallImage: boolean }
+): string => {
+  const { handwritingMode, denseTextMode, isSmallImage } = options;
+
+  return handwritingMode || denseTextMode || isSmallImage
+    ? canvas.toDataURL('image/png')
+    : canvas.toDataURL('image/jpeg', 0.84);
+};
+
 // Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
   file: File,
-  options: { handwritingMode?: boolean } = {}
-): Promise<string> => {
-  const { handwritingMode = false } = options;
+  options: { handwritingMode?: boolean; preserveFormatting?: boolean } = {}
+): Promise<OCRPreparedImagePayload> => {
+  const { handwritingMode = false, preserveFormatting = true } = options;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
 
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+      const profile = buildOCRImageProfile(img);
+      const denseTextMode = shouldUseDenseTextMode(profile, preserveFormatting);
+      const effectiveHandwritingMode = handwritingMode && !denseTextMode;
+      const renderedImage = renderImageForOCR(img, {
+        handwritingMode: effectiveHandwritingMode,
+        denseTextMode,
+      });
 
-      if (!ctx) {
+      if (!renderedImage) {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
+        reader.onload = () => resolve({
+          imageBase64: reader.result as string,
+          segmentBase64List: [],
+          denseTextMode: false,
+          effectiveHandwritingMode: handwritingMode,
+        });
         reader.onerror = reject;
         reader.readAsDataURL(file);
         URL.revokeObjectURL(img.src);
         return;
       }
 
-      let { width, height } = img;
-      const originalLongest = Math.max(width, height);
-      const isSmallImage = originalLongest <= 1200;
-
-      // Handwriting input gets a larger readable target to preserve faint partial strokes.
-      const minReadableSide = handwritingMode ? 1280 : 900;
-      const maxSide = handwritingMode ? 2200 : 1728;
-
-      if (originalLongest < minReadableSide) {
-        const upscale = minReadableSide / originalLongest;
-        width = Math.round(width * upscale);
-        height = Math.round(height * upscale);
-      }
-
-      if (Math.max(width, height) > maxSide) {
-        const downscale = maxSide / Math.max(width, height);
-        width = Math.round(width * downscale);
-        height = Math.round(height * downscale);
-      }
-
-      canvas.width = width;
-      canvas.height = height;
-      ctx.imageSmoothingEnabled = !handwritingMode;
-      ctx.imageSmoothingQuality = handwritingMode ? 'medium' : 'high';
-      ctx.filter = handwritingMode ? 'contrast(108%) brightness(102%)' : 'contrast(106%) brightness(103%)';
-      ctx.drawImage(img, 0, 0, width, height);
-      ctx.filter = 'none';
-
-      // Lossless output for handwriting helps preserve tiny hidden letters/digits.
-      const output = handwritingMode || isSmallImage
-        ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.84);
+      const imageBase64 = getOCRCanvasOutput(renderedImage.canvas, {
+        handwritingMode: effectiveHandwritingMode,
+        denseTextMode,
+        isSmallImage: renderedImage.isSmallImage,
+      });
+      const segmentBase64List = denseTextMode ? createDenseTextSegments(renderedImage.canvas) : [];
 
       URL.revokeObjectURL(img.src);
-      resolve(output);
+      resolve({
+        imageBase64,
+        segmentBase64List,
+        denseTextMode,
+        effectiveHandwritingMode,
+      });
     };
 
     img.onerror = () => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => resolve({
+        imageBase64: reader.result as string,
+        segmentBase64List: [],
+        denseTextMode: false,
+        effectiveHandwritingMode: handwritingMode,
+      });
       reader.onerror = reject;
       reader.readAsDataURL(file);
       URL.revokeObjectURL(img.src);
