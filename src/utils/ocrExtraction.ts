@@ -41,14 +41,17 @@ export const extractTextFromImage = async (
   onProgress(5);
 
   let progressInterval: number | null = null;
+  let preparedImage: OCRPreparedImagePayload | null = null;
 
   try {
+    preparedImage = await compressImageForOCR(file, { handwritingMode, preserveFormatting });
+
     const {
       imageBase64,
       segmentBase64List,
       denseTextMode,
       effectiveHandwritingMode,
-    } = await compressImageForOCR(file, { handwritingMode, preserveFormatting });
+    } = preparedImage;
 
     console.log('OCR image profile prepared:', {
       fileName: file.name,
@@ -133,12 +136,18 @@ export const extractTextFromImage = async (
     }
   }
 
-  const { denseTextMode, effectiveHandwritingMode } = await compressImageForOCR(file, {
+  const fallbackPreparedImage = preparedImage ?? await compressImageForOCR(file, {
     handwritingMode,
     preserveFormatting,
   });
 
-  return quickLocalFallbackOCR(file, onProgress, preserveFormatting, effectiveHandwritingMode, denseTextMode);
+  return quickLocalFallbackOCR(
+    file,
+    onProgress,
+    preserveFormatting,
+    fallbackPreparedImage.effectiveHandwritingMode,
+    fallbackPreparedImage.denseTextMode,
+  );
 };
 
 // Lightweight fallback used only when server OCR is unavailable
