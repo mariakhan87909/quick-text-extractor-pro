@@ -366,105 +366,13 @@ const callAI = async (
   }
 };
 
-const extractContentText = (payload: any): string => {
-  const content = payload?.choices?.[0]?.message?.content;
-
-  if (typeof content === "string") return content.trim();
-
-  if (Array.isArray(content)) {
-    return content
-      .map((part) => (typeof part?.text === "string" ? part.text : ""))
-      .filter(Boolean)
-      .join("\n")
-      .trim();
-  }
-
-  return "";
-};
-
-const createGatewayErrorResponse = async (response: Response): Promise<Response | null> => {
-  if (response.ok) return null;
-
-  if (response.status === 429) {
-    return new Response(
-      JSON.stringify({ error: "Rate limits exceeded, please try again later." }),
-      { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  }
-
-  if (response.status === 402) {
-    return new Response(
-      JSON.stringify({ error: "Payment required, please add credits to your workspace." }),
-      { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  }
-
-  const t = await response.text();
-  console.error("AI gateway error:", response.status, t);
-
-  return new Response(JSON.stringify({ error: "AI gateway error" }), {
-    status: 500,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-};
-
-const normalizeDenseLine = (value: string): string => value.toLowerCase().replace(/\s+/g, " ").trim();
-
-const getNonEmptyLines = (value: string): string[] =>
-  value
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-const mergeDenseTextChunks = (chunks: string[]): string => {
-  const parsedChunks = chunks.map(getNonEmptyLines).filter((lines) => lines.length > 0);
-  if (parsedChunks.length === 0) return "";
-
-  const merged = [...parsedChunks[0]];
-
-  for (let i = 1; i < parsedChunks.length; i++) {
-    const lines = parsedChunks[i];
-    let overlap = 0;
-    const maxOverlap = Math.min(10, merged.length, lines.length);
-
-    for (let size = maxOverlap; size >= 1; size--) {
-      const tail = merged.slice(-size).map(normalizeDenseLine);
-      const head = lines.slice(0, size).map(normalizeDenseLine);
-
-      if (tail.every((line, index) => line && line === head[index])) {
-        overlap = size;
-        break;
-      }
-    }
-
-    for (const line of lines.slice(overlap)) {
-      const normalized = normalizeDenseLine(line);
-      const lastNormalized = normalizeDenseLine(merged[merged.length - 1] ?? "");
-
-      if (normalized && normalized !== lastNormalized) {
-        merged.push(line);
-      }
-    }
-  }
-
-  return merged.join("\n").trim();
-};
-
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const {
-      imageBase64,
-      segmentBase64List = [],
-      fileName,
-      preserveFormatting = true,
-      handwritingMode = false,
-      formattedMode = false,
-      denseTextMode = false,
-    } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -485,12 +393,6 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    const normalizedSegmentBase64List = Array.isArray(segmentBase64List)
-      ? segmentBase64List
-          .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
-          .map((value) => (value.startsWith("data:") ? value : `data:image/png;base64,${value}`))
-      : [];
-
     // ── Concise strict rules ──
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
@@ -503,20 +405,7 @@ STRICT OCR RULES (highest priority):
 - Do not add/remove/correct any character, space, or line break.
 - Return only extracted text.`;
 
-    const systemPrompt = denseTextMode
-      ? `You are an OCR engine for dense digital screenshots, spreadsheets, and document captures.
-${accuracyBlock}
-
-DENSE DOCUMENT RULES:
-- Extract every visible row, cell, URL, email, number, heading, and symbol.
-- Never skip text because rows look repetitive or similar.
-- Preserve top-to-bottom reading order exactly.
-- Keep one visible row per line whenever possible.
-- Do not summarize, deduplicate, merge, or rewrite rows.
-- Prefer maximum recall over formatting prettiness.
-
-Output ONLY extracted text.`
-      : handwritingMode
+    const systemPrompt = handwritingMode
       ? `You are a high-precision handwriting OCR engine.
 ${accuracyBlock}
 
@@ -547,73 +436,39 @@ ${accuracyBlock}
 
 Output ONLY extracted text.`;
 
-    const userPrompt = denseTextMode
-      ? `Extract every visible piece of text from this dense image, including tiny URLs, digits, labels, and punctuation. Do not skip rows that look similar. Output only the extracted text.`
-      : `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
+    const userPrompt = `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
 
     const userContent = [
       { type: "text", text: userPrompt },
       { type: "image_url", image_url: { url: dataUrl } },
     ];
 
-    // ── Pass 1: Primary extraction ──
-    let rawText = "";
+    // ── Pass 1: Fast extraction ──
+    const response = await callAI(LOVABLE_API_KEY, FAST_MODEL, systemPrompt, userContent, 1800);
 
-    if (denseTextMode) {
-      const denseSources = normalizedSegmentBase64List.length > 0 ? normalizedSegmentBase64List : [dataUrl];
-      const denseOutputs: string[] = [];
-
-      for (let i = 0; i < denseSources.length; i++) {
-        const denseUserContent = [
-          {
-            type: "text",
-            text: `${userPrompt}${denseSources.length > 1 ? ` This is crop ${i + 1} of ${denseSources.length}; return only the text visible in this crop, in order.` : ""}`,
-          },
-          { type: "image_url", image_url: { url: denseSources[i] } },
-        ];
-
-        const denseResponse = await callAI(
-          LOVABLE_API_KEY,
-          PRECISION_MODEL,
-          systemPrompt,
-          denseUserContent,
-          3200
+    if (!response.ok) {
+      if (response.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "Rate limits exceeded, please try again later." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
-
-        const denseErrorResponse = await createGatewayErrorResponse(denseResponse);
-        if (denseErrorResponse) return denseErrorResponse;
-
-        const denseData = await denseResponse.json();
-        const denseText = extractContentText(denseData);
-        if (denseText) denseOutputs.push(denseText);
       }
-
-      rawText = mergeDenseTextChunks(denseOutputs);
-
-      if (!rawText && normalizedSegmentBase64List.length > 0) {
-        const fallbackResponse = await callAI(
-          LOVABLE_API_KEY,
-          PRECISION_MODEL,
-          systemPrompt,
-          userContent,
-          3600
+      if (response.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "Payment required, please add credits to your workspace." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
-
-        const fallbackErrorResponse = await createGatewayErrorResponse(fallbackResponse);
-        if (fallbackErrorResponse) return fallbackErrorResponse;
-
-        const fallbackData = await fallbackResponse.json();
-        rawText = extractContentText(fallbackData);
       }
-    } else {
-      const response = await callAI(LOVABLE_API_KEY, FAST_MODEL, systemPrompt, userContent, 1800);
-      const gatewayErrorResponse = await createGatewayErrorResponse(response);
-      if (gatewayErrorResponse) return gatewayErrorResponse;
-
-      const data = await response.json();
-      rawText = extractContentText(data);
+      const t = await response.text();
+      console.error("AI gateway error:", response.status, t);
+      return new Response(JSON.stringify({ error: "AI gateway error" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
+    const data = await response.json();
+    const rawText = data?.choices?.[0]?.message?.content ?? "";
     let text = rawText;
     let hadUltraVerify = false;
     let correctionsApplied = false;
