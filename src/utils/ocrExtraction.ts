@@ -26,6 +26,7 @@ interface OCRImageProfile {
   whiteRatio: number;
   saturationRatio: number;
   darkRatio: number;
+  transitionRatio: number;
 }
 
 // Fast + accurate OCR: server first, lightweight local fallback
@@ -797,6 +798,7 @@ const buildOCRImageProfile = (img: HTMLImageElement): OCRImageProfile => {
       whiteRatio: 0,
       saturationRatio: 0,
       darkRatio: 1,
+      transitionRatio: 0,
     };
   }
 
@@ -826,12 +828,34 @@ const buildOCRImageProfile = (img: HTMLImageElement): OCRImageProfile => {
     if (brightness <= 125) darkPixels += 1;
   }
 
+  let transitionAccumulator = 0;
+
+  for (let y = 0; y < sampleCanvas.height; y++) {
+    let transitions = 0;
+    let previousInkState: boolean | null = null;
+
+    for (let x = 0; x < sampleCanvas.width; x++) {
+      const pixelIndex = (y * sampleCanvas.width + x) * 4;
+      const brightness = (data[pixelIndex] + data[pixelIndex + 1] + data[pixelIndex + 2]) / 3;
+      const currentInkState = brightness <= 190;
+
+      if (previousInkState !== null && currentInkState !== previousInkState) {
+        transitions += 1;
+      }
+
+      previousInkState = currentInkState;
+    }
+
+    transitionAccumulator += transitions / Math.max(1, sampleCanvas.width - 1);
+  }
+
   return {
     originalWidth: img.width,
     originalHeight: img.height,
     whiteRatio: whitePixels / totalPixels,
     saturationRatio: saturatedPixels / totalPixels,
     darkRatio: darkPixels / totalPixels,
+    transitionRatio: transitionAccumulator / Math.max(1, sampleCanvas.height),
   };
 };
 
@@ -840,13 +864,15 @@ const shouldUseDenseTextMode = (profile: OCRImageProfile, preserveFormatting: bo
 
   const longestSide = Math.max(profile.originalWidth, profile.originalHeight);
   const totalArea = profile.originalWidth * profile.originalHeight;
-  const largeCapture = longestSide >= 1450 || totalArea >= 1_250_000;
-  const documentLikeBackground = profile.whiteRatio >= 0.42 && profile.saturationRatio <= 0.16;
-  const finePrintedText = profile.darkRatio <= 0.04;
+  const largeCapture = longestSide >= 1400 || totalArea >= 1_000_000;
+  const documentLikeBackground = profile.whiteRatio >= 0.42 && profile.saturationRatio <= 0.18;
+  const screenshotPalette = profile.whiteRatio >= 0.58 && profile.saturationRatio <= 0.1;
+  const finePrintedText = profile.darkRatio <= 0.08;
+  const denseGlyphTransitions = profile.transitionRatio >= 0.075;
   const screenshotShape =
-    profile.originalHeight >= profile.originalWidth * 1.05 || profile.originalWidth >= 1200;
+    profile.originalHeight >= profile.originalWidth * 1.05 || profile.originalWidth >= 1000;
 
-  return largeCapture && documentLikeBackground && finePrintedText && screenshotShape;
+  return largeCapture && screenshotShape && (screenshotPalette || documentLikeBackground) && (finePrintedText || denseGlyphTransitions);
 };
 
 const renderImageForOCR = (

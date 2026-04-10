@@ -438,16 +438,44 @@ const mergeDenseTextChunks = (chunks: string[]): string => {
     }
 
     for (const line of lines.slice(overlap)) {
-      const normalized = normalizeDenseLine(line);
-      const lastNormalized = normalizeDenseLine(merged[merged.length - 1] ?? "");
-
-      if (normalized && normalized !== lastNormalized) {
+      if (normalizeDenseLine(line)) {
         merged.push(line);
       }
     }
   }
 
   return merged.join("\n").trim();
+};
+
+const mergeDenseOverviewText = (overviewText: string, denseText: string): string => {
+  const overviewLines = getNonEmptyLines(overviewText);
+  const denseLines = getNonEmptyLines(denseText);
+
+  if (denseLines.length === 0) return overviewLines.join("\n").trim();
+  if (overviewLines.length === 0) return denseLines.join("\n").trim();
+
+  const denseSet = new Set(denseLines.map(normalizeDenseLine).filter(Boolean));
+  const prefixed: string[] = [];
+  const suffixed: string[] = [];
+  let matchedDenseLine = false;
+
+  for (const line of overviewLines) {
+    const normalized = normalizeDenseLine(line);
+    if (!normalized) continue;
+
+    if (denseSet.has(normalized)) {
+      matchedDenseLine = true;
+      continue;
+    }
+
+    if (!matchedDenseLine) {
+      prefixed.push(line);
+    } else {
+      suffixed.push(line);
+    }
+  }
+
+  return [...prefixed, ...denseLines, ...suffixed].join("\n").trim();
 };
 
 serve(async (req) => {
@@ -499,6 +527,8 @@ STRICT OCR RULES (highest priority):
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
 - Never grammar-correct or dictionary-correct any token.
+- Preserve emojis, bullets, currency marks, math symbols, slashes, brackets, hashtags, and punctuation exactly as visible.
+- Never ignore UI text, spreadsheet headers, column letters, row numbers, or repeated-looking rows.
 - Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - Return only extracted text.`;
@@ -508,11 +538,13 @@ STRICT OCR RULES (highest priority):
 ${accuracyBlock}
 
 DENSE DOCUMENT RULES:
-- Extract every visible row, cell, URL, email, number, heading, and symbol.
+- Extract every visible row, cell, URL, email, number, heading, menu item, toolbar label, emoji, and symbol.
 - Never skip text because rows look repetitive or similar.
 - Preserve top-to-bottom reading order exactly.
+- For each horizontal band, keep left-to-right reading order.
 - Keep one visible row per line whenever possible.
 - Do not summarize, deduplicate, merge, or rewrite rows.
+- Keep clipped fragments exactly as visible; do not guess hidden letters.
 - Prefer maximum recall over formatting prettiness.
 
 Output ONLY extracted text.`
@@ -548,7 +580,7 @@ ${accuracyBlock}
 Output ONLY extracted text.`;
 
     const userPrompt = denseTextMode
-      ? `Extract every visible piece of text from this dense image, including tiny URLs, digits, labels, and punctuation. Do not skip rows that look similar. Output only the extracted text.`
+      ? `Extract every visible character from this screenshot, including tiny URLs, digits, punctuation, emojis, spreadsheet headers, menu text, column letters, and row numbers. Do not skip repeated-looking rows. Output only the extracted text.`
       : `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
 
     const userContent = [
@@ -561,25 +593,40 @@ Output ONLY extracted text.`;
 
     if (denseTextMode) {
       const denseSources = normalizedSegmentBase64List.length > 0 ? normalizedSegmentBase64List : [dataUrl];
+      const denseMaxTokens = denseSources.length > 1 ? 3600 : 4200;
+      const overviewPromise = callAI(
+        LOVABLE_API_KEY,
+        FAST_MODEL,
+        systemPrompt,
+        userContent,
+        2200
+      ).catch((error) => {
+        console.warn("Dense overview OCR pass failed before response:", error);
+        return null;
+      });
+      const denseResponses = await Promise.all(
+        denseSources.map((source, index) => {
+          const denseUserContent = [
+            {
+              type: "text",
+              text: `${userPrompt}${denseSources.length > 1 ? ` This is crop ${index + 1} of ${denseSources.length}; return only the text visible in this crop, in exact reading order.` : ""}`,
+            },
+            { type: "image_url", image_url: { url: source } },
+          ];
+
+          return callAI(
+            LOVABLE_API_KEY,
+            PRECISION_MODEL,
+            systemPrompt,
+            denseUserContent,
+            denseMaxTokens
+          );
+        })
+      );
+
       const denseOutputs: string[] = [];
 
-      for (let i = 0; i < denseSources.length; i++) {
-        const denseUserContent = [
-          {
-            type: "text",
-            text: `${userPrompt}${denseSources.length > 1 ? ` This is crop ${i + 1} of ${denseSources.length}; return only the text visible in this crop, in order.` : ""}`,
-          },
-          { type: "image_url", image_url: { url: denseSources[i] } },
-        ];
-
-        const denseResponse = await callAI(
-          LOVABLE_API_KEY,
-          PRECISION_MODEL,
-          systemPrompt,
-          denseUserContent,
-          3200
-        );
-
+      for (const denseResponse of denseResponses) {
         const denseErrorResponse = await createGatewayErrorResponse(denseResponse);
         if (denseErrorResponse) return denseErrorResponse;
 
@@ -588,7 +635,17 @@ Output ONLY extracted text.`;
         if (denseText) denseOutputs.push(denseText);
       }
 
-      rawText = mergeDenseTextChunks(denseOutputs);
+      const overviewResponse = await overviewPromise;
+      let overviewText = "";
+
+      if (overviewResponse?.ok) {
+        const overviewData = await overviewResponse.json();
+        overviewText = extractContentText(overviewData);
+      } else if (overviewResponse) {
+        console.warn("Dense overview OCR pass failed:", overviewResponse.status);
+      }
+
+      rawText = mergeDenseOverviewText(overviewText, mergeDenseTextChunks(denseOutputs));
 
       if (!rawText && normalizedSegmentBase64List.length > 0) {
         const fallbackResponse = await callAI(
@@ -596,7 +653,7 @@ Output ONLY extracted text.`;
           PRECISION_MODEL,
           systemPrompt,
           userContent,
-          3600
+          4200
         );
 
         const fallbackErrorResponse = await createGatewayErrorResponse(fallbackResponse);
