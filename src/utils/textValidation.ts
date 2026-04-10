@@ -1,3 +1,9 @@
+const MEANINGFUL_SYMBOL_REGEX = /[\p{Extended_Pictographic}\p{Sc}\p{Sm}\p{So}]/u;
+
+const hasMeaningfulSymbolContent = (value: string): boolean => {
+  return MEANINGFUL_SYMBOL_REGEX.test(value);
+};
+
 // Enhanced text validation with better character recognition
 export const validateExtractedText = (text: string): string => {
   if (!text || text.trim().length === 0) {
@@ -9,10 +15,6 @@ export const validateExtractedText = (text: string): string => {
 
   // Apply general cleaning
   cleanedText = cleanedText
-    // Remove lines that are just symbols or artifacts
-    .replace(/^[^\w\s.,!?;:()\-'"]+$/gm, '')
-    // Remove single character noise lines (but keep meaningful punctuation)
-    .replace(/^\s*[^\w\s\n.,!?;:()\-'"]\s*$/gm, '')
     // Clean up spacing
     .replace(/[ \t]{2,}/g, ' ');
 
@@ -22,9 +24,12 @@ export const validateExtractedText = (text: string): string => {
   const filteredLines = lines.filter(line => {
     // Keep empty lines for structure
     if (line.length === 0) return true;
+
+    // Preserve emoji, currency, math, and other meaningful symbols exactly as extracted
+    if (hasMeaningfulSymbolContent(line)) return true;
     
-    // Remove very short lines with only symbols (but keep single letters/numbers)
-    if (line.length <= 2 && !/^[a-zA-Z0-9.,!?\-()'"]+$/.test(line)) {
+    // Remove very short lines with only noise (but keep single letters, numbers, and normal punctuation)
+    if (line.length <= 2 && !/^[\p{L}\p{N}.,!?\-()'"]+$/u.test(line)) {
       return false;
     }
     
@@ -38,7 +43,7 @@ export const validateExtractedText = (text: string): string => {
     
     if (alphanumericRatio < minRatio && totalCount > 2) {
       // But keep if it looks like meaningful content
-      if (!/[+\-*/=<>{}[\]().,!?;:]/.test(line)) {
+      if (!/[+\-*/=<>{}[\]().,!?;:]/.test(line) && !hasMeaningfulSymbolContent(line)) {
         return false;
       }
     }
@@ -47,7 +52,7 @@ export const validateExtractedText = (text: string): string => {
     if (/^(.)\1{3,}$/.test(line)) return false;
     
     // Remove lines that are just random symbols
-    if (/^[^\w\s]{3,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
+    if (/^[^\w\s]{3,}$/u.test(line) && !/[.,!?;:()\-'"]/.test(line) && !hasMeaningfulSymbolContent(line)) {
       return false;
     }
     
@@ -124,6 +129,8 @@ export const validateWords = (words: string[]): string[] => {
     
     // Keep empty strings for spacing
     if (trimmed.length === 0) return true;
+
+    if (hasMeaningfulSymbolContent(trimmed)) return true;
     
     // Remove single character noise (except meaningful ones)
     if (trimmed.length === 1 && !/[a-zA-Z0-9.,!?]/.test(trimmed)) return false;
