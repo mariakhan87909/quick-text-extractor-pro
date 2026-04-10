@@ -32,8 +32,8 @@ const ImageToTextExtractor = () => {
   const [expandedImages, setExpandedImages] = useState<Set<string>>(new Set());
   const [ocrMode, setOcrMode] = useState<'simple' | 'formatted'>('simple');
   const [preserveFormatting, setPreserveFormatting] = useState(true);
-  // Keep printed screenshots on the fast printed-text path unless the user explicitly enables handwriting mode.
-  const [handwritingMode, setHandwritingMode] = useState(false);
+  // Keep handwriting mode enabled by default for cursive-heavy uploads
+  const [handwritingMode, setHandwritingMode] = useState(true);
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
