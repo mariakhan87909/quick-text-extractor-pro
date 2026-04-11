@@ -28,7 +28,7 @@ export const extractTextFromImage = async (
   let progressInterval: number | null = null;
 
   try {
-    const imageBase64 = await compressImageForOCR(file, { handwritingMode });
+    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: true });
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
@@ -67,9 +67,9 @@ export const extractTextFromImage = async (
       throw new Error('Server OCR failed');
     }
 
-    const text = validateExtractedText(typeof data?.text === 'string' ? data.text.trim() : '');
-    const rawText = typeof data?.rawText === 'string' ? data.rawText.trim() : text;
-    const verifiedText = validateExtractedText(typeof data?.verifiedText === 'string' ? data.verifiedText.trim() : text);
+    const text = validateExtractedText(typeof data?.text === 'string' ? data.text : '', { preserveLayout: true });
+    const rawText = validateExtractedText(typeof data?.rawText === 'string' ? data.rawText : text, { preserveLayout: true });
+    const verifiedText = validateExtractedText(typeof data?.verifiedText === 'string' ? data.verifiedText : text, { preserveLayout: true });
     const hadUltraVerify = Boolean(data?.hadUltraVerify);
     const correctionsApplied =
       typeof data?.correctionsApplied === 'boolean'
@@ -654,9 +654,9 @@ const cleanupTextPreserveLayout = (text: string): string => {
   return text
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/\n{4,}/g, '\n\n\n')
-    .trim();
+    .replace(/\u0000/g, '')
+    .replace(/\n{5,}/g, '\n\n\n\n')
+    .trimEnd();
 };
 
 // Advanced text post-processing with character recognition fixes
@@ -739,9 +739,9 @@ const fixUrlExtractionIssues = (text: string): string => {
 // Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
   file: File,
-  options: { handwritingMode?: boolean } = {}
+  options: { handwritingMode?: boolean; preferLossless?: boolean } = {}
 ): Promise<string> => {
-  const { handwritingMode = false } = options;
+  const { handwritingMode = false, preferLossless = false } = options;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -764,8 +764,8 @@ const compressImageForOCR = (
       const isSmallImage = originalLongest <= 1200;
 
       // Handwriting input gets a larger readable target to preserve faint partial strokes.
-      const minReadableSide = handwritingMode ? 1280 : 900;
-      const maxSide = handwritingMode ? 2200 : 1728;
+      const minReadableSide = handwritingMode ? 1600 : 1400;
+      const maxSide = handwritingMode ? 2800 : 2400;
 
       if (originalLongest < minReadableSide) {
         const upscale = minReadableSide / originalLongest;
@@ -783,14 +783,14 @@ const compressImageForOCR = (
       canvas.height = height;
       ctx.imageSmoothingEnabled = !handwritingMode;
       ctx.imageSmoothingQuality = handwritingMode ? 'medium' : 'high';
-      ctx.filter = handwritingMode ? 'contrast(108%) brightness(102%)' : 'contrast(106%) brightness(103%)';
+      ctx.filter = handwritingMode ? 'contrast(112%) brightness(102%)' : 'contrast(110%) brightness(103%)';
       ctx.drawImage(img, 0, 0, width, height);
       ctx.filter = 'none';
 
       // Lossless output for handwriting helps preserve tiny hidden letters/digits.
-      const output = handwritingMode || isSmallImage
+      const output = handwritingMode || preferLossless || isSmallImage
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.84);
+        : canvas.toDataURL('image/jpeg', 0.9);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
