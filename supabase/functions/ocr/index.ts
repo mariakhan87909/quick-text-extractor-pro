@@ -393,14 +393,21 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
+    const primaryModel = preserveFormatting || formattedMode ? PRECISION_MODEL : FAST_MODEL;
+    const primaryMaxTokens = preserveFormatting || formattedMode ? 3600 : 1800;
+
     // ── Concise strict rules ──
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
 - Output only visible characters.
+- Extract ALL visible text, including dots, punctuation, emojis, bullets, symbols, currency signs, slashes, underscores, hashtags, mentions, and repeated characters.
+- If a line contains only symbols, punctuation, emojis, or bullets, keep that line exactly.
 - For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
 - Never grammar-correct or dictionary-correct any token.
+- Never drop repeated words, repeated punctuation, or repeated symbols if they are visible in the image.
+- Preserve reading order exactly from top to bottom.
 - Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - Return only extracted text.`;
@@ -429,6 +436,7 @@ ${accuracyBlock}
 
 FORMATTING RULES:
 - Preserve exact spacing and line breaks.
+- Preserve indentation, blank lines, wrapped text, bullets, emojis, and punctuation exactly as shown.
 
 Output ONLY extracted text.`
       : `You are a precise OCR engine.
@@ -436,7 +444,7 @@ ${accuracyBlock}
 
 Output ONLY extracted text.`;
 
-    const userPrompt = `Extract text exactly from this image. Focus on confusing handwritten endings (especially w vs u). Do a final verification pass on each word ending. Output only the extracted text.`;
+    const userPrompt = `Extract ALL visible text exactly from this image. Include every dot, emoji, bullet, symbol, special character, URL character, and repeated mark. Preserve line breaks, spacing, and reading order exactly as shown in the image. Focus on tiny text and edge text too. Output only the extracted text.`;
 
     const userContent = [
       { type: "text", text: userPrompt },
@@ -444,7 +452,7 @@ Output ONLY extracted text.`;
     ];
 
     // ── Pass 1: Fast extraction ──
-    const response = await callAI(LOVABLE_API_KEY, FAST_MODEL, systemPrompt, userContent, 1800);
+    const response = await callAI(LOVABLE_API_KEY, primaryModel, systemPrompt, userContent, primaryMaxTokens);
 
     if (!response.ok) {
       if (response.status === 429) {

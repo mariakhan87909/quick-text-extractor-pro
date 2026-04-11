@@ -1,68 +1,30 @@
-// Enhanced text validation with better character recognition
-export const validateExtractedText = (text: string): string => {
-  if (!text || text.trim().length === 0) {
+type ValidationOptions = {
+  preserveLayout?: boolean;
+};
+
+// Keep OCR output lossless by default so dots, emojis, bullets and symbol-only lines are preserved.
+export const validateExtractedText = (text: string, options: ValidationOptions = {}): string => {
+  if (!text || text.length === 0) {
     return '';
   }
 
-  // Apply enhanced contextual fixes
-  let cleanedText = applyEnhancedContextualFixes(text);
+  const { preserveLayout = false } = options;
 
-  // Apply general cleaning
-  cleanedText = cleanedText
-    // Remove lines that are just symbols or artifacts
-    .replace(/^[^\w\s.,!?;:()\-'"]+$/gm, '')
-    // Remove single character noise lines (but keep meaningful punctuation)
-    .replace(/^\s*[^\w\s\n.,!?;:()\-'"]\s*$/gm, '')
-    // Clean up spacing
-    .replace(/[ \t]{2,}/g, ' ');
+  const cleanedText = applyEnhancedContextualFixes(text, { preserveLayout })
+    .replace(/\u0000/g, '')
+    .replace(/\n{5,}/g, '\n\n\n\n');
 
-  // Split into lines for intelligent filtering
-  const lines = cleanedText.split('\n').map(line => line.trim());
-  
-  const filteredLines = lines.filter(line => {
-    // Keep empty lines for structure
-    if (line.length === 0) return true;
-    
-    // Remove very short lines with only symbols (but keep single letters/numbers)
-    if (line.length <= 2 && !/^[a-zA-Z0-9.,!?\-()'"]+$/.test(line)) {
-      return false;
-    }
-    
-    // Keep lines with reasonable alphanumeric content
-    const alphanumericCount = (line.match(/[a-zA-Z0-9]/g) || []).length;
-    const totalCount = line.length;
-    const alphanumericRatio = alphanumericCount / totalCount;
-    
-    // More lenient ratio for short lines
-    const minRatio = line.length <= 5 ? 0.2 : 0.3;
-    
-    if (alphanumericRatio < minRatio && totalCount > 2) {
-      // But keep if it looks like meaningful content
-      if (!/[+\-*/=<>{}[\]().,!?;:]/.test(line)) {
-        return false;
-      }
-    }
-    
-    // Remove lines with repeated characters (likely artifacts)
-    if (/^(.)\1{3,}$/.test(line)) return false;
-    
-    // Remove lines that are just random symbols
-    if (/^[^\w\s]{3,}$/.test(line) && !/[.,!?;:()\-'"]/.test(line)) {
-      return false;
-    }
-    
-    return true;
-  });
+  if (preserveLayout) {
+    return cleanedText.trimEnd();
+  }
 
-  // Rejoin and final cleanup
-  const result = filteredLines
+  return cleanedText
+    .replace(/[ \t]{2,}/g, ' ')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, '').trim())
     .join('\n')
-    .replace(/\n{3,}/g, '\n\n') // Max 2 consecutive newlines
-    .replace(/^\n+/, '') // Remove leading newlines
-    .replace(/\n+$/, '') // Remove trailing newlines
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
-
-  return result;
 };
 
 // Enhanced contextual character fixes
@@ -101,20 +63,27 @@ const deduplicateInlineRepeats = (text: string): string => {
   });
 };
 
-const applyEnhancedContextualFixes = (text: string): string => {
+const applyEnhancedContextualFixes = (text: string, options: ValidationOptions = {}): string => {
+  const { preserveLayout = false } = options;
+
   // Minimal fixes only - do NOT replace digits with letters or vice versa
   // to preserve original text exactly as extracted
   let result = text
-    // Only collapse horizontal whitespace (spaces/tabs), NOT newlines
-    .replace(/[^\S\n]+/g, ' ');
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n');
 
-  // Join URLs that wrap across lines
-  result = joinWrappedUrls(result);
+  if (!preserveLayout) {
+    // Only collapse spaces when smart formatting is intentionally enabled.
+    result = result.replace(/[^\S\n]+/g, ' ');
+
+    // Join URLs that wrap across lines only in smart formatting mode.
+    result = joinWrappedUrls(result);
+  }
 
   // Remove duplicate URLs/emails from OCR artifacts
   result = deduplicateInlineRepeats(result);
 
-  return result.trim();
+  return preserveLayout ? result : result.trim();
 };
 
 // Enhanced word-level validation

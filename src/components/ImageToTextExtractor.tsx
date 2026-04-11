@@ -139,7 +139,7 @@ const ImageToTextExtractor = () => {
         const ocrResult = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
-        }, preserveFormatting, handwritingMode, ocrMode === 'formatted');
+        }, true, handwritingMode, ocrMode === 'formatted');
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
