@@ -790,7 +790,7 @@ const compressImageForOCR = (
       // Lossless output for handwriting helps preserve tiny hidden letters/digits.
       const output = handwritingMode || preferLossless || isSmallImage
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.9);
+        : canvas.toDataURL('image/jpeg', 0.95);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
