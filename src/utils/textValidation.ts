@@ -80,8 +80,11 @@ const applyEnhancedContextualFixes = (text: string, options: ValidationOptions =
     result = joinWrappedUrls(result);
   }
 
-  // Remove duplicate URLs/emails from OCR artifacts
-  result = deduplicateInlineRepeats(result);
+  // Remove duplicate URL/email OCR artifacts only in Smart Formatting.
+  // Lossless mode must never delete repeated visible text, dots, symbols, or partial tokens.
+  if (!preserveLayout) {
+    result = deduplicateInlineRepeats(result);
+  }
 
   return preserveLayout ? result : result.trim();
 };

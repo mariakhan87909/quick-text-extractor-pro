@@ -393,8 +393,10 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    const primaryModel = preserveFormatting || formattedMode ? PRECISION_MODEL : FAST_MODEL;
-    const primaryMaxTokens = preserveFormatting || formattedMode ? 3600 : 1800;
+    // Default screenshots/documents use the fast vision model for smooth extraction.
+    // Precision model is reserved for handwriting and Smart Formatting where the user expects deeper analysis.
+    const primaryModel = handwritingMode || formattedMode ? PRECISION_MODEL : FAST_MODEL;
+    const primaryMaxTokens = handwritingMode || formattedMode ? 8192 : 6000;
 
     // ── Concise strict rules ──
     const accuracyBlock = `
@@ -476,7 +478,25 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    const rawText = data?.choices?.[0]?.message?.content ?? "";
+    let rawText = data?.choices?.[0]?.message?.content ?? "";
+
+    const finishReason = String(data?.choices?.[0]?.finish_reason ?? "").toLowerCase();
+    if (rawText && /length|max_tokens|token/.test(finishReason)) {
+      console.warn("Primary OCR output was truncated; retrying once with a larger output budget");
+      const retryResponse = await callAI(
+        LOVABLE_API_KEY,
+        primaryModel,
+        `${systemPrompt}\n\nIf the image contains lots of text, continue until EVERY visible line is included. Do not summarize or stop early.`,
+        userContent,
+        Math.max(primaryMaxTokens + 3000, 9000)
+      );
+
+      if (retryResponse.ok) {
+        const retryData = await retryResponse.json();
+        const retryText = retryData?.choices?.[0]?.message?.content ?? "";
+        if (retryText.length > rawText.length) rawText = retryText;
+      }
+    }
     let text = rawText;
     let hadUltraVerify = false;
     let correctionsApplied = false;

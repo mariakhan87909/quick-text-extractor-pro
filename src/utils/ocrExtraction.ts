@@ -28,7 +28,7 @@ export const extractTextFromImage = async (
   let progressInterval: number | null = null;
 
   try {
-    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: true });
+    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: false });
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
@@ -58,7 +58,7 @@ export const extractTextFromImage = async (
 
       if (attempt === 0) {
         console.warn('Server OCR attempt 1 failed, retrying...', result.error);
-        await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 400));
       }
     }
 
@@ -790,7 +790,7 @@ const compressImageForOCR = (
       // Lossless output for handwriting helps preserve tiny hidden letters/digits.
       const output = handwritingMode || preferLossless || isSmallImage
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.9);
+        : canvas.toDataURL('image/jpeg', 0.95);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
