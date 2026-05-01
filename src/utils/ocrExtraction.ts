@@ -28,7 +28,7 @@ export const extractTextFromImage = async (
   let progressInterval: number | null = null;
 
   try {
-    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: true });
+    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: false });
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
@@ -58,7 +58,7 @@ export const extractTextFromImage = async (
 
       if (attempt === 0) {
         console.warn('Server OCR attempt 1 failed, retrying...', result.error);
-        await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 400));
       }
     }
 
