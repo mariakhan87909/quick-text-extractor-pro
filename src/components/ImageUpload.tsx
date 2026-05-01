@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 import { processUploadedFile, isPdfContentType, FILE_ACCEPT, SUPPORTED_FORMATS, convertPdfToImages } from '@/utils/fileConversion';
+import SpeedAccuracySlider, { SpeedMode } from '@/components/SpeedAccuracySlider';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
@@ -21,6 +22,8 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
+  speedMode?: SpeedMode;
+  onSpeedModeChange?: (mode: SpeedMode) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -31,7 +34,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange,
   handwritingMode = false,
-  onHandwritingModeChange
+  onHandwritingModeChange,
+  speedMode = 'balanced',
+  onSpeedModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -484,6 +489,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
+        {onSpeedModeChange && (
+          <div className="mt-3">
+            <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+          </div>
+        )}
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
@@ -599,7 +609,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
+      {onSpeedModeChange && (
+        <div className="mt-3">
+          <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+        </div>
+      )}
+
       {/* Conversion Loading Overlay */}
+
       {isConverting && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-background rounded-lg p-6 flex flex-col items-center gap-4 max-w-sm mx-4 shadow-xl">
             <Loader2 className="h-10 w-10 animate-spin text-blue-600" />

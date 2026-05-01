@@ -34,6 +34,8 @@ const ImageToTextExtractor = () => {
   const [preserveFormatting, setPreserveFormatting] = useState(true);
   // Typed screenshots/documents should use fast OCR by default; handwriting can still be enabled manually.
   const [handwritingMode, setHandwritingMode] = useState(false);
+  // User-selectable speed/accuracy trade-off; balanced is the safe default that never drops characters.
+  const [speedMode, setSpeedMode] = useState<'fast' | 'balanced' | 'precision'>('balanced');
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
@@ -139,7 +141,7 @@ const ImageToTextExtractor = () => {
         const ocrResult = await extractTextFromImage(image.file, (imgProgress) => {
           const totalProgress = ((i + imgProgress / 100) / imagesToProcess.length) * 100;
           setProgress(Math.round(totalProgress));
-        }, true, handwritingMode, ocrMode === 'formatted');
+        }, true, handwritingMode, ocrMode === 'formatted', speedMode);
 
         setImages(prev => prev.map(img => 
           img.id === image.id 
@@ -535,6 +537,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              speedMode={speedMode}
+              onSpeedModeChange={setSpeedMode}
             />
           ) : (
             <ImageUpload 
@@ -547,6 +551,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              speedMode={speedMode}
+              onSpeedModeChange={setSpeedMode}
             />
           )
         )}

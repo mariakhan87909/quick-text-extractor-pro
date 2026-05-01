@@ -372,7 +372,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false } = await req.json();
+    const { imageBase64, fileName, preserveFormatting = true, handwritingMode = false, formattedMode = false, speedMode = 'balanced' } = await req.json();
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(JSON.stringify({ error: "imageBase64 is required" }), {
@@ -393,10 +393,16 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // Default screenshots/documents use the fast vision model for smooth extraction.
-    // Precision model is reserved for handwriting and Smart Formatting where the user expects deeper analysis.
-    const primaryModel = handwritingMode || formattedMode ? PRECISION_MODEL : FAST_MODEL;
-    const primaryMaxTokens = handwritingMode || formattedMode ? 8192 : 6000;
+    // Speed mode controls model + token budget. Handwriting/formatted always force precision.
+    const normalizedSpeed: 'fast' | 'balanced' | 'precision' =
+      speedMode === 'fast' || speedMode === 'precision' ? speedMode : 'balanced';
+    const forcePrecision = handwritingMode || formattedMode || normalizedSpeed === 'precision';
+    const primaryModel = forcePrecision ? PRECISION_MODEL : FAST_MODEL;
+    const primaryMaxTokens = forcePrecision
+      ? 8192
+      : normalizedSpeed === 'fast'
+        ? 4096
+        : 6000;
 
     // ── Concise strict rules ──
     const accuracyBlock = `
