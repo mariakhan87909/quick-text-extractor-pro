@@ -537,6 +537,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              speedMode={speedMode}
+              onSpeedModeChange={setSpeedMode}
             />
           ) : (
             <ImageUpload 
@@ -549,6 +551,8 @@ const ImageToTextExtractor = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
+              speedMode={speedMode}
+              onSpeedModeChange={setSpeedMode}
             />
           )
         )}
