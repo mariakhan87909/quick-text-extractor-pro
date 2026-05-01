@@ -34,6 +34,8 @@ const ImageToTextExtractor = () => {
   const [preserveFormatting, setPreserveFormatting] = useState(true);
   // Typed screenshots/documents should use fast OCR by default; handwriting can still be enabled manually.
   const [handwritingMode, setHandwritingMode] = useState(false);
+  // User-selectable speed/accuracy trade-off; balanced is the safe default that never drops characters.
+  const [speedMode, setSpeedMode] = useState<'fast' | 'balanced' | 'precision'>('balanced');
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
