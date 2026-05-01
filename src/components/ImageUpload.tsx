@@ -609,7 +609,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
+      {onSpeedModeChange && (
+        <div className="mt-3">
+          <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+        </div>
+      )}
+
       {/* Conversion Loading Overlay */}
+
       {isConverting && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-background rounded-lg p-6 flex flex-col items-center gap-4 max-w-sm mx-4 shadow-xl">
             <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
