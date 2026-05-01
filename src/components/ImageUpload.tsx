@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 import { processUploadedFile, isPdfContentType, FILE_ACCEPT, SUPPORTED_FORMATS, convertPdfToImages } from '@/utils/fileConversion';
+import SpeedAccuracySlider, { SpeedMode } from '@/components/SpeedAccuracySlider';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
@@ -21,6 +22,8 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
+  speedMode?: SpeedMode;
+  onSpeedModeChange?: (mode: SpeedMode) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -31,7 +34,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange,
   handwritingMode = false,
-  onHandwritingModeChange
+  onHandwritingModeChange,
+  speedMode = 'balanced',
+  onSpeedModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
