@@ -29,13 +29,17 @@ export const extractTextFromImage = async (
   let progressInterval: number | null = null;
 
   try {
-    const imageBase64 = await compressImageForOCR(file, { handwritingMode, preferLossless: false });
+    const imageBase64 = await compressImageForOCR(file, {
+      handwritingMode,
+      preferLossless: false,
+      speedMode,
+    });
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
-      progressVal = Math.min(progressVal + 10, 88);
+      progressVal = Math.min(progressVal + 12, 88);
       onProgress(progressVal);
-    }, 220);
+    }, 160);
 
     let data: any = null;
     let lastError: any = null;
@@ -740,9 +744,9 @@ const fixUrlExtractionIssues = (text: string): string => {
 // Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
   file: File,
-  options: { handwritingMode?: boolean; preferLossless?: boolean } = {}
+  options: { handwritingMode?: boolean; preferLossless?: boolean; speedMode?: 'fast' | 'balanced' | 'precision' } = {}
 ): Promise<string> => {
-  const { handwritingMode = false, preferLossless = false } = options;
+  const { handwritingMode = false, preferLossless = false, speedMode = 'balanced' } = options;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -762,11 +766,11 @@ const compressImageForOCR = (
 
       let { width, height } = img;
       const originalLongest = Math.max(width, height);
-      const isSmallImage = originalLongest <= 1200;
+      const isUpscaling = originalLongest < (handwritingMode ? 1500 : speedMode === 'precision' ? 1300 : speedMode === 'fast' ? 1000 : 1150);
 
-      // Handwriting input gets a larger readable target to preserve faint partial strokes.
-      const minReadableSide = handwritingMode ? 1600 : 1400;
-      const maxSide = handwritingMode ? 2800 : 2400;
+      // Keep images sharp but smaller before AI OCR: faster upload/model vision time without dropping tiny text.
+      const minReadableSide = handwritingMode ? 1500 : speedMode === 'precision' ? 1300 : speedMode === 'fast' ? 1000 : 1150;
+      const maxSide = handwritingMode ? 2400 : speedMode === 'precision' ? 2100 : speedMode === 'fast' ? 1600 : 1900;
 
       if (originalLongest < minReadableSide) {
         const upscale = minReadableSide / originalLongest;
@@ -782,16 +786,17 @@ const compressImageForOCR = (
 
       canvas.width = width;
       canvas.height = height;
-      ctx.imageSmoothingEnabled = !handwritingMode;
-      ctx.imageSmoothingQuality = handwritingMode ? 'medium' : 'high';
-      ctx.filter = handwritingMode ? 'contrast(112%) brightness(102%)' : 'contrast(110%) brightness(103%)';
+      ctx.imageSmoothingEnabled = !handwritingMode && !isUpscaling;
+      ctx.imageSmoothingQuality = speedMode === 'fast' ? 'medium' : 'high';
+      ctx.filter = handwritingMode ? 'contrast(112%) brightness(102%)' : 'contrast(108%) brightness(102%)';
       ctx.drawImage(img, 0, 0, width, height);
       ctx.filter = 'none';
 
-      // Lossless output for handwriting helps preserve tiny hidden letters/digits.
-      const output = handwritingMode || preferLossless || isSmallImage
+      // JPEG keeps OCR fast; handwriting can still use PNG to preserve faint pen strokes.
+      const jpegQuality = speedMode === 'precision' ? 0.92 : speedMode === 'fast' ? 0.86 : 0.9;
+      const output = handwritingMode || preferLossless
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.95);
+        : canvas.toDataURL('image/jpeg', jpegQuality);
 
       URL.revokeObjectURL(img.src);
       resolve(output);
