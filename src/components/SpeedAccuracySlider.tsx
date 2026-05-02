@@ -38,7 +38,7 @@ const SpeedAccuracySlider: React.FC<SpeedAccuracySliderProps> = ({ value, onChan
   return (
     <TooltipProvider delayDuration={150}>
       <div
-        className={`w-full max-w-md mx-auto ${className}`}
+        className={`w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-center gap-1.5 mb-2">
