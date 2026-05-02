@@ -8,7 +8,8 @@ const corsHeaders = {
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const FAST_MODEL = "google/gemini-3-flash-preview";
-const PRECISION_MODEL = "google/gemini-2.5-pro";
+const PRECISION_MODEL = "google/gemini-3-flash-preview";
+const DEEP_VERIFY_MODEL = "google/gemini-2.5-pro";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
 const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
@@ -336,7 +337,7 @@ const callAI = async (
   maxTokens: number
 ) => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 55000);
+  const timeoutId = setTimeout(() => controller.abort(), 42000);
 
   try {
     const resp = await fetch(GATEWAY, {
@@ -393,16 +394,15 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // Speed mode controls model + token budget. Handwriting/formatted always force precision.
+    // Speed mode controls token budget and verification depth. Use the fast vision model first in every mode.
     const normalizedSpeed: 'fast' | 'balanced' | 'precision' =
       speedMode === 'fast' || speedMode === 'precision' ? speedMode : 'balanced';
-    const forcePrecision = handwritingMode || formattedMode || normalizedSpeed === 'precision';
-    const primaryModel = forcePrecision ? PRECISION_MODEL : FAST_MODEL;
-    const primaryMaxTokens = forcePrecision
-      ? 8192
-      : normalizedSpeed === 'fast'
-        ? 4096
-        : 6000;
+    const primaryModel = PRECISION_MODEL;
+    const primaryMaxTokens = normalizedSpeed === 'fast'
+      ? 4096
+      : normalizedSpeed === 'precision' || handwritingMode || formattedMode
+        ? 7000
+        : 5600;
 
     // ── Concise strict rules ──
     const accuracyBlock = `
@@ -509,7 +509,7 @@ Output ONLY extracted text.`;
 
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
-      handwritingMode &&
+      (handwritingMode || normalizedSpeed === 'precision') &&
       text.length > 0 &&
       (hasHandwritingAmbiguity(text) ||
         hasDigitAmbiguity(text) ||
@@ -640,15 +640,18 @@ Rules:
           corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        // Only escalate to Pro if Flash verify actually made corrections
+        // Only escalate to the deep verifier when handwriting remains risky after fast checks.
         const flashMadeCorrections = corrected !== text;
+        const allowDeepVerify = handwritingMode && normalizedSpeed === 'precision';
 
-        const needsProLineEnding = flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
+        const needsProLineEnding = allowDeepVerify && flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProLineStart =
+          allowDeepVerify &&
           flashMadeCorrections &&
           shouldRunStartTokenVerify &&
           (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProFullLine =
+          allowDeepVerify &&
           flashMadeCorrections &&
           shouldRunFullLineVerify &&
           (hasPotentialCutoff(corrected) ||
@@ -658,9 +661,9 @@ Rules:
 
         if (needsProLineEnding || needsProLineStart || needsProFullLine) {
           const [endingsPro, startsPro, linesPro] = await Promise.all([
-            needsProLineEnding ? runLineEndingVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
-            needsProLineStart ? runLineStartVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
-            needsProFullLine ? runFullLineVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineEnding ? runLineEndingVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineStart ? runLineStartVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
+            needsProFullLine ? runFullLineVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
           ]);
 
           if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
