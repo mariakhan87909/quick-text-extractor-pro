@@ -72,18 +72,20 @@ const SpeedAccuracySlider: React.FC<SpeedAccuracySliderProps> = ({ value, onChan
                       e.stopPropagation();
                       onChange(opt.value);
                     }}
-                    className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-md text-xs font-medium transition-all ${
+                    className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-medium transition-all ${
                       active
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-foreground hover:bg-background'
                     }`}
                   >
                     <span className="flex items-center gap-1">
-                      {opt.icon}
+                      {React.cloneElement(opt.icon as React.ReactElement, {
+                        className: 'h-3 w-3 sm:h-3.5 sm:w-3.5',
+                      })}
                       {opt.label}
                     </span>
                     <span
-                      className={`text-[10px] leading-none ${
+                      className={`text-[9px] sm:text-[10px] leading-none ${
                         active ? 'text-primary-foreground/80' : 'text-muted-foreground'
                       }`}
                     >
