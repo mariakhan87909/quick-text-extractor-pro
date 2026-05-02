@@ -509,7 +509,7 @@ Output ONLY extracted text.`;
 
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
-      handwritingMode &&
+      (handwritingMode || normalizedSpeed === 'precision') &&
       text.length > 0 &&
       (hasHandwritingAmbiguity(text) ||
         hasDigitAmbiguity(text) ||
@@ -640,15 +640,18 @@ Rules:
           corrected = applyFullLineCorrections(corrected, linesFlash);
         }
 
-        // Only escalate to Pro if Flash verify actually made corrections
+        // Only escalate to the deep verifier when handwriting remains risky after fast checks.
         const flashMadeCorrections = corrected !== text;
+        const allowDeepVerify = handwritingMode && normalizedSpeed === 'precision';
 
-        const needsProLineEnding = flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
+        const needsProLineEnding = allowDeepVerify && flashMadeCorrections && (hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProLineStart =
+          allowDeepVerify &&
           flashMadeCorrections &&
           shouldRunStartTokenVerify &&
           (hasPotentialLeadingCutoff(corrected) || hasHandwritingAmbiguity(corrected) || hasDigitAmbiguity(corrected));
         const needsProFullLine =
+          allowDeepVerify &&
           flashMadeCorrections &&
           shouldRunFullLineVerify &&
           (hasPotentialCutoff(corrected) ||
@@ -658,9 +661,9 @@ Rules:
 
         if (needsProLineEnding || needsProLineStart || needsProFullLine) {
           const [endingsPro, startsPro, linesPro] = await Promise.all([
-            needsProLineEnding ? runLineEndingVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
-            needsProLineStart ? runLineStartVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
-            needsProFullLine ? runFullLineVerify(PRECISION_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineEnding ? runLineEndingVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
+            needsProLineStart ? runLineStartVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
+            needsProFullLine ? runFullLineVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
           ]);
 
           if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
