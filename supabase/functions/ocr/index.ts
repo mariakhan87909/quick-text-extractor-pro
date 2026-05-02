@@ -8,7 +8,8 @@ const corsHeaders = {
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const FAST_MODEL = "google/gemini-3-flash-preview";
-const PRECISION_MODEL = "google/gemini-2.5-pro";
+const PRECISION_MODEL = "google/gemini-3-flash-preview";
+const DEEP_VERIFY_MODEL = "google/gemini-2.5-pro";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
 const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
@@ -336,7 +337,7 @@ const callAI = async (
   maxTokens: number
 ) => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 55000);
+  const timeoutId = setTimeout(() => controller.abort(), 42000);
 
   try {
     const resp = await fetch(GATEWAY, {
@@ -393,16 +394,15 @@ serve(async (req) => {
       ? imageBase64
       : `data:image/jpeg;base64,${imageBase64}`;
 
-    // Speed mode controls model + token budget. Handwriting/formatted always force precision.
+    // Speed mode controls token budget and verification depth. Use the fast vision model first in every mode.
     const normalizedSpeed: 'fast' | 'balanced' | 'precision' =
       speedMode === 'fast' || speedMode === 'precision' ? speedMode : 'balanced';
-    const forcePrecision = handwritingMode || formattedMode || normalizedSpeed === 'precision';
-    const primaryModel = forcePrecision ? PRECISION_MODEL : FAST_MODEL;
-    const primaryMaxTokens = forcePrecision
-      ? 8192
-      : normalizedSpeed === 'fast'
-        ? 4096
-        : 6000;
+    const primaryModel = PRECISION_MODEL;
+    const primaryMaxTokens = normalizedSpeed === 'fast'
+      ? 4096
+      : normalizedSpeed === 'precision' || handwritingMode || formattedMode
+        ? 7000
+        : 5600;
 
     // ── Concise strict rules ──
     const accuracyBlock = `
