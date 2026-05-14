@@ -9,13 +9,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_2px_4px_rgba(0,0,0,0.08)] hover:bg-primary/90 hover:shadow-[0_2px_4px_rgba(0,0,0,0.16),0_3px_6px_rgba(0,0,0,0.10)] active:shadow-[0_1px_2px_rgba(0,0,0,0.10)] transition-all",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_2px_4px_rgba(0,0,0,0.08)] hover:bg-destructive/90 hover:shadow-[0_2px_4px_rgba(0,0,0,0.16),0_3px_6px_rgba(0,0,0,0.10)] active:shadow-[0_1px_2px_rgba(0,0,0,0.10)] transition-all",
         outline:
-          "border border-border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.04)] hover:bg-accent hover:text-accent-foreground hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.05)] transition-shadow",
+          "border border-border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.04)] hover:bg-accent hover:text-accent-foreground hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.05)] active:shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-all",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.05)] hover:bg-secondary/80 hover:shadow-[0_2px_4px_rgba(0,0,0,0.10),0_2px_6px_rgba(0,0,0,0.06)] active:shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
