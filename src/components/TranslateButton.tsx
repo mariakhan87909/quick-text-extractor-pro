@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 const LANGUAGES = [
+  { code: 'en', label: 'English (English)' },
   { code: 'ur', label: 'اردو (Urdu)' },
   { code: 'ar', label: 'العربية (Arabic)' },
   { code: 'hi', label: 'हिन्दी (Hindi)' },
