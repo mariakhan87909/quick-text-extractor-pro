@@ -503,7 +503,7 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    let rawText = data?.choices?.[0]?.message?.content ?? "";
+    let rawText = normalizeOcrSpacingArtifacts(data?.choices?.[0]?.message?.content ?? "");
 
     const finishReason = String(data?.choices?.[0]?.finish_reason ?? "").toLowerCase();
     if (rawText && /length|max_tokens|token/.test(finishReason)) {
@@ -518,7 +518,7 @@ Output ONLY extracted text.`;
 
       if (retryResponse.ok) {
         const retryData = await retryResponse.json();
-        const retryText = retryData?.choices?.[0]?.message?.content ?? "";
+        const retryText = normalizeOcrSpacingArtifacts(retryData?.choices?.[0]?.message?.content ?? "");
         if (retryText.length > rawText.length) rawText = retryText;
       }
     }
