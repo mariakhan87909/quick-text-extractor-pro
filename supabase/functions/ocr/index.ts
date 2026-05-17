@@ -408,8 +408,9 @@ serve(async (req) => {
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
 - Output only visible characters.
-- Extract ALL visible text, including dots, punctuation, emojis, bullets, symbols, currency signs, slashes, underscores, hashtags, mentions, and repeated characters.
-- If a line contains only symbols, punctuation, emojis, or bullets, keep that line exactly.
+- Extract ALL visible text, including dots, punctuation, real emojis used as content, bullets, symbols, currency signs, slashes, underscores, hashtags, mentions, and repeated characters.
+- SKIP purely decorative UI icons (bookmark, star, chart, external-link, arrow, dropdown chevron, copy, share, eye, pencil, trash, etc.) that appear inside tables, toolbars, buttons or list rows of app/dashboard/SaaS screenshots — do NOT substitute them with random emoji or symbol guesses. Only keep an icon-like glyph if it is clearly meaningful textual content (e.g. an emoji inside a sentence, a real currency sign, a trademark mark).
+- If a line contains only decorative UI icons with no real text, skip the line. If a line contains only real symbols/punctuation/content emojis, keep that line exactly.
 - For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
