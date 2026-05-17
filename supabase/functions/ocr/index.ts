@@ -329,6 +329,24 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
   return updated.join("\n");
 };
 
+const normalizeOcrSpacingArtifacts = (text: string): string => {
+  if (!text) return "";
+
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) =>
+      line
+        // Vision models sometimes emulate screenshot column positions with hundreds of spaces.
+        // Those spaces are not visible text and make the extracted result look empty/unfinished.
+        .replace(/[ \t]{12,}/g, "    ")
+        .replace(/[ \t]+$/g, "")
+    )
+    .join("\n")
+    .replace(/\n{5,}/g, "\n\n\n\n")
+    .trimEnd();
+};
+
 const callAI = async (
   apiKey: string,
   model: string,
@@ -444,8 +462,8 @@ Output ONLY extracted text.`
 ${accuracyBlock}
 
 FORMATTING RULES:
-- Preserve exact spacing and line breaks.
-- Preserve indentation, blank lines, wrapped text, bullets, emojis, and punctuation exactly as shown.
+- Preserve line breaks, indentation, blank lines, wrapped text, bullets, emojis, and punctuation exactly as shown.
+- For tables/UI screenshots, separate columns with tabs or 2-4 spaces only. Never create huge horizontal padding to mimic screen position.
 
 Output ONLY extracted text.`
       : `You are a precise OCR engine.
@@ -485,7 +503,7 @@ Output ONLY extracted text.`;
     }
 
     const data = await response.json();
-    let rawText = data?.choices?.[0]?.message?.content ?? "";
+    let rawText = normalizeOcrSpacingArtifacts(data?.choices?.[0]?.message?.content ?? "");
 
     const finishReason = String(data?.choices?.[0]?.finish_reason ?? "").toLowerCase();
     if (rawText && /length|max_tokens|token/.test(finishReason)) {
@@ -500,7 +518,7 @@ Output ONLY extracted text.`;
 
       if (retryResponse.ok) {
         const retryData = await retryResponse.json();
-        const retryText = retryData?.choices?.[0]?.message?.content ?? "";
+        const retryText = normalizeOcrSpacingArtifacts(retryData?.choices?.[0]?.message?.content ?? "");
         if (retryText.length > rawText.length) rawText = retryText;
       }
     }
