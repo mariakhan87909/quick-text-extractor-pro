@@ -70,7 +70,10 @@ const applyEnhancedContextualFixes = (text: string, options: ValidationOptions =
   // to preserve original text exactly as extracted
   let result = text
     .normalize('NFC')
-    .replace(/\r\n?/g, '\n');
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]{12,}/g, '    ').replace(/[ \t]+$/g, ''))
+    .join('\n');
 
   if (!preserveLayout) {
     // Only collapse spaces when smart formatting is intentionally enabled.
