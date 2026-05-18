@@ -330,19 +330,24 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
 };
 
 const joinWrappedUrlsServer = (text: string): string => {
+  // Only join when the continuation clearly looks like the TAIL of the same URL
+  // (no spaces, no leading "N." numbered-list marker, no leading capital word).
   let result = text;
   let prev = "";
   while (prev !== result) {
     prev = result;
-    // Join a URL line ending with hyperlink fragment with its continuation on next line(s)
     result = result.replace(
-      /(https?:\/\/\S*)\n[ \t]*([^\s][^\s]*)/g,
-      (_m, a, b) => {
-        // Only join when continuation looks like a URL path/query (no spaces, contains url-safe chars)
-        if (/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) {
-          return a + b;
-        }
-        return `${a}\n${b}`;
+      /(https?:\/\/\S+)\n[ \t]*(\S+)/g,
+      (match, a: string, b: string) => {
+        // Reject if continuation looks like a new list item, sentence, or unrelated text.
+        if (/^\d+[.)]\s*/.test(b)) return match;           // "6. https://..."
+        if (/^[-*•]\s/.test(b)) return match;              // bullet
+        if (/^https?:\/\//i.test(b)) return match;         // brand new URL
+        // Only allow url-safe tail characters
+        if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) return match;
+        // Reject if it looks like a normal word starting with a capital letter following a sentence
+        if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
+        return a + b;
       }
     );
   }
@@ -358,8 +363,6 @@ const normalizeOcrSpacingArtifacts = (text: string): string => {
     .split("\n")
     .map((line) =>
       line
-        // Vision models sometimes emulate screenshot column positions with hundreds of spaces.
-        // Those spaces are not visible text and make the extracted result look empty/unfinished.
         .replace(/[ \t]{12,}/g, "    ")
         .replace(/[ \t]+$/g, "")
     )
