@@ -329,11 +329,32 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
   return updated.join("\n");
 };
 
+const joinWrappedUrlsServer = (text: string): string => {
+  let result = text;
+  let prev = "";
+  while (prev !== result) {
+    prev = result;
+    // Join a URL line ending with hyperlink fragment with its continuation on next line(s)
+    result = result.replace(
+      /(https?:\/\/\S*)\n[ \t]*([^\s][^\s]*)/g,
+      (_m, a, b) => {
+        // Only join when continuation looks like a URL path/query (no spaces, contains url-safe chars)
+        if (/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) {
+          return a + b;
+        }
+        return `${a}\n${b}`;
+      }
+    );
+  }
+  return result;
+};
+
 const normalizeOcrSpacingArtifacts = (text: string): string => {
   if (!text) return "";
 
-  return text
-    .replace(/\r\n?/g, "\n")
+  const joined = joinWrappedUrlsServer(text.replace(/\r\n?/g, "\n"));
+
+  return joined
     .split("\n")
     .map((line) =>
       line
