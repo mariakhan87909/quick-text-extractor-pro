@@ -330,19 +330,24 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
 };
 
 const joinWrappedUrlsServer = (text: string): string => {
+  // Only join when the continuation clearly looks like the TAIL of the same URL
+  // (no spaces, no leading "N." numbered-list marker, no leading capital word).
   let result = text;
   let prev = "";
   while (prev !== result) {
     prev = result;
-    // Join a URL line ending with hyperlink fragment with its continuation on next line(s)
     result = result.replace(
-      /(https?:\/\/\S*)\n[ \t]*([^\s][^\s]*)/g,
-      (_m, a, b) => {
-        // Only join when continuation looks like a URL path/query (no spaces, contains url-safe chars)
-        if (/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) {
-          return a + b;
-        }
-        return `${a}\n${b}`;
+      /(https?:\/\/\S+)\n[ \t]*(\S+)/g,
+      (match, a: string, b: string) => {
+        // Reject if continuation looks like a new list item, sentence, or unrelated text.
+        if (/^\d+[.)]\s*/.test(b)) return match;           // "6. https://..."
+        if (/^[-*•]\s/.test(b)) return match;              // bullet
+        if (/^https?:\/\//i.test(b)) return match;         // brand new URL
+        // Only allow url-safe tail characters
+        if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) return match;
+        // Reject if it looks like a normal word starting with a capital letter following a sentence
+        if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
+        return a + b;
       }
     );
   }
@@ -358,8 +363,6 @@ const normalizeOcrSpacingArtifacts = (text: string): string => {
     .split("\n")
     .map((line) =>
       line
-        // Vision models sometimes emulate screenshot column positions with hundreds of spaces.
-        // Those spaces are not visible text and make the extracted result look empty/unfinished.
         .replace(/[ \t]{12,}/g, "    ")
         .replace(/[ \t]+$/g, "")
     )
@@ -451,6 +454,8 @@ STRICT OCR RULES (highest priority):
 - SKIP purely decorative UI icons (bookmark, star, chart, external-link, arrow, dropdown chevron, copy, share, eye, pencil, trash, etc.) that appear inside tables, toolbars, buttons or list rows of app/dashboard/SaaS screenshots — do NOT substitute them with random emoji or symbol guesses. Only keep an icon-like glyph if it is clearly meaningful textual content (e.g. an emoji inside a sentence, a real currency sign, a trademark mark).
 - If a line contains only decorative UI icons with no real text, skip the line. If a line contains only real symbols/punctuation/content emojis, keep that line exactly.
 - URLs/links and email addresses: if a hyperlink visually wraps across multiple lines in the image, output the COMPLETE URL on a SINGLE line with NO spaces or line breaks inside it. Never split a URL across lines, never insert spaces inside http(s)://..., never break the domain or path. Numbered lists like "1. https://..." must keep the full URL intact on that one line so it stays clickable.
+- Every numbered list item ("1.", "2.", "3." …) MUST start on its OWN new line. Never concatenate one list item onto the previous one. Never merge the next item's "N." marker into the previous URL.
+- Always insert a line break between a URL and the text that follows it (e.g. a heading, question, or new paragraph). Never glue trailing words like "Which", "What", "Business" onto the end of a URL.
 - For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
