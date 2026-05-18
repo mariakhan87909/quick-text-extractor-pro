@@ -429,6 +429,7 @@ STRICT OCR RULES (highest priority):
 - Extract ALL visible text, including dots, punctuation, real emojis used as content, bullets, symbols, currency signs, slashes, underscores, hashtags, mentions, and repeated characters.
 - SKIP purely decorative UI icons (bookmark, star, chart, external-link, arrow, dropdown chevron, copy, share, eye, pencil, trash, etc.) that appear inside tables, toolbars, buttons or list rows of app/dashboard/SaaS screenshots — do NOT substitute them with random emoji or symbol guesses. Only keep an icon-like glyph if it is clearly meaningful textual content (e.g. an emoji inside a sentence, a real currency sign, a trademark mark).
 - If a line contains only decorative UI icons with no real text, skip the line. If a line contains only real symbols/punctuation/content emojis, keep that line exactly.
+- URLs/links and email addresses: if a hyperlink visually wraps across multiple lines in the image, output the COMPLETE URL on a SINGLE line with NO spaces or line breaks inside it. Never split a URL across lines, never insert spaces inside http(s)://..., never break the domain or path. Numbered lists like "1. https://..." must keep the full URL intact on that one line so it stays clickable.
 - For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
