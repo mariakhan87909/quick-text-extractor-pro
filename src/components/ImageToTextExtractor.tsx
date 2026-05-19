@@ -593,11 +593,30 @@ const ImageToTextExtractor = () => {
                             <RotateCcw className="h-4 w-4" />
                           </Button>
                           <Button
-                            onClick={() => {
-                              const allText = images.map((img, index) => 
-                                `=== Image ${index + 1}: ${img.file.name} ===\n${img.text}\n\n`
-                              ).join('');
-                              downloadText(allText, 'batch-extracted-text.txt');
+                            onClick={async () => {
+                              const JSZip = (await import('jszip')).default;
+                              const zip = new JSZip();
+                              const usedNames = new Set<string>();
+                              images.forEach((img, index) => {
+                                if (!img.text) return;
+                                const base = (img.file.name || `image-${index + 1}`).replace(/\.[^/.]+$/, '');
+                                let name = `${base}.txt`;
+                                let i = 1;
+                                while (usedNames.has(name)) {
+                                  name = `${base} (${i++}).txt`;
+                                }
+                                usedNames.add(name);
+                                zip.file(name, img.text);
+                              });
+                              const blob = await zip.generateAsync({ type: 'blob' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = 'extracted-text.zip';
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
                             }}
                             className="bg-black hover:bg-gray-800 text-white"
                             size="sm"
