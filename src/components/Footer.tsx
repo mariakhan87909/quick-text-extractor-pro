@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star, BookOpen } from 'lucide-react';
+import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star, BookOpen, FileUp, Images, FileImage, FileType } from 'lucide-react';
 const Footer = () => {
   return <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
       <div className="container mx-auto px-2 sm:px-4 py-8 sm:py-12">
