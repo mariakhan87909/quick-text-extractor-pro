@@ -64,7 +64,48 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Support */}
+          {/* Tools */}
+          <div>
+            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Tools</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <FileUp className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  PDF to Text
+                </Link>
+              </li>
+              <li>
+                <Link to="/pdf-to-word" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <FileType className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  PDF to Word
+                </Link>
+              </li>
+              <li>
+                <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <Images className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  PDF to Image
+                </Link>
+              </li>
+              <li>
+                <Link to="/image-to-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <FileImage className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  Image to PDF
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Languages */}
+          <div>
+            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Languages</h3>
+            <ul className="space-y-2">
+              <li><Link to="/" className="text-muted-foreground hover:text-primary transition-colors text-sm">English</Link></li>
+              <li><Link to="/es" className="text-muted-foreground hover:text-primary transition-colors text-sm">Español</Link></li>
+              <li><Link to="/fr" className="text-muted-foreground hover:text-primary transition-colors text-sm">Français</Link></li>
+              <li><Link to="/ru" className="text-muted-foreground hover:text-primary transition-colors text-sm">Русский</Link></li>
+              <li><Link to="/pt" className="text-muted-foreground hover:text-primary transition-colors text-sm">Português</Link></li>
+            </ul>
+          </div>
           <div>
             <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Support</h3>
             <ul className="space-y-2">
