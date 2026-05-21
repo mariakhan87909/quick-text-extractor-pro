@@ -618,7 +618,7 @@ const ImageToTextExtractor = () => {
                               document.body.removeChild(link);
                               URL.revokeObjectURL(url);
                             }}
-                            className="bg-black hover:bg-gray-800 text-white"
+                            className="bg-black hover:bg-gray-800 text-white border border-border"
                             size="sm"
                             disabled={!allImagesProcessed}
                           >
