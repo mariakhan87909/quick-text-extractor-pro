@@ -578,7 +578,7 @@ const ImageToTextExtractor = () => {
                             variant="outline"
                             size="sm"
                             disabled={hasProcessingImages}
-                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm hidden md:flex"
+                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black hidden md:flex"
                           >
                             <RotateCcw className="h-4 w-4 mr-2" />
                             <span>Start Over</span>
@@ -588,7 +588,7 @@ const ImageToTextExtractor = () => {
                             variant="outline"
                             size="sm"
                             disabled={hasProcessingImages}
-                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm md:hidden"
+                            className="bg-black hover:bg-gray-800 text-white hover:text-white border-black md:hidden"
                           >
                             <RotateCcw className="h-4 w-4" />
                           </Button>
@@ -618,7 +618,7 @@ const ImageToTextExtractor = () => {
                               document.body.removeChild(link);
                               URL.revokeObjectURL(url);
                             }}
-                            className="bg-black hover:bg-gray-800 text-white"
+                            className="bg-black hover:bg-gray-800 text-white border border-border"
                             size="sm"
                             disabled={!allImagesProcessed}
                           >
@@ -655,7 +655,7 @@ const ImageToTextExtractor = () => {
                         onClick={startOver}
                         variant="outline"
                         size="sm"
-                        className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm"
+                        className="bg-black hover:bg-gray-800 text-white hover:text-white border-black"
                       >
                         <span className="hidden md:inline">Start Over</span>
                         <RotateCcw className="h-4 w-4 md:hidden" />
@@ -834,7 +834,7 @@ const ImageToTextExtractor = () => {
                       <Button
                         onClick={() => extractText()}
                         disabled={hasProcessingImages || !hasUnprocessedImages}
-                        className="bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed h-10"
+                        className="bg-black hover:bg-gray-800 text-white disabled:opacity-50 disabled:cursor-not-allowed h-10 border border-border"
                         size="sm"
                       >
                         Convert
