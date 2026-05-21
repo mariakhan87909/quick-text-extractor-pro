@@ -217,7 +217,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 <div className="flex items-center justify-between pb-4 border-b border-border -mt-2">
                   <span className="text-sm font-medium text-foreground">Converted Files (1)</span>
                   <div className="flex items-center space-x-2">
-                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={async () => {
+                    <Button variant="outline" size="icon" className="h-8 w-8 bg-background border-border" onClick={async () => {
                 if (navigator.share) {
                   try {
                     await navigator.share({
@@ -231,10 +231,10 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
               }}>
                       <Share2 className="h-4 w-4" />
                     </Button>
-                    <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
+                    <Button variant="outline" size="icon" className="h-8 w-8 bg-background border-border" onClick={() => setShowCompareModal(true)}>
                       <GitCompare className="h-4 w-4" />
                     </Button>
-                    {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
+                    {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black">
                         Start Over
                       </Button>}
                   </div>
@@ -262,7 +262,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     <div className="flex items-center space-x-1.5">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border">
+                          <Button variant="outline" size="icon" className="h-8 w-8 bg-background border-border">
                             <Download className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -283,7 +283,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                       </DropdownMenu>
                       <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                         <TooltipTrigger asChild>
-                          <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
+                          <Button variant="outline" size="icon" className="h-8 w-8 bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
                             <Copy className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
@@ -291,7 +291,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                           <p>Copied!</p>
                         </TooltipContent>
                       </Tooltip>
-                      <Button variant="outline" size="icon" className="h-8 w-8 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
+                      <Button variant="outline" size="icon" className="h-8 w-8 bg-background border-border" onClick={toggleExpand}>
                         {isExpanded ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
                       </Button>
                     </div>
@@ -302,7 +302,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 {/* Row 1: Result (1) + Start Over */}
                 <div className="flex items-center justify-between pb-4 border-b border-border">
                   <span className="text-base font-medium text-foreground">Result (1)</span>
-                {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black shadow-sm">
+                {onStartOver && <Button variant="outline" size="sm" onClick={onStartOver} className="bg-black hover:bg-gray-800 text-white hover:text-white border-black">
                       <RotateCcw className="h-4 w-4 mr-2" />
                       Start Over
                     </Button>}
@@ -331,7 +331,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     
                     <Tooltip open={showCopyTooltip} onOpenChange={() => {}}>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
+                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 bg-background border-border" onClick={() => handleCopyWithHighlight(image.text)}>
                           <Copy className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -341,7 +341,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                     </Tooltip>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 shadow-sm hover:shadow-md bg-background border-border">
+                        <Button variant="outline" size="icon" className="h-8 md:h-9 w-8 md:w-9 bg-background border-border">
                           <Download className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -360,7 +360,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={toggleExpand}>
+                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 bg-background border-border" onClick={toggleExpand}>
                       {isExpanded ? <>
                           <Shrink className="h-4 w-4 md:mr-2" />
                           <span className="hidden md:inline">Collapse</span>
@@ -369,7 +369,7 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                           <span className="hidden md:inline">Expand</span>
                         </>}
                     </Button>
-                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 shadow-sm hover:shadow-md bg-background border-border" onClick={() => setShowCompareModal(true)}>
+                    <Button variant="outline" size="sm" className="h-8 md:h-9 px-2 md:px-3 bg-background border-border" onClick={() => setShowCompareModal(true)}>
                       <GitCompare className="h-4 w-4 md:mr-2" />
                       <span className="hidden md:inline">Compare</span>
                     </Button>
