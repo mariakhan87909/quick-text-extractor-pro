@@ -449,7 +449,11 @@ serve(async (req) => {
     // ── Concise strict rules ──
     const accuracyBlock = `
 STRICT OCR RULES (highest priority):
-- Output only visible characters.
+- Output ONLY text that is literally visible in the image pixels.
+- NEVER invent, add, hallucinate, guess, infer, complete, predict, or imagine ANY word, sentence, character, punctuation, URL, email, number, emoji, or symbol that is not actually drawn in the image.
+- NEVER repeat content. Never duplicate a word, line, paragraph, URL, or email. If the same text appears multiple times in the image, transcribe it the exact same number of times — no more, no less.
+- NEVER continue, expand, or "finish" the text after the last visible line. When the visible text ends, STOP immediately. Do not add closing sentences, signatures, captions, descriptions, sample text, lorem ipsum, or any explanatory commentary.
+- NEVER add meta text such as "Here is the extracted text", "Image shows", "Text:", "Content:", "OCR result", code fences, quotes, or any wrapper around the output.
 - Extract ALL visible text, including dots, punctuation, real emojis used as content, bullets, symbols, currency signs, slashes, underscores, hashtags, mentions, and repeated characters.
 - SKIP purely decorative UI icons (bookmark, star, chart, external-link, arrow, dropdown chevron, copy, share, eye, pencil, trash, etc.) that appear inside tables, toolbars, buttons or list rows of app/dashboard/SaaS screenshots — do NOT substitute them with random emoji or symbol guesses. Only keep an icon-like glyph if it is clearly meaningful textual content (e.g. an emoji inside a sentence, a real currency sign, a trademark mark).
 - If a line contains only decorative UI icons with no real text, skip the line. If a line contains only real symbols/punctuation/content emojis, keep that line exactly.
@@ -464,6 +468,7 @@ STRICT OCR RULES (highest priority):
 - Preserve reading order exactly from top to bottom.
 - Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
+- If the image has NO readable text, return an empty response. Do not invent placeholder text.
 - Return only extracted text.`;
 
     const systemPrompt = handwritingMode
