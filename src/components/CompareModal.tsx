@@ -451,17 +451,17 @@ onClick={() => onCopyText(finalVerifiedText)}
               onTouchEnd={handlePanEnd}
             >
               <div 
-                className="p-4"
+                className="absolute inset-0 p-4 flex items-center justify-center"
                 style={{ 
                   transform: `scale(${1 + zoom / 100}) translate(${imagePan.x / (1 + zoom / 100)}px, ${imagePan.y / (1 + zoom / 100)}px)`,
-                  transformOrigin: 'top left',
+                  transformOrigin: 'center center',
                   transition: isPanning ? 'none' : 'transform 0.2s ease'
                 }}
               >
                 <img 
                   src={imageUrl} 
                   alt={imageName}
-                  className="max-w-full h-auto rounded-lg shadow-md"
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-md"
                   draggable={false}
                   style={{ userSelect: 'none' }}
                 />
