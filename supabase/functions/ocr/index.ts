@@ -10,6 +10,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const FAST_MODEL = "google/gemini-3-flash-preview";
 const PRECISION_MODEL = "google/gemini-3-flash-preview";
 const DEEP_VERIFY_MODEL = "google/gemini-2.5-pro";
+const VISIBILITY_GUARD_MODEL = "google/gemini-3-flash-preview";
 
 // Regex to detect words that likely contain ambiguous handwriting characters
 const AMBIGUITY_RE = /\b\w*[wuWU]\w*\b|\b\w*[mnMN]\w*\b|\b\w*(?:rn|cl|vv|d)\w*\b/;
@@ -369,6 +370,38 @@ const normalizeOcrSpacingArtifacts = (text: string): string => {
     .join("\n")
     .replace(/\n{5,}/g, "\n\n\n\n")
     .trimEnd();
+};
+
+const extractVisibilityGuardText = (raw: string): { text: string; removedExtra: boolean } | null => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return null;
+
+  const visibleText = typeof parsed.visible_text === "string" ? parsed.visible_text : null;
+  if (visibleText === null) return null;
+
+  return {
+    text: normalizeOcrSpacingArtifacts(visibleText),
+    removedExtra: Boolean(parsed.removed_extra),
+  };
+};
+
+const normalizeForGuardCompare = (value: string): string =>
+  value.replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trim();
+
+const isSafeVisibilityGuardText = (current: string, guarded: string, removedExtra: boolean): boolean => {
+  const normalizedCurrent = normalizeForGuardCompare(current);
+  const normalizedGuarded = normalizeForGuardCompare(guarded);
+
+  if (normalizedGuarded === normalizedCurrent) return false;
+  if (normalizedGuarded.length > normalizedCurrent.length + 2) return false;
+
+  // The guard is allowed to remove hallucinated text, never add new OCR content.
+  if (removedExtra) return true;
+
+  const currentCompact = normalizeCompareText(normalizedCurrent);
+  const guardedCompact = normalizeCompareText(normalizedGuarded);
+  if (!guardedCompact) return currentCompact.length <= 24;
+  return currentCompact.includes(guardedCompact);
 };
 
 const callAI = async (
