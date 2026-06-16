@@ -591,6 +591,55 @@ Output ONLY extracted text.`;
     let text = rawText;
     let hadUltraVerify = false;
     let correctionsApplied = false;
+    let visibilityGuardApplied = false;
+
+    if (text.trim()) {
+      const visibilityGuardSystem = `You are a strict OCR hallucination remover.
+Return STRICT JSON only:
+{"visible_text":"...","removed_extra":true}
+
+Rules:
+- Compare the candidate OCR text against the image pixels.
+- Keep ONLY characters, words, lines, punctuation, emojis, numbers, and symbols that are clearly visible in the image.
+- Remove any candidate text that is not visible in the image, including guessed labels, keyword suggestions, decorative symbols, chart/graph interpretations, scribble interpretations, captions, explanations, or completed/continued text.
+- Do NOT add new words or characters. Do NOT improve spelling. Do NOT rewrite the visible text.
+- Preserve the remaining visible text's line breaks and order as much as possible.
+- If no readable text is visible, return an empty visible_text string.
+- removed_extra must be true only if you removed candidate text that was not visible.
+- No markdown, no comments, no extra keys.`;
+
+      const visibilityGuardContent = [
+        {
+          type: "text",
+          text: `Candidate OCR text:\n${text}\n\nReturn only the subset of this candidate text that is actually visible in the image. Remove any extra/hallucinated text.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
+      try {
+        const guardMaxTokens = Math.max(700, Math.min(5000, Math.ceil(text.length / 2) + 600));
+        const guardResponse = await callAI(
+          LOVABLE_API_KEY,
+          VISIBILITY_GUARD_MODEL,
+          visibilityGuardSystem,
+          visibilityGuardContent,
+          guardMaxTokens
+        );
+
+        if (guardResponse.ok) {
+          const guardData = await guardResponse.json();
+          const guardResult = extractVisibilityGuardText(guardData?.choices?.[0]?.message?.content ?? "");
+          if (guardResult && isSafeVisibilityGuardText(text, guardResult.text, guardResult.removedExtra)) {
+            text = guardResult.text;
+            visibilityGuardApplied = true;
+            correctionsApplied = true;
+            console.log("Visibility guard removed non-visible OCR text");
+          }
+        }
+      } catch (guardErr) {
+        console.warn("Visibility guard error, using primary OCR text:", guardErr);
+      }
+    }
 
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
@@ -776,6 +825,7 @@ Rules:
         rawText,
         verifiedText: text,
         hadUltraVerify,
+        visibilityGuardApplied,
         correctionsApplied,
         fileName,
       }),
