@@ -71,6 +71,10 @@ const applyEnhancedContextualFixes = (text: string, options: ValidationOptions =
   let result = text
     .normalize('NFC')
     .replace(/\r\n?/g, '\n')
+    // Split URLs glued to a following markdown bullet "*" back onto a new line
+    .replace(/(https?:\/\/[^\s*]+)\*(\s)/g, '$1\n*$2')
+    // Strip stray trailing punctuation that OCR glued onto URLs
+    .replace(/(https?:\/\/[^\s]*?)([*,;:)\]]+)(?=\s|$)/g, '$1')
     .split('\n')
     .map((line) => line.replace(/[ \t]{12,}/g, '    ').replace(/[ \t]+$/g, ''))
     .join('\n');
