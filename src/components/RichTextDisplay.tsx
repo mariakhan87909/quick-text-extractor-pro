@@ -11,7 +11,7 @@ interface RichTextDisplayProps {
   placeholder?: string;
 }
 
-const LINK_PATTERN = 'https?:\\/\\/[^\\s<>"{}|\\\\^`\\[\\]]+|www\\.[^\\s<>"{}|\\\\^`\\[\\]]+\\.[a-z]{2,}[^\\s<>"{}|\\\\^`\\[\\]]*|[a-zA-Z0-9-]+\\.[a-z]{2,}(?:\\/[^\\s<>"{}|\\\\^`\\[\\]]*)?';
+const LINK_PATTERN = 'https?:\\/\\/[^\\s<>"{}|\\\\^`\\[\\]*]+|www\\.[^\\s<>"{}|\\\\^`\\[\\]*]+\\.[a-z]{2,}[^\\s<>"{}|\\\\^`\\[\\]*]*|[a-zA-Z0-9-]+\\.[a-z]{2,}(?:\\/[^\\s<>"{}|\\\\^`\\[\\]*]*)?';
 const EMAIL_PATTERN = '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}';
 const LINK_REGEX = new RegExp(`^(?:${LINK_PATTERN})$`, 'i');
 const EMAIL_REGEX = new RegExp(`^(?:${EMAIL_PATTERN})$`, 'i');
