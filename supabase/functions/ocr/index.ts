@@ -540,7 +540,7 @@ ${accuracyBlock}
 
 Output ONLY extracted text.`;
 
-    const userPrompt = `Extract ALL visible text exactly from this image. Include every dot, emoji, bullet, symbol, special character, URL character, and repeated mark. Preserve line breaks, spacing, and reading order exactly as shown in the image. Focus on tiny text and edge text too. Output only the extracted text.`;
+    const userPrompt = `Extract ALL visible text exactly from this image. Include every dot, comma, period, colon, semicolon, question mark, exclamation, apostrophe, quotation mark, dash, ellipsis, bracket, slash, emoji, bullet, symbol, currency sign, URL character, and repeated mark — in the EXACT position and count shown. Do not swap commas and periods. Do not add or remove any punctuation. Preserve line breaks, spacing, and reading order exactly as shown in the image. Focus on tiny text and edge text too. Output only the extracted text.`;
 
     const userContent = [
       { type: "text", text: userPrompt },
