@@ -54,7 +54,11 @@ function Inner() {
         setExcerpt(data.excerpt ?? "");
         setMetaTitle(data.meta_title ?? "");
         setMetaDescription(data.meta_description ?? "");
-        setCanonicalUrl((data as any).canonical_url ?? "");
+        const savedCanonical = (data as any).canonical_url ?? "";
+        setCanonicalUrl(savedCanonical);
+        // Treat as "auto" if blank or matches the auto-derived URL for the saved slug
+        const autoForSaved = `https://www.advimagetotext.com/blog/${data.slug}`;
+        setCanonicalTouched(!!savedCanonical && savedCanonical !== autoForSaved);
         setContent(data.content ?? "");
         setFeatureImage(data.feature_image ?? "");
         setCategoryId(data.category_id ?? "");
