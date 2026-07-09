@@ -381,16 +381,23 @@ onClick={() => onCopyText(finalVerifiedText)}
                     <span>{hasDiffChanges ? 'Corrections applied' : 'No corrections detected'}</span>
                   </div>
 
-                    <div className="rounded-md border border-border bg-background/70">
-                      <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+                    <div className="rounded-md border border-border bg-background/70 overflow-hidden">
+                      <div className="grid grid-cols-2 border-b border-border text-[10px] font-semibold text-foreground">
+                        <div className="px-2 py-1.5 border-r border-border">Raw</div>
+                        <div className="px-2 py-1.5">Verified</div>
+                      </div>
                       <div className="max-h-[280px] overflow-auto">
                         {diffRows.map((row) => (
                           <div
-                            key={`mobile-verified-${row.id}`}
-                            className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                            key={`mobile-diff-${row.id}`}
+                            className={`grid grid-cols-2 font-mono text-[11px] border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
                           >
-                            <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                            <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                            <div className="px-2 py-1 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
+                              {renderChunks(row.left, 'left')}
+                            </div>
+                            <div className="px-2 py-1 whitespace-pre-wrap break-words text-foreground">
+                              {renderChunks(row.right, 'right')}
+                            </div>
                           </div>
                         ))}
                       </div>
