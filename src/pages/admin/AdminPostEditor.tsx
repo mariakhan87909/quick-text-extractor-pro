@@ -72,6 +72,15 @@ function Inner() {
     if (!slugTouched) setSlug(slugify(title));
   }, [title, slugTouched]);
 
+  // Auto-sync canonical URL to slug + published status, unless the user
+  // has manually overridden it. Clearing the field re-enables auto mode.
+  useEffect(() => {
+    if (canonicalTouched) return;
+    const s = slugify(slug);
+    setCanonicalUrl(published && s ? `https://www.advimagetotext.com/blog/${s}` : "");
+  }, [slug, published, canonicalTouched]);
+
+
   const onFeatureUpload = async (f: File) => {
     setUploading(true);
     try {
