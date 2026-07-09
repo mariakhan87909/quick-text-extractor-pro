@@ -95,6 +95,7 @@ function Inner() {
           <h1 className="text-lg font-bold">Admin · Posts</h1>
           <div className="flex items-center gap-2">
             <Link to="/admin/categories"><Button variant="outline" size="sm"><Tag className="h-4 w-4 mr-1" />Categories</Button></Link>
+            <Link to="/admin/settings"><Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-1" />Settings</Button></Link>
             <Link to="/admin/new"><Button size="sm"><Plus className="h-4 w-4 mr-1" />New Post</Button></Link>
             <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
           </div>
