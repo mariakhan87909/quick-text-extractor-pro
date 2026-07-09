@@ -4,6 +4,24 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { diffLineChars, DiffChunk } from '@/utils/lineDiff';
+
+const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right') => {
+  if (chunks.length === 0) return <span className="text-muted-foreground/60">·</span>;
+  return chunks.map((c, i) => {
+    if (c.kind === 'equal') return <span key={i}>{c.ch}</span>;
+    const isPunct = c.kind === 'diff-punct';
+    // Punctuation diffs get stronger emphasis; other diffs a subtle tint.
+    const base = side === 'left'
+      ? (isPunct
+          ? 'bg-red-500/25 text-red-700 dark:text-red-300 rounded-sm ring-1 ring-red-500/40 px-0.5'
+          : 'bg-red-500/10 text-red-700/90 dark:text-red-300/90 rounded-sm')
+      : (isPunct
+          ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 rounded-sm ring-1 ring-emerald-500/40 px-0.5'
+          : 'bg-emerald-500/10 text-emerald-700/90 dark:text-emerald-300/90 rounded-sm');
+    return <span key={i} className={base}>{c.ch || '␠'}</span>;
+  });
+};
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -53,12 +71,17 @@ const CompareModal: React.FC<CompareModalProps> = ({
       const rawLine = rawLines[index] ?? '';
       const verifiedLine = verifiedLines[index] ?? '';
       const changed = rawLine !== verifiedLine;
+      const { left, right } = changed
+        ? diffLineChars(rawLine, verifiedLine)
+        : { left: [{ ch: rawLine, kind: 'equal' as const }], right: [{ ch: verifiedLine, kind: 'equal' as const }] };
       return {
         id: `${index}-${changed ? 'changed' : 'same'}`,
         lineNumber: index + 1,
         rawLine,
         verifiedLine,
         changed,
+        left,
+        right,
       };
     });
   }, [finalRawText, finalVerifiedText]);
@@ -358,16 +381,23 @@ onClick={() => onCopyText(finalVerifiedText)}
                     <span>{hasDiffChanges ? 'Corrections applied' : 'No corrections detected'}</span>
                   </div>
 
-                    <div className="rounded-md border border-border bg-background/70">
-                      <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+                    <div className="rounded-md border border-border bg-background/70 overflow-hidden">
+                      <div className="grid grid-cols-2 border-b border-border text-[10px] font-semibold text-foreground">
+                        <div className="px-2 py-1.5 border-r border-border">Raw</div>
+                        <div className="px-2 py-1.5">Verified</div>
+                      </div>
                       <div className="max-h-[280px] overflow-auto">
                         {diffRows.map((row) => (
                           <div
-                            key={`mobile-verified-${row.id}`}
-                            className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                            key={`mobile-diff-${row.id}`}
+                            className={`grid grid-cols-2 font-mono text-[11px] border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
                           >
-                            <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                            <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                            <div className="px-2 py-1 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
+                              {renderChunks(row.left, 'left')}
+                            </div>
+                            <div className="px-2 py-1 whitespace-pre-wrap break-words text-foreground">
+                              {renderChunks(row.right, 'right')}
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -503,7 +533,7 @@ onClick={() => onCopyText(finalVerifiedText)}
           <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-semibold text-foreground">OCR Diff (Ultra Verified)</h3>
+                <h3 className="text-lg font-semibold text-foreground">Raw vs Verified — Punctuation Diff</h3>
                 <Button
                   variant="outline"
                   size="icon"
@@ -535,20 +565,31 @@ onClick={() => onCopyText(finalVerifiedText)}
                 <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
               </div>
 
-              <div className="mb-3 text-xs text-muted-foreground">
-                {hasDiffChanges ? 'Highlighted rows were corrected by Ultra Verify.' : 'No line-level differences detected.'}
+              <div className="mb-3 text-xs text-muted-foreground flex items-center gap-3">
+                <span>{hasDiffChanges ? 'Punctuation & character differences highlighted inline.' : 'No differences detected.'}</span>
+                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-red-500/40 ring-1 ring-red-500/60" /> Raw</span>
+                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-emerald-500/40 ring-1 ring-emerald-500/60" /> Verified</span>
               </div>
 
-              <div className="rounded-md border border-border bg-background/70">
-                <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+              <div className="rounded-md border border-border bg-background/70 overflow-hidden">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr] border-b border-border text-xs font-semibold text-foreground">
+                  <div className="px-2 py-2 border-r border-border text-muted-foreground">#</div>
+                  <div className="px-3 py-2 border-r border-border">Raw</div>
+                  <div className="px-3 py-2">Verified</div>
+                </div>
                 <div className="max-h-[60vh] overflow-auto">
                   {diffRows.map((row) => (
                     <div
-                      key={`desktop-verified-${row.id}`}
-                      className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                      key={`desktop-diff-${row.id}`}
+                      className={`grid grid-cols-[2.5rem_1fr_1fr] font-mono text-xs border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
                     >
-                      <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                      <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                      <div className="px-2 py-1.5 border-r border-border/50 text-muted-foreground">{row.lineNumber}</div>
+                      <div className="px-3 py-1.5 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
+                        {renderChunks(row.left, 'left')}
+                      </div>
+                      <div className="px-3 py-1.5 whitespace-pre-wrap break-words text-foreground">
+                        {renderChunks(row.right, 'right')}
+                      </div>
                     </div>
                   ))}
                 </div>
