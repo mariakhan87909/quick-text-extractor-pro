@@ -91,9 +91,8 @@ function Inner() {
     else { toast.success("Deleted"); load(); }
   };
 
-  const renderForm = () => (
-    <div ref={formRef} className="border rounded-lg p-4 bg-muted/20 space-y-3">
-      <h2 className="font-semibold">{editId === "new" ? "Add page SEO" : "Edit page SEO"}</h2>
+  const renderFormBody = () => (
+    <div className="space-y-3">
       <div>
         <Label className="text-xs">Path *</Label>
         <Input
@@ -128,10 +127,6 @@ function Inner() {
         <Label className="text-xs">Robots (optional)</Label>
         <Input placeholder="index, follow" value={draft.robots ?? ""} onChange={(e) => setDraft({ ...draft, robots: e.target.value })} />
       </div>
-      <div className="flex gap-2 justify-end">
-        <Button variant="ghost" onClick={cancel}><X className="h-4 w-4 mr-1" />Cancel</Button>
-        <Button onClick={save} disabled={saving}><Save className="h-4 w-4 mr-1" />{saving ? "Saving…" : "Save"}</Button>
-      </div>
     </div>
   );
 
@@ -143,7 +138,7 @@ function Inner() {
             <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
             <h1 className="text-lg font-bold">Admin · Page SEO</h1>
           </div>
-          {!editId && <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>}
+          <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
         </div>
       </header>
 
@@ -153,11 +148,9 @@ function Inner() {
           (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Blog posts are managed inside each post's editor.
         </p>
 
-        {editId === "new" && renderForm()}
-
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
-        ) : rows.length === 0 && !editId ? (
+        ) : rows.length === 0 ? (
           <div className="text-center py-16 border rounded-lg">
             <p className="text-muted-foreground mb-4">No page SEO overrides yet.</p>
             <Button onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add your first page</Button>
@@ -165,34 +158,44 @@ function Inner() {
         ) : (
           <div className="border rounded-lg divide-y">
             {rows.map((r) => (
-              <Fragment key={r.id}>
-                <div className={`p-3 flex items-center gap-3 ${editId === r.id ? "bg-muted/30" : ""}`}>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <code className="text-sm font-medium">{r.path}</code>
-                      <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                    {r.meta_title && <div className="text-sm truncate">{r.meta_title}</div>}
-                    {r.meta_description && <div className="text-xs text-muted-foreground truncate">{r.meta_description}</div>}
-                    {r.canonical_url && <div className="text-[11px] text-primary truncate">canonical: {absoluteUrl(r.canonical_url)}</div>}
+              <div key={r.id} className="p-3 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <code className="text-sm font-medium">{r.path}</code>
+                    <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button variant={editId === r.id ? "outline" : "ghost"} size="icon" onClick={() => startEdit(r)} aria-label={`Edit SEO for ${r.path}`}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => del(r.id)} aria-label={`Delete SEO for ${r.path}`}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
+                  {r.meta_title && <div className="text-sm truncate">{r.meta_title}</div>}
+                  {r.meta_description && <div className="text-xs text-muted-foreground truncate">{r.meta_description}</div>}
+                  {r.canonical_url && <div className="text-[11px] text-primary truncate">canonical: {absoluteUrl(r.canonical_url)}</div>}
                 </div>
-                {editId === r.id && <div className="p-3 bg-muted/10">{renderForm()}</div>}
-              </Fragment>
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button variant="ghost" size="icon" onClick={() => startEdit(r)} aria-label={`Edit SEO for ${r.path}`}>
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => del(r.id)} aria-label={`Delete SEO for ${r.path}`}>
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
         )}
       </main>
+
+      <Dialog open={editId !== null} onOpenChange={(o) => { if (!o) cancel(); }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editId === "new" ? "Add page SEO" : "Edit page SEO"}</DialogTitle>
+          </DialogHeader>
+          {renderFormBody()}
+          <DialogFooter>
+            <Button variant="ghost" onClick={cancel}><X className="h-4 w-4 mr-1" />Cancel</Button>
+            <Button onClick={save} disabled={saving}><Save className="h-4 w-4 mr-1" />{saving ? "Saving…" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
