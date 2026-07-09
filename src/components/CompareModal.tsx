@@ -71,12 +71,17 @@ const CompareModal: React.FC<CompareModalProps> = ({
       const rawLine = rawLines[index] ?? '';
       const verifiedLine = verifiedLines[index] ?? '';
       const changed = rawLine !== verifiedLine;
+      const { left, right } = changed
+        ? diffLineChars(rawLine, verifiedLine)
+        : { left: [{ ch: rawLine, kind: 'equal' as const }], right: [{ ch: verifiedLine, kind: 'equal' as const }] };
       return {
         id: `${index}-${changed ? 'changed' : 'same'}`,
         lineNumber: index + 1,
         rawLine,
         verifiedLine,
         changed,
+        left,
+        right,
       };
     });
   }, [finalRawText, finalVerifiedText]);
