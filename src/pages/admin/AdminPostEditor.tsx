@@ -35,6 +35,7 @@ function Inner() {
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
+  const [canonicalTouched, setCanonicalTouched] = useState(false);
   const [content, setContent] = useState("");
   const [featureImage, setFeatureImage] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string>("");
@@ -53,7 +54,11 @@ function Inner() {
         setExcerpt(data.excerpt ?? "");
         setMetaTitle(data.meta_title ?? "");
         setMetaDescription(data.meta_description ?? "");
-        setCanonicalUrl((data as any).canonical_url ?? "");
+        const savedCanonical = (data as any).canonical_url ?? "";
+        setCanonicalUrl(savedCanonical);
+        // Treat as "auto" if blank or matches the auto-derived URL for the saved slug
+        const autoForSaved = `https://www.advimagetotext.com/blog/${data.slug}`;
+        setCanonicalTouched(!!savedCanonical && savedCanonical !== autoForSaved);
         setContent(data.content ?? "");
         setFeatureImage(data.feature_image ?? "");
         setCategoryId(data.category_id ?? "");
@@ -66,6 +71,15 @@ function Inner() {
   useEffect(() => {
     if (!slugTouched) setSlug(slugify(title));
   }, [title, slugTouched]);
+
+  // Auto-sync canonical URL to slug + published status, unless the user
+  // has manually overridden it. Clearing the field re-enables auto mode.
+  useEffect(() => {
+    if (canonicalTouched) return;
+    const s = slugify(slug);
+    setCanonicalUrl(published && s ? `https://www.advimagetotext.com/blog/${s}` : "");
+  }, [slug, published, canonicalTouched]);
+
 
   const onFeatureUpload = async (f: File) => {
     setUploading(true);
@@ -215,7 +229,15 @@ function Inner() {
           </div>
           <div>
             <Label>Canonical URL <span className="text-xs text-muted-foreground">(optional override)</span></Label>
-            <Input value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder={`https://www.advimagetotext.com/blog/${slug || "your-slug"}`} />
+            <Input
+              value={canonicalUrl}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCanonicalUrl(v);
+                setCanonicalTouched(v.trim().length > 0);
+              }}
+              placeholder={`https://www.advimagetotext.com/blog/${slug || "your-slug"}`}
+            />
             <p className="text-[11px] text-muted-foreground mt-1">Leave blank to auto-use the blog post URL. Enter a full https:// URL or a path like <code>/blog/other-slug</code>.</p>
           </div>
         </div>
