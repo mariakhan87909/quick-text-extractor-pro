@@ -30,6 +30,7 @@ import AdminCategories from "./pages/admin/AdminCategories";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminRedirects from "./pages/admin/AdminRedirects";
 import AdminPages from "./pages/admin/AdminPages";
+import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
@@ -70,6 +71,7 @@ const App = () => (
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/redirects" element={<AdminRedirects />} />
               <Route path="/admin/pages" element={<AdminPages />} />
+              <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
