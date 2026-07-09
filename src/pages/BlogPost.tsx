@@ -85,12 +85,40 @@ const BlogPost = () => {
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.title,
+            "@type": "Article",
+            headline: title,
+            name: post.title,
             description: desc,
-            image: post.feature_image ?? undefined,
-            datePublished: post.published_at,
-            mainEntityOfPage: { "@type": "WebPage", "@id": url },
+            image: post.feature_image ? [absoluteUrl(post.feature_image)] : undefined,
+            datePublished: post.published_at ?? post.created_at,
+            dateModified: (post as any).updated_at ?? post.published_at ?? post.created_at,
+            inLanguage: "en",
+            author: {
+              "@type": "Organization",
+              name: "Advance ImageToText",
+              url: SITE_URL,
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Advance ImageToText",
+              logo: {
+                "@type": "ImageObject",
+                url: `${SITE_URL}/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png`,
+              },
+            },
+            mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+            url: canonical,
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+              { "@type": "ListItem", position: 3, name: post.title, item: canonical },
+            ],
           })}
         </script>
       </Helmet>
