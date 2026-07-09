@@ -5,7 +5,7 @@ import { AdminGuard } from "@/components/AdminGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink, Link2, Copy, Check, Settings, ArrowRightLeft } from "lucide-react";
+import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink, Link2, Copy, Check, Settings, ArrowRightLeft, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 interface Post {
@@ -94,6 +94,7 @@ function Inner() {
         <div className="container mx-auto flex items-center justify-between py-3 px-4">
           <h1 className="text-lg font-bold">Admin · Posts</h1>
           <div className="flex items-center gap-2">
+            <Link to="/admin/pages"><Button variant="outline" size="sm"><FileText className="h-4 w-4 mr-1" />Pages SEO</Button></Link>
             <Link to="/admin/categories"><Button variant="outline" size="sm"><Tag className="h-4 w-4 mr-1" />Categories</Button></Link>
             <Link to="/admin/redirects"><Button variant="outline" size="sm"><ArrowRightLeft className="h-4 w-4 mr-1" />Redirects</Button></Link>
             <Link to="/admin/settings"><Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-1" />Settings</Button></Link>

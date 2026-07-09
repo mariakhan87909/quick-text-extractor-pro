@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import { Button } from '@/components/ui/button';
 import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { SITE_URL, absoluteUrl } from '@/lib/site';
 
 interface Post {
   id: string;
@@ -16,6 +17,7 @@ interface Post {
   feature_image: string | null;
   meta_title: string | null;
   meta_description: string | null;
+  canonical_url: string | null;
   published_at: string | null;
   created_at: string;
 }
@@ -61,7 +63,8 @@ const BlogPost = () => {
     );
   }
 
-  const url = `${window.location.origin}/blog/${post.slug}`;
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const canonical = post.canonical_url ? absoluteUrl(post.canonical_url) : url;
   const title = post.meta_title || post.title;
   const desc = post.meta_description || post.excerpt || '';
 
@@ -70,7 +73,7 @@ const BlogPost = () => {
       <Helmet>
         <title>{title}</title>
         <meta name="description" content={desc} />
-        <link rel="canonical" href={url} />
+        <link rel="canonical" href={canonical} />
         <meta property="og:type" content="article" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
