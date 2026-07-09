@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
 import { Button } from "@/components/ui/button";
-import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink, Link2, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 
 interface Post {
