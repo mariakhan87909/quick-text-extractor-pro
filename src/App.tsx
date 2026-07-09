@@ -29,8 +29,10 @@ import AdminPostEditor from "./pages/admin/AdminPostEditor";
 import AdminCategories from "./pages/admin/AdminCategories";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminRedirects from "./pages/admin/AdminRedirects";
+import AdminPages from "./pages/admin/AdminPages";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
+import GlobalPageSeo from "./components/GlobalPageSeo";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +44,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <PostLoginRedirect>
+            <GlobalPageSeo />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/es" element={<IndexES />} />
@@ -66,6 +69,7 @@ const App = () => (
               <Route path="/admin/categories" element={<AdminCategories />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/redirects" element={<AdminRedirects />} />
+              <Route path="/admin/pages" element={<AdminPages />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

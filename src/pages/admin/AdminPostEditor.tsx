@@ -34,6 +34,7 @@ function Inner() {
   const [excerpt, setExcerpt] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
+  const [canonicalUrl, setCanonicalUrl] = useState("");
   const [content, setContent] = useState("");
   const [featureImage, setFeatureImage] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string>("");
@@ -52,6 +53,7 @@ function Inner() {
         setExcerpt(data.excerpt ?? "");
         setMetaTitle(data.meta_title ?? "");
         setMetaDescription(data.meta_description ?? "");
+        setCanonicalUrl((data as any).canonical_url ?? "");
         setContent(data.content ?? "");
         setFeatureImage(data.feature_image ?? "");
         setCategoryId(data.category_id ?? "");
@@ -84,6 +86,7 @@ function Inner() {
       feature_image: featureImage || null,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
+      canonical_url: canonicalUrl.trim() || null,
       category_id: categoryId || null,
       published: finalPublished,
       published_at: finalPublished ? new Date().toISOString() : null,
@@ -209,6 +212,11 @@ function Inner() {
           <div>
             <Label>Meta Description <span className="text-xs text-muted-foreground">({metaDescription.length}/160)</span></Label>
             <Textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} maxLength={180} rows={3} placeholder={excerpt} />
+          </div>
+          <div>
+            <Label>Canonical URL <span className="text-xs text-muted-foreground">(optional override)</span></Label>
+            <Input value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder={`https://www.advimagetotext.com/blog/${slug || "your-slug"}`} />
+            <p className="text-[11px] text-muted-foreground mt-1">Leave blank to auto-use the blog post URL. Enter a full https:// URL or a path like <code>/blog/other-slug</code>.</p>
           </div>
         </div>
       </main>
