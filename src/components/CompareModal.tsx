@@ -4,6 +4,24 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { diffLineChars, DiffChunk } from '@/utils/lineDiff';
+
+const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right') => {
+  if (chunks.length === 0) return <span className="text-muted-foreground/60">·</span>;
+  return chunks.map((c, i) => {
+    if (c.kind === 'equal') return <span key={i}>{c.ch}</span>;
+    const isPunct = c.kind === 'diff-punct';
+    // Punctuation diffs get stronger emphasis; other diffs a subtle tint.
+    const base = side === 'left'
+      ? (isPunct
+          ? 'bg-red-500/25 text-red-700 dark:text-red-300 rounded-sm ring-1 ring-red-500/40 px-0.5'
+          : 'bg-red-500/10 text-red-700/90 dark:text-red-300/90 rounded-sm')
+      : (isPunct
+          ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 rounded-sm ring-1 ring-emerald-500/40 px-0.5'
+          : 'bg-emerald-500/10 text-emerald-700/90 dark:text-emerald-300/90 rounded-sm');
+    return <span key={i} className={base}>{c.ch || '␠'}</span>;
+  });
+};
 
 interface CompareModalProps {
   isOpen: boolean;
