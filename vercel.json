@@ -25,7 +25,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/sitemap.xml" },
+    { "source": "/sitemap.xml", "destination": "https://hxmhdfyfuztwowycafif.supabase.co/functions/v1/sitemap" },
     { "source": "/robots.txt", "destination": "/robots.txt" },
     { "source": "/llms.txt", "destination": "/llms.txt" },
     { "source": "/favicon.ico", "destination": "/favicon.ico" },

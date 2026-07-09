@@ -23,6 +23,10 @@ import PdfToText from "./pages/PdfToText";
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
 import ImageToPdf from "./pages/ImageToPdf";
 import PdfToWord from "./pages/PdfToWord";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminPosts from "./pages/admin/AdminPosts";
+import AdminPostEditor from "./pages/admin/AdminPostEditor";
+import AdminCategories from "./pages/admin/AdminCategories";
 
 const queryClient = new QueryClient();
 
@@ -50,6 +54,11 @@ const App = () => (
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:id" element={<BlogPost />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminPosts />} />
+              <Route path="/admin/new" element={<AdminPostEditor />} />
+              <Route path="/admin/edit/:id" element={<AdminPostEditor />} />
+              <Route path="/admin/categories" element={<AdminCategories />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
