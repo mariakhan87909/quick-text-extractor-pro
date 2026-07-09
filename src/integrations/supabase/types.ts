@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_settings: {
+        Row: {
+          admin_slug: string | null
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          admin_slug?: string | null
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          admin_slug?: string | null
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
