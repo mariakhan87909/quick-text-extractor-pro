@@ -27,6 +27,8 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminPosts from "./pages/admin/AdminPosts";
 import AdminPostEditor from "./pages/admin/AdminPostEditor";
 import AdminCategories from "./pages/admin/AdminCategories";
+import CustomAdminRoute from "./components/CustomAdminRoute";
+import PostLoginRedirect from "./components/PostLoginRedirect";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +39,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <PostLoginRedirect>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/es" element={<IndexES />} />
@@ -59,9 +62,12 @@ const App = () => (
               <Route path="/admin/new" element={<AdminPostEditor />} />
               <Route path="/admin/edit/:id" element={<AdminPostEditor />} />
               <Route path="/admin/categories" element={<AdminCategories />} />
+              {/* Custom admin URL (single-segment) — resolves against admin_settings */}
+              <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </PostLoginRedirect>
           </BrowserRouter>
         </TooltipProvider>
     </HelmetProvider>

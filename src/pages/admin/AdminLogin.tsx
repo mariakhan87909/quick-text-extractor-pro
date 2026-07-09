@@ -1,13 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 
 export default function AdminLogin() {
   const { user, loading } = useAuth();
   const [busy, setBusy] = React.useState(false);
+  const nav = useNavigate();
+
+  useEffect(() => {
+    if (!loading && user) nav("/admin", { replace: true });
+  }, [user, loading, nav]);
 
   if (loading) {
     return (
@@ -16,12 +21,14 @@ export default function AdminLogin() {
       </div>
     );
   }
-  if (user) return <Navigate to="/admin" replace />;
 
   const signIn = async () => {
     setBusy(true);
+    // IMPORTANT: redirect_uri must be the app origin (broker allow-list).
+    // Save intended path so we can restore after session hydrates.
+    sessionStorage.setItem("post_login_redirect", "/admin");
     const res = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/admin",
+      redirect_uri: window.location.origin,
     });
     if (res.error) {
       alert("Sign-in failed: " + res.error.message);
