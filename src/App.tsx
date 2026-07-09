@@ -27,6 +27,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminPosts from "./pages/admin/AdminPosts";
 import AdminPostEditor from "./pages/admin/AdminPostEditor";
 import AdminCategories from "./pages/admin/AdminCategories";
+import AdminSettings from "./pages/admin/AdminSettings";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 
@@ -62,6 +63,7 @@ const App = () => (
               <Route path="/admin/new" element={<AdminPostEditor />} />
               <Route path="/admin/edit/:id" element={<AdminPostEditor />} />
               <Route path="/admin/categories" element={<AdminCategories />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
