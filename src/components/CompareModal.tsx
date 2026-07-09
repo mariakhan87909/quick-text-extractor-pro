@@ -559,6 +559,7 @@ onClick={() => onCopyText(finalVerifiedText)}
             )}
           </div>
         </div>
+        {hover && <RegionPreview imageUrl={imageUrl} imgW={imgDims.w} imgH={imgDims.h} hover={hover} />}
       </div>
     );
   }
