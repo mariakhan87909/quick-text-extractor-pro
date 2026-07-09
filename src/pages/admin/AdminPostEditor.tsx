@@ -35,6 +35,7 @@ function Inner() {
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
+  const [canonicalTouched, setCanonicalTouched] = useState(false);
   const [content, setContent] = useState("");
   const [featureImage, setFeatureImage] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string>("");
