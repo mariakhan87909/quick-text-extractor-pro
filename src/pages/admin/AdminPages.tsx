@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
@@ -37,6 +37,7 @@ function Inner() {
   const [editId, setEditId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Partial<PageSeo>>(empty);
   const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLDivElement | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -47,8 +48,14 @@ function Inner() {
   };
   useEffect(() => { load(); }, []);
 
-  const startNew = () => { setEditId("new"); setDraft(empty); };
-  const startEdit = (r: PageSeo) => { setEditId(r.id); setDraft({ ...r }); };
+  const revealForm = () => {
+    window.requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  };
+
+  const startNew = () => { setEditId("new"); setDraft(empty); revealForm(); };
+  const startEdit = (r: PageSeo) => { setEditId(r.id); setDraft({ ...r }); revealForm(); };
   const cancel = () => { setEditId(null); setDraft(empty); };
 
   const normPath = (p: string) => {
@@ -91,7 +98,7 @@ function Inner() {
   };
 
   const renderForm = () => (
-    <div className="border rounded-lg p-4 bg-muted/20 space-y-3">
+    <div ref={formRef} className="border rounded-lg p-4 bg-muted/20 space-y-3">
       <h2 className="font-semibold">{editId === "new" ? "Add page SEO" : "Edit page SEO"}</h2>
       <div>
         <Label className="text-xs">Path *</Label>
@@ -100,7 +107,6 @@ function Inner() {
           placeholder="/about"
           value={draft.path ?? ""}
           onChange={(e) => setDraft({ ...draft, path: e.target.value })}
-          disabled={editId !== "new"}
         />
         <datalist id="page-paths">
           {SUGGESTED_PATHS.map(p => <option key={p} value={p} />)}
@@ -153,7 +159,7 @@ function Inner() {
           (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Blog posts are managed inside each post's editor.
         </p>
 
-        {editId && renderForm()}
+        {editId === "new" && renderForm()}
 
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
@@ -165,23 +171,30 @@ function Inner() {
         ) : (
           <div className="border rounded-lg divide-y">
             {rows.map((r) => (
-              <div key={r.id} className="p-3 flex items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <code className="text-sm font-medium">{r.path}</code>
-                    <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+              <Fragment key={r.id}>
+                <div className={`p-3 flex items-center gap-3 ${editId === r.id ? "bg-muted/30" : ""}`}>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <code className="text-sm font-medium">{r.path}</code>
+                      <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                    {r.meta_title && <div className="text-sm truncate">{r.meta_title}</div>}
+                    {r.meta_description && <div className="text-xs text-muted-foreground truncate">{r.meta_description}</div>}
+                    {r.canonical_url && <div className="text-[11px] text-primary truncate">canonical: {absoluteUrl(r.canonical_url)}</div>}
                   </div>
-                  {r.meta_title && <div className="text-sm truncate">{r.meta_title}</div>}
-                  {r.meta_description && <div className="text-xs text-muted-foreground truncate">{r.meta_description}</div>}
-                  {r.canonical_url && <div className="text-[11px] text-primary truncate">canonical: {absoluteUrl(r.canonical_url)}</div>}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button variant={editId === r.id ? "outline" : "ghost"} size="icon" onClick={() => startEdit(r)} aria-label={`Edit SEO for ${r.path}`}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => del(r.id)} aria-label={`Delete SEO for ${r.path}`}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <Button variant="ghost" size="icon" onClick={() => startEdit(r)}><Pencil className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" onClick={() => del(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                </div>
-              </div>
+                {editId === r.id && <div className="p-3 bg-muted/10">{renderForm()}</div>}
+              </Fragment>
             ))}
           </div>
         )}
