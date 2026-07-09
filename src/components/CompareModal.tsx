@@ -6,12 +6,30 @@ import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { diffLineChars, DiffChunk } from '@/utils/lineDiff';
 
-const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right') => {
+type HoverPayload = {
+  lineIndex: number;
+  totalLines: number;
+  charOffset: number;
+  lineLength: number;
+  clientX: number;
+  clientY: number;
+};
+
+type ChunkRenderOpts = {
+  lineIndex: number;
+  totalLines: number;
+  lineLength: number;
+  onHover: (p: HoverPayload | null) => void;
+};
+
+const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right', opts: ChunkRenderOpts) => {
   if (chunks.length === 0) return <span className="text-muted-foreground/60">·</span>;
+  let offset = 0;
   return chunks.map((c, i) => {
+    const chunkStart = offset;
+    offset += c.ch.length;
     if (c.kind === 'equal') return <span key={i}>{c.ch}</span>;
     const isPunct = c.kind === 'diff-punct';
-    // Punctuation diffs get stronger emphasis; other diffs a subtle tint.
     const base = side === 'left'
       ? (isPunct
           ? 'bg-red-500/25 text-red-700 dark:text-red-300 rounded-sm ring-1 ring-red-500/40 px-0.5'
@@ -19,8 +37,96 @@ const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right') => {
       : (isPunct
           ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 rounded-sm ring-1 ring-emerald-500/40 px-0.5'
           : 'bg-emerald-500/10 text-emerald-700/90 dark:text-emerald-300/90 rounded-sm');
-    return <span key={i} className={base}>{c.ch || '␠'}</span>;
+    const fire = (e: React.MouseEvent | React.TouchEvent) => {
+      const point = 'touches' in e
+        ? { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }
+        : { x: (e as React.MouseEvent).clientX, y: (e as React.MouseEvent).clientY };
+      opts.onHover({
+        lineIndex: opts.lineIndex,
+        totalLines: opts.totalLines,
+        charOffset: chunkStart + Math.floor(c.ch.length / 2),
+        lineLength: opts.lineLength,
+        clientX: point.x,
+        clientY: point.y,
+      });
+    };
+    return (
+      <span
+        key={i}
+        className={`${base} cursor-help`}
+        onMouseEnter={fire}
+        onMouseMove={fire}
+        onMouseLeave={() => opts.onHover(null)}
+        onTouchStart={fire}
+        onTouchEnd={() => opts.onHover(null)}
+      >
+        {c.ch || '␠'}
+      </span>
+    );
   });
+};
+
+interface RegionPreviewProps {
+  imageUrl: string;
+  imgW: number;
+  imgH: number;
+  hover: HoverPayload;
+}
+const RegionPreview: React.FC<RegionPreviewProps> = ({ imageUrl, imgW, imgH, hover }) => {
+  const boxW = 260;
+  const boxH = 110;
+  if (!imgW || !imgH) return null;
+
+  // Estimate character position within the image based on line index and char offset.
+  const lineY = ((hover.lineIndex + 0.5) / Math.max(hover.totalLines, 1)) * imgH;
+  const lineHeightPx = imgH / Math.max(hover.totalLines, 1);
+  const charX = hover.lineLength > 0
+    ? ((hover.charOffset + 0.5) / hover.lineLength) * imgW
+    : imgW / 2;
+
+  // Fit ~2 lines vertically into the preview box.
+  const targetStripH = Math.max(lineHeightPx * 2, imgH * 0.06);
+  const scale = boxH / targetStripH;
+  const bgW = imgW * scale;
+  const bgH = imgH * scale;
+  const bgX = boxW / 2 - charX * scale;
+  const bgY = boxH / 2 - lineY * scale;
+
+  // Position popover near cursor but keep on screen.
+  const padding = 14;
+  let left = hover.clientX + padding;
+  let top = hover.clientY + padding;
+  if (typeof window !== 'undefined') {
+    if (left + boxW + 8 > window.innerWidth) left = hover.clientX - boxW - padding;
+    if (top + boxH + 34 > window.innerHeight) top = hover.clientY - boxH - padding - 24;
+    left = Math.max(8, left);
+    top = Math.max(8, top);
+  }
+
+  return (
+    <div
+      className="pointer-events-none fixed z-[60] rounded-md border border-border bg-background shadow-xl"
+      style={{ left, top, width: boxW }}
+    >
+      <div className="px-2 py-1 text-[10px] text-muted-foreground border-b border-border">
+        Image region · line {hover.lineIndex + 1}
+      </div>
+      <div
+        className="relative overflow-hidden bg-muted/40"
+        style={{
+          width: boxW,
+          height: boxH,
+          backgroundImage: `url(${imageUrl})`,
+          backgroundRepeat: 'no-repeat',
+          backgroundSize: `${bgW}px ${bgH}px`,
+          backgroundPosition: `${bgX}px ${bgY}px`,
+        }}
+      >
+        {/* crosshair marker */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full ring-2 ring-primary/80 shadow-[0_0_0_2px_rgba(255,255,255,0.6)]" />
+      </div>
+    </div>
+  );
 };
 
 interface CompareModalProps {
