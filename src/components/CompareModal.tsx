@@ -700,10 +700,10 @@ onClick={() => onCopyText(finalVerifiedText)}
                     >
                       <div className="px-2 py-1.5 border-r border-border/50 text-muted-foreground">{row.lineNumber}</div>
                       <div className="px-3 py-1.5 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
-                        {renderChunks(row.left, 'left')}
+                        {renderChunks(row.left, 'left', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.rawLine.length, onHover: setHover })}
                       </div>
                       <div className="px-3 py-1.5 whitespace-pre-wrap break-words text-foreground">
-                        {renderChunks(row.right, 'right')}
+                        {renderChunks(row.right, 'right', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.verifiedLine.length, onHover: setHover })}
                       </div>
                     </div>
                   ))}
