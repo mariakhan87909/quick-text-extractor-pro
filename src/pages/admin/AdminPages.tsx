@@ -38,7 +38,6 @@ function Inner() {
   const [editId, setEditId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Partial<PageSeo>>(empty);
   const [saving, setSaving] = useState(false);
-  const formRef = useRef<HTMLDivElement | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -49,14 +48,8 @@ function Inner() {
   };
   useEffect(() => { load(); }, []);
 
-  const revealForm = () => {
-    window.requestAnimationFrame(() => {
-      formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-  };
-
-  const startNew = () => { setEditId("new"); setDraft(empty); revealForm(); };
-  const startEdit = (r: PageSeo) => { setEditId(r.id); setDraft({ ...r }); revealForm(); };
+  const startNew = () => { setDraft(empty); setEditId("new"); };
+  const startEdit = (r: PageSeo) => { setDraft({ ...r }); setEditId(r.id); };
   const cancel = () => { setEditId(null); setDraft(empty); };
 
   const normPath = (p: string) => {
