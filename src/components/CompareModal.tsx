@@ -508,10 +508,10 @@ onClick={() => onCopyText(finalVerifiedText)}
                             className={`grid grid-cols-2 font-mono text-[11px] border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
                           >
                             <div className="px-2 py-1 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
-                              {renderChunks(row.left, 'left')}
+                              {renderChunks(row.left, 'left', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.rawLine.length, onHover: setHover })}
                             </div>
                             <div className="px-2 py-1 whitespace-pre-wrap break-words text-foreground">
-                              {renderChunks(row.right, 'right')}
+                              {renderChunks(row.right, 'right', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.verifiedLine.length, onHover: setHover })}
                             </div>
                           </div>
                         ))}
