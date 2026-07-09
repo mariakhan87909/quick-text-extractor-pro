@@ -173,11 +173,6 @@ const CompareModal: React.FC<CompareModalProps> = ({
     img.onload = () => setImgDims({ w: img.naturalWidth, h: img.naturalHeight });
     img.src = imageUrl;
   }, [imageUrl]);
-  const totalLinesForHover = Math.max(
-    (finalRawText || '').split('\n').length,
-    (finalVerifiedText || '').split('\n').length,
-    1,
-  );
 
   const finalVerifiedText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
   const finalRawText = (rawText && rawText.trim().length > 0 ? rawText : finalVerifiedText) || '';
