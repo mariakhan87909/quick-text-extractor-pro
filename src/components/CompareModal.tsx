@@ -565,20 +565,31 @@ onClick={() => onCopyText(finalVerifiedText)}
                 <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
               </div>
 
-              <div className="mb-3 text-xs text-muted-foreground">
-                {hasDiffChanges ? 'Highlighted rows were corrected by Ultra Verify.' : 'No line-level differences detected.'}
+              <div className="mb-3 text-xs text-muted-foreground flex items-center gap-3">
+                <span>{hasDiffChanges ? 'Punctuation & character differences highlighted inline.' : 'No differences detected.'}</span>
+                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-red-500/40 ring-1 ring-red-500/60" /> Raw</span>
+                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-emerald-500/40 ring-1 ring-emerald-500/60" /> Verified</span>
               </div>
 
-              <div className="rounded-md border border-border bg-background/70">
-                <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">Ultra Verified</div>
+              <div className="rounded-md border border-border bg-background/70 overflow-hidden">
+                <div className="grid grid-cols-[2.5rem_1fr_1fr] border-b border-border text-xs font-semibold text-foreground">
+                  <div className="px-2 py-2 border-r border-border text-muted-foreground">#</div>
+                  <div className="px-3 py-2 border-r border-border">Raw</div>
+                  <div className="px-3 py-2">Verified</div>
+                </div>
                 <div className="max-h-[60vh] overflow-auto">
                   {diffRows.map((row) => (
                     <div
-                      key={`desktop-verified-${row.id}`}
-                      className={`flex gap-2 px-3 py-1.5 font-mono text-xs ${row.changed ? 'bg-accent/40' : ''}`}
+                      key={`desktop-diff-${row.id}`}
+                      className={`grid grid-cols-[2.5rem_1fr_1fr] font-mono text-xs border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
                     >
-                      <span className="w-7 shrink-0 text-muted-foreground">{row.lineNumber}</span>
-                      <span className="whitespace-pre-wrap break-words text-foreground">{row.verifiedLine || ' '}</span>
+                      <div className="px-2 py-1.5 border-r border-border/50 text-muted-foreground">{row.lineNumber}</div>
+                      <div className="px-3 py-1.5 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
+                        {renderChunks(row.left, 'left')}
+                      </div>
+                      <div className="px-3 py-1.5 whitespace-pre-wrap break-words text-foreground">
+                        {renderChunks(row.right, 'right')}
+                      </div>
                     </div>
                   ))}
                 </div>
