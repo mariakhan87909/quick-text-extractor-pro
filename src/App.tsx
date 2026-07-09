@@ -30,6 +30,7 @@ import AdminCategories from "./pages/admin/AdminCategories";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminRedirects from "./pages/admin/AdminRedirects";
 import AdminPages from "./pages/admin/AdminPages";
+import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
