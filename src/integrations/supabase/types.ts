@@ -133,6 +133,39 @@ export type Database = {
         }
         Relationships: []
       }
+      redirects: {
+        Row: {
+          created_at: string
+          destination: string
+          enabled: boolean
+          id: string
+          note: string | null
+          source: string
+          status_code: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          destination: string
+          enabled?: boolean
+          id?: string
+          note?: string | null
+          source: string
+          status_code?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destination?: string
+          enabled?: boolean
+          id?: string
+          note?: string | null
+          source?: string
+          status_code?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
