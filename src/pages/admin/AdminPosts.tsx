@@ -21,6 +21,10 @@ interface Post {
 function Inner() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [adminSlug, setAdminSlug] = useState("");
+  const [slugInput, setSlugInput] = useState("");
+  const [savingSlug, setSavingSlug] = useState(false);
+  const [copied, setCopied] = useState(false);
   const nav = useNavigate();
 
   const load = async () => {
@@ -33,7 +37,36 @@ function Inner() {
     setPosts((data as Post[]) ?? []);
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+
+  const loadSettings = async () => {
+    const { data } = await supabase
+      .from("admin_settings")
+      .select("admin_slug")
+      .eq("id", 1)
+      .maybeSingle();
+    const s = (data as any)?.admin_slug ?? "";
+    setAdminSlug(s);
+    setSlugInput(s);
+  };
+
+  useEffect(() => { load(); loadSettings(); }, []);
+
+  const saveSlug = async () => {
+    const clean = slugInput.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    if (clean && ["admin", "blog", "about", "contact", "features", "privacy", "es", "fr", "ru", "pt"].includes(clean)) {
+      return toast.error("This slug is reserved. Pick another.");
+    }
+    setSavingSlug(true);
+    const { error } = await supabase
+      .from("admin_settings")
+      .update({ admin_slug: clean || null, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    setSavingSlug(false);
+    if (error) return toast.error(error.message);
+    setAdminSlug(clean);
+    setSlugInput(clean);
+    toast.success(clean ? "Custom admin URL saved" : "Custom admin URL cleared");
+  };
 
   const del = async (id: string) => {
     if (!confirm("Delete this post permanently?")) return;
@@ -45,6 +78,14 @@ function Inner() {
   const signOut = async () => {
     await supabase.auth.signOut();
     nav("/admin/login");
+  };
+
+  const customUrl = adminSlug ? `${window.location.origin}/${adminSlug}` : "";
+  const copyUrl = () => {
+    if (!customUrl) return;
+    navigator.clipboard.writeText(customUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   return (
@@ -59,7 +100,40 @@ function Inner() {
           </div>
         </div>
       </header>
-      <main className="container mx-auto p-4">
+      <main className="container mx-auto p-4 space-y-6">
+        {/* Custom Admin URL settings */}
+        <div className="border rounded-lg p-4 bg-muted/20">
+          <div className="flex items-center gap-2 mb-2">
+            <Link2 className="h-4 w-4" />
+            <h2 className="font-semibold">Custom Admin URL</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Set a secret slug to reach the admin panel from a custom URL (e.g. <code>/mysecret</code>).
+            The default <code>/admin</code> still works.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-end">
+            <div className="flex-1 w-full">
+              <Label className="text-xs">Slug (letters, numbers, dashes)</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">{window.location.origin}/</span>
+                <Input value={slugInput} onChange={(e) => setSlugInput(e.target.value)} placeholder="my-secret-panel" />
+              </div>
+            </div>
+            <Button onClick={saveSlug} disabled={savingSlug}>
+              {savingSlug ? "Saving…" : "Save"}
+            </Button>
+          </div>
+          {customUrl && (
+            <div className="mt-3 flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Active URL:</span>
+              <a href={customUrl} className="text-primary underline break-all">{customUrl}</a>
+              <button onClick={copyUrl} className="p-1 rounded hover:bg-muted">
+                {copied ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          )}
+        </div>
+
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : posts.length === 0 ? (
