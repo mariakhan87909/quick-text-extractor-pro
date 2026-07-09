@@ -229,7 +229,15 @@ function Inner() {
           </div>
           <div>
             <Label>Canonical URL <span className="text-xs text-muted-foreground">(optional override)</span></Label>
-            <Input value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder={`https://www.advimagetotext.com/blog/${slug || "your-slug"}`} />
+            <Input
+              value={canonicalUrl}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCanonicalUrl(v);
+                setCanonicalTouched(v.trim().length > 0);
+              }}
+              placeholder={`https://www.advimagetotext.com/blog/${slug || "your-slug"}`}
+            />
             <p className="text-[11px] text-muted-foreground mt-1">Leave blank to auto-use the blog post URL. Enter a full https:// URL or a path like <code>/blog/other-slug</code>.</p>
           </div>
         </div>
