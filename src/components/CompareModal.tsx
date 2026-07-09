@@ -164,6 +164,20 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<HoverPayload | null>(null);
+  const [imgDims, setImgDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  useEffect(() => {
+    if (!imageUrl) return;
+    const img = new Image();
+    img.onload = () => setImgDims({ w: img.naturalWidth, h: img.naturalHeight });
+    img.src = imageUrl;
+  }, [imageUrl]);
+  const totalLinesForHover = Math.max(
+    (finalRawText || '').split('\n').length,
+    (finalVerifiedText || '').split('\n').length,
+    1,
+  );
 
   const finalVerifiedText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
   const finalRawText = (rawText && rawText.trim().length > 0 ? rawText : finalVerifiedText) || '';
