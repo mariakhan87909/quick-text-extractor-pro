@@ -153,6 +153,11 @@ function Inner() {
               <Switch checked={published} onCheckedChange={setPublished} />
               <span>{published ? "Published" : "Draft"}</span>
             </div>
+            {!isNew && slug && (
+              <a href={`/blog/${slugify(slug)}`} target="_blank" rel="noreferrer">
+                <Button variant="outline" size="sm">Preview</Button>
+              </a>
+            )}
             <Button variant="outline" size="sm" onClick={() => save(false)} disabled={saving}>Save Draft</Button>
             <Button size="sm" onClick={() => save(true)} disabled={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
