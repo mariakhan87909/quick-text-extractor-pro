@@ -18,6 +18,7 @@ interface Post {
   meta_title: string | null;
   meta_description: string | null;
   canonical_url: string | null;
+  published: boolean;
   published_at: string | null;
   created_at: string;
 }
@@ -29,11 +30,12 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (!slug) return;
+    // No `.eq('published', true)` — RLS restricts drafts to admins,
+    // so admins can preview unpublished posts at the same public URL.
     supabase
       .from('posts')
       .select('*')
       .eq('slug', slug)
-      .eq('published', true)
       .maybeSingle()
       .then(({ data }) => {
         setPost((data as Post) ?? null);
