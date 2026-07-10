@@ -159,11 +159,9 @@ function Inner() {
                   <div className="text-xs text-muted-foreground truncate">/blog/{p.slug}</div>
                 </div>
                 <div className="flex items-center gap-1">
-                  {p.published && (
-                    <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">
-                      <Button variant="ghost" size="icon"><ExternalLink className="h-4 w-4" /></Button>
-                    </a>
-                  )}
+                  <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer" title={p.published ? "View post" : "Preview draft"}>
+                    <Button variant="ghost" size="icon"><ExternalLink className="h-4 w-4" /></Button>
+                  </a>
                   <Link to={`/admin/edit/${p.id}`}>
                     <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
                   </Link>
