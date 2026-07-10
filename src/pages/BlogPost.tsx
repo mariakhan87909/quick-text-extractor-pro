@@ -83,7 +83,7 @@ const BlogPost = () => {
         {post.feature_image && <meta property="og:image" content={post.feature_image} />}
         <meta name="twitter:card" content="summary_large_image" />
         {post.feature_image && <meta name="twitter:image" content={post.feature_image} />}
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content={post.published ? "index, follow" : "noindex, nofollow"} />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
