@@ -128,6 +128,11 @@ const BlogPost = () => {
 
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
+          {!post.published && (
+            <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
+              Draft preview — this post is not published and is hidden from search engines.
+            </div>
+          )}
           <Link to="/blog">
             <Button variant="ghost" className="mb-6"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
           </Link>
