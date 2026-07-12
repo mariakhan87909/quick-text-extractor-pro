@@ -11,7 +11,7 @@ import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
-const linkCls = "text-primary underline underline-offset-2 hover:text-primary/80";
+const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
 const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
