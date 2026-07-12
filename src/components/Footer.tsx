@@ -4,7 +4,7 @@ import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone,
 const Footer = () => {
   return <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
       <div className="container mx-auto px-2 sm:px-4 py-8 sm:py-12">
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-6 sm:gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-2 md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
