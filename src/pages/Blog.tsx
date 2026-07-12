@@ -84,6 +84,7 @@ const Blog = () => {
         </div>
       </main>
 
+      <RelatedLinks currentPath="/blog" />
       <Footer />
     </div>
   );
