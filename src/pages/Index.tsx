@@ -221,14 +221,19 @@ const Index = () => {
                 <p>
                   An Image to Text Converter is an online OCR <span className="text-primary">(Optical character recognition)</span> tool that extracts
                   text from images and converts it into editable text. This means you can easily copy, paste, and
-                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing.
+                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing. Working with PDFs? Try our{' '}
+                  <Link to="/pdf-to-text" className={linkCls}>PDF to Text</Link> or{' '}
+                  <Link to="/pdf-to-word" className={linkCls}>PDF to Word</Link> converter instead.
                 </p>
                 <p>
                   Gone are the days of tedious manual text entry. 😴
                 </p>
                 <p>
                   Our advanced Image to Text Converter uses state-of-the-art OCR technology to quickly and
-                  accurately extract text from images, saving you time and effort. 🤩
+                  accurately extract text from images, saving you time and effort. Explore all of our{' '}
+                  <Link to="/features" className={linkCls}>OCR features</Link>, browse the{' '}
+                  <Link to="/blog" className={linkCls}>OCR blog</Link>, or convert your scans into a{' '}
+                  <Link to="/image-to-pdf" className={linkCls}>PDF document</Link>. 🤩
                 </p>
               </div>
             </div>
