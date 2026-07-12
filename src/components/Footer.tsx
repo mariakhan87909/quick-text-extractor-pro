@@ -125,29 +125,8 @@ const Footer = () => {
               <li><Link to="/pt" className="text-muted-foreground hover:text-primary transition-colors text-sm">Português</Link></li>
             </ul>
           </div>
-          <div>
-            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Support</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Info className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  FAQ
-                </a>
-              </li>
-            </ul>
-          </div>
+
+
         </div>
 
         <div className="border-t border-border mt-6 sm:mt-8 pt-6 sm:pt-8 text-center">
