@@ -406,6 +406,7 @@ const PdfToText: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/pdf-to-text" />
       </main>
 
       <Footer />
