@@ -331,6 +331,7 @@ const Contact = () => {
         </div>
       </main>
 
+      <RelatedLinks currentPath="/contact" />
       <Footer />
     </div>
   );
