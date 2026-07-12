@@ -471,6 +471,9 @@ const Index = () => {
             </div>
           </div>
         </section>
+
+        {/* Internal Linking */}
+        <RelatedLinks currentPath="/" />
       </main>
 
       <Footer />
