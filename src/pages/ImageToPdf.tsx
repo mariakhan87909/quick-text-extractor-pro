@@ -356,6 +356,7 @@ const ImageToPdf: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/image-to-pdf" />
       </main>
 
       <Footer />
