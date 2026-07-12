@@ -349,6 +349,7 @@ const PdfToWord: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/pdf-to-word" />
       </main>
 
       <Footer />
