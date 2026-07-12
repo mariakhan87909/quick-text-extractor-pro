@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import { Card, CardContent } from '@/components/ui/card';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, GraduationCap, Scale, Stethoscope } from 'lucide-react';
@@ -405,6 +406,7 @@ const PdfToText: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/pdf-to-text" />
       </main>
 
       <Footer />

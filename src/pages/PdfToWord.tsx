@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import PdfToWordConverter from '@/components/PdfToWordConverter';
 import ToolsGrid from '@/components/ToolsGrid';
 import { Card, CardContent } from '@/components/ui/card';
@@ -348,6 +349,7 @@ const PdfToWord: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/pdf-to-word" />
       </main>
 
       <Footer />

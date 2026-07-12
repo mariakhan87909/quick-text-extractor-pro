@@ -1,13 +1,17 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import ToolsGrid from '@/components/ToolsGrid';
 import UsageCounter from '@/components/UsageCounter';
+import RelatedLinks from '@/components/RelatedLinks';
 import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+
+const linkCls = "text-primary underline underline-offset-2 hover:text-primary/80";
 const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
@@ -217,14 +221,19 @@ const Index = () => {
                 <p>
                   An Image to Text Converter is an online OCR <span className="text-primary">(Optical character recognition)</span> tool that extracts
                   text from images and converts it into editable text. This means you can easily copy, paste, and
-                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing.
+                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing. Working with PDFs? Try our{' '}
+                  <Link to="/pdf-to-text" className={linkCls}>PDF to Text</Link> or{' '}
+                  <Link to="/pdf-to-word" className={linkCls}>PDF to Word</Link> converter instead.
                 </p>
                 <p>
                   Gone are the days of tedious manual text entry. 😴
                 </p>
                 <p>
                   Our advanced Image to Text Converter uses state-of-the-art OCR technology to quickly and
-                  accurately extract text from images, saving you time and effort. 🤩
+                  accurately extract text from images, saving you time and effort. Explore all of our{' '}
+                  <Link to="/features" className={linkCls}>OCR features</Link>, browse the{' '}
+                  <Link to="/blog" className={linkCls}>OCR blog</Link>, or convert your scans into a{' '}
+                  <Link to="/image-to-pdf" className={linkCls}>PDF document</Link>. 🤩
                 </p>
               </div>
             </div>
@@ -462,6 +471,9 @@ const Index = () => {
             </div>
           </div>
         </section>
+
+        {/* Internal Linking */}
+        <RelatedLinks currentPath="/" />
       </main>
 
       <Footer />

@@ -3,6 +3,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Eye, Settings } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -258,6 +259,7 @@ const Features = () => {
             </div>
           </div>
         </div>
+        <RelatedLinks currentPath="/features" />
       </main>
 
       <Footer />

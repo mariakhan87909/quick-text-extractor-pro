@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import ImageToPdfConverter from '@/components/ImageToPdfConverter';
 import ToolsGrid from '@/components/ToolsGrid';
 import { Card, CardContent } from '@/components/ui/card';
@@ -355,6 +356,7 @@ const ImageToPdf: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/image-to-pdf" />
       </main>
 
       <Footer />
