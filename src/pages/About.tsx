@@ -221,6 +221,7 @@ const About = () => {
             </div>
           </div>
         </div>
+        <RelatedLinks currentPath="/about" />
       </main>
 
       <Footer />
