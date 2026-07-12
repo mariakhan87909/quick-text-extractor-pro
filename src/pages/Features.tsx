@@ -259,6 +259,7 @@ const Features = () => {
             </div>
           </div>
         </div>
+        <RelatedLinks currentPath="/features" />
       </main>
 
       <Footer />
