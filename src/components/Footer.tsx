@@ -61,8 +61,27 @@ const Footer = () => {
                   About Us
                 </Link>
               </li>
+              <li>
+                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
+                  <Info className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                  FAQ
+                </a>
+              </li>
             </ul>
           </div>
+
 
           {/* Tools */}
           <div>
