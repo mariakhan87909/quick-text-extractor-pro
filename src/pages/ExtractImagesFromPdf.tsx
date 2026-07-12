@@ -387,6 +387,7 @@ const ExtractImagesFromPdf: React.FC = () => {
             </div>
           </div>
         </section>
+        <RelatedLinks currentPath="/pdf-to-image" />
       </main>
 
       <Footer />
