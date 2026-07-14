@@ -10,8 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Pencil, Trash2, Copy, Check } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Copy, Check, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { toast } from "sonner";
+import AdPreviewRenderer from "@/components/AdPreviewRenderer";
 
 interface Ad {
   id: string;
