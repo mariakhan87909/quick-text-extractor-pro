@@ -76,6 +76,8 @@ const App = () => (
               <Route path="/admin/redirects" element={<AdminRedirects />} />
               <Route path="/admin/pages" element={<AdminPages />} />
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
+              <Route path="/admin/code-injection" element={<AdminCodeInjection />} />
+              <Route path="/admin/ads" element={<AdminAds />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
