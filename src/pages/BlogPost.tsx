@@ -138,14 +138,14 @@ const BlogPost = () => {
           </Link>
 
           <article className="prose prose-lg max-w-none">
-            {post.feature_image && (
-              <img src={post.feature_image} alt={post.title} className="w-full h-[400px] object-cover rounded-lg mb-8" />
-            )}
             <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
             <div className="flex items-center gap-1 text-sm text-muted-foreground mb-8 not-prose">
               <Calendar className="h-4 w-4" />
               <span>{new Date(post.published_at ?? post.created_at).toLocaleDateString()}</span>
             </div>
+            {post.feature_image && (
+              <img src={post.feature_image} alt={post.title} className="w-full h-[400px] object-cover rounded-lg mb-8" />
+            )}
             <div
               dangerouslySetInnerHTML={{ __html: post.content }}
               className="text-foreground prose-img:rounded-lg"
