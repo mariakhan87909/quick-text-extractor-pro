@@ -96,6 +96,8 @@ function Inner() {
           <div className="flex items-center gap-2">
             <Link to="/admin/seo-audit"><Button variant="outline" size="sm"><Search className="h-4 w-4 mr-1" />SEO Audit</Button></Link>
             <Link to="/admin/pages"><Button variant="outline" size="sm"><FileText className="h-4 w-4 mr-1" />Pages SEO</Button></Link>
+            <Link to="/admin/code-injection"><Button variant="outline" size="sm"><Code2 className="h-4 w-4 mr-1" />Code Injection</Button></Link>
+            <Link to="/admin/ads"><Button variant="outline" size="sm"><Megaphone className="h-4 w-4 mr-1" />Ads</Button></Link>
             <Link to="/admin/categories"><Button variant="outline" size="sm"><Tag className="h-4 w-4 mr-1" />Categories</Button></Link>
             <Link to="/admin/redirects"><Button variant="outline" size="sm"><ArrowRightLeft className="h-4 w-4 mr-1" />Redirects</Button></Link>
             <Link to="/admin/settings"><Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-1" />Settings</Button></Link>
