@@ -31,9 +31,12 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminRedirects from "./pages/admin/AdminRedirects";
 import AdminPages from "./pages/admin/AdminPages";
 import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
+import AdminCodeInjection from "./pages/admin/AdminCodeInjection";
+import AdminAds from "./pages/admin/AdminAds";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
+import CodeInjector from "./components/CodeInjector";
 
 const queryClient = new QueryClient();
 
