@@ -147,6 +147,9 @@ function Inner() {
                 </button>
                 <div className="flex items-center gap-2">
                   <Switch checked={a.enabled} onCheckedChange={(v) => toggle(a, v)} />
+                  <Button variant="ghost" size="icon" onClick={() => setPreviewing(a)} title="Preview live rendering">
+                    <Eye className="h-4 w-4" />
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => openEdit(a)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
