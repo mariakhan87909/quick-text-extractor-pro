@@ -10,8 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Pencil, Trash2, Copy, Check } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Copy, Check, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { toast } from "sonner";
+import AdPreviewRenderer from "@/components/AdPreviewRenderer";
 
 interface Ad {
   id: string;
@@ -32,6 +33,9 @@ function Inner() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState<Ad | null>(null);
+  const [previewAll, setPreviewAll] = useState(false);
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const nav = useNavigate();
 
   const load = async () => {
@@ -109,6 +113,9 @@ function Inner() {
             <h1 className="text-lg font-bold">Admin · Ads Placement</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setPreviewAll(true)}>
+              <Eye className="h-4 w-4 mr-1" />Preview All
+            </Button>
             <Link to="/admin/code-injection"><Button variant="outline" size="sm">Code Injection</Button></Link>
             <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" />New Placement</Button>
           </div>
@@ -143,6 +150,9 @@ function Inner() {
                 </button>
                 <div className="flex items-center gap-2">
                   <Switch checked={a.enabled} onCheckedChange={(v) => toggle(a, v)} />
+                  <Button variant="ghost" size="icon" onClick={() => setPreviewing(a)} title="Preview live rendering">
+                    <Eye className="h-4 w-4" />
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => openEdit(a)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -208,6 +218,98 @@ function Inner() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
             <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Single-slot Preview */}
+      <Dialog open={!!previewing} onOpenChange={(v) => !v && setPreviewing(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Preview: {previewing?.name}{" "}
+              <span className="text-xs font-mono text-muted-foreground ml-2">{previewing?.slot}</span>
+            </DialogTitle>
+          </DialogHeader>
+          {previewing && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-muted-foreground">Status:</span>
+                <span className={`px-1.5 py-0.5 rounded ${previewing.enabled ? "bg-green-100 text-green-700" : "bg-muted"}`}>
+                  {previewing.enabled ? "Enabled" : "Disabled (preview bypasses)"}
+                </span>
+                {!previewing.code?.trim() && (
+                  <span className="text-destructive">No ad code set</span>
+                )}
+              </div>
+              <div className="border rounded-lg p-4 bg-muted/20 min-h-[120px]">
+                {previewing.code?.trim() ? (
+                  <AdPreviewRenderer code={previewing.code} />
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-8">
+                    Empty code — paste ad HTML/JS in edit to see it render here.
+                  </p>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Note: some ad networks (AdSense/Ezoic) only serve on the live domain and may show blank in preview.
+              </p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPreviewing(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* All-slots Preview */}
+      <Dialog open={previewAll} onOpenChange={setPreviewAll}>
+        <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Preview All Ad Slots</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs text-muted-foreground">Device:</span>
+            <Button variant={device === "desktop" ? "default" : "outline"} size="sm" onClick={() => setDevice("desktop")}>
+              <Monitor className="h-3.5 w-3.5 mr-1" />Desktop
+            </Button>
+            <Button variant={device === "tablet" ? "default" : "outline"} size="sm" onClick={() => setDevice("tablet")}>
+              <Tablet className="h-3.5 w-3.5 mr-1" />Tablet
+            </Button>
+            <Button variant={device === "mobile" ? "default" : "outline"} size="sm" onClick={() => setDevice("mobile")}>
+              <Smartphone className="h-3.5 w-3.5 mr-1" />Mobile
+            </Button>
+          </div>
+          <div
+            className="mx-auto space-y-4 transition-all"
+            style={{ maxWidth: device === "mobile" ? 380 : device === "tablet" ? 768 : "100%" }}
+          >
+            {ads.map((a) => (
+              <div key={a.id} className="border rounded-lg p-3 bg-card">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="font-medium">{a.name}</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted">{a.slot}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${a.enabled ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"}`}>
+                      {a.enabled ? "Enabled" : "Disabled"}
+                    </span>
+                  </div>
+                </div>
+                <div className="border rounded bg-muted/20 p-3 min-h-[80px]">
+                  {a.code?.trim() ? (
+                    <AdPreviewRenderer code={a.code} />
+                  ) : (
+                    <p className="text-xs text-muted-foreground text-center py-4">— No code —</p>
+                  )}
+                </div>
+              </div>
+            ))}
+            {ads.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-6">No ad placements yet.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPreviewAll(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
