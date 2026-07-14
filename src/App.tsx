@@ -49,6 +49,7 @@ const App = () => (
           <BrowserRouter>
             <PostLoginRedirect>
             <GlobalPageSeo />
+            <CodeInjector />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/es" element={<IndexES />} />
