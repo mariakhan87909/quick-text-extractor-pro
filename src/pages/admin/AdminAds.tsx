@@ -113,6 +113,9 @@ function Inner() {
             <h1 className="text-lg font-bold">Admin · Ads Placement</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setPreviewAll(true)}>
+              <Eye className="h-4 w-4 mr-1" />Preview All
+            </Button>
             <Link to="/admin/code-injection"><Button variant="outline" size="sm">Code Injection</Button></Link>
             <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" />New Placement</Button>
           </div>
