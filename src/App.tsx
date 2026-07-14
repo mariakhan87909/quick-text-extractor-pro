@@ -31,9 +31,12 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminRedirects from "./pages/admin/AdminRedirects";
 import AdminPages from "./pages/admin/AdminPages";
 import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
+import AdminCodeInjection from "./pages/admin/AdminCodeInjection";
+import AdminAds from "./pages/admin/AdminAds";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
+import CodeInjector from "./components/CodeInjector";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +49,7 @@ const App = () => (
           <BrowserRouter>
             <PostLoginRedirect>
             <GlobalPageSeo />
+            <CodeInjector />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/es" element={<IndexES />} />
@@ -72,6 +76,8 @@ const App = () => (
               <Route path="/admin/redirects" element={<AdminRedirects />} />
               <Route path="/admin/pages" element={<AdminPages />} />
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
+              <Route path="/admin/code-injection" element={<AdminCodeInjection />} />
+              <Route path="/admin/ads" element={<AdminAds />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

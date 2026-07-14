@@ -32,6 +32,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ads_placements: {
+        Row: {
+          code: string
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          slot: string
+          updated_at: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          slot: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          slot?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -201,6 +231,33 @@ export type Database = {
           note?: string | null
           source?: string
           status_code?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_code_injection: {
+        Row: {
+          code: string
+          created_at: string
+          enabled: boolean
+          id: string
+          slot: string
+          updated_at: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          slot: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          slot?: string
           updated_at?: string
         }
         Relationships: []
