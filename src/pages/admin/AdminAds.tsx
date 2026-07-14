@@ -33,6 +33,9 @@ function Inner() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState<Ad | null>(null);
+  const [previewAll, setPreviewAll] = useState(false);
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const nav = useNavigate();
 
   const load = async () => {
