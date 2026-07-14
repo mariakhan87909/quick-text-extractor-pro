@@ -5,7 +5,7 @@ import { AdminGuard } from "@/components/AdminGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink, Link2, Copy, Check, Settings, ArrowRightLeft, FileText, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, LogOut, Tag, ExternalLink, Link2, Copy, Check, Settings, ArrowRightLeft, FileText, Search, Code2, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 
 interface Post {
