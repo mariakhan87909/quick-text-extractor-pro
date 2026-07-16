@@ -48,9 +48,9 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <PostLoginRedirect>
-            <GlobalPageSeo />
             <CodeInjector />
             <Routes>
+
               <Route path="/" element={<Index />} />
               <Route path="/es" element={<IndexES />} />
               <Route path="/fr" element={<IndexFR />} />
