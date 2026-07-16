@@ -1,0 +1,1 @@
+ALTER TABLE public.page_seo ADD COLUMN IF NOT EXISTS keywords text;
