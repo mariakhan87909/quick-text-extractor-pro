@@ -55,6 +55,7 @@ export default function GlobalPageSeo() {
       {row.og_image && <meta property="og:image" content={row.og_image} />}
       {row.og_image && <meta name="twitter:image" content={row.og_image} />}
       {row.robots && <meta name="robots" content={row.robots} />}
+      {row.keywords && <meta name="keywords" content={row.keywords} />}
     </Helmet>
   );
 }
