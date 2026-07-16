@@ -74,6 +74,7 @@ function Inner() {
       canonical_url: (draft.canonical_url || "").trim() || null,
       og_image: (draft.og_image || "").trim() || null,
       robots: (draft.robots || "").trim() || null,
+      keywords: (draft.keywords || "").trim() || null,
     };
     let err;
     if (editId === "new") {
