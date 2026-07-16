@@ -116,7 +116,11 @@ function Inner() {
       </div>
       <div>
         <Label className="text-xs">Meta Description <span className="text-muted-foreground">({(draft.meta_description || "").length}/160)</span></Label>
-        <Textarea rows={3} maxLength={200} value={draft.meta_description ?? ""} onChange={(e) => setDraft({ ...draft, meta_description: e.target.value })} />
+        <Textarea rows={3} maxLength={300} value={draft.meta_description ?? ""} onChange={(e) => setDraft({ ...draft, meta_description: e.target.value })} />
+      </div>
+      <div>
+        <Label className="text-xs">Meta Keywords <span className="text-muted-foreground">(comma separated)</span></Label>
+        <Textarea rows={2} placeholder="image to text, ocr, extract text from image" value={draft.keywords ?? ""} onChange={(e) => setDraft({ ...draft, keywords: e.target.value })} />
       </div>
       <div>
         <Label className="text-xs">Canonical URL (absolute or path)</Label>
@@ -124,8 +128,41 @@ function Inner() {
         <p className="text-[11px] text-muted-foreground mt-1">Leave blank to auto-use the page's own URL.</p>
       </div>
       <div>
-        <Label className="text-xs">OG Image URL (absolute)</Label>
-        <Input placeholder="https://…/preview.jpg" value={draft.og_image ?? ""} onChange={(e) => setDraft({ ...draft, og_image: e.target.value })} />
+        <Label className="text-xs">OG / Social Image</Label>
+        <div className="flex gap-2">
+          <Input placeholder="https://…/preview.jpg" value={draft.og_image ?? ""} onChange={(e) => setDraft({ ...draft, og_image: e.target.value })} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={uploading}
+            onClick={() => {
+              const input = document.createElement("input");
+              input.type = "file";
+              input.accept = "image/*";
+              input.onchange = async () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                try {
+                  setUploading(true);
+                  const url = await uploadPostImage(file);
+                  setDraft((d) => ({ ...d, og_image: url }));
+                  toast.success("Image uploaded");
+                } catch (e: any) {
+                  toast.error(e.message ?? "Upload failed");
+                } finally {
+                  setUploading(false);
+                }
+              };
+              input.click();
+            }}
+          >
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          </Button>
+        </div>
+        {draft.og_image && (
+          <img src={draft.og_image} alt="OG preview" className="mt-2 h-24 rounded border object-cover" />
+        )}
       </div>
       <div>
         <Label className="text-xs">Robots (optional)</Label>
