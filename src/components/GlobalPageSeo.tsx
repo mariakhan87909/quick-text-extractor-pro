@@ -11,6 +11,8 @@ interface PageSeoRow {
   canonical_url: string | null;
   og_image: string | null;
   robots: string | null;
+  keywords: string | null;
+
 }
 
 // Global admin-managed SEO overrides. Reads the `page_seo` row matching the
