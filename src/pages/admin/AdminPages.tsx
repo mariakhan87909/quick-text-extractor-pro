@@ -31,7 +31,7 @@ const SUGGESTED_PATHS = [
 ];
 
 const empty: Partial<PageSeo> = {
-  path: "", meta_title: "", meta_description: "", canonical_url: "", og_image: "", robots: "",
+  path: "", meta_title: "", meta_description: "", canonical_url: "", og_image: "", robots: "", keywords: "",
 };
 
 function Inner() {
@@ -40,6 +40,7 @@ function Inner() {
   const [editId, setEditId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Partial<PageSeo>>(empty);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const load = async () => {
     setLoading(true);
