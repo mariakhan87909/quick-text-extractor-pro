@@ -88,6 +88,7 @@ export type Database = {
           canonical_url: string | null
           created_at: string
           id: string
+          keywords: string | null
           meta_description: string | null
           meta_title: string | null
           og_image: string | null
@@ -99,6 +100,7 @@ export type Database = {
           canonical_url?: string | null
           created_at?: string
           id?: string
+          keywords?: string | null
           meta_description?: string | null
           meta_title?: string | null
           og_image?: string | null
@@ -110,6 +112,7 @@ export type Database = {
           canonical_url?: string | null
           created_at?: string
           id?: string
+          keywords?: string | null
           meta_description?: string | null
           meta_title?: string | null
           og_image?: string | null

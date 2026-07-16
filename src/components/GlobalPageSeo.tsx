@@ -11,6 +11,8 @@ interface PageSeoRow {
   canonical_url: string | null;
   og_image: string | null;
   robots: string | null;
+  keywords: string | null;
+
 }
 
 // Global admin-managed SEO overrides. Reads the `page_seo` row matching the
@@ -28,7 +30,7 @@ export default function GlobalPageSeo() {
     const normalized = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
     supabase
       .from("page_seo")
-      .select("path, meta_title, meta_description, canonical_url, og_image, robots")
+      .select("path, meta_title, meta_description, canonical_url, og_image, robots, keywords")
       .eq("path", normalized)
       .maybeSingle()
       .then(({ data }) => setRow((data as PageSeoRow) ?? null));
@@ -53,6 +55,7 @@ export default function GlobalPageSeo() {
       {row.og_image && <meta property="og:image" content={row.og_image} />}
       {row.og_image && <meta name="twitter:image" content={row.og_image} />}
       {row.robots && <meta name="robots" content={row.robots} />}
+      {row.keywords && <meta name="keywords" content={row.keywords} />}
     </Helmet>
   );
 }
