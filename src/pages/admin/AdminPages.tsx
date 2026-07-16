@@ -20,6 +20,7 @@ interface PageSeo {
   canonical_url: string | null;
   og_image: string | null;
   robots: string | null;
+  keywords: string | null;
   updated_at: string;
 }
 
