@@ -64,6 +64,20 @@ This project is built with:
 
 Simply open [Lovable](https://lovable.dev/projects/600324b0-5412-477d-9596-507918e08555) and click on Share -> Publish.
 
+## Vercel auto-deploy setup
+
+This project includes a GitHub Actions workflow at `.github/workflows/vercel-auto-deploy.yml` that triggers Vercel automatically whenever Lovable syncs changes to GitHub.
+
+To enable it:
+
+1. Make sure this Lovable project is connected to GitHub.
+2. In Vercel, open the project settings and create a **Deploy Hook** for the production branch (`main` or `master`).
+3. In GitHub, open the repository settings → **Secrets and variables** → **Actions**.
+4. Add a repository secret named `VERCEL_DEPLOY_HOOK_URL`.
+5. Paste the Vercel Deploy Hook URL as the secret value.
+
+After that, every new Lovable change that syncs to GitHub will trigger a fresh Vercel deployment automatically.
+
 ## Can I connect a custom domain to my Lovable project?
 
 Yes, you can!
