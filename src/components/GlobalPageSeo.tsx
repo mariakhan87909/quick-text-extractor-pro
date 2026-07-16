@@ -30,7 +30,7 @@ export default function GlobalPageSeo() {
     const normalized = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
     supabase
       .from("page_seo")
-      .select("path, meta_title, meta_description, canonical_url, og_image, robots")
+      .select("path, meta_title, meta_description, canonical_url, og_image, robots, keywords")
       .eq("path", normalized)
       .maybeSingle()
       .then(({ data }) => setRow((data as PageSeoRow) ?? null));
