@@ -20,7 +20,10 @@ export default function AdPreviewRenderer({ code, className }: Props) {
 
     const tpl = document.createElement("template");
     tpl.innerHTML = code;
-    tpl.content.childNodes.forEach((node) => {
+    // Snapshot — template.content.childNodes is live; moving script nodes
+    // via appendChild would otherwise skip sibling <ins> tags.
+    const nodes = Array.from(tpl.content.childNodes);
+    nodes.forEach((node) => {
       if (node.nodeType === 1 && (node as HTMLElement).tagName === "SCRIPT") {
         const src = node as HTMLScriptElement;
         const s = document.createElement("script");
