@@ -7,6 +7,7 @@ import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import ToolsGrid from '@/components/ToolsGrid';
 import UsageCounter from '@/components/UsageCounter';
 import RelatedLinks from '@/components/RelatedLinks';
+import AdSlot from '@/components/AdSlot';
 import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -205,9 +206,15 @@ const Index = () => {
             </p>
           </div>
 
+          <AdSlot slot="home_top" className="my-4 flex justify-center" />
+
           {/* Main Tool */}
           <ImageToTextExtractor />
+
+          <AdSlot slot="home_below_tool" className="my-6 flex justify-center" />
         </section>
+
+        <AdSlot slot="home_bottom" className="my-6 flex justify-center container mx-auto px-2 sm:px-4" />
 
 
 

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AdSlot from '@/components/AdSlot';
 import RelatedLinks from '@/components/RelatedLinks';
 import ImageToPdfConverter from '@/components/ImageToPdfConverter';
 import ToolsGrid from '@/components/ToolsGrid';
@@ -95,6 +96,7 @@ const ImageToPdf: React.FC = () => {
       <Header />
 
       <main>
+        <AdSlot slot="tool_pages_top" className="my-4 flex justify-center container mx-auto px-4" />
         {/* Hero + Tool */}
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
           <div className="text-center mb-4 lg:mb-12">
@@ -359,6 +361,7 @@ const ImageToPdf: React.FC = () => {
         <RelatedLinks currentPath="/image-to-pdf" />
       </main>
 
+      <AdSlot slot="tool_pages_bottom" className="my-6 flex justify-center container mx-auto px-4" />
       <Footer />
     </div>
   );
