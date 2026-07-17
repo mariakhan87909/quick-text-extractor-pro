@@ -13,7 +13,9 @@ function injectHtml(html: string, target: HTMLElement, position: "prepend" | "ap
   tpl.innerHTML = html;
 
   const nodes: Node[] = [];
-  tpl.content.childNodes.forEach((node) => {
+  // Snapshot — template.content.childNodes is live and would shift when we
+  // move script nodes, silently skipping sibling elements.
+  Array.from(tpl.content.childNodes).forEach((node) => {
     if (node.nodeType === 1) {
       const el = node as HTMLElement;
       // Re-create script tags so they execute
