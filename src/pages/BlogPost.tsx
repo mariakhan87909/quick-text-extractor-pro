@@ -138,6 +138,8 @@ const BlogPost = () => {
             <Button variant="ghost" className="mb-6"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
           </Link>
 
+          <AdSlot slot="blog_top" className="my-4 flex justify-center" />
+
           <article className="prose prose-lg max-w-none">
             <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
             <div className="flex items-center gap-1 text-sm text-muted-foreground mb-8 not-prose">
@@ -147,11 +149,14 @@ const BlogPost = () => {
             {post.feature_image && (
               <img src={post.feature_image} alt={post.title} className="w-full h-[400px] object-cover rounded-lg mb-8" />
             )}
+            <AdSlot slot="blog_in_article" className="my-6 flex justify-center not-prose" />
             <div
               dangerouslySetInnerHTML={{ __html: post.content }}
               className="text-foreground prose-img:rounded-lg"
             />
           </article>
+
+          <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
         </div>
       </main>
 
