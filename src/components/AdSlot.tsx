@@ -35,12 +35,15 @@ export default function AdSlot({ slot, className }: Props) {
     el.innerHTML = "";
     const tpl = document.createElement("template");
     tpl.innerHTML = row.code;
-    tpl.content.childNodes.forEach((node) => {
+    // Snapshot childNodes — template.content.childNodes is LIVE, and moving
+    // a script node via appendChild shifts the list, causing forEach to skip
+    // sibling <ins> tags. That's why only the first ad rendered on a page.
+    const nodes = Array.from(tpl.content.childNodes);
+    nodes.forEach((node) => {
       if (node.nodeType === 1 && (node as HTMLElement).tagName === "SCRIPT") {
         const src = node as HTMLScriptElement;
         // Dedupe external loader scripts (e.g. adsbygoogle.js). Re-injecting
-        // the same src across multiple slots is a silent no-op in browsers,
-        // which breaks every ad after the first one.
+        // the same src across multiple slots is a silent no-op in browsers.
         if (src.src) {
           const key = `__ad_ext_${src.src}`;
           if ((window as any)[key]) return;
