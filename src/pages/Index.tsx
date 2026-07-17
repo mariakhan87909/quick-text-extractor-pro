@@ -205,9 +205,15 @@ const Index = () => {
             </p>
           </div>
 
+          <AdSlot slot="home_top" className="my-4 flex justify-center" />
+
           {/* Main Tool */}
           <ImageToTextExtractor />
+
+          <AdSlot slot="home_below_tool" className="my-6 flex justify-center" />
         </section>
+
+        <AdSlot slot="home_bottom" className="my-6 flex justify-center container mx-auto px-2 sm:px-4" />
 
 
 
