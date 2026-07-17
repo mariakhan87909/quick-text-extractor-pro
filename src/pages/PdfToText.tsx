@@ -94,7 +94,6 @@ const PdfToText: React.FC = () => {
       <Header />
 
       <main>
-        <AdSlot slot="tool_pages_top" className="my-4 flex justify-center container mx-auto px-4" />
         {/* Hero + Tool */}
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
           <div className="text-center mb-4 lg:mb-12">
@@ -106,6 +105,7 @@ const PdfToText: React.FC = () => {
             </p>
           </div>
           <ImageToTextExtractor />
+          <AdSlot slot="tool_pages_below_input" className="mt-6 flex justify-center" />
         </section>
 
         {/* What is PDF to Text Converter */}
