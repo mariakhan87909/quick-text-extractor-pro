@@ -267,6 +267,9 @@ const PdfToText: React.FC = () => {
           </div>
         </section>
 
+        <AdSlot slot="tool_pages_mid" className="my-6 flex justify-center container mx-auto px-4" />
+
+
         {/* Features / Why Choose */}
         <section className="bg-muted/30 py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
