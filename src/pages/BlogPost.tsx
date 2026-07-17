@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
+import AdSlot from '@/components/AdSlot';
 
 interface Post {
   id: string;
