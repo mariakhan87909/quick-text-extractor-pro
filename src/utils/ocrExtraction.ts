@@ -33,7 +33,9 @@ export const extractTextFromImage = async (
       handwritingMode,
       preferLossless: false,
       speedMode,
+      preprocess: !handwritingMode,
     });
+
 
     let progressVal = 12;
     progressInterval = window.setInterval(() => {
