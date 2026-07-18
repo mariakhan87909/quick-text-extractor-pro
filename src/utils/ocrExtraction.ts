@@ -746,9 +746,9 @@ const fixUrlExtractionIssues = (text: string): string => {
 // Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
   file: File,
-  options: { handwritingMode?: boolean; preferLossless?: boolean; speedMode?: 'fast' | 'balanced' | 'precision' } = {}
+  options: { handwritingMode?: boolean; preferLossless?: boolean; speedMode?: 'fast' | 'balanced' | 'precision'; preprocess?: boolean } = {}
 ): Promise<string> => {
-  const { handwritingMode = false, preferLossless = false, speedMode = 'balanced' } = options;
+  const { handwritingMode = false, preferLossless = false, speedMode = 'balanced', preprocess = false } = options;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -794,9 +794,17 @@ const compressImageForOCR = (
       ctx.drawImage(img, 0, 0, width, height);
       ctx.filter = 'none';
 
+      if (preprocess) {
+        try {
+          applyOcrPreprocessing(ctx, width, height);
+        } catch (err) {
+          console.warn('OCR preprocessing skipped:', err);
+        }
+      }
+
       // JPEG keeps OCR fast; handwriting can still use PNG to preserve faint pen strokes.
       const jpegQuality = speedMode === 'precision' ? 0.92 : speedMode === 'fast' ? 0.86 : 0.9;
-      const output = handwritingMode || preferLossless
+      const output = handwritingMode || preferLossless || preprocess
         ? canvas.toDataURL('image/png')
         : canvas.toDataURL('image/jpeg', jpegQuality);
 
@@ -815,3 +823,79 @@ const compressImageForOCR = (
     img.src = URL.createObjectURL(file);
   });
 };
+
+/**
+ * Layout-preserving OCR preprocessing:
+ *  1. Grayscale (perceptual luminance)
+ *  2. Light 3x3 box denoise (reduces JPEG/scan noise without blurring strokes)
+ *  3. Adaptive (local mean) thresholding — Sauvola-lite, preserves rows/columns
+ *
+ * Runs in-place on the provided 2D canvas context. Never crops, rotates or
+ * reflows content, so the visible layout (tables, columns) stays intact.
+ */
+const applyOcrPreprocessing = (
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number
+): void => {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  const size = width * height;
+
+  // 1. Grayscale into a Float32 buffer for downstream math.
+  const gray = new Float32Array(size);
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    gray[p] = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+  }
+
+  // 2. Light 3x3 box denoise via separable integral-image mean.
+  //    Cheap O(W*H) — safe for large screenshots.
+  const integral = new Float64Array(size);
+  for (let y = 0; y < height; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < width; x++) {
+      const idx = y * width + x;
+      rowSum += gray[idx];
+      integral[idx] = rowSum + (y > 0 ? integral[idx - width] : 0);
+    }
+  }
+
+  const areaMean = (x0: number, y0: number, x1: number, y1: number): number => {
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0);
+    x1 = Math.min(width - 1, x1); y1 = Math.min(height - 1, y1);
+    const A = x0 > 0 && y0 > 0 ? integral[(y0 - 1) * width + (x0 - 1)] : 0;
+    const B = y0 > 0 ? integral[(y0 - 1) * width + x1] : 0;
+    const C = x0 > 0 ? integral[y1 * width + (x0 - 1)] : 0;
+    const D = integral[y1 * width + x1];
+    const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+    return (D - B - C + A) / area;
+  };
+
+  // 3x3 denoise pass
+  const denoised = new Float32Array(size);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      denoised[y * width + x] = areaMean(x - 1, y - 1, x + 1, y + 1);
+    }
+  }
+
+  // 3. Adaptive mean threshold: window scales with resolution.
+  //    C offset keeps light gray text from vanishing.
+  const window = Math.max(11, Math.floor(Math.min(width, height) / 40)); // ~2.5% of shorter side
+  const half = Math.floor(window / 2);
+  const C = 10;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x;
+      const localMean = areaMean(x - half, y - half, x + half, y + half);
+      const v = denoised[p] < localMean - C ? 0 : 255;
+      const di = p * 4;
+      data[di] = data[di + 1] = data[di + 2] = v;
+      data[di + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+};
+
