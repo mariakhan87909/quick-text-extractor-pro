@@ -63,6 +63,19 @@ const deduplicateInlineRepeats = (text: string): string => {
   });
 };
 
+// If a single line contains 2+ URLs (table-like: "label URL  label URL  label URL"),
+// break after each URL so every row stays on its own line.
+const splitMultiUrlRows = (text: string): string => {
+  return text
+    .split('\n')
+    .map((line) => {
+      const urlMatches = line.match(/https?:\/\/\S+/g);
+      if (!urlMatches || urlMatches.length < 2) return line;
+      return line.replace(/(https?:\/\/\S+?)([*,;:)\]]*)([ \t]+)(?=\S)/g, '$1\n');
+    })
+    .join('\n');
+};
+
 const applyEnhancedContextualFixes = (text: string, options: ValidationOptions = {}): string => {
   const { preserveLayout = false } = options;
 
@@ -78,6 +91,10 @@ const applyEnhancedContextualFixes = (text: string, options: ValidationOptions =
     .split('\n')
     .map((line) => line.replace(/[ \t]{12,}/g, '    ').replace(/[ \t]+$/g, ''))
     .join('\n');
+
+  // Detect table-style rows where OCR emitted "label URL  label URL ..." on one line
+  // and break each row onto its own line so the output matches the source layout.
+  result = splitMultiUrlRows(result);
 
   if (!preserveLayout) {
     // Only collapse spaces when smart formatting is intentionally enabled.
