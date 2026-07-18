@@ -668,6 +668,57 @@ Output ONLY extracted text.`;
     let correctionsApplied = false;
     let visibilityGuardApplied = false;
 
+    // Dedicated layout repair for screenshots/tables where OCR reads the text but
+    // collapses visible rows into one long line (common with keyword + URL images).
+    if (hasUrlTableLayoutRisk(text)) {
+      const layoutRepairSystem = `You are a strict OCR layout repair engine.
+Return STRICT JSON only:
+{"lines":["...","..."]}
+
+Rules:
+- Read ONLY visible image text pixels.
+- Preserve the exact visible words, URL characters, punctuation, symbols, and capitalization.
+- Do NOT add, remove, rewrite, translate, summarize, or complete any text.
+- For table/spreadsheet/two-column screenshots: each visible row MUST be one array item.
+- If a row is label + URL, return exactly "label URL" in one item, then the next visible row in the next item.
+- Keep full URLs clickable on a single line; never glue one row's URL to the next row's label.
+- No markdown, no comments, no extra keys.`;
+
+      const layoutRepairContent = [
+        {
+          type: "text",
+          text: `Candidate OCR text collapsed some rows:\n${text}\n\nReturn the same visible text split into the exact visible image rows.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ];
+
+      try {
+        const repairMaxTokens = Math.max(1200, Math.min(6000, Math.ceil(text.length * 1.3) + 800));
+        const repairResponse = await callAI(
+          LOVABLE_API_KEY,
+          FAST_MODEL,
+          layoutRepairSystem,
+          layoutRepairContent,
+          repairMaxTokens
+        );
+
+        if (repairResponse.ok) {
+          const repairData = await repairResponse.json();
+          const repaired = normalizeOcrSpacingArtifacts(
+            extractLayoutRepairText(repairData?.choices?.[0]?.message?.content ?? "")
+          );
+
+          if (isSafeLayoutRepairText(text, repaired)) {
+            text = repaired;
+            correctionsApplied = true;
+            console.log("Layout repair split collapsed OCR rows");
+          }
+        }
+      } catch (repairErr) {
+        console.warn("Layout repair error, using primary OCR text:", repairErr);
+      }
+    }
+
     if (text.trim()) {
       const visibilityGuardSystem = `You are a strict OCR hallucination remover.
 Return STRICT JSON only:
