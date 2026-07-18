@@ -497,6 +497,7 @@ STRICT OCR RULES (highest priority):
 - URLs/links and email addresses: if a hyperlink visually wraps across multiple lines in the image, output the COMPLETE URL on a SINGLE line with NO spaces or line breaks inside it. Never split a URL across lines, never insert spaces inside http(s)://..., never break the domain or path. Numbered lists like "1. https://..." must keep the full URL intact on that one line so it stays clickable.
 - Every numbered list item ("1.", "2.", "3." …) MUST start on its OWN new line. Never concatenate one list item onto the previous one. Never merge the next item's "N." marker into the previous URL.
 - Always insert a line break between a URL and the text that follows it (e.g. a heading, question, or new paragraph). Never glue trailing words like "Which", "What", "Business" onto the end of a URL.
+- TABLE / SPREADSHEET / TWO-COLUMN LAYOUTS (e.g. keyword + URL rows, name + link rows, label + value rows): every visible row MUST be on its own separate line. Never merge two rows onto one line. If a row is "label<gap>URL", output "label<space>URL" then a newline before the next row. Never let one row's URL touch the next row's label.
 - For partial letters/digits, transcribe the character if even a small stroke is visible (about 20-30% shape evidence).
 - Never complete hidden parts of a cut word.
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
