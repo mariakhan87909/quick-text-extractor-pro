@@ -466,6 +466,14 @@ const isSafeVisibilityGuardText = (current: string, guarded: string, removedExtr
   if (normalizedGuarded === normalizedCurrent) return false;
   if (normalizedGuarded.length > normalizedCurrent.length + 2) return false;
 
+  // Never let the hallucination guard undo a repaired table layout by merging
+  // multiple URL rows back into one line or dropping visible URL rows.
+  if (countUrls(normalizedCurrent) >= 2) {
+    if (hasUrlTableLayoutRisk(normalizedGuarded) && !hasUrlTableLayoutRisk(normalizedCurrent)) return false;
+    if (countVisibleLines(normalizedGuarded) < countVisibleLines(normalizedCurrent)) return false;
+    if (countUrls(normalizedGuarded) < countUrls(normalizedCurrent)) return false;
+  }
+
   // The guard is allowed to remove hallucinated text, never add new OCR content.
   if (removedExtra) return true;
 
