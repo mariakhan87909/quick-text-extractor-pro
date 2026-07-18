@@ -331,8 +331,9 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
 };
 
 const joinWrappedUrlsServer = (text: string): string => {
-  // Only join when the continuation clearly looks like the TAIL of the same URL
-  // (no spaces, no leading "N." numbered-list marker, no leading capital word).
+  // Only join when the continuation clearly looks like the TAIL of the same URL.
+  // Important: do NOT join ordinary next-row words (e.g. "buy", "abbie's") onto
+  // the end of a URL, because table screenshots often place a label on the next line.
   let result = text;
   let prev = "";
   while (prev !== result) {
@@ -345,7 +346,10 @@ const joinWrappedUrlsServer = (text: string): string => {
         if (/^[-*•]\s/.test(b)) return match;              // bullet
         if (/^https?:\/\//i.test(b)) return match;         // brand new URL
         // Only allow url-safe tail characters
-        if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/.test(b)) return match;
+        if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(b)) return match;
+        // Plain words are usually the next row/paragraph, not a URL continuation.
+        // Allow only obvious URL continuations: domain/path/query/fragment characters.
+        if (!/^[/?#&=.%_~]/.test(b) && !/[/.?#&=%_~]/.test(b)) return match;
         // Reject if it looks like a normal word starting with a capital letter following a sentence
         if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
         return a + b;
@@ -355,10 +359,77 @@ const joinWrappedUrlsServer = (text: string): string => {
   return result;
 };
 
+const splitMultiUrlRowsServer = (text: string): string => {
+  return text
+    .split("\n")
+    .map((line) => {
+      const urlMatches = line.match(/https?:\/\/\S+/g);
+      if (!urlMatches || urlMatches.length < 2) return line;
+
+      // Table-like OCR sometimes emits: "label URL  label URL  label URL".
+      // Break immediately after each URL before the next visible label starts.
+      return line.replace(/(https?:\/\/\S+?)([*,;:)\]]*)([ \t]+)(?=\S+.*https?:\/\/)/g, "$1\n");
+    })
+    .join("\n");
+};
+
+const countUrls = (value: string): number => (value.match(/https?:\/\//g) || []).length;
+const countVisibleLines = (value: string): number => value.split("\n").filter((line) => line.trim()).length;
+
+const hasUrlTableLayoutRisk = (value: string): boolean => {
+  const urlCount = countUrls(value);
+  if (urlCount < 2) return false;
+
+  const lines = value.split("\n").filter((line) => line.trim());
+  return lines.length < urlCount || lines.some((line) => countUrls(line) > 1);
+};
+
+const extractLayoutRepairText = (raw: string): string => {
+  const parsed = parseJsonObject(raw);
+  if (!parsed) return "";
+
+  const lines = parsed.lines;
+  if (!Array.isArray(lines)) return "";
+
+  return lines
+    .map((line) => (typeof line === "string" ? line.trimEnd() : ""))
+    .filter((line) => line.trim())
+    .join("\n");
+};
+
+const hasHighCompactOverlap = (a: string, b: string): boolean => {
+  const left = normalizeCompareText(a);
+  const right = normalizeCompareText(b);
+  if (!left || !right) return false;
+  if (left.includes(right) || right.includes(left)) return true;
+
+  const leftChars = new Set(left.split(""));
+  let overlap = 0;
+  for (const ch of right) {
+    if (leftChars.has(ch)) overlap += 1;
+  }
+
+  return overlap / Math.max(left.length, right.length) >= 0.78;
+};
+
+const isSafeLayoutRepairText = (current: string, candidate: string): boolean => {
+  if (!candidate.trim()) return false;
+
+  const currentUrlCount = countUrls(current);
+  const candidateUrlCount = countUrls(candidate);
+  if (currentUrlCount >= 2 && candidateUrlCount < currentUrlCount) return false;
+  if (countVisibleLines(candidate) < Math.min(candidateUrlCount, 2)) return false;
+
+  // Layout repair may add line breaks/spaces, but must not add a large amount of new content.
+  if (candidate.length > current.length + Math.max(120, Math.floor(current.length * 0.25))) return false;
+
+  return hasHighCompactOverlap(current, candidate);
+};
+
 const normalizeOcrSpacingArtifacts = (text: string): string => {
   if (!text) return "";
 
-  const joined = joinWrappedUrlsServer(text.replace(/\r\n?/g, "\n"));
+  const joined = splitMultiUrlRowsServer(joinWrappedUrlsServer(text.replace(/\r\n?/g, "\n")));
 
   return joined
     .split("\n")
