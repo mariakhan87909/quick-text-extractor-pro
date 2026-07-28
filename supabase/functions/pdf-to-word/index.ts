@@ -10,7 +10,145 @@ const sanitizeFilename = (name: string) =>
   name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\/]/g, "_");
 
 /* ------------------------------------------------------------------ */
-/*  Cloudmersive — high-fidelity PDF → DOCX (primary)                 */
+/*  iLovePDF — free PDF → DOCX with optional OCR (primary)             */
+/* ------------------------------------------------------------------ */
+async function ilovepdfAuth(): Promise<string> {
+  const publicKey = Deno.env.get("ILOVEPDF_PUBLIC_KEY");
+  if (!publicKey) throw new Error("ILOVEPDF_PUBLIC_KEY is not configured");
+
+  const res = await fetch("https://api.ilovepdf.com/v1/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ public_key: publicKey }),
+  });
+  if (!res.ok) throw new Error(`iLovePDF auth failed (${res.status})`);
+  const j = await res.json();
+  return j.token as string;
+}
+
+async function ilovepdfStart(
+  token: string,
+  tool: string,
+): Promise<{ server: string; task: string }> {
+  const res = await fetch(`https://api.ilovepdf.com/v1/start/${tool}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`iLovePDF start/${tool} failed (${res.status})`);
+  const j = await res.json();
+  return { server: j.server, task: j.task };
+}
+
+async function ilovepdfUpload(
+  token: string,
+  server: string,
+  task: string,
+  file: Blob,
+  filename: string,
+): Promise<string> {
+  const fd = new FormData();
+  fd.append("task", task);
+  fd.append("file", file, filename);
+  const res = await fetch(`https://${server}/v1/upload`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: fd,
+  });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(`iLovePDF upload failed (${res.status}): ${t}`);
+  }
+  const j = await res.json();
+  return j.server_filename as string;
+}
+
+async function ilovepdfProcess(
+  token: string,
+  server: string,
+  task: string,
+  tool: string,
+  serverFilename: string,
+  origFilename: string,
+  extraParams: Record<string, unknown> = {},
+): Promise<void> {
+  const res = await fetch(`https://${server}/v1/process`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      task,
+      tool,
+      files: [{ server_filename: serverFilename, filename: origFilename }],
+      ...extraParams,
+    }),
+  });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(`iLovePDF process/${tool} failed (${res.status}): ${t}`);
+  }
+}
+
+async function ilovepdfDownload(
+  token: string,
+  server: string,
+  task: string,
+): Promise<{ buffer: ArrayBuffer; filename: string }> {
+  const res = await fetch(`https://${server}/v1/download/${task}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`iLovePDF download failed (${res.status})`);
+  const disp = res.headers.get("content-disposition") || "";
+  const m = disp.match(/filename="?([^"]+)"?/i);
+  return {
+    buffer: await res.arrayBuffer(),
+    filename: m?.[1] || "converted.docx",
+  };
+}
+
+async function convertWithILovePdf(
+  file: File,
+  isAdvanced: boolean,
+): Promise<ArrayBuffer> {
+  const token = await ilovepdfAuth();
+
+  let currentFile: Blob = file;
+  let currentName = file.name;
+
+  // Advanced (OCR) mode → run pdfocr first to produce a searchable PDF
+  if (isAdvanced) {
+    const { server, task } = await ilovepdfStart(token, "pdfocr");
+    const serverName = await ilovepdfUpload(
+      token,
+      server,
+      task,
+      currentFile,
+      currentName,
+    );
+    await ilovepdfProcess(token, server, task, "pdfocr", serverName, currentName, {
+      ocr_languages: ["eng"],
+    });
+    const dl = await ilovepdfDownload(token, server, task);
+    currentFile = new Blob([dl.buffer], { type: "application/pdf" });
+    currentName = dl.filename.replace(/\.zip$/i, ".pdf");
+  }
+
+  // Convert PDF → DOCX
+  const { server, task } = await ilovepdfStart(token, "pdfword");
+  const serverName = await ilovepdfUpload(
+    token,
+    server,
+    task,
+    currentFile,
+    currentName,
+  );
+  await ilovepdfProcess(token, server, task, "pdfword", serverName, currentName);
+  const dl = await ilovepdfDownload(token, server, task);
+  return dl.buffer;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cloudmersive — fallback                                            */
 /* ------------------------------------------------------------------ */
 async function convertWithCloudmersive(file: File): Promise<ArrayBuffer> {
   const apiKey = Deno.env.get("CLOUDMERSIVE_API_KEY");
@@ -24,18 +162,16 @@ async function convertWithCloudmersive(file: File): Promise<ArrayBuffer> {
     headers: { Apikey: apiKey },
     body: form,
   });
-
   if (!res.ok) {
     const errorText = await res.text();
     console.error("Cloudmersive error:", res.status, errorText);
     throw new Error(`Cloudmersive conversion failed (${res.status})`);
   }
-
   return await res.arrayBuffer();
 }
 
 /* ------------------------------------------------------------------ */
-/*  ComPDF — fallback converter                                        */
+/*  ComPDF — last-resort fallback                                      */
 /* ------------------------------------------------------------------ */
 async function convertWithComPdf(
   file: File,
@@ -75,7 +211,6 @@ async function convertWithComPdf(
   );
 
   const result = await response.json();
-
   if (!response.ok || result.code !== "200" || !result.data) {
     console.error("ComPDF API error:", JSON.stringify(result));
     throw new Error(result.msg || "ComPDF conversion failed");
@@ -92,7 +227,6 @@ async function convertWithComPdf(
 
   const docxRes = await fetch(fileInfo.downloadUrl);
   if (!docxRes.ok) throw new Error("Failed to download ComPDF result");
-
   return await docxRes.arrayBuffer();
 }
 
@@ -119,15 +253,21 @@ serve(async (req) => {
     const isAdvanced = mode === "advanced";
     let docxBuffer: ArrayBuffer;
 
-    // Try Cloudmersive first (higher fidelity for font/layout preservation)
+    // Try iLovePDF first (free tier, high-fidelity, OCR support)
     try {
-      console.log("Attempting Cloudmersive conversion…");
-      docxBuffer = await convertWithCloudmersive(file);
-      console.log("Cloudmersive conversion succeeded");
-    } catch (cloudErr) {
-      console.warn("Cloudmersive failed, falling back to ComPDF:", cloudErr);
-      docxBuffer = await convertWithComPdf(file, isAdvanced);
-      console.log("ComPDF fallback succeeded");
+      console.log("Attempting iLovePDF conversion…");
+      docxBuffer = await convertWithILovePdf(file, isAdvanced);
+      console.log("iLovePDF conversion succeeded");
+    } catch (ilovepdfErr) {
+      console.warn("iLovePDF failed, trying Cloudmersive:", ilovepdfErr);
+      try {
+        docxBuffer = await convertWithCloudmersive(file);
+        console.log("Cloudmersive conversion succeeded");
+      } catch (cloudErr) {
+        console.warn("Cloudmersive failed, falling back to ComPDF:", cloudErr);
+        docxBuffer = await convertWithComPdf(file, isAdvanced);
+        console.log("ComPDF fallback succeeded");
+      }
     }
 
     const baseName = file.name.replace(/\.pdf$/i, "");
