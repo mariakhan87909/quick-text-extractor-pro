@@ -180,6 +180,34 @@ async function convertWithComPdf(
   const apiKey = Deno.env.get("COMPDF_PUBLIC_KEY");
   if (!apiKey) throw new Error("COMPDF_PUBLIC_KEY is not configured");
 
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const getDownloadUrl = (data: {
+    taskStatus?: string;
+    taskFailNum?: number | string;
+    fileInfoDTOList?: Array<{
+      downloadUrl?: string;
+      failureReason?: string;
+      status?: string;
+    }>;
+  }) => {
+    const fileInfo =
+      data.fileInfoDTOList?.find((item) => item.downloadUrl) ??
+      data.fileInfoDTOList?.[0];
+
+    if (fileInfo?.downloadUrl) return fileInfo.downloadUrl;
+
+    const taskFailed = String(data.taskStatus || "").toLowerCase().includes("fail") ||
+      Number(data.taskFailNum || 0) > 0 ||
+      String(fileInfo?.status || "").toLowerCase().includes("fail");
+
+    if (taskFailed) {
+      throw new Error(fileInfo?.failureReason || "ComPDF conversion failed");
+    }
+
+    return null;
+  };
+
   const apiForm = new FormData();
   apiForm.append("file", file, file.name);
   apiForm.append("password", "");
@@ -202,7 +230,7 @@ async function convertWithComPdf(
   );
 
   const response = await fetch(
-    "https://api-server.compdf.com/server/v2/process/pdf/docx",
+    "https://api-server.compdf.com/server/v2/processAsync/pdf/docx",
     {
       method: "POST",
       headers: { "x-api-key": apiKey, Accept: "*/*" },
@@ -211,21 +239,37 @@ async function convertWithComPdf(
   );
 
   const result = await response.json();
-  if (!response.ok || result.code !== "200" || !result.data) {
+  if (!response.ok || result.code !== "200" || !result.data?.taskId) {
     console.error("ComPDF API error:", JSON.stringify(result));
-    throw new Error(result.msg || "ComPDF conversion failed");
+    throw new Error(result.msg || "ComPDF conversion failed to start");
   }
 
-  const fileInfo =
-    result.data.fileInfoDTOList?.find(
-      (item: { downloadUrl?: string }) => item.downloadUrl,
-    ) ?? result.data.fileInfoDTOList?.[0];
+  const taskId = result.data.taskId as string;
+  console.log("ComPDF async task started", taskId);
 
-  if (!fileInfo?.downloadUrl) {
-    throw new Error(fileInfo?.failureReason || "No download URL from ComPDF");
+  let downloadUrl = getDownloadUrl(result.data);
+  for (let attempt = 0; !downloadUrl && attempt < 90; attempt += 1) {
+    await wait(attempt < 20 ? 2000 : 4000);
+
+    const taskRes = await fetch(
+      `https://api-server.compdf.com/server/v2/task/taskInfo?taskId=${encodeURIComponent(taskId)}&language=1`,
+      { headers: { "x-api-key": apiKey, Accept: "application/json" } },
+    );
+    const taskResult = await taskRes.json().catch(() => null);
+
+    if (!taskRes.ok || taskResult?.code !== "200" || !taskResult.data) {
+      console.warn("ComPDF task poll error:", taskRes.status, JSON.stringify(taskResult));
+      continue;
+    }
+
+    downloadUrl = getDownloadUrl(taskResult.data);
   }
 
-  const docxRes = await fetch(fileInfo.downloadUrl);
+  if (!downloadUrl) {
+    throw new Error("Conversion is still processing. Please try a smaller PDF or use Standard mode.");
+  }
+
+  const docxRes = await fetch(downloadUrl);
   if (!docxRes.ok) throw new Error("Failed to download ComPDF result");
   return await docxRes.arrayBuffer();
 }
@@ -253,20 +297,20 @@ serve(async (req) => {
     const isAdvanced = mode === "advanced";
     let docxBuffer: ArrayBuffer;
 
-    // Try iLovePDF first (free tier, high-fidelity, OCR support)
+    // iLovePDF's public API does not expose PDF → Word; use ComPDF first.
     try {
-      console.log("Attempting iLovePDF conversion…");
-      docxBuffer = await convertWithILovePdf(file, isAdvanced);
-      console.log("iLovePDF conversion succeeded");
-    } catch (ilovepdfErr) {
-      console.warn("iLovePDF failed, trying Cloudmersive:", ilovepdfErr);
+      console.log("Attempting ComPDF conversion…");
+      docxBuffer = await convertWithComPdf(file, isAdvanced);
+      console.log("ComPDF conversion succeeded");
+    } catch (comPdfErr) {
+      console.warn("ComPDF failed, trying Cloudmersive:", comPdfErr);
       try {
         docxBuffer = await convertWithCloudmersive(file);
         console.log("Cloudmersive conversion succeeded");
       } catch (cloudErr) {
-        console.warn("Cloudmersive failed, falling back to ComPDF:", cloudErr);
-        docxBuffer = await convertWithComPdf(file, isAdvanced);
-        console.log("ComPDF fallback succeeded");
+        console.warn("Cloudmersive failed, trying iLovePDF OCR fallback:", cloudErr);
+        docxBuffer = await convertWithILovePdf(file, isAdvanced);
+        console.log("iLovePDF fallback succeeded");
       }
     }
 
