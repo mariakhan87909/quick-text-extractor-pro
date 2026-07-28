@@ -83,6 +83,10 @@ const PdfToWordConverter: React.FC = () => {
 
           if (response.status !== 202) break;
         }
+
+        if (response.status === 202) {
+          throw new Error('Conversion is still processing. Please try a smaller PDF or use Standard mode.');
+        }
       }
 
       clearInterval(progressInterval);
