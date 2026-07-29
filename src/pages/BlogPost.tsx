@@ -140,21 +140,32 @@ const BlogPost = () => {
 
           <AdSlot slot="blog_top" className="my-4 flex justify-center" />
 
-          <article className="prose prose-lg max-w-none">
-            <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mb-8 not-prose">
+          <article>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 leading-tight">{post.title}</h1>
+            <div className="flex items-center gap-1 text-sm text-muted-foreground mb-8">
               <Calendar className="h-4 w-4" />
               <span>{new Date(post.published_at ?? post.created_at).toLocaleDateString()}</span>
             </div>
             {post.feature_image && (
-              <img src={post.feature_image} alt={post.title} className="w-full h-[400px] object-cover rounded-lg mb-8" />
+              <img src={post.feature_image} alt={post.title} className="w-full max-h-[420px] object-cover rounded-lg mb-8" />
             )}
-            <AdSlot slot="blog_in_article" className="my-6 flex justify-center not-prose" />
+            <AdSlot slot="blog_in_article" className="my-6 flex justify-center" />
             <div
               dangerouslySetInnerHTML={{ __html: post.content }}
-              className="text-foreground prose-img:rounded-lg"
+              className="prose prose-slate lg:prose-lg max-w-none
+                prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
+                prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
+                prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
+                prose-p:text-foreground/90 prose-p:leading-relaxed
+                prose-li:marker:text-primary prose-ul:list-disc prose-ol:list-decimal prose-li:my-1
+                prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
+                prose-strong:text-foreground prose-strong:font-semibold
+                prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic
+                prose-img:rounded-lg prose-img:mx-auto
+                prose-table:w-full prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
             />
           </article>
+
 
           <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
         </div>
