@@ -34,7 +34,7 @@ const PdfToWordConverter: React.FC = () => {
   const [fileSize, setFileSize] = useState(0);
   const [result, setResult] = useState<WordResult | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [mode, setMode] = useState<ConvertMode>('standard');
+  const [mode, setMode] = useState<ConvertMode>('advanced');
   const [showShareModal, setShowShareModal] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -184,7 +184,7 @@ const PdfToWordConverter: React.FC = () => {
     setFileName('');
     setFileSize(0);
     setProgress(0);
-    setMode('standard');
+    setMode('advanced');
   }, []);
 
   const renderContent = () => {
