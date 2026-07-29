@@ -212,9 +212,9 @@ const getComPdfDownloadUrl = (data: ComPdfTaskData) => {
   return null;
 };
 
-const buildComPdfForm = (file: File, isAdvanced: boolean) => {
+const buildComPdfForm = (file: Blob, filename: string, isAdvanced: boolean) => {
   const apiForm = new FormData();
-  apiForm.append("file", file, file.name);
+  apiForm.append("file", file, filename);
   apiForm.append("password", "");
   apiForm.append("language", "1");
   apiForm.append(
@@ -225,16 +225,31 @@ const buildComPdfForm = (file: File, isAdvanced: boolean) => {
       isContainAnnot: 1,
       enableOcr: isAdvanced ? 1 : 0,
       ocrRecognitionLang: "AUTO",
-      wordLayoutMode: 0,
-      pageLayoutMode: "e_RetainPageLayout",
-      formulaToImage: 0,
+      wordLayoutMode: 3,
+      pageLayoutMode: "e_Box",
+      formulaToImage: 1,
       isOutputDocumentPerPage: 0,
-      containPageBackgroundImage: 0,
+      containPageBackgroundImage: 1,
       ...(isAdvanced ? { ocrOption: "ALL" } : {}),
     }),
   );
   return apiForm;
 };
+
+async function prepareWithILovePdfOcr(file: File): Promise<{ file: Blob; filename: string }> {
+  const token = await ilovepdfAuth();
+  const { server, task } = await ilovepdfStart(token, "pdfocr");
+  const serverName = await ilovepdfUpload(token, server, task, file, file.name);
+  await ilovepdfProcess(token, server, task, "pdfocr", serverName, file.name, {
+    ocr_languages: ["eng"],
+  });
+  const dl = await ilovepdfDownload(token, server, task);
+
+  return {
+    file: new Blob([dl.buffer], { type: "application/pdf" }),
+    filename: dl.filename.replace(/\.zip$/i, ".pdf"),
+  };
+}
 
 async function startComPdfTask(
   file: File,
@@ -242,12 +257,27 @@ async function startComPdfTask(
 ): Promise<{ taskId: string; downloadUrl: string | null }> {
   const apiKey = getComPdfApiKey();
 
+  let inputFile: Blob = file;
+  let inputName = file.name;
+
+  if (isAdvanced) {
+    try {
+      console.log("Preparing scanned PDF with iLovePDF OCR before DOCX conversion…");
+      const prepared = await prepareWithILovePdfOcr(file);
+      inputFile = prepared.file;
+      inputName = prepared.filename || file.name;
+      console.log("iLovePDF OCR preparation succeeded");
+    } catch (ocrErr) {
+      console.warn("iLovePDF OCR preparation failed, continuing with direct ComPDF OCR:", ocrErr);
+    }
+  }
+
   const response = await fetch(
     "https://api-server.compdf.com/server/v2/processAsync/pdf/docx",
     {
       method: "POST",
       headers: { "x-api-key": apiKey, Accept: "application/json" },
-      body: buildComPdfForm(file, isAdvanced),
+      body: buildComPdfForm(inputFile, inputName, isAdvanced),
     },
   );
 
