@@ -64,16 +64,17 @@ const LanguageSelector = memo(() => {
       </button>
       
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-28 md:w-44 bg-background border border-border rounded-md shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-28 md:w-44 bg-background text-foreground border border-border rounded-md shadow-lg z-50">
           {languages.map((lang) => (
             <Link
               key={lang.code}
               to={lang.path}
               onClick={closeDropdown}
-              className={`flex items-center space-x-3 px-3 md:px-4 py-2.5 hover:bg-accent transition-colors ${
-                currentLang.code === lang.code ? 'bg-accent' : ''
+              className={`flex items-center space-x-3 px-3 md:px-4 py-2.5 text-foreground hover:bg-accent hover:text-accent-foreground transition-colors ${
+                currentLang.code === lang.code ? 'bg-accent text-accent-foreground' : ''
               }`}
             >
+
               <img 
                 src={`https://flagcdn.com/w40/${lang.flagCode}.png`} 
                 alt={lang.name} 
