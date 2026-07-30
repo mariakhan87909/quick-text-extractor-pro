@@ -10,7 +10,7 @@ const languages = [
   { code: 'PT', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
 ];
 
-const LanguageSelector = memo(() => {
+const LanguageSelector = memo(({ variant = 'default' }: { variant?: 'default' | 'footer' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -51,7 +51,11 @@ const LanguageSelector = memo(() => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={toggleOpen}
-        className="flex items-center space-x-2 px-2 sm:px-3 py-2 rounded-md border border-border hover:bg-accent transition-colors"
+        className={`flex items-center space-x-2 px-2 sm:px-3 py-2 rounded-md border transition-colors ${
+          variant === 'footer'
+            ? 'border-footer-border text-footer-foreground hover:bg-footer-border/40'
+            : 'border-border hover:bg-accent'
+        }`}
       >
         <img 
           src={`https://flagcdn.com/w40/${currentLang.flagCode}.png`} 
