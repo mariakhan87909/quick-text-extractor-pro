@@ -35,7 +35,7 @@ const BlogSidebar = ({ toc, recent }: Props) => {
     <aside className="lg:sticky lg:top-6 space-y-6 sm:space-y-8 min-w-0">
       {toc.length > 1 && (
         <nav aria-label="Table of contents" className="rounded-lg border border-border p-4 lg:border-0 lg:p-0">
-          <details open className="lg:open [&_summary]:lg:hidden" {...({} as any)}>
+          <details open className="[&>summary]:lg:hidden">
             <summary className="cursor-pointer list-none text-lg sm:text-xl font-bold text-foreground mb-3 lg:mb-4">
               Table of Content
             </summary>
