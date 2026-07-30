@@ -164,7 +164,7 @@ const BlogPost = () => {
       </Helmet>
       <Header />
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="max-w-6xl mx-auto">
           {!post.published && (
             <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
@@ -172,38 +172,41 @@ const BlogPost = () => {
             </div>
           )}
           <Link to="/blog">
-            <Button variant="ghost" className="mb-6"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+            <Button variant="ghost" size="sm" className="mb-4 sm:mb-6"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
           </Link>
 
           <AdSlot slot="blog_top" className="my-4 flex justify-center" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-8 lg:gap-10">
             <article className="min-w-0">
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3 leading-tight">{post.title}</h1>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground mb-6">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mb-3 leading-tight break-words">{post.title}</h1>
+              <div className="flex items-center gap-1 text-sm text-muted-foreground mb-5 sm:mb-6">
                 <Calendar className="h-4 w-4" />
                 <span>{new Date(post.published_at ?? post.created_at).toLocaleDateString()}</span>
               </div>
               {post.feature_image && (
-                <img src={post.feature_image} alt={post.title} className="w-full max-h-[440px] object-cover rounded-xl border border-border mb-8" />
+                <img src={post.feature_image} alt={post.title} className="w-full max-h-[220px] sm:max-h-[340px] lg:max-h-[440px] object-cover rounded-lg sm:rounded-xl border border-border mb-6 sm:mb-8" />
               )}
               <AdSlot slot="blog_in_article" className="my-6 flex justify-center" />
               <div
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
-                className="prose prose-slate lg:prose-lg max-w-none
+                className="prose prose-sm sm:prose-base lg:prose-lg prose-slate max-w-none break-words
                   prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24
-                  prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
-                  prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
+                  prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 sm:prose-h2:mt-10 prose-h2:mb-3 sm:prose-h2:mb-4
+                  prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 sm:prose-h3:mt-8 prose-h3:mb-2 sm:prose-h3:mb-3
                   prose-p:text-foreground/90 prose-p:leading-relaxed
                   prose-li:marker:text-primary prose-ul:list-disc prose-ol:list-decimal prose-li:my-1
-                  prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
+                  prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline prose-a:break-words
                   prose-strong:text-foreground prose-strong:font-semibold
                   prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic
                   prose-img:rounded-lg prose-img:mx-auto prose-img:border prose-img:border-border
-                  prose-table:w-full prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
+                  prose-pre:overflow-x-auto prose-pre:text-xs sm:prose-pre:text-sm
+                  prose-table:w-full prose-table:block prose-table:overflow-x-auto sm:prose-table:table
+                  prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
               />
               <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
             </article>
+
 
             <BlogSidebar toc={toc} recent={recent} />
           </div>
