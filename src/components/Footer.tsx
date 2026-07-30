@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { FileText, Twitter, Facebook, Linkedin, Instagram } from 'lucide-react';
 import LanguageSelector from './LanguageSelector';
 
-const linkClass = "text-muted-foreground hover:text-primary transition-colors text-sm";
-const headingClass = "font-bold text-foreground mb-4 text-sm uppercase tracking-wide";
+const linkClass = "text-footer-muted hover:text-white transition-colors text-sm";
+const headingClass = "font-bold text-footer-foreground mb-4 text-sm uppercase tracking-wide";
 
 const Footer = () => {
   return (
-    <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
+    <footer className="bg-footer text-footer-foreground border-t border-footer-border mt-8 sm:mt-16">
       <div className="container mx-auto px-4 py-10 sm:py-12">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
           {/* Brand */}
@@ -17,9 +17,9 @@ const Footer = () => {
               <div className="bg-primary text-primary-foreground rounded-lg p-2">
                 <FileText className="h-5 w-5" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-foreground">Image to Text</span>
+              <span className="text-lg sm:text-xl font-bold text-footer-foreground">Image to Text</span>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+            <p className="text-sm text-footer-muted leading-relaxed max-w-xs">
               We present an online OCR (Optical Character Recognition) service to extract text from images.
             </p>
           </div>
@@ -67,7 +67,7 @@ const Footer = () => {
               <LanguageSelector />
             </div>
             <h3 className={headingClass}>Email</h3>
-            <a href="mailto:support@advimagetotext.com" className="text-sm font-semibold text-foreground hover:text-primary transition-colors break-all">
+            <a href="mailto:support@advimagetotext.com" className="text-sm font-semibold text-footer-foreground hover:text-primary transition-colors break-all">
               support@advimagetotext.com
             </a>
             <div className="flex gap-2 mt-4">
@@ -85,8 +85,8 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-border mt-8 pt-6 text-center">
-          <p className="text-xs sm:text-sm text-muted-foreground">
+        <div className="border-t border-footer-border mt-8 pt-6 text-center">
+          <p className="text-xs sm:text-sm text-footer-muted">
             Copyright © All rights reserved | Advanced ImageToText
           </p>
         </div>
