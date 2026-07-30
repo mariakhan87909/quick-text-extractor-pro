@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '../components/Header';
@@ -8,6 +8,8 @@ import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 import AdSlot from '@/components/AdSlot';
+import BlogSidebar, { TocItem, RecentPost } from '@/components/BlogSidebar';
+
 
 interface Post {
   id: string;
