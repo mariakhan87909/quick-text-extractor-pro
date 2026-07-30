@@ -30,6 +30,7 @@ const BlogPost = () => {
   const { id: slug } = useParams();
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recent, setRecent] = useState<RecentPost[]>([]);
 
   useEffect(() => {
     if (!slug) return;
@@ -45,6 +46,40 @@ const BlogPost = () => {
         setLoading(false);
       });
   }, [slug]);
+
+  useEffect(() => {
+    supabase
+      .from('posts')
+      .select('id, slug, title, feature_image, published_at, created_at')
+      .eq('published', true)
+      .order('published_at', { ascending: false })
+      .limit(5)
+      .then(({ data }) => {
+        setRecent(((data as RecentPost[]) ?? []).filter((p) => p.slug !== slug));
+      });
+  }, [slug]);
+
+  // Inject stable ids into headings so the table of contents can link to them.
+  const { contentHtml, toc } = useMemo(() => {
+    if (!post?.content) return { contentHtml: '', toc: [] as TocItem[] };
+    const doc = new DOMParser().parseFromString(post.content, 'text/html');
+    const items: TocItem[] = [];
+    const used = new Set<string>();
+    doc.querySelectorAll('h2, h3').forEach((el) => {
+      const text = (el.textContent || '').trim();
+      if (!text) return;
+      let id = el.id || text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+      if (!id) id = 'section';
+      let unique = id;
+      let n = 2;
+      while (used.has(unique)) unique = `${id}-${n++}`;
+      used.add(unique);
+      el.id = unique;
+      items.push({ id: unique, text, level: el.tagName === 'H3' ? 3 : 2 });
+    });
+    return { contentHtml: doc.body.innerHTML, toc: items };
+  }, [post?.content]);
+
 
   if (loading) {
     return (
