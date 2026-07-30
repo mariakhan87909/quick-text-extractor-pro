@@ -1,140 +1,98 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Twitter, Facebook, Linkedin, Mail, Home, Info, Shield, Phone, Star, BookOpen, FileUp, Images, FileImage, FileType } from 'lucide-react';
+import { FileText, Twitter, Facebook, Linkedin, Instagram } from 'lucide-react';
+import LanguageSelector from './LanguageSelector';
+
+const linkClass = "text-muted-foreground hover:text-primary transition-colors text-sm";
+const headingClass = "font-bold text-foreground mb-4 text-sm uppercase tracking-wide";
+
 const Footer = () => {
-  return <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
-      <div className="container mx-auto px-2 sm:px-4 py-8 sm:py-12">
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+  return (
+    <footer className="bg-muted/50 border-t border-border mt-8 sm:mt-16">
+      <div className="container mx-auto px-4 py-10 sm:py-12">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
           {/* Brand */}
-          <div className="col-span-2 sm:col-span-2 md:col-span-2">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
               <div className="bg-primary text-primary-foreground rounded-lg p-2">
-                <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
+                <FileText className="h-5 w-5" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-foreground">Advance ImageToText         </span>
+              <span className="text-lg sm:text-xl font-bold text-foreground">Image to Text</span>
             </div>
-            <p className="text-sm sm:text-base text-muted-foreground mb-4 max-w-md">
-              Advanced AI-powered image to text extraction tool. Extract text from images, 
-              PDF documents, and photos with high accuracy using cutting-edge latest OCR technology.
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+              We present an online OCR (Optical Character Recognition) service to extract text from images.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Twitter className="h-4 w-4 sm:h-5 sm:w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Facebook className="h-4 w-4 sm:h-5 sm:w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Linkedin className="h-4 w-4 sm:h-5 sm:w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
-              </a>
-            </div>
+          </div>
+
+          {/* Other Tools */}
+          <div>
+            <h3 className={headingClass}>Other Tools</h3>
+            <ul className="space-y-3">
+              <li><Link to="/pdf-to-text" className={linkClass}>Pdf To Text</Link></li>
+              <li><Link to="/pdf-to-word" className={linkClass}>Pdf To Word</Link></li>
+              <li><Link to="/pdf-to-image" className={linkClass}>Pdf To Image</Link></li>
+              <li><Link to="/image-to-pdf" className={linkClass}>Image To Pdf</Link></li>
+              <li><Link to="/features" className={linkClass}>Features</Link></li>
+            </ul>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Quick Links</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Home className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Star className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Features
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <BookOpen className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Info className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Info className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  FAQ
+            <h3 className={headingClass}>Quick Links</h3>
+            <ul className="space-y-3">
+              <li><Link to="/blog" className={linkClass}>Blogs</Link></li>
+              <li><Link to="/privacy" className={linkClass}>Privacy Policy</Link></li>
+              <li><Link to="/about" className={linkClass}>About Us</Link></li>
+              <li><Link to="/terms" className={linkClass}>Terms &amp; Conditions</Link></li>
+              <li><Link to="/contact" className={linkClass}>Contact Us</Link></li>
+            </ul>
+          </div>
+
+          {/* Resources */}
+          <div>
+            <h3 className={headingClass}>Resources</h3>
+            <ul className="space-y-3">
+              <li><Link to="/" className={linkClass}>Image To Text</Link></li>
+              <li><Link to="/es" className={linkClass}>Español</Link></li>
+              <li><Link to="/fr" className={linkClass}>Français</Link></li>
+              <li><Link to="/ru" className={linkClass}>Русский</Link></li>
+              <li><Link to="/pt" className={linkClass}>Português</Link></li>
+            </ul>
+          </div>
+
+          {/* Language + Email */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <h3 className={headingClass}>Select Language</h3>
+            <div className="mb-6 max-w-[220px]">
+              <LanguageSelector />
+            </div>
+            <h3 className={headingClass}>Email</h3>
+            <a href="mailto:support@advimagetotext.com" className="text-sm font-semibold text-foreground hover:text-primary transition-colors break-all">
+              support@advimagetotext.com
+            </a>
+            <div className="flex gap-2 mt-4">
+              {[Facebook, Twitter, Linkedin, Instagram].map((Icon, i) => (
+                <a
+                  key={i}
+                  href="#"
+                  aria-label="Social link"
+                  className="bg-primary text-primary-foreground rounded-md p-2 hover:opacity-90 transition-opacity"
+                >
+                  <Icon className="h-4 w-4" />
                 </a>
-              </li>
-            </ul>
+              ))}
+            </div>
           </div>
-
-
-          {/* Tools */}
-          <div>
-            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Tools</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <FileUp className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  PDF to Text
-                </Link>
-              </li>
-              <li>
-                <Link to="/pdf-to-word" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <FileType className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  PDF to Word
-                </Link>
-              </li>
-              <li>
-                <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <Images className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  PDF to Image
-                </Link>
-              </li>
-              <li>
-                <Link to="/image-to-pdf" className="text-muted-foreground hover:text-primary transition-colors flex items-center text-sm">
-                  <FileImage className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-                  Image to PDF
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Languages */}
-          <div>
-            <h3 className="font-semibold text-foreground mb-4 text-sm sm:text-base">Languages</h3>
-            <ul className="space-y-2">
-              <li><Link to="/" className="text-muted-foreground hover:text-primary transition-colors text-sm">English</Link></li>
-              <li><Link to="/es" className="text-muted-foreground hover:text-primary transition-colors text-sm">Español</Link></li>
-              <li><Link to="/fr" className="text-muted-foreground hover:text-primary transition-colors text-sm">Français</Link></li>
-              <li><Link to="/ru" className="text-muted-foreground hover:text-primary transition-colors text-sm">Русский</Link></li>
-              <li><Link to="/pt" className="text-muted-foreground hover:text-primary transition-colors text-sm">Português</Link></li>
-            </ul>
-          </div>
-
-
         </div>
 
-        <div className="border-t border-border mt-6 sm:mt-8 pt-6 sm:pt-8 text-center">
+        <div className="border-t border-border mt-8 pt-6 text-center">
           <p className="text-xs sm:text-sm text-muted-foreground">
-            © 2026 Advanced ImageToText . All rights reserved. Built with advanced AI-OCR technology.
+            Copyright © All rights reserved | Advanced ImageToText
           </p>
         </div>
       </div>
-    </footer>;
+    </footer>
+  );
 };
+
 export default Footer;
