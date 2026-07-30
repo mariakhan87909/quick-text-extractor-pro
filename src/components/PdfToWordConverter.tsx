@@ -56,38 +56,16 @@ const PdfToWordConverter: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file, file.name);
       formData.append('mode', convertMode);
-      formData.append('async', '1');
 
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-      let response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word`, {
+      const response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${anonKey}` },
         body: formData,
       });
 
-      if (response.status === 202) {
-        const { taskId } = await response.json();
-        if (!taskId) throw new Error('Conversion started but no task ID was returned.');
-
-        for (let attempt = 0; attempt < 80; attempt += 1) {
-          await new Promise((resolve) => setTimeout(resolve, 3000));
-          currentProgress = Math.min(98, Math.max(currentProgress, 85) + 0.7);
-          setProgress(Math.round(currentProgress));
-
-          response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word?taskId=${encodeURIComponent(taskId)}`, {
-            method: 'GET',
-            headers: { 'Authorization': `Bearer ${anonKey}` },
-          });
-
-          if (response.status !== 202) break;
-        }
-
-        if (response.status === 202) {
-          throw new Error('Conversion is still processing. Please try a smaller PDF or use Standard mode.');
-        }
-      }
 
       clearInterval(progressInterval);
       setProgress(92);
