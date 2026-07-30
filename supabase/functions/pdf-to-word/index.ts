@@ -140,6 +140,23 @@ async function ilovepdfDownload(
   };
 }
 
+async function extractTextFromDownload(
+  buffer: ArrayBuffer,
+  filename: string,
+): Promise<string> {
+  if (/\.zip$/i.test(filename)) {
+    const zip = await JSZip.loadAsync(buffer);
+    const parts: string[] = [];
+    const names = Object.keys(zip.files).sort();
+    for (const n of names) {
+      if (zip.files[n].dir) continue;
+      parts.push(await zip.files[n].async("string"));
+    }
+    return parts.join("\n\n");
+  }
+  return new TextDecoder().decode(buffer);
+}
+
 async function convertWithILovePdf(
   file: File,
   isAdvanced: boolean,
@@ -167,8 +184,8 @@ async function convertWithILovePdf(
     currentName = dl.filename.replace(/\.zip$/i, ".pdf");
   }
 
-  // Convert PDF → DOCX
-  const { server, task } = await ilovepdfStart(token, "pdfword");
+  // iLovePDF has no direct PDF→DOCX tool; extract text then package as .docx
+  const { server, task } = await ilovepdfStart(token, "extract");
   const serverName = await ilovepdfUpload(
     token,
     server,
@@ -176,10 +193,15 @@ async function convertWithILovePdf(
     currentFile,
     currentName,
   );
-  await ilovepdfProcess(token, server, task, "pdfword", serverName, currentName);
+  await ilovepdfProcess(token, server, task, "extract", serverName, currentName, {
+    detailed: false,
+  });
   const dl = await ilovepdfDownload(token, server, task);
-  return dl.buffer;
+  const text = await extractTextFromDownload(dl.buffer, dl.filename);
+  if (!text.trim()) throw new Error("No text could be extracted from this PDF");
+  return await buildDocx(text);
 }
+
 
 /* ------------------------------------------------------------------ */
 /*  Main handler — iLovePDF only                                       */
