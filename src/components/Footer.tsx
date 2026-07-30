@@ -64,7 +64,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <h3 className={headingClass}>Select Language</h3>
             <div className="mb-6 max-w-[220px]">
-              <LanguageSelector />
+              <LanguageSelector variant="footer" />
             </div>
             <h3 className={headingClass}>Email</h3>
             <a href="mailto:support@advimagetotext.com" className="text-sm font-semibold text-footer-foreground hover:text-primary transition-colors break-all">
