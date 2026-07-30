@@ -47,6 +47,12 @@
 
     --upload-border: 217 91% 60%;
 
+    --footer: 240 100% 8%;
+    --footer-foreground: 0 0% 100%;
+    --footer-muted: 240 20% 78%;
+    --footer-border: 240 40% 20%;
+
+
     --sidebar-background: 0 0% 98%;
 
     --sidebar-foreground: 240 5.3% 26.1%;
