@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '../components/Header';
@@ -8,6 +8,8 @@ import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 import AdSlot from '@/components/AdSlot';
+import BlogSidebar, { TocItem, RecentPost } from '@/components/BlogSidebar';
+
 
 interface Post {
   id: string;
@@ -28,6 +30,7 @@ const BlogPost = () => {
   const { id: slug } = useParams();
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recent, setRecent] = useState<RecentPost[]>([]);
 
   useEffect(() => {
     if (!slug) return;
@@ -43,6 +46,40 @@ const BlogPost = () => {
         setLoading(false);
       });
   }, [slug]);
+
+  useEffect(() => {
+    supabase
+      .from('posts')
+      .select('id, slug, title, feature_image, published_at, created_at')
+      .eq('published', true)
+      .order('published_at', { ascending: false })
+      .limit(5)
+      .then(({ data }) => {
+        setRecent(((data as RecentPost[]) ?? []).filter((p) => p.slug !== slug));
+      });
+  }, [slug]);
+
+  // Inject stable ids into headings so the table of contents can link to them.
+  const { contentHtml, toc } = useMemo(() => {
+    if (!post?.content) return { contentHtml: '', toc: [] as TocItem[] };
+    const doc = new DOMParser().parseFromString(post.content, 'text/html');
+    const items: TocItem[] = [];
+    const used = new Set<string>();
+    doc.querySelectorAll('h2, h3').forEach((el) => {
+      const text = (el.textContent || '').trim();
+      if (!text) return;
+      let id = el.id || text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+      if (!id) id = 'section';
+      let unique = id;
+      let n = 2;
+      while (used.has(unique)) unique = `${id}-${n++}`;
+      used.add(unique);
+      el.id = unique;
+      items.push({ id: unique, text, level: el.tagName === 'H3' ? 3 : 2 });
+    });
+    return { contentHtml: doc.body.innerHTML, toc: items };
+  }, [post?.content]);
+
 
   if (loading) {
     return (
@@ -128,7 +165,7 @@ const BlogPost = () => {
       <Header />
 
       <main className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {!post.published && (
             <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
               Draft preview — this post is not published and is hidden from search engines.
@@ -140,36 +177,39 @@ const BlogPost = () => {
 
           <AdSlot slot="blog_top" className="my-4 flex justify-center" />
 
-          <article>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 leading-tight">{post.title}</h1>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mb-8">
-              <Calendar className="h-4 w-4" />
-              <span>{new Date(post.published_at ?? post.created_at).toLocaleDateString()}</span>
-            </div>
-            {post.feature_image && (
-              <img src={post.feature_image} alt={post.title} className="w-full max-h-[420px] object-cover rounded-lg mb-8" />
-            )}
-            <AdSlot slot="blog_in_article" className="my-6 flex justify-center" />
-            <div
-              dangerouslySetInnerHTML={{ __html: post.content }}
-              className="prose prose-slate lg:prose-lg max-w-none
-                prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-                prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
-                prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-                prose-p:text-foreground/90 prose-p:leading-relaxed
-                prose-li:marker:text-primary prose-ul:list-disc prose-ol:list-decimal prose-li:my-1
-                prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
-                prose-strong:text-foreground prose-strong:font-semibold
-                prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic
-                prose-img:rounded-lg prose-img:mx-auto
-                prose-table:w-full prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
-            />
-          </article>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
+            <article className="min-w-0">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3 leading-tight">{post.title}</h1>
+              <div className="flex items-center gap-1 text-sm text-muted-foreground mb-6">
+                <Calendar className="h-4 w-4" />
+                <span>{new Date(post.published_at ?? post.created_at).toLocaleDateString()}</span>
+              </div>
+              {post.feature_image && (
+                <img src={post.feature_image} alt={post.title} className="w-full max-h-[440px] object-cover rounded-xl border border-border mb-8" />
+              )}
+              <AdSlot slot="blog_in_article" className="my-6 flex justify-center" />
+              <div
+                dangerouslySetInnerHTML={{ __html: contentHtml }}
+                className="prose prose-slate lg:prose-lg max-w-none
+                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24
+                  prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
+                  prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
+                  prose-p:text-foreground/90 prose-p:leading-relaxed
+                  prose-li:marker:text-primary prose-ul:list-disc prose-ol:list-decimal prose-li:my-1
+                  prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
+                  prose-strong:text-foreground prose-strong:font-semibold
+                  prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic
+                  prose-img:rounded-lg prose-img:mx-auto prose-img:border prose-img:border-border
+                  prose-table:w-full prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
+              />
+              <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
+            </article>
 
-
-          <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
+            <BlogSidebar toc={toc} recent={recent} />
+          </div>
         </div>
       </main>
+
 
       <Footer />
     </div>
