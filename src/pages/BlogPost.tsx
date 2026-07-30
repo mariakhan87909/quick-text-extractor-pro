@@ -190,19 +190,24 @@ const BlogPost = () => {
               <AdSlot slot="blog_in_article" className="my-6 flex justify-center" />
               <div
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
-                className="prose prose-sm sm:prose-base lg:prose-lg prose-slate max-w-none break-words
+                className="prose prose-slate max-w-none break-words
+                  text-[16px] sm:text-[17px] leading-[1.9]
                   prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-headings:scroll-mt-24
-                  prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 sm:prose-h2:mt-10 prose-h2:mb-3 sm:prose-h2:mb-4
-                  prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 sm:prose-h3:mt-8 prose-h3:mb-2 sm:prose-h3:mb-3
-                  prose-p:text-foreground/90 prose-p:leading-relaxed
-                  prose-li:marker:text-primary prose-ul:list-disc prose-ol:list-decimal prose-li:my-1
-                  prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline prose-a:break-words
-                  prose-strong:text-foreground prose-strong:font-semibold
-                  prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic
-                  prose-img:rounded-lg prose-img:mx-auto prose-img:border prose-img:border-border
+                  prose-h2:text-[26px] sm:prose-h2:text-[32px] prose-h2:leading-snug prose-h2:mt-12 prose-h2:mb-4
+                  prose-h3:text-[20px] sm:prose-h3:text-[24px] prose-h3:leading-snug prose-h3:mt-9 prose-h3:mb-3
+                  prose-h4:text-[18px] sm:prose-h4:text-[20px] prose-h4:mt-7 prose-h4:mb-2
+                  prose-p:text-foreground/90 prose-p:leading-[1.9] prose-p:my-5
+                  prose-li:marker:text-foreground/60 prose-ul:list-disc prose-ol:list-decimal
+                  prose-ul:my-5 prose-ol:my-5 prose-ul:pl-6 prose-ol:pl-6 prose-li:my-2 prose-li:leading-[1.85]
+                  prose-a:text-primary prose-a:font-normal prose-a:no-underline hover:prose-a:underline prose-a:break-words
+                  prose-strong:text-foreground prose-strong:font-bold
+                  prose-blockquote:border-l-4 prose-blockquote:border-primary/40 prose-blockquote:italic prose-blockquote:text-foreground/80
+                  prose-img:rounded-lg prose-img:mx-auto prose-img:my-8 prose-img:border prose-img:border-border
+                  prose-hr:my-10
                   prose-pre:overflow-x-auto prose-pre:text-xs sm:prose-pre:text-sm
-                  prose-table:w-full prose-table:block prose-table:overflow-x-auto sm:prose-table:table
+                  prose-table:w-full prose-table:block prose-table:overflow-x-auto sm:prose-table:table prose-table:my-6
                   prose-th:bg-muted prose-td:border prose-th:border prose-td:p-2 prose-th:p-2"
+
               />
               <AdSlot slot="blog_bottom" className="my-6 flex justify-center" />
             </article>
