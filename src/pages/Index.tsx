@@ -139,8 +139,17 @@ const Index = () => {
                 "@type": "Answer",
                 "text": "Yes, our image to text converter supports text extraction in over 100 languages including English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese, and many more. You can select your target language before processing."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "What are the best ways to pull text out of an image?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The fastest way is a browser-based OCR tool like advimagetotext.com, which extracts editable text from a screenshot, photo or scanned page in seconds with no signup. Other options include Tesseract (open-source, self-hosted), Google Cloud Vision API (messy real-world photos and multi-language pages), Apple Live Text (quick one-off grabs on iPhone), Amazon Textract (forms, invoices and tables) and Microsoft Azure AI Vision (enterprise handwriting and compliance workloads)."
+              }
             }
           ]
+
         })}
         </script>
 
@@ -481,8 +490,60 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Best ways to extract text */}
+        <section className="py-10 sm:py-14 bg-background">
+          <div className="container mx-auto px-2 sm:px-4">
+            <article className="max-w-4xl mx-auto bg-card border border-border rounded-xl p-5 sm:p-8">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
+                What are the best ways to pull text out of an image?
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground mb-3 leading-relaxed">
+                Honestly, the fastest route is a browser-based OCR engine — no installs, no setup, no account.
+                Drop a screenshot, receipt or scanned page into our{' '}
+                <a href="/" className="text-blue-600 no-underline hover:underline">image to text converter</a>{' '}
+                and you get clean, editable text in a second or two. If your file is a document rather than a photo,
+                the{' '}
+                <a href="/pdf-to-word" className="text-blue-600 no-underline hover:underline">PDF to Word converter</a>{' '}
+                keeps the layout intact instead of flattening it.
+              </p>
+              <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
+                That said, different jobs suit different engines. Here's where each of the popular options actually shines:
+              </p>
+              <ul className="space-y-3 mb-4">
+                <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary no-underline hover:underline">Tesseract</a>
+                  : the open-source workhorse. Great if you want to self-host and fine-tune, less great if you want results without writing code.
+                </li>
+                <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <a href="https://cloud.google.com/vision" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary no-underline hover:underline">Google Cloud Vision API</a>
+                  : strong on messy real-world photos and dense multi-language pages, but you're billed per request.
+                </li>
+                <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <a href="https://support.apple.com/guide/iphone/interact-with-text-in-a-photo-iph37fdd714c/ios" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary no-underline hover:underline">Apple Live Text</a>
+                  : perfect for a quick grab straight from the iPhone camera roll — one-off use, not bulk work.
+                </li>
+                <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <a href="https://aws.amazon.com/textract/" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary no-underline hover:underline">Amazon Textract</a>
+                  : built for forms, invoices and tables where the structure matters as much as the words.
+                </li>
+                <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <a href="https://azure.microsoft.com/en-us/products/ai-services/ai-vision" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary no-underline hover:underline">Microsoft Azure AI Vision</a>
+                  : a solid enterprise pick when handwriting and compliance requirements are in play.
+                </li>
+              </ul>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                For everyday use — a lecture slide, a WhatsApp screenshot, a printed form — you don't need any of that
+                plumbing. Upload the image above, or read our{' '}
+                <a href="/blog" className="text-blue-600 no-underline hover:underline">OCR guides on the blog</a>{' '}
+                if you want to compare accuracy for your own files.
+              </p>
+            </article>
+          </div>
+        </section>
+
         {/* Related Blogs */}
         <RelatedBlogs />
+
 
         {/* Internal Linking */}
         <RelatedLinks currentPath="/" />
