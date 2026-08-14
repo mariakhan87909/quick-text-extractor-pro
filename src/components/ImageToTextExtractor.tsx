@@ -46,6 +46,10 @@ const ImageToTextExtractor = () => {
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const { freeImageLimit } = useBulkAccess();
+  const { user } = useAuth();
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [limitAuthOpen, setLimitAuthOpen] = useState(false);
 
   const toggleExpanded = useCallback((imageId: string) => {
     setExpandedImages(prev => {
