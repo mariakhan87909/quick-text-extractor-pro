@@ -19,13 +19,38 @@ function Inner() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
 
+  const [bulkPaywall, setBulkPaywall] = useState(false);
+  const [savingPaywall, setSavingPaywall] = useState(false);
+
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const email = data.user?.email ?? "";
       setCurrentEmail(email);
       setNewEmail(email);
     });
+    supabase
+      .from("admin_settings")
+      .select("bulk_requires_payment")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data }) => setBulkPaywall(!!data?.bulk_requires_payment));
   }, []);
+
+  const updateBulkPaywall = async (value: boolean) => {
+    setSavingPaywall(true);
+    const prev = bulkPaywall;
+    setBulkPaywall(value);
+    const { error } = await supabase
+      .from("admin_settings")
+      .update({ bulk_requires_payment: value })
+      .eq("id", 1);
+    setSavingPaywall(false);
+    if (error) {
+      setBulkPaywall(prev);
+      return toast.error(error.message);
+    }
+    toast.success(value ? "Bulk tool now requires payment" : "Bulk tool is free for everyone");
+  };
 
   const updateEmail = async () => {
     const clean = newEmail.trim().toLowerCase();
