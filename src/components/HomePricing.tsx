@@ -1,24 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Check, Crown } from 'lucide-react';
-
-const PLANS = [
-  { id: 'basic', price: '$6', label: 'monthly', featureSummary: 'Perfect for light users' },
-  { id: 'pro', price: '$9', label: 'monthly', featureSummary: 'Best for professionals' },
-  { id: 'premium', price: '$40', label: 'monthly', featureSummary: 'Maximum power' },
-];
-
-const FEATURES = [
-  '70 images per submission',
-  '100,000 Total Credits',
-  'File size upto 30 MB',
-  'No Daily Limit',
-  '5X faster conversion',
-  'No ads & captcha',
-];
+import { usePricingPlans } from '@/hooks/usePricingPlans';
 
 const HomePricing: React.FC = () => {
-  const [selectedPlan, setSelectedPlan] = useState<string>('premium');
+  const { plans, loading } = usePricingPlans('home');
+  const [selectedPlan, setSelectedPlan] = useState<string>('');
+
+  useEffect(() => {
+    if (plans.length && !plans.some((p) => p.id === selectedPlan)) {
+      const preferred = plans.find((p) => p.highlighted) ?? plans[0];
+      setSelectedPlan(preferred.id);
+    }
+  }, [plans, selectedPlan]);
+
+  if (loading || plans.length === 0) return null;
+
+  const active = plans.find((p) => p.id === selectedPlan) ?? plans[0];
+  const features = active.features?.length ? active.features : [];
 
   return (
     <section className="py-10 sm:py-16 bg-background">
@@ -41,7 +40,7 @@ const HomePricing: React.FC = () => {
             <div className="grid gap-6 sm:gap-8 sm:grid-cols-2">
               {/* Plans */}
               <div className="space-y-3">
-                {PLANS.map((plan) => (
+                {plans.map((plan) => (
                   <button
                     key={plan.id}
                     type="button"
@@ -54,7 +53,10 @@ const HomePricing: React.FC = () => {
                   >
                     <span>
                       <span className="text-xl sm:text-2xl font-bold text-foreground">{plan.price}</span>{' '}
-                      <span className="text-sm text-muted-foreground">{plan.label}</span>
+                      <span className="text-sm text-muted-foreground">{plan.period_label}</span>
+                      {plan.description && (
+                        <span className="block text-xs text-muted-foreground">{plan.description}</span>
+                      )}
                     </span>
                     <span
                       className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
@@ -71,7 +73,7 @@ const HomePricing: React.FC = () => {
               <div>
                 <h3 className="font-semibold text-foreground mb-3">Premium Features</h3>
                 <ul className="space-y-2">
-                  {FEATURES.map((feature) => (
+                  {features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2 text-sm text-foreground">
                       <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
                       {feature}
@@ -95,7 +97,6 @@ const HomePricing: React.FC = () => {
               <Button
                 className="w-full sm:w-auto h-11 px-6 bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white shadow-md border-0"
                 onClick={() => {
-                  // Open pricing modal or scroll to checkout
                   window.dispatchEvent(new CustomEvent('open-pricing-modal'));
                 }}
               >

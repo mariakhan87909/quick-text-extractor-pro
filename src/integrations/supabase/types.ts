@@ -193,6 +193,54 @@ export type Database = {
           },
         ]
       }
+      pricing_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          enabled: boolean
+          features: string[]
+          highlighted: boolean
+          id: string
+          name: string
+          period_label: string
+          placement: string
+          plan_key: string
+          price: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          features?: string[]
+          highlighted?: boolean
+          id?: string
+          name?: string
+          period_label?: string
+          placement?: string
+          plan_key: string
+          price?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          features?: string[]
+          highlighted?: boolean
+          id?: string
+          name?: string
+          period_label?: string
+          placement?: string
+          plan_key?: string
+          price?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           api_plan: string
