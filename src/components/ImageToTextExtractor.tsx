@@ -881,12 +881,12 @@ const ImageToTextExtractor = () => {
                     <div ref={convertButtonRef} className="flex items-center justify-between pt-4">
                       <Button
                         onClick={startOver}
-                        variant="outline"
                         size="sm"
-                        className="text-red-600 hover:text-red-700"
+                        className="bg-red-600 hover:bg-red-700 text-white"
                       >
                         Clear All
                       </Button>
+
                       <Button
                         onClick={() => extractText()}
                         disabled={hasProcessingImages || !hasUnprocessedImages}
