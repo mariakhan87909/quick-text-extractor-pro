@@ -528,10 +528,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
               if (showUrlInput) setImageUrl('');
-            }} variant="outline" size="icon" className={`h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10 ${showUrlInput ? 'bg-blue-500/10' : ''}`}>
+            }} variant="outline" size="icon" className={`h-10 w-10 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none ${showUrlInput ? 'bg-[#93C5FD]/10' : ''}`}>
               <LinkIcon className="h-5 w-5" />
             </Button>
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10">
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none">
               {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
             </Button>
           </div>
