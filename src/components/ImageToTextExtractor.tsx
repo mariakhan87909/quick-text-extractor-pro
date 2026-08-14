@@ -206,11 +206,18 @@ const ImageToTextExtractor = () => {
     setTimeout(() => setProgress(0), 2000);
   };
 
-  const MAX_IMAGES = 10;
+  const HARD_MAX_IMAGES = 10;
+  // Free plan cap comes from the admin panel; premium/disabled = hard cap only.
+  const MAX_IMAGES = Math.min(HARD_MAX_IMAGES, freeImageLimit ?? HARD_MAX_IMAGES);
+  const isFreeCapped = freeImageLimit !== null && freeImageLimit <= HARD_MAX_IMAGES;
 
   const addImage = (file: File) => {
     // Check max limit
     if (images.length >= MAX_IMAGES) {
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+        return;
+      }
       toast({
         title: "Maximum limit reached",
         description: `You can only upload up to ${MAX_IMAGES} images at a time`,
@@ -218,6 +225,7 @@ const ImageToTextExtractor = () => {
       });
       return;
     }
+
 
     console.log('Adding image:', file.name, 'Size:', file.size, 'Type:', file.type);
     
