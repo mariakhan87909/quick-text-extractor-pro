@@ -80,8 +80,11 @@ const App = () => (
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
               <Route path="/admin/code-injection" element={<AdminCodeInjection />} />
               <Route path="/admin/ads" element={<AdminAds />} />
+              {/* Legacy 404 placeholder URL -> home */}
+              <Route path="/404-not-found-fallback" element={<Navigate to="/" replace />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
