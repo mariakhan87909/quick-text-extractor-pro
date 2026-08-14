@@ -19,6 +19,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import BulkImageToText from './pages/BulkImageToText';
+import Account from "./pages/Account";
 import PdfToText from "./pages/PdfToText";
 
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
@@ -65,6 +66,7 @@ const App = () => (
               <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
               <Route path="/pdf-to-word" element={<PdfToWord />} />
+              <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
