@@ -1,11 +1,23 @@
-import React, { useState, memo, useCallback } from 'react';
+import React, { useState, memo, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X, Home, FileUp, Images } from 'lucide-react';
+import { FileText, Menu, X, Home, FileUp, Images, User } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 import LanguageSelector from './LanguageSelector';
 
 const Header = memo(() => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [accountLabel, setAccountLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setAccountLabel(session?.user?.email ? session.user.email.split('@')[0] : null);
+    });
+    supabase.auth.getUser().then(({ data }) => {
+      setAccountLabel(data.user?.email ? data.user.email.split('@')[0] : null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
   
   const toggleMenu = useCallback(() => {
     setIsMenuOpen(prev => !prev);
@@ -42,6 +54,13 @@ const Header = memo(() => {
                 <span>Extract Images</span>
               </Link>
             </nav>
+            <Link
+              to="/account"
+              className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-[#5500C0] hover:text-[#5500C0] transition-colors max-w-[180px]"
+            >
+              <User className="h-4 w-4 shrink-0" />
+              <span className="truncate">{accountLabel ?? 'Sign in'}</span>
+            </Link>
             <LanguageSelector />
           </div>
 
@@ -68,6 +87,10 @@ const Header = memo(() => {
               <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Images className="h-5 w-5" />
                 <span>Extract Images</span>
+              </Link>
+              <Link to="/account" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+                <User className="h-5 w-5" />
+                <span>{accountLabel ? `Account (${accountLabel})` : 'Sign in'}</span>
               </Link>
             </nav>
           </div>}
