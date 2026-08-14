@@ -212,24 +212,25 @@ const Index = () => {
               <span className="text-primary">Image to Text</span> Extractor
             </h1>
             
+            {/* Description hidden on mobile/tablet, shown only on desktop */}
+            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-4 hero-description text-base px-[14px] font-medium">
+              Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
+            </p>
+
             {/* NEW Batch processing promo badge */}
             <Link 
               to="/bulk-image-to-text" 
-              className="inline-flex items-center gap-2 sm:gap-3 bg-white border border-primary/30 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 shadow-sm hover:border-primary hover:bg-primary/5 transition-colors group mb-4 lg:mb-6"
+              className="inline-flex items-center gap-1.5 bg-white border border-primary/30 rounded-full px-2.5 py-1 hover:border-primary hover:bg-primary/5 transition-colors group mb-4 lg:mb-6"
             >
-              <span className="inline-flex items-center justify-center bg-orange-500 text-white text-[10px] sm:text-xs font-bold rounded-full px-2 py-0.5">
+              <span className="inline-flex items-center justify-center bg-orange-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
                 NEW
               </span>
-              <span className="text-sm sm:text-base text-foreground font-medium">
-                Batch Image to text - 1000 images at once
+              <span className="text-xs text-foreground font-semibold">
+                Batch Image to text <span className="font-normal">- 1000 images at once</span>
               </span>
-              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 text-primary group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="h-3.5 w-3.5 text-primary group-hover:translate-x-0.5 transition-transform" />
             </Link>
-            
-            {/* Description hidden on mobile/tablet, shown only on desktop */}
-            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 hero-description text-base px-[14px] font-medium">
-              Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
-            </p>
+
           </div>
 
           <AdSlot slot="home_top" className="my-4 flex justify-center" />
