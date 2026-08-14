@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { Lock } from 'lucide-react';
 import PricingModal from '@/components/PricingModal';
 import AuthModal from '@/components/AuthModal';
 import { useAuth } from '@/hooks/useAuth';
@@ -52,13 +53,19 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
           </div>
           <p className="text-sm text-white/80">{subtitle}</p>
         </div>
-        <Button
-          variant="secondary"
-          onClick={() => setPricingOpen(true)}
-          className="w-full sm:w-auto shrink-0"
-        >
-          {cta}
-        </Button>
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto shrink-0">
+          <span className="inline-flex items-center gap-1.5 bg-[#5500C0] text-white text-xs font-medium rounded-full px-3 py-1.5 shadow-sm">
+            <Lock className="h-3.5 w-3.5" />
+            Premium feature
+          </span>
+          <Button
+            variant="secondary"
+            onClick={() => setPricingOpen(true)}
+            className="w-full sm:w-auto shrink-0"
+          >
+            {cta}
+          </Button>
+        </div>
       </div>
 
       <PricingModal open={pricingOpen} onOpenChange={setPricingOpen} onSubscribe={handleSubscribe} />
