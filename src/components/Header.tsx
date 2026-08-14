@@ -43,15 +43,15 @@ const Header = memo(() => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
             <nav className="flex items-center space-x-6">
-              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/" className="font-medium text-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Home className="h-4 w-4" />
                 <span>Home</span>
               </Link>
-              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/pdf-to-text" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <FileUp className="h-4 w-4" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/pdf-to-image" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Images className="h-4 w-4" />
                 <span>Extract Images</span>
               </Link>
@@ -59,7 +59,7 @@ const Header = memo(() => {
             <button
               type="button"
               onClick={() => setPricingOpen(true)}
-              className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
+              className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
             >
               <Crown className="h-4 w-4 text-[#5500C0]" />
               <span>Pricing</span>
@@ -67,7 +67,7 @@ const Header = memo(() => {
             {accountLabel ? (
               <Link
                 to="/account"
-                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
               >
                 <span className="relative shrink-0">
                   <LogIn className="h-4 w-4" />
@@ -81,7 +81,7 @@ const Header = memo(() => {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
               >
                 <LogIn className="h-4 w-4" />
                 <span>Login</span>
@@ -100,24 +100,24 @@ const Header = memo(() => {
         {/* Mobile Menu */}
         {isMenuOpen && <div className="md:hidden py-4 border-t border-border">
             <nav className="flex flex-col space-y-4">
-              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+              <Link to="/" className="font-medium text-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Home className="h-5 w-5" />
                 <span>Home</span>
               </Link>
-              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+              <Link to="/pdf-to-text" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <FileUp className="h-5 w-5" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+              <Link to="/pdf-to-image" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                 <Images className="h-5 w-5" />
                 <span>Extract Images</span>
               </Link>
-              <button type="button" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setPricingOpen(true); }}>
+              <button type="button" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setPricingOpen(true); }}>
                 <Crown className="h-5 w-5 text-[#5500C0]" />
                 <span>Pricing</span>
               </button>
               {accountLabel ? (
-                <Link to="/account" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+                <Link to="/account" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
                   <span className="relative">
                     <LogIn className="h-5 w-5" />
                     <span className="absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-green-500 flex items-center justify-center">
@@ -127,7 +127,7 @@ const Header = memo(() => {
                   <span>Account</span>
                 </Link>
               ) : (
-                <button type="button" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setAuthOpen(true); }}>
+                <button type="button" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setAuthOpen(true); }}>
                   <LogIn className="h-5 w-5" />
                   <span>Login</span>
                 </button>
