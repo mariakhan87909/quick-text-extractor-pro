@@ -5,7 +5,6 @@ import { Input } from '@/components/ui/input';
 import { LogIn, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { lovable } from '@/integrations/lovable/index';
 
 interface AuthModalProps {
   open: boolean;
