@@ -144,6 +144,7 @@ const Header = memo(() => {
       </div>
 
       <PricingModal
+        placement="home"
         open={pricingOpen}
         onOpenChange={setPricingOpen}
         onSubscribe={() => {
