@@ -49,7 +49,7 @@ const tools: ToolItem[] = [
   { name: 'PDF to CSV', href: '#', icon: Table2, iconBg: 'bg-green-100', iconColor: 'text-green-600' },
   { name: 'HTML to PDF', href: '#', icon: Code, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
   { name: 'PDF to HTML', href: '#', icon: Code, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
-  { name: 'Batch Image to Text', href: '#', icon: Images, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
+  { name: 'Bulk Image to Text', href: '/bulk-image-to-text', icon: Images, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
   { name: 'Word to Excel', href: '#', icon: Table2, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
   { name: 'PPT to PDF', href: '#', icon: Presentation, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
 ];
