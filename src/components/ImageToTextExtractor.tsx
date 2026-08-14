@@ -19,6 +19,11 @@ import { Label } from '@/components/ui/label';
 import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, PenTool, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useBulkAccess } from '@/hooks/useBulkAccess';
+import { useAuth } from '@/hooks/useAuth';
+import LimitExceedModal from '@/components/LimitExceedModal';
+import AuthModal from '@/components/AuthModal';
+import { toast as sonnerToast } from 'sonner';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
@@ -41,6 +46,10 @@ const ImageToTextExtractor = () => {
   const convertButtonRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const { freeImageLimit } = useBulkAccess();
+  const { user } = useAuth();
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [limitAuthOpen, setLimitAuthOpen] = useState(false);
 
   const toggleExpanded = useCallback((imageId: string) => {
     setExpandedImages(prev => {
@@ -197,11 +206,18 @@ const ImageToTextExtractor = () => {
     setTimeout(() => setProgress(0), 2000);
   };
 
-  const MAX_IMAGES = 10;
+  const HARD_MAX_IMAGES = 10;
+  // Free plan cap comes from the admin panel; premium/disabled = hard cap only.
+  const MAX_IMAGES = Math.min(HARD_MAX_IMAGES, freeImageLimit ?? HARD_MAX_IMAGES);
+  const isFreeCapped = freeImageLimit !== null && freeImageLimit <= HARD_MAX_IMAGES;
 
   const addImage = (file: File) => {
     // Check max limit
     if (images.length >= MAX_IMAGES) {
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+        return;
+      }
       toast({
         title: "Maximum limit reached",
         description: `You can only upload up to ${MAX_IMAGES} images at a time`,
@@ -209,6 +225,7 @@ const ImageToTextExtractor = () => {
       });
       return;
     }
+
 
     console.log('Adding image:', file.name, 'Size:', file.size, 'Type:', file.type);
     
@@ -270,6 +287,10 @@ const ImageToTextExtractor = () => {
     // Check max limit
     const remainingSlots = MAX_IMAGES - images.length;
     if (remainingSlots <= 0) {
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+        return;
+      }
       toast({
         title: "Maximum limit reached",
         description: `You can only upload up to ${MAX_IMAGES} images at a time`,
@@ -280,11 +301,15 @@ const ImageToTextExtractor = () => {
 
     const filesToProcess = files.slice(0, remainingSlots);
     if (filesToProcess.length < files.length) {
-      toast({
-        title: "Some images skipped",
-        description: `Only ${remainingSlots} more image(s) can be added (max ${MAX_IMAGES})`,
-        variant: "default"
-      });
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+      } else {
+        toast({
+          title: "Some images skipped",
+          description: `Only ${remainingSlots} more image(s) can be added (max ${MAX_IMAGES})`,
+          variant: "default"
+        });
+      }
     }
     
     const validFiles: File[] = [];
@@ -628,6 +653,36 @@ const ImageToTextExtractor = () => {
                               {images.filter(img => img.text).length}
                             </span>
                           </Button>
+                          <Button
+                            onClick={async () => {
+                              const JSZip = (await import('jszip')).default;
+                              const zip = new JSZip();
+                              const combined = images
+                                .filter((img) => img.text)
+                                .map((img, index) => {
+                                  const name = img.file.name || `image-${index + 1}`;
+                                  return `===== ${name} =====\n${img.text}`;
+                                })
+                                .join('\n\n');
+                              zip.file('all-extracted-text.txt', combined);
+                              const blob = await zip.generateAsync({ type: 'blob' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = 'all-extracted-text.zip';
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
+                            }}
+                            variant="outline"
+                            size="sm"
+                            disabled={!allImagesProcessed}
+                            className="border-border"
+                          >
+                            <Download className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Single TXT (ZIP)</span>
+                          </Button>
                         </div>
                       </div>
                   {/* Smart Formatting Toggle Button */}
@@ -888,6 +943,25 @@ const ImageToTextExtractor = () => {
             Cropping {currentCropIndex + 1} of {images.filter(img => !img.text && !img.isProcessing).length}
           </div>
         )}
+
+        <LimitExceedModal
+          open={limitModalOpen}
+          onOpenChange={setLimitModalOpen}
+          limit={freeImageLimit ?? MAX_IMAGES}
+          onSubscribe={() => {
+            setLimitModalOpen(false);
+            if (user) {
+              sonnerToast.success('You are signed in. Checkout is coming soon.');
+              return;
+            }
+            setLimitAuthOpen(true);
+          }}
+        />
+        <AuthModal
+          open={limitAuthOpen}
+          onOpenChange={setLimitAuthOpen}
+          onSuccess={() => sonnerToast.success('Signed in — checkout is coming soon.')}
+        />
       </div>
     </TooltipProvider>
   );

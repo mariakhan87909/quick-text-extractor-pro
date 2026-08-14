@@ -5,7 +5,7 @@ import { AdminGuard } from "@/components/AdminGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Mail, KeyRound, Lock } from "lucide-react";
+import { ArrowLeft, Mail, KeyRound, Lock, Images } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 
@@ -21,6 +21,9 @@ function Inner() {
 
   const [bulkPaywall, setBulkPaywall] = useState(false);
   const [savingPaywall, setSavingPaywall] = useState(false);
+  const [freeLimitEnabled, setFreeLimitEnabled] = useState(true);
+  const [freeLimit, setFreeLimit] = useState(5);
+  const [savingLimit, setSavingLimit] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -30,11 +33,24 @@ function Inner() {
     });
     supabase
       .from("admin_settings")
-      .select("bulk_requires_payment")
+      .select("bulk_requires_payment, free_limit_enabled, free_image_limit")
       .eq("id", 1)
       .maybeSingle()
-      .then(({ data }) => setBulkPaywall(!!data?.bulk_requires_payment));
+      .then(({ data }) => {
+        setBulkPaywall(!!data?.bulk_requires_payment);
+        setFreeLimitEnabled(data?.free_limit_enabled ?? true);
+        setFreeLimit(data?.free_image_limit ?? 5);
+      });
   }, []);
+
+  const saveFreeLimit = async (patch: { free_limit_enabled?: boolean; free_image_limit?: number }) => {
+    setSavingLimit(true);
+    const { error } = await supabase.from("admin_settings").update(patch).eq("id", 1);
+    setSavingLimit(false);
+    if (error) return toast.error(error.message);
+    toast.success("Free user limit updated");
+  };
+
 
   const updateBulkPaywall = async (value: boolean) => {
     setSavingPaywall(true);
@@ -178,6 +194,54 @@ function Inner() {
               disabled={savingPaywall}
               onCheckedChange={updateBulkPaywall}
             />
+          </div>
+        </section>
+
+        {/* Free user image limit */}
+        <section className="border rounded-lg p-4 bg-muted/20">
+          <div className="flex items-center gap-2 mb-1">
+            <Images className="h-4 w-4" />
+            <h2 className="font-semibold">Free user image limit</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Applies to every converter (home page included). Free users can convert this many images per
+            submission; adding more opens the pricing plans instantly.
+          </p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="free-limit-enabled" className="text-sm">
+                Enable free user limit
+              </Label>
+              <Switch
+                id="free-limit-enabled"
+                checked={freeLimitEnabled}
+                disabled={savingLimit}
+                onCheckedChange={(v) => {
+                  setFreeLimitEnabled(v);
+                  saveFreeLimit({ free_limit_enabled: v });
+                }}
+              />
+            </div>
+            <div>
+              <Label className="text-xs">Images per submission (free)</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={freeLimit}
+                  disabled={!freeLimitEnabled}
+                  onChange={(e) => setFreeLimit(Number(e.target.value))}
+                />
+                <Button
+                  variant="outline"
+                  disabled={savingLimit || !freeLimitEnabled}
+                  onClick={() => saveFreeLimit({ free_image_limit: Math.max(1, freeLimit) })}
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
           </div>
         </section>
       </main>
