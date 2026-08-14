@@ -1,13 +1,15 @@
 import React, { useState, memo, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Menu, X, Home, FileUp, Images, User } from 'lucide-react';
+import { FileText, Menu, X, Home, FileUp, Images, LogIn, Crown, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-
-import LanguageSelector from './LanguageSelector';
+import PricingModal from './PricingModal';
+import AuthModal from './AuthModal';
 
 const Header = memo(() => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [accountLabel, setAccountLabel] = useState<string | null>(null);
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -54,19 +56,41 @@ const Header = memo(() => {
                 <span>Extract Images</span>
               </Link>
             </nav>
-            <Link
-              to="/account"
-              className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-[#5500C0] hover:text-[#5500C0] transition-colors max-w-[180px]"
+            <button
+              type="button"
+              onClick={() => setPricingOpen(true)}
+              className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
             >
-              <User className="h-4 w-4 shrink-0" />
-              <span className="truncate">{accountLabel ?? 'Sign in'}</span>
-            </Link>
-            <LanguageSelector />
+              <Crown className="h-4 w-4 text-[#5500C0]" />
+              <span>Pricing</span>
+            </button>
+            {accountLabel ? (
+              <Link
+                to="/account"
+                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
+              >
+                <span className="relative shrink-0">
+                  <LogIn className="h-4 w-4" />
+                  <span className="absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-green-500 flex items-center justify-center">
+                    <Check className="h-2 w-2 text-white" strokeWidth={4} />
+                  </span>
+                </span>
+                <span className="truncate">Account</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Login</span>
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu - Language and Hamburger */}
           <div className="md:hidden flex items-center space-x-2">
-            <LanguageSelector />
             <button onClick={toggleMenu} className="p-2 rounded-md hover:bg-accent transition-colors">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -88,13 +112,39 @@ const Header = memo(() => {
                 <Images className="h-5 w-5" />
                 <span>Extract Images</span>
               </Link>
-              <Link to="/account" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
-                <User className="h-5 w-5" />
-                <span>{accountLabel ? `Account (${accountLabel})` : 'Sign in'}</span>
-              </Link>
+              <button type="button" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setPricingOpen(true); }}>
+                <Crown className="h-5 w-5 text-[#5500C0]" />
+                <span>Pricing</span>
+              </button>
+              {accountLabel ? (
+                <Link to="/account" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={closeMenu}>
+                  <span className="relative">
+                    <LogIn className="h-5 w-5" />
+                    <span className="absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-green-500 flex items-center justify-center">
+                      <Check className="h-2 w-2 text-white" strokeWidth={4} />
+                    </span>
+                  </span>
+                  <span>Account</span>
+                </Link>
+              ) : (
+                <button type="button" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setAuthOpen(true); }}>
+                  <LogIn className="h-5 w-5" />
+                  <span>Login</span>
+                </button>
+              )}
             </nav>
           </div>}
       </div>
+
+      <PricingModal
+        open={pricingOpen}
+        onOpenChange={setPricingOpen}
+        onSubscribe={() => {
+          setPricingOpen(false);
+          if (!accountLabel) setAuthOpen(true);
+        }}
+      />
+      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
     </header>;
 });
 
