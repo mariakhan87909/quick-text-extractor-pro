@@ -383,10 +383,11 @@ const ImageToPdfConverter: React.FC = () => {
           </div>
 
           <div className="mt-4">
-            <Button onClick={clearAll} variant="outline" size="sm" className="gap-2">
+            <Button onClick={clearAll} size="sm" className="gap-2 bg-red-600 hover:bg-red-700 text-white">
               <Trash2 className="h-4 w-4" />
               <span className="hidden sm:inline">Clear All</span>
             </Button>
+
           </div>
           <p className="text-xs text-muted-foreground mt-3 italic">
             *Your privacy is protected! No data is transmitted or stored.
