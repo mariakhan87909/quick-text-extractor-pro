@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { uploadPostImage } from "@/components/RichEditor";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_ROUTES, SITE_ROUTE_PATHS, routeLabel } from "@/lib/siteRoutes";
 
 interface PageSeo {
   id: string;
@@ -24,11 +25,8 @@ interface PageSeo {
   updated_at: string;
 }
 
-const SUGGESTED_PATHS = [
-  "/", "/features", "/about", "/contact", "/privacy", "/blog",
-  "/pdf-to-text", "/pdf-to-word", "/pdf-to-image", "/image-to-pdf",
-  "/es", "/fr", "/ru", "/pt",
-];
+const SUGGESTED_PATHS = SITE_ROUTE_PATHS;
+
 
 const empty: Partial<PageSeo> = {
   path: "", meta_title: "", meta_description: "", canonical_url: "", og_image: "", robots: "", keywords: "",
@@ -42,14 +40,48 @@ function Inner() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const [syncing, setSyncing] = useState(false);
+
+  const fetchRows = async () => {
     const { data, error } = await supabase.from("page_seo").select("*").order("path");
     if (error) toast.error(error.message);
-    setRows((data as PageSeo[]) ?? []);
+    const list = (data as PageSeo[]) ?? [];
+    setRows(list);
+    return list;
+  };
+
+  /** Auto-add any site route that isn't in Page SEO yet. */
+  const syncRoutes = async (silent = false) => {
+    setSyncing(true);
+    try {
+      const existing = await fetchRows();
+      const have = new Set(existing.map((r) => r.path));
+      const missing = SITE_ROUTES.filter((r) => !have.has(r.path));
+      if (missing.length === 0) {
+        if (!silent) toast.success("All pages already in sync");
+        return;
+      }
+      const { error } = await supabase
+        .from("page_seo")
+        .insert(missing.map((r) => ({ path: r.path })));
+      if (error) {
+        if (!silent) toast.error(error.message);
+        return;
+      }
+      toast.success(`${missing.length} new page${missing.length > 1 ? "s" : ""} added to Page SEO`);
+      await fetchRows();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const load = async () => {
+    setLoading(true);
+    await syncRoutes(true);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
+
 
   const startNew = () => { setDraft(empty); setEditId("new"); };
   const startEdit = (r: PageSeo) => { setDraft({ ...r }); setEditId(r.id); };
@@ -179,7 +211,13 @@ function Inner() {
             <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
             <h1 className="text-lg font-bold">Admin · Page SEO</h1>
           </div>
-          <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => syncRoutes(false)} disabled={syncing}>
+              {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+              Sync pages
+            </Button>
+            <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
+          </div>
         </div>
       </header>
 
@@ -187,6 +225,9 @@ function Inner() {
         <p className="text-sm text-muted-foreground">
           Override meta title, description, canonical URL, and social image for any page path on the site
           (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Blog posts are managed inside each post's editor.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          New pages are added here automatically when this screen loads ({SITE_ROUTE_PATHS.length} site pages tracked). Use “Sync pages” to refresh manually.
         </p>
 
         {loading ? (
@@ -203,6 +244,9 @@ function Inner() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <code className="text-sm font-medium">{r.path}</code>
+                    {routeLabel(r.path) && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{routeLabel(r.path)}</span>
+                    )}
                     <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
