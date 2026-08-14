@@ -31,6 +31,7 @@ export const SITE_ROUTES: SiteRoute[] = [
   { path: "/ru", label: "Russian Home", group: "language" },
   { path: "/pt", label: "Portuguese Home", group: "language" },
 
+  { path: "/account", label: "My Account", group: "info" },
   { path: "/about", label: "About", group: "info" },
   { path: "/contact", label: "Contact", group: "info" },
   { path: "/privacy", label: "Privacy Policy", group: "info" },
