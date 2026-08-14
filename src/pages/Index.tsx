@@ -462,8 +462,11 @@ const Index = () => {
           </div>
         </section>
 
+        <HomePricing />
+
         {/* How it Works Section */}
         <section className="bg-muted/30 py-8 sm:py-16">
+
           <div className="container mx-auto px-2 sm:px-4">
             <div className="text-center mb-8 sm:mb-12">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 px-2">
