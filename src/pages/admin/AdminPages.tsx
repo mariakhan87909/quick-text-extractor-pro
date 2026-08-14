@@ -241,6 +241,9 @@ function Inner() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <code className="text-sm font-medium">{r.path}</code>
+                    {routeLabel(r.path) && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{routeLabel(r.path)}</span>
+                    )}
                     <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
