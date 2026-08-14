@@ -28,6 +28,7 @@ const Footer = () => {
           <div>
             <h3 className={headingClass}>Other Tools</h3>
             <ul className="space-y-3">
+              <li><Link to="/bulk-image-to-text" className={linkClass}>Bulk Image To Text</Link></li>
               <li><Link to="/pdf-to-text" className={linkClass}>Pdf To Text</Link></li>
               <li><Link to="/pdf-to-word" className={linkClass}>Pdf To Word</Link></li>
               <li><Link to="/pdf-to-image" className={linkClass}>Pdf To Image</Link></li>

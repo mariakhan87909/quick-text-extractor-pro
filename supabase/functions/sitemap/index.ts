@@ -12,6 +12,7 @@ const STATIC: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/fr', priority: '0.9', changefreq: 'weekly' },
   { loc: '/ru', priority: '0.9', changefreq: 'weekly' },
   { loc: '/pt', priority: '0.9', changefreq: 'weekly' },
+  { loc: '/bulk-image-to-text', priority: '0.9', changefreq: 'monthly' },
   { loc: '/pdf-to-text', priority: '0.8', changefreq: 'monthly' },
   { loc: '/image-to-pdf', priority: '0.8', changefreq: 'monthly' },
   { loc: '/pdf-to-image', priority: '0.8', changefreq: 'monthly' },

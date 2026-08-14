@@ -16,6 +16,7 @@ interface RelatedLinksProps {
 
 const DEFAULT_LINKS: RelatedLink[] = [
   { to: '/', label: 'Image to Text Converter', description: 'Extract text from JPG, PNG & photos with AI OCR.' },
+  { to: '/bulk-image-to-text', label: 'Bulk Image to Text', description: 'Batch OCR up to 50 images and download a ZIP.' },
   { to: '/pdf-to-text', label: 'PDF to Text', description: 'Convert PDF documents into editable plain text.' },
   { to: '/pdf-to-word', label: 'PDF to Word', description: 'Turn PDFs into fully editable DOCX files.' },
   { to: '/image-to-pdf', label: 'Image to PDF', description: 'Combine images into a single PDF document.' },
