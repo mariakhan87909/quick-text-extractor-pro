@@ -7,6 +7,7 @@ import AdSlot from '@/components/AdSlot';
 import RelatedLinks from '@/components/RelatedLinks';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import PremiumBanner from '@/components/PremiumBanner';
+import BulkPaywallGate from '@/components/BulkPaywallGate';
 import { Card, CardContent } from '@/components/ui/card';
 import { Images, Zap, Shield, Download, Layers, Timer, GraduationCap, Building, Scale, Globe } from 'lucide-react';
 
