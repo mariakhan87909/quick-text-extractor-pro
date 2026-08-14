@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Check, AlertTriangle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { usePricingPlans } from '@/hooks/usePricingPlans';
 
 interface LimitExceedModalProps {
@@ -12,7 +13,9 @@ interface LimitExceedModalProps {
 }
 
 const LimitExceedModal: React.FC<LimitExceedModalProps> = ({ open, onOpenChange, limit, onSubscribe }) => {
-  const { plans } = usePricingPlans('limit');
+  const { pathname } = useLocation();
+  const isBulk = pathname.includes('bulk');
+  const { plans } = usePricingPlans(isBulk ? 'limit_bulk' : 'limit');
   const [selected, setSelected] = useState<string>('');
 
   useEffect(() => {
