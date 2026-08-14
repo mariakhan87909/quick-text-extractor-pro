@@ -131,6 +131,29 @@ function Inner() {
             </Button>
           </div>
         </section>
+
+        {/* Bulk paywall */}
+        <section className="border rounded-lg p-4 bg-muted/20">
+          <div className="flex items-center gap-2 mb-1">
+            <Lock className="h-4 w-4" />
+            <h2 className="font-semibold">Bulk tool paywall</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            When enabled, visitors on the free plan cannot upload or convert on the Bulk Image to Text
+            page — the pricing plans open instantly instead.
+          </p>
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="bulk-paywall" className="text-sm">
+              Require payment for bulk conversion
+            </Label>
+            <Switch
+              id="bulk-paywall"
+              checked={bulkPaywall}
+              disabled={savingPaywall}
+              onCheckedChange={updateBulkPaywall}
+            />
+          </div>
+        </section>
       </main>
     </div>
   );
