@@ -11,6 +11,7 @@ import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2
 import { toast } from "sonner";
 import { uploadPostImage } from "@/components/RichEditor";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_ROUTES, SITE_ROUTE_PATHS, routeLabel } from "@/lib/siteRoutes";
 
 interface PageSeo {
   id: string;
