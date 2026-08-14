@@ -18,8 +18,15 @@ const Header = memo(() => {
     supabase.auth.getUser().then(({ data }) => {
       setAccountLabel(data.user?.email ? data.user.email.split('@')[0] : null);
     });
-    return () => sub.subscription.unsubscribe();
+    // Allow other components (e.g. HomePricing) to open the pricing modal via custom event.
+    const openPricing = () => setPricingOpen(true);
+    window.addEventListener('open-pricing-modal', openPricing);
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener('open-pricing-modal', openPricing);
+    };
   }, []);
+
   
   const toggleMenu = useCallback(() => {
     setIsMenuOpen(prev => !prev);
