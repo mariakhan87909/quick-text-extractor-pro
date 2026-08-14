@@ -278,7 +278,14 @@ const Account: React.FC = () => {
       </main>
 
       <Footer />
-      <PricingModal open={pricingOpen} onOpenChange={setPricingOpen} />
+      <PricingModal
+        open={pricingOpen}
+        onOpenChange={setPricingOpen}
+        onSubscribe={() => {
+          setPricingOpen(false);
+          toast.info('Checkout coming soon — your account is already active.');
+        }}
+      />
     </div>
   );
 };
