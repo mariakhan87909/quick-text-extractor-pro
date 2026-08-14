@@ -80,7 +80,11 @@ const LimitExceedModal: React.FC<LimitExceedModalProps> = ({ open, onOpenChange,
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Continue as Free
           </Button>
-          <Button onClick={() => onSubscribe(active?.plan_key ?? 'monthly')} className="px-6">
+          <Button
+            onClick={() => onSubscribe(active?.plan_key ?? 'monthly')}
+            className="px-6 text-white border-0 hover:brightness-110 transition-all"
+            style={{ backgroundImage: 'linear-gradient(135deg, #43CBFF 10%, #9708CC 100%)' }}
+          >
             Subscribe Now
           </Button>
         </div>
