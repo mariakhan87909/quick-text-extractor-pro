@@ -943,6 +943,25 @@ const ImageToTextExtractor = () => {
             Cropping {currentCropIndex + 1} of {images.filter(img => !img.text && !img.isProcessing).length}
           </div>
         )}
+
+        <LimitExceedModal
+          open={limitModalOpen}
+          onOpenChange={setLimitModalOpen}
+          limit={freeImageLimit ?? MAX_IMAGES}
+          onSubscribe={() => {
+            setLimitModalOpen(false);
+            if (user) {
+              sonnerToast.success('You are signed in. Checkout is coming soon.');
+              return;
+            }
+            setLimitAuthOpen(true);
+          }}
+        />
+        <AuthModal
+          open={limitAuthOpen}
+          onOpenChange={setLimitAuthOpen}
+          onSuccess={() => sonnerToast.success('Signed in — checkout is coming soon.')}
+        />
       </div>
     </TooltipProvider>
   );
