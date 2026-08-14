@@ -139,8 +139,17 @@ const Index = () => {
                 "@type": "Answer",
                 "text": "Yes, our image to text converter supports text extraction in over 100 languages including English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese, and many more. You can select your target language before processing."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "What are the best ways to pull text out of an image?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The fastest way is a browser-based OCR tool like advimagetotext.com, which extracts editable text from a screenshot, photo or scanned page in seconds with no signup. Other options include Tesseract (open-source, self-hosted), Google Cloud Vision API (messy real-world photos and multi-language pages), Apple Live Text (quick one-off grabs on iPhone), Amazon Textract (forms, invoices and tables) and Microsoft Azure AI Vision (enterprise handwriting and compliance workloads)."
+              }
             }
           ]
+
         })}
         </script>
 
