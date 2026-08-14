@@ -520,7 +520,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <Button onClick={e => {
               e.stopPropagation();
               fileInputRef.current?.click();
-            }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-black hover:bg-gray-800">
+            }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-[#5500C0] hover:bg-[#4500a0]">
               <Upload className="h-4 w-4 mr-2" />
               Browse
             </Button>
