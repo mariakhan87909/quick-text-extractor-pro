@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { uploadPostImage } from "@/components/RichEditor";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
