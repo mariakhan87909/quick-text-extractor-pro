@@ -101,7 +101,9 @@ const BulkImageToText: React.FC = () => {
             </p>
           </div>
           <PremiumBanner className="max-w-4xl mx-auto mb-6" />
-          <ImageToTextExtractor />
+          <BulkPaywallGate>
+            <ImageToTextExtractor />
+          </BulkPaywallGate>
           <AdSlot slot="tool_pages_below_input" className="mt-6 flex justify-center" />
         </section>
 
