@@ -8,10 +8,12 @@ interface PricingModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubscribe: (plan: string) => void;
+  /** Which admin-managed plan set to show. 'home' = site-wide plans, 'modal' = bulk/batch plans. */
+  placement?: 'home' | 'modal';
 }
 
-const PricingModal: React.FC<PricingModalProps> = ({ open, onOpenChange, onSubscribe }) => {
-  const { plans } = usePricingPlans('modal');
+const PricingModal: React.FC<PricingModalProps> = ({ open, onOpenChange, onSubscribe, placement = 'modal' }) => {
+  const { plans } = usePricingPlans(placement);
   const [selected, setSelected] = useState<string>('');
 
   useEffect(() => {
@@ -31,7 +33,7 @@ const PricingModal: React.FC<PricingModalProps> = ({ open, onOpenChange, onSubsc
             <Layers className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-bold">Batch Image to Text</h2>
+            <h2 className="text-lg sm:text-xl font-bold">{placement === 'home' ? 'Premium Plans' : 'Batch Image to Text'}</h2>
             <p className="text-sm opacity-90">Unlock this feature with a subscription</p>
           </div>
         </div>

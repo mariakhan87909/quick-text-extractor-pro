@@ -279,6 +279,7 @@ const Account: React.FC = () => {
 
       <Footer />
       <PricingModal
+        placement="home"
         open={pricingOpen}
         onOpenChange={setPricingOpen}
         onSubscribe={() => {
