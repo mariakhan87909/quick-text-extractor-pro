@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import PricingModal from '@/components/PricingModal';
 import AuthModal from '@/components/AuthModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useBulkAccess } from '@/hooks/useBulkAccess';
+
 
 interface Props {
   children: React.ReactNode;
