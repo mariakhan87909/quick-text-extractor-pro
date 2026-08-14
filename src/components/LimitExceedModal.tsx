@@ -1,48 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Check, AlertTriangle } from 'lucide-react';
+import { usePricingPlans } from '@/hooks/usePricingPlans';
 
 interface LimitExceedModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   limit: number;
-  onSubscribe: (plan: 'monthly' | 'yearly') => void;
+  onSubscribe: (plan: string) => void;
 }
 
-const FEATURES = [
-  '1000 images per submission',
-  '1,200,000 Total Credits',
-  'File size upto 30 MB',
-  'No Daily Limit',
-  '5X faster conversion',
-  'No ads & captcha',
-];
-
 const LimitExceedModal: React.FC<LimitExceedModalProps> = ({ open, onOpenChange, limit, onSubscribe }) => {
-  const [plan, setPlan] = useState<'monthly' | 'yearly'>('monthly');
+  const { plans } = usePricingPlans('limit');
+  const [selected, setSelected] = useState<string>('');
 
-  const PlanCard = ({ id, price, label }: { id: 'monthly' | 'yearly'; price: string; label: string }) => (
-    <button
-      type="button"
-      onClick={() => setPlan(id)}
-      className={`w-full flex items-center justify-between rounded-xl border-2 px-4 py-3 text-left transition-colors ${
-        plan === id ? 'border-primary' : 'border-border'
-      }`}
-    >
-      <span>
-        <span className="text-xl font-bold text-foreground">{price}</span>{' '}
-        <span className="text-sm text-muted-foreground">{label}</span>
-      </span>
-      <span
-        className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
-          plan === id ? 'border-primary' : 'border-muted-foreground/40'
-        }`}
-      >
-        {plan === id && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
-      </span>
-    </button>
-  );
+  useEffect(() => {
+    if (plans.length && !plans.some((p) => p.id === selected)) {
+      setSelected((plans.find((p) => p.highlighted) ?? plans[0]).id);
+    }
+  }, [plans, selected]);
+
+  const active = plans.find((p) => p.id === selected) ?? plans[0];
+  const features = active?.features ?? [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,13 +37,33 @@ const LimitExceedModal: React.FC<LimitExceedModalProps> = ({ open, onOpenChange,
 
         <div className="border-t pt-4 grid gap-5 sm:grid-cols-2">
           <div className="space-y-3">
-            <PlanCard id="monthly" price="$40" label="monthly" />
-            <PlanCard id="yearly" price="$200" label="yearly" />
+            {plans.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelected(p.id)}
+                className={`w-full flex items-center justify-between rounded-xl border-2 px-4 py-3 text-left transition-colors ${
+                  selected === p.id ? 'border-primary' : 'border-border'
+                }`}
+              >
+                <span>
+                  <span className="text-xl font-bold text-foreground">{p.price}</span>{' '}
+                  <span className="text-sm text-muted-foreground">{p.period_label}</span>
+                </span>
+                <span
+                  className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
+                    selected === p.id ? 'border-primary' : 'border-muted-foreground/40'
+                  }`}
+                >
+                  {selected === p.id && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                </span>
+              </button>
+            ))}
           </div>
           <div>
             <h3 className="font-semibold text-foreground mb-2">Premium Features</h3>
             <ul className="space-y-1.5">
-              {FEATURES.map((f) => (
+              {features.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm text-foreground">
                   <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
                   {f}
@@ -77,7 +77,7 @@ const LimitExceedModal: React.FC<LimitExceedModalProps> = ({ open, onOpenChange,
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Continue as Free
           </Button>
-          <Button onClick={() => onSubscribe(plan)} className="px-6">
+          <Button onClick={() => onSubscribe(active?.plan_key ?? 'monthly')} className="px-6">
             Subscribe Now
           </Button>
         </div>
