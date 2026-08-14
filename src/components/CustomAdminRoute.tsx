@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
+import NotFound from "@/pages/NotFound";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
@@ -39,6 +40,6 @@ export default function CustomAdminRoute() {
     );
   }
   if (state === "match") return <Navigate to="/admin" replace />;
-  // Fall through to 404
-  return <Navigate to="/404-not-found-fallback" replace />;
+  // Render 404 in place (no redirect to a fake URL)
+  return <NotFound />;
 }
