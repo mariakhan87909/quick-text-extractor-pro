@@ -19,6 +19,11 @@ import { Label } from '@/components/ui/label';
 import { Loader2, FileImage, Crop, Trash2, Copy, Download, Expand, Shrink, RotateCcw, PenTool, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useBulkAccess } from '@/hooks/useBulkAccess';
+import { useAuth } from '@/hooks/useAuth';
+import LimitExceedModal from '@/components/LimitExceedModal';
+import AuthModal from '@/components/AuthModal';
+import { toast as sonnerToast } from 'sonner';
 
 const ImageToTextExtractor = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
