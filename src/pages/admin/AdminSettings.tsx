@@ -21,6 +21,9 @@ function Inner() {
 
   const [bulkPaywall, setBulkPaywall] = useState(false);
   const [savingPaywall, setSavingPaywall] = useState(false);
+  const [freeLimitEnabled, setFreeLimitEnabled] = useState(true);
+  const [freeLimit, setFreeLimit] = useState(5);
+  const [savingLimit, setSavingLimit] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -30,11 +33,24 @@ function Inner() {
     });
     supabase
       .from("admin_settings")
-      .select("bulk_requires_payment")
+      .select("bulk_requires_payment, free_limit_enabled, free_image_limit")
       .eq("id", 1)
       .maybeSingle()
-      .then(({ data }) => setBulkPaywall(!!data?.bulk_requires_payment));
+      .then(({ data }) => {
+        setBulkPaywall(!!data?.bulk_requires_payment);
+        setFreeLimitEnabled(data?.free_limit_enabled ?? true);
+        setFreeLimit(data?.free_image_limit ?? 5);
+      });
   }, []);
+
+  const saveFreeLimit = async (patch: { free_limit_enabled?: boolean; free_image_limit?: number }) => {
+    setSavingLimit(true);
+    const { error } = await supabase.from("admin_settings").update(patch).eq("id", 1);
+    setSavingLimit(false);
+    if (error) return toast.error(error.message);
+    toast.success("Free user limit updated");
+  };
+
 
   const updateBulkPaywall = async (value: boolean) => {
     setSavingPaywall(true);
