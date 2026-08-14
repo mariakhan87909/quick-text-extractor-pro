@@ -39,6 +39,7 @@ import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
 import CodeInjector from "./components/CodeInjector";
+import AuthCallback from "./pages/AuthCallback";
 
 const queryClient = new QueryClient();
 
@@ -82,6 +83,7 @@ const App = () => (
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
               <Route path="/admin/code-injection" element={<AdminCodeInjection />} />
               <Route path="/admin/ads" element={<AdminAds />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
               {/* Legacy 404 placeholder URL -> home */}
               <Route path="/404-not-found-fallback" element={<Navigate to="/" replace />} />
               {/* Custom admin URL (single-segment) — resolves against admin_settings */}
