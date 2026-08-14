@@ -287,6 +287,10 @@ const ImageToTextExtractor = () => {
     // Check max limit
     const remainingSlots = MAX_IMAGES - images.length;
     if (remainingSlots <= 0) {
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+        return;
+      }
       toast({
         title: "Maximum limit reached",
         description: `You can only upload up to ${MAX_IMAGES} images at a time`,
@@ -297,11 +301,15 @@ const ImageToTextExtractor = () => {
 
     const filesToProcess = files.slice(0, remainingSlots);
     if (filesToProcess.length < files.length) {
-      toast({
-        title: "Some images skipped",
-        description: `Only ${remainingSlots} more image(s) can be added (max ${MAX_IMAGES})`,
-        variant: "default"
-      });
+      if (isFreeCapped) {
+        setLimitModalOpen(true);
+      } else {
+        toast({
+          title: "Some images skipped",
+          description: `Only ${remainingSlots} more image(s) can be added (max ${MAX_IMAGES})`,
+          variant: "default"
+        });
+      }
     }
     
     const validFiles: File[] = [];
