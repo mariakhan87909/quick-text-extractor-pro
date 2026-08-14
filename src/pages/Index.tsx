@@ -8,6 +8,7 @@ import ToolsGrid from '@/components/ToolsGrid';
 import UsageCounter from '@/components/UsageCounter';
 import RelatedLinks from '@/components/RelatedLinks';
 import RelatedBlogs from '@/components/RelatedBlogs';
+import HomePricing from '@/components/HomePricing';
 
 import AdSlot from '@/components/AdSlot';
 import { useRatingStats } from '@/hooks/useRatingStats';
@@ -15,6 +16,7 @@ import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper
 import { Card, CardContent } from '@/components/ui/card';
 
 const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
+
 const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
