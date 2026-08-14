@@ -39,8 +39,17 @@ export function usePricingPlans(placement: 'home' | 'modal' | 'limit' | 'limit_b
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_plans' }, load)
       .subscribe();
 
+    const onFocus = () => load();
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
+    const interval = window.setInterval(load, 30000);
+
     return () => {
       active = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(interval);
       supabase.removeChannel(channel);
     };
   }, [placement]);
