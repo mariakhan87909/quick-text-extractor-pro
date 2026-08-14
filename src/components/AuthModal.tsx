@@ -71,18 +71,24 @@ const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange, onSuccess }) 
 
   const handleGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth('google', {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      setBusy(false);
-      toast.error(result.error.message || 'Google sign-in failed');
-      return;
+    try {
+      // Remember where to come back to after Google redirects us home.
+      sessionStorage.setItem('post_auth_redirect', window.location.pathname + window.location.search);
+    } catch {
+      /* ignore */
     }
-    if ((result as any).redirected) return;
-    setBusy(false);
-    onOpenChange(false);
-    onSuccess?.();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) {
+      setBusy(false);
+      toast.error(error.message || 'Google sign-in failed');
+    }
+    // On success the browser navigates to Google; nothing else to do here.
   };
 
   return (
