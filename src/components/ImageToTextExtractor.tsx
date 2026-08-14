@@ -549,7 +549,8 @@ const ImageToTextExtractor = () => {
 
   return (
     <TooltipProvider>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div id="image-to-text-tool" className="max-w-4xl mx-auto space-y-6">
+
         {/* Image Upload Section - Show only when no images are being processed or processed */}
         {!hasProcessingImages && !hasProcessedImages && (
           images.length === 0 ? (
