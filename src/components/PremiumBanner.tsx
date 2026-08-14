@@ -55,9 +55,9 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto shrink-0">
           <Button
-            variant="secondary"
             onClick={() => setPricingOpen(true)}
-            className="w-full sm:w-auto shrink-0"
+            className="w-full sm:w-auto shrink-0 text-white border-0 hover:brightness-110 transition-all"
+            style={{ backgroundImage: 'linear-gradient(135deg, #43CBFF 10%, #9708CC 100%)' }}
           >
             {cta}
           </Button>

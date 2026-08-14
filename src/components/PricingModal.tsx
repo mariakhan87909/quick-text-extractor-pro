@@ -77,7 +77,11 @@ const PricingModal: React.FC<PricingModalProps> = ({ open, onOpenChange, onSubsc
         </div>
 
         <div className="px-5 pb-5 sm:px-6 flex justify-end border-t pt-4">
-          <Button onClick={() => onSubscribe(active?.plan_key ?? 'monthly')} className="px-6">
+          <Button
+            onClick={() => onSubscribe(active?.plan_key ?? 'monthly')}
+            className="px-6 text-white border-0 hover:brightness-110 transition-all"
+            style={{ backgroundImage: 'linear-gradient(135deg, #43CBFF 10%, #9708CC 100%)' }}
+          >
             Subscribe Now
           </Button>
         </div>

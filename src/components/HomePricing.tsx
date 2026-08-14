@@ -95,7 +95,8 @@ const HomePricing: React.FC = () => {
                 Continue as Free
               </Button>
               <Button
-                className="w-full sm:w-auto h-11 px-6 bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white shadow-md border-0"
+                className="w-full sm:w-auto h-11 px-6 text-white border-0 hover:brightness-110 transition-all"
+                style={{ backgroundImage: 'linear-gradient(135deg, #43CBFF 10%, #9708CC 100%)' }}
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent('open-pricing-modal'));
                 }}
