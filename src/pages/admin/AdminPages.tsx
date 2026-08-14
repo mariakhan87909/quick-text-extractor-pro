@@ -226,6 +226,9 @@ function Inner() {
           Override meta title, description, canonical URL, and social image for any page path on the site
           (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Blog posts are managed inside each post's editor.
         </p>
+        <p className="text-xs text-muted-foreground">
+          New pages are added here automatically when this screen loads ({SITE_ROUTE_PATHS.length} site pages tracked). Use “Sync pages” to refresh manually.
+        </p>
 
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
