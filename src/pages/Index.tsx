@@ -11,7 +11,7 @@ import RelatedBlogs from '@/components/RelatedBlogs';
 
 import AdSlot from '@/components/AdSlot';
 import { useRatingStats } from '@/hooks/useRatingStats';
-import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
+import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin, ArrowRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
