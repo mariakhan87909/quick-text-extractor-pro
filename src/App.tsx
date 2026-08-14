@@ -35,6 +35,7 @@ import AdminPages from "./pages/admin/AdminPages";
 import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
 import AdminCodeInjection from "./pages/admin/AdminCodeInjection";
 import AdminAds from "./pages/admin/AdminAds";
+import AdminPricing from "./pages/admin/AdminPricing";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
@@ -83,6 +84,7 @@ const App = () => (
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
               <Route path="/admin/code-injection" element={<AdminCodeInjection />} />
               <Route path="/admin/ads" element={<AdminAds />} />
+              <Route path="/admin/pricing" element={<AdminPricing />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               {/* Legacy 404 placeholder URL -> home */}
               <Route path="/404-not-found-fallback" element={<Navigate to="/" replace />} />
