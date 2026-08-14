@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { Lock } from 'lucide-react';
 import PricingModal from '@/components/PricingModal';
 import AuthModal from '@/components/AuthModal';
 import { useAuth } from '@/hooks/useAuth';
 import batchIcon from '@/assets/batch-icon.png.asset.json';
+
 
 interface PremiumBannerProps {
   title?: string;
