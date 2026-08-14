@@ -17,16 +17,19 @@ export type Database = {
       admin_settings: {
         Row: {
           admin_slug: string | null
+          bulk_requires_payment: boolean
           id: number
           updated_at: string
         }
         Insert: {
           admin_slug?: string | null
+          bulk_requires_payment?: boolean
           id?: number
           updated_at?: string
         }
         Update: {
           admin_slug?: string | null
+          bulk_requires_payment?: boolean
           id?: number
           updated_at?: string
         }
