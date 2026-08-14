@@ -653,6 +653,36 @@ const ImageToTextExtractor = () => {
                               {images.filter(img => img.text).length}
                             </span>
                           </Button>
+                          <Button
+                            onClick={async () => {
+                              const JSZip = (await import('jszip')).default;
+                              const zip = new JSZip();
+                              const combined = images
+                                .filter((img) => img.text)
+                                .map((img, index) => {
+                                  const name = img.file.name || `image-${index + 1}`;
+                                  return `===== ${name} =====\n${img.text}`;
+                                })
+                                .join('\n\n');
+                              zip.file('all-extracted-text.txt', combined);
+                              const blob = await zip.generateAsync({ type: 'blob' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = 'all-extracted-text.zip';
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
+                            }}
+                            variant="outline"
+                            size="sm"
+                            disabled={!allImagesProcessed}
+                            className="border-border"
+                          >
+                            <Download className="h-4 w-4 md:mr-2" />
+                            <span className="hidden md:inline">Single TXT (ZIP)</span>
+                          </Button>
                         </div>
                       </div>
                   {/* Smart Formatting Toggle Button */}
