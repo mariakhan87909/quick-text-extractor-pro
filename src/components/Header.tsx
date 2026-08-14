@@ -43,15 +43,15 @@ const Header = memo(() => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
             <nav className="flex items-center space-x-6">
-              <Link to="/" className="text-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/" className="font-medium text-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Home className="h-4 w-4" />
                 <span>Home</span>
               </Link>
-              <Link to="/pdf-to-text" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/pdf-to-text" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <FileUp className="h-4 w-4" />
                 <span>PDF to Text</span>
               </Link>
-              <Link to="/pdf-to-image" className="text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
+              <Link to="/pdf-to-image" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-2">
                 <Images className="h-4 w-4" />
                 <span>Extract Images</span>
               </Link>
@@ -59,7 +59,7 @@ const Header = memo(() => {
             <button
               type="button"
               onClick={() => setPricingOpen(true)}
-              className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
+              className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
             >
               <Crown className="h-4 w-4 text-[#5500C0]" />
               <span>Pricing</span>
@@ -67,7 +67,7 @@ const Header = memo(() => {
             {accountLabel ? (
               <Link
                 to="/account"
-                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
               >
                 <span className="relative shrink-0">
                   <LogIn className="h-4 w-4" />
@@ -81,7 +81,7 @@ const Header = memo(() => {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="flex items-center gap-2 text-sm text-foreground hover:text-[#5500C0] transition-colors"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
               >
                 <LogIn className="h-4 w-4" />
                 <span>Login</span>
