@@ -8,6 +8,7 @@ import ToolsGrid from '@/components/ToolsGrid';
 import UsageCounter from '@/components/UsageCounter';
 import RelatedLinks from '@/components/RelatedLinks';
 import RelatedBlogs from '@/components/RelatedBlogs';
+import HomePricing from '@/components/HomePricing';
 
 import AdSlot from '@/components/AdSlot';
 import { useRatingStats } from '@/hooks/useRatingStats';
@@ -15,6 +16,7 @@ import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper
 import { Card, CardContent } from '@/components/ui/card';
 
 const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
+
 const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
@@ -460,8 +462,11 @@ const Index = () => {
           </div>
         </section>
 
+        <HomePricing />
+
         {/* How it Works Section */}
         <section className="bg-muted/30 py-8 sm:py-16">
+
           <div className="container mx-auto px-2 sm:px-4">
             <div className="text-center mb-8 sm:mb-12">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4 px-2">
