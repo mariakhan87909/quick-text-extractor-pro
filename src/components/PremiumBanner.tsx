@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Layers } from 'lucide-react';
 import { toast } from 'sonner';
 import PricingModal from '@/components/PricingModal';
 import AuthModal from '@/components/AuthModal';
 import { useAuth } from '@/hooks/useAuth';
+import batchIcon from '@/assets/batch-icon.png.asset.json';
 
 interface PremiumBannerProps {
   title?: string;
@@ -37,9 +37,12 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
       <div
         className={`rounded-2xl bg-gradient-to-r from-[#2b1152] to-[#5500C0] text-white px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center gap-4 ${className}`}
       >
-        <div className="h-12 w-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-          <Layers className="h-6 w-6" />
-        </div>
+        <img
+          src={batchIcon.url}
+          alt="Batch image to text icon"
+          className="h-12 w-14 object-contain shrink-0"
+          loading="lazy"
+        />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-xl font-bold">{title}</h2>
