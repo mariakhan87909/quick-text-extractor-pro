@@ -196,6 +196,54 @@ function Inner() {
             />
           </div>
         </section>
+
+        {/* Free user image limit */}
+        <section className="border rounded-lg p-4 bg-muted/20">
+          <div className="flex items-center gap-2 mb-1">
+            <Images className="h-4 w-4" />
+            <h2 className="font-semibold">Free user image limit</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Applies to every converter (home page included). Free users can convert this many images per
+            submission; adding more opens the pricing plans instantly.
+          </p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="free-limit-enabled" className="text-sm">
+                Enable free user limit
+              </Label>
+              <Switch
+                id="free-limit-enabled"
+                checked={freeLimitEnabled}
+                disabled={savingLimit}
+                onCheckedChange={(v) => {
+                  setFreeLimitEnabled(v);
+                  saveFreeLimit({ free_limit_enabled: v });
+                }}
+              />
+            </div>
+            <div>
+              <Label className="text-xs">Images per submission (free)</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={freeLimit}
+                  disabled={!freeLimitEnabled}
+                  onChange={(e) => setFreeLimit(Number(e.target.value))}
+                />
+                <Button
+                  variant="outline"
+                  disabled={savingLimit || !freeLimitEnabled}
+                  onClick={() => saveFreeLimit({ free_image_limit: Math.max(1, freeLimit) })}
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
