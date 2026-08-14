@@ -15,7 +15,7 @@ export interface PricingPlan {
   enabled: boolean;
 }
 
-export function usePricingPlans(placement: 'home' | 'modal' | 'limit') {
+export function usePricingPlans(placement: 'home' | 'modal' | 'limit' | 'limit_bulk') {
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [loading, setLoading] = useState(true);
 

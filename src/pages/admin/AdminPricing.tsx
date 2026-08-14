@@ -29,8 +29,9 @@ interface Plan {
 
 const PLACEMENTS: { value: string; label: string }[] = [
   { value: "home", label: "Home page pricing section" },
-  { value: "modal", label: "Pricing popup (Batch / Subscribe)" },
-  { value: "limit", label: "Limit exceed popup" },
+  { value: "modal", label: "Bulk subscribe popup (Batch)" },
+  { value: "limit", label: "Home page — limit exceed popup" },
+  { value: "limit_bulk", label: "Bulk page — limit exceed popup" },
 ];
 
 const empty = (placement: string): Plan => ({
