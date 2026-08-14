@@ -41,7 +41,7 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
         <img
           src={batchIcon.url}
           alt="Batch image to text icon"
-          className="h-12 w-14 object-contain shrink-0"
+          className="h-14 w-16 sm:h-16 sm:w-20 object-contain shrink-0"
           loading="lazy"
         />
         <div className="flex-1 min-w-0">
@@ -56,8 +56,7 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
         <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto shrink-0">
           <Button
             onClick={() => setPricingOpen(true)}
-            className="w-full sm:w-auto shrink-0 text-white border-0 hover:brightness-110 transition-all"
-            style={{ backgroundImage: 'linear-gradient(135deg, #43CBFF 10%, #9708CC 100%)' }}
+            className="w-full sm:w-auto shrink-0 bg-white text-[#5500C0] border-0 hover:bg-white/90 transition-all font-semibold"
           >
             {cta}
           </Button>
