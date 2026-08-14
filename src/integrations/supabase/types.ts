@@ -18,18 +18,24 @@ export type Database = {
         Row: {
           admin_slug: string | null
           bulk_requires_payment: boolean
+          free_image_limit: number
+          free_limit_enabled: boolean
           id: number
           updated_at: string
         }
         Insert: {
           admin_slug?: string | null
           bulk_requires_payment?: boolean
+          free_image_limit?: number
+          free_limit_enabled?: boolean
           id?: number
           updated_at?: string
         }
         Update: {
           admin_slug?: string | null
           bulk_requires_payment?: boolean
+          free_image_limit?: number
+          free_limit_enabled?: boolean
           id?: number
           updated_at?: string
         }
