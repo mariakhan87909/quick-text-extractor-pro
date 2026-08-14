@@ -24,11 +24,8 @@ interface PageSeo {
   updated_at: string;
 }
 
-const SUGGESTED_PATHS = [
-  "/", "/features", "/about", "/contact", "/privacy", "/blog",
-  "/pdf-to-text", "/pdf-to-word", "/pdf-to-image", "/image-to-pdf",
-  "/es", "/fr", "/ru", "/pt",
-];
+const SUGGESTED_PATHS = SITE_ROUTE_PATHS;
+
 
 const empty: Partial<PageSeo> = {
   path: "", meta_title: "", meta_description: "", canonical_url: "", og_image: "", robots: "", keywords: "",
