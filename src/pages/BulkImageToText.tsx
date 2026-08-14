@@ -7,6 +7,7 @@ import AdSlot from '@/components/AdSlot';
 import RelatedLinks from '@/components/RelatedLinks';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import PremiumBanner from '@/components/PremiumBanner';
+import BulkPaywallGate from '@/components/BulkPaywallGate';
 import { Card, CardContent } from '@/components/ui/card';
 import { Images, Zap, Shield, Download, Layers, Timer, GraduationCap, Building, Scale, Globe } from 'lucide-react';
 
@@ -101,7 +102,9 @@ const BulkImageToText: React.FC = () => {
             </p>
           </div>
           <PremiumBanner className="max-w-4xl mx-auto mb-6" />
-          <ImageToTextExtractor />
+          <BulkPaywallGate>
+            <ImageToTextExtractor />
+          </BulkPaywallGate>
           <AdSlot slot="tool_pages_below_input" className="mt-6 flex justify-center" />
         </section>
 
