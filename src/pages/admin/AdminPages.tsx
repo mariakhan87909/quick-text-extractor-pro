@@ -40,14 +40,48 @@ function Inner() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const [syncing, setSyncing] = useState(false);
+
+  const fetchRows = async () => {
     const { data, error } = await supabase.from("page_seo").select("*").order("path");
     if (error) toast.error(error.message);
-    setRows((data as PageSeo[]) ?? []);
+    const list = (data as PageSeo[]) ?? [];
+    setRows(list);
+    return list;
+  };
+
+  /** Auto-add any site route that isn't in Page SEO yet. */
+  const syncRoutes = async (silent = false) => {
+    setSyncing(true);
+    try {
+      const existing = await fetchRows();
+      const have = new Set(existing.map((r) => r.path));
+      const missing = SITE_ROUTES.filter((r) => !have.has(r.path));
+      if (missing.length === 0) {
+        if (!silent) toast.success("All pages already in sync");
+        return;
+      }
+      const { error } = await supabase
+        .from("page_seo")
+        .insert(missing.map((r) => ({ path: r.path })));
+      if (error) {
+        if (!silent) toast.error(error.message);
+        return;
+      }
+      toast.success(`${missing.length} new page${missing.length > 1 ? "s" : ""} added to Page SEO`);
+      await fetchRows();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const load = async () => {
+    setLoading(true);
+    await syncRoutes(true);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
+
 
   const startNew = () => { setDraft(empty); setEditId("new"); };
   const startEdit = (r: PageSeo) => { setDraft({ ...r }); setEditId(r.id); };
