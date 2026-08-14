@@ -211,7 +211,13 @@ function Inner() {
             <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
             <h1 className="text-lg font-bold">Admin · Page SEO</h1>
           </div>
-          <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => syncRoutes(false)} disabled={syncing}>
+              {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+              Sync pages
+            </Button>
+            <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
+          </div>
         </div>
       </header>
 
