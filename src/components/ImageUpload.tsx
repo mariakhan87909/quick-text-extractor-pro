@@ -528,10 +528,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               e.stopPropagation();
               setShowUrlInput(!showUrlInput);
               if (showUrlInput) setImageUrl('');
-            }} variant="outline" size="icon" className={`h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10 ${showUrlInput ? 'bg-blue-500/10' : ''}`}>
+            }} variant="outline" size="icon" className={`h-10 w-10 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none ${showUrlInput ? 'bg-[#93C5FD]/10' : ''}`}>
               <LinkIcon className="h-5 w-5" />
             </Button>
-            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-blue-500 text-blue-500 hover:bg-blue-500/10">
+            <Button onClick={handlePasteFromClipboard} disabled={isPastingFromClipboard} variant="outline" size="icon" className="h-10 w-10 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none">
               {isPastingFromClipboard ? <Loader2 className="h-5 w-5 animate-spin" /> : <ClipboardList className="h-5 w-5" />}
             </Button>
           </div>
@@ -540,18 +540,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <Button onClick={e => {
             e.stopPropagation();
             fileInputRef.current?.click();
-          }} className="px-8 py-2 text-white font-medium rounded-lg shadow-sm bg-black hover:bg-gray-800 lg:hidden">
+          }} className="px-8 py-2 text-white font-medium rounded-lg bg-[#5500C0] hover:bg-[#4500a0] lg:hidden">
             <Upload className="h-4 w-4 mr-2" />
             Browse
           </Button>
           
           {/* Camera and URL icons below - Mobile/Tablet only */}
           <div className="flex items-center justify-center gap-5 lg:hidden">
-            <Button onClick={handleCameraCapture} variant="ghost" size="icon" className="h-14 w-14 text-blue-500">
+            <Button onClick={handleCameraCapture} variant="outline" size="icon" className="h-14 w-14 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none">
               <Camera className="h-12 w-12" strokeWidth={1.5} />
             </Button>
             <div className="h-8 w-px bg-border" />
-            <Button onClick={handleMobileUrlPrompt} variant="ghost" size="icon" className="h-14 w-14 text-blue-500">
+            <Button onClick={handleMobileUrlPrompt} variant="outline" size="icon" className="h-14 w-14 border-[#93C5FD] text-[#93C5FD] hover:bg-[#93C5FD]/10 shadow-none">
               <LinkIcon className="h-12 w-12" strokeWidth={1.5} />
             </Button>
           </div>
