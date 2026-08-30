@@ -11,7 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 import { processUploadedFile, isPdfContentType, FILE_ACCEPT, SUPPORTED_FORMATS, convertPdfToImages } from '@/utils/fileConversion';
-import SpeedAccuracySlider, { SpeedMode } from '@/components/SpeedAccuracySlider';
+import OcrModeSelector from '@/components/OcrModeSelector';
+import { SpeedMode } from '@/components/SpeedAccuracySlider';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
