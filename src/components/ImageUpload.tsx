@@ -459,7 +459,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   if (isMinimal) {
     return <div className="w-full mx-auto mb-4">
         {onOcrModeChange && (
-          <div className="mb-3">
+          <div className="mt-3 mb-6">
             <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
           </div>
         )}
@@ -499,7 +499,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
       {onOcrModeChange && (
-        <div className="mb-3">
+        <div className="mt-3 mb-6">
           <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
         </div>
       )}
