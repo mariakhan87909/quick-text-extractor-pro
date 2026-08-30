@@ -458,6 +458,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
   if (isMinimal) {
     return <div className="w-full mx-auto mb-4">
+        {onOcrModeChange && (
+          <div className="mb-3">
+            <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
+          </div>
+        )}
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
@@ -490,11 +495,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
-        {onOcrModeChange && (
-          <div className="mt-3">
-            <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
-          </div>
-        )}
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
