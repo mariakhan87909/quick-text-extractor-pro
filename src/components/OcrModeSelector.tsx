@@ -33,18 +33,16 @@ const OcrModeSelector: React.FC<OcrModeSelectorProps> = ({ value, onChange, clas
               e.stopPropagation();
               onChange(opt.value);
             }}
-            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition-all ${
-              active
-                ? 'border-primary bg-background'
-                : 'border-border bg-background hover:border-primary/40'
+            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-all ${
+              active ? 'bg-background' : 'bg-background hover:bg-accent/30'
             }`}
           >
             <span
               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                active ? 'border-primary' : 'border-muted-foreground/30'
+                active ? 'border-[#7D1AE8]' : 'border-muted-foreground/30'
               }`}
             >
-              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+              {active && <span className="h-2 w-2 rounded-full bg-[#7D1AE8]" />}
             </span>
             <span className="flex flex-col leading-tight">
               <span className="text-xs sm:text-sm font-semibold text-foreground">
