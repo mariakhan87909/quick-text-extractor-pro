@@ -498,6 +498,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
+      {onOcrModeChange && (
+        <div className="mb-3">
+          <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
+        </div>
+      )}
       <div className="bg-background border-[3px] lg:border-2 border-dashed border-blue-500 hover:border-blue-600 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
@@ -610,11 +615,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
-      {onOcrModeChange && (
-        <div className="mt-3">
-          <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
-        </div>
-      )}
+
+
 
       {/* Conversion Loading Overlay */}
 
