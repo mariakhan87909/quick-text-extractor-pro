@@ -302,7 +302,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <Building className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <Building className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Business automation</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -314,7 +314,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <Newspaper className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <Newspaper className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Newspaper media</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -326,7 +326,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Finance Sector</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -338,7 +338,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Education</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -350,7 +350,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <Heart className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <Heart className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Health Sector</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -362,7 +362,7 @@ const Index = () => {
               <Card>
                 <CardContent className="p-4 sm:p-6">
                   <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
-                    <MapPin className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                    <MapPin className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Travelers</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
