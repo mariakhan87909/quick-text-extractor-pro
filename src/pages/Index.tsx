@@ -301,7 +301,7 @@ const Index = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 max-w-6xl mx-auto">
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <Building className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Business automation</h3>
@@ -313,7 +313,7 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <Newspaper className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Newspaper media</h3>
@@ -325,7 +325,7 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Finance Sector</h3>
@@ -337,7 +337,7 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Education</h3>
@@ -349,7 +349,7 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <Heart className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Health Sector</h3>
@@ -361,7 +361,7 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-3 sm:mb-4">
                     <MapPin className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Travelers</h3>
@@ -389,8 +389,8 @@ const Index = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Zap className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Zap className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Lightning Fast</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -401,8 +401,8 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">High Accuracy</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -413,8 +413,8 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Secure & Private</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -425,8 +425,8 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Globe className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Globe className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Multi-Language</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -437,8 +437,8 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Download className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Download className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Export Options</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
@@ -449,8 +449,8 @@ const Index = () => {
 
               <Card>
                 <CardContent className="p-4 sm:p-6 text-center">
-                  <div className="bg-primary/10 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Smartphone className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                  <div className="bg-[#7D1AE8] rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Smartphone className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Mobile Friendly</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
