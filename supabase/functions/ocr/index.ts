@@ -592,7 +592,9 @@ STRICT OCR RULES (highest priority):
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
 - Never grammar-correct or dictionary-correct any token.
 - Never drop repeated words, repeated punctuation, or repeated symbols if they are visible in the image.
+- WRAPPED LINKS (CRITICAL): when a long link is drawn across 2, 3 or more visual lines (common in emails and documents, e.g. a Google Docs link ending with "/edit?usp=sharing"), you MUST read EVERY visual line of that link, in top-to-bottom order, and concatenate ALL of them into ONE single unbroken URL. Never skip a middle line, never drop the final short fragment (like "sharing", "view", "edit"), never move a fragment to another place in the output, and never shorten or truncate the document ID / path. The joined URL must contain every character visible in every wrapped line.
 - Preserve reading order exactly from top to bottom.
+
 - Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - If the image has NO readable text, return an empty response. Do not invent placeholder text.
