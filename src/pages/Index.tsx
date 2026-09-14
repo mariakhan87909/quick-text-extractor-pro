@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -19,6 +19,7 @@ const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
 
 const Index = () => {
   const ratingStats = useRatingStats();
+  const [hideHeroText, setHideHeroText] = useState(false);
   return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
@@ -209,34 +210,36 @@ const Index = () => {
       <main>
         {/* Hero Section */}
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 lg:py-4">
-          <div className="text-center mb-2 lg:mb-4">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-3 lg:mb-4 px-2 md:text-4xl">
-              <span className="text-primary">Image to Text</span> Extractor
-            </h1>
-            
-            {/* Description hidden on mobile/tablet, shown only on desktop */}
-            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-2 hero-description text-base px-[14px] font-medium">
-              Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
-            </p>
+          {!hideHeroText && (
+            <div className="text-center mb-2 lg:mb-4">
+              <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-3 lg:mb-4 px-2 md:text-4xl">
+                <span className="text-primary">Image to Text</span> Extractor
+              </h1>
+              
+              {/* Description hidden on mobile/tablet, shown only on desktop */}
+              <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-2 hero-description text-base px-[14px] font-medium">
+                Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
+              </p>
 
-            {/* NEW Batch processing promo badge */}
-            <Link 
-              to="/bulk-image-to-text" 
-              className="inline-flex items-center gap-1.5 bg-white border border-primary/30 rounded-full px-2.5 py-1 hover:border-primary hover:bg-primary/5 transition-colors group mb-2 lg:mb-3"
-            >
-              <span className="inline-flex items-center justify-center bg-orange-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
-                NEW
-              </span>
-              <span className="text-xs text-foreground font-semibold">
-                Batch Image to text <span className="font-normal">- 1000 images at once</span>
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-primary group-hover:translate-x-0.5 transition-transform" />
-            </Link>
+              {/* NEW Batch processing promo badge */}
+              <Link 
+                to="/bulk-image-to-text" 
+                className="inline-flex items-center gap-1.5 bg-white border border-primary/30 rounded-full px-2.5 py-1 hover:border-primary hover:bg-primary/5 transition-colors group mb-2 lg:mb-3"
+              >
+                <span className="inline-flex items-center justify-center bg-orange-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                  NEW
+                </span>
+                <span className="text-xs text-foreground font-semibold">
+                  Batch Image to text <span className="font-normal">- 1000 images at once</span>
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-primary group-hover:translate-x-0.5 transition-transform" />
+              </Link>
 
-          </div>
+            </div>
+          )}
 
           {/* Main Tool */}
-          <ImageToTextExtractor />
+          <ImageToTextExtractor onActivityChange={setHideHeroText} />
 
           <AdSlot slot="home_below_tool" className="my-6 flex justify-center" />
         </section>
