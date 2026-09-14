@@ -19,6 +19,7 @@ const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
 
 const Index = () => {
   const ratingStats = useRatingStats();
+  const [hideHeroText, setHideHeroText] = useState(false);
   return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
