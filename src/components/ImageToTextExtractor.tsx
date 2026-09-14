@@ -25,11 +25,7 @@ import LimitExceedModal from '@/components/LimitExceedModal';
 import AuthModal from '@/components/AuthModal';
 import { toast as sonnerToast } from 'sonner';
 
-interface ImageToTextExtractorProps {
-  onActivityChange?: (active: boolean) => void;
-}
-
-const ImageToTextExtractor: React.FC<ImageToTextExtractorProps> = ({ onActivityChange }) => {
+const ImageToTextExtractor: React.FC = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
@@ -99,20 +95,10 @@ const ImageToTextExtractor: React.FC<ImageToTextExtractorProps> = ({ onActivityC
     return `${Math.max(Math.min(calculatedHeight, 160), 40)}px`;
   }, [getDisplayedText, isMobile]);
 
-  // Hide hero section text when any image is processing or has been processed
-  const isAnyProcessingOrProcessed = images.some(img => img.isProcessing || img.text);
-  
-  useEffect(() => {
-    onActivityChange?.(isAnyProcessingOrProcessed || images.length > 0);
-  }, [isAnyProcessingOrProcessed, images.length, onActivityChange]);
-
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
     
     if (imagesToProcess.length === 0) return;
-
-    // Auto-scroll to top so processing area is visible
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Set batch processing state if processing multiple images
     if (imagesToProcess.length > 1) {
@@ -135,6 +121,15 @@ const ImageToTextExtractor: React.FC<ImageToTextExtractorProps> = ({ onActivityC
           }
         : img
     ));
+
+    // Keep the heading in the page, but move it above the viewport while processing.
+    // Users can scroll upward at any time to see it again.
+    window.requestAnimationFrame(() => {
+      document.getElementById('image-to-text-tool')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
 
     for (let i = 0; i < imagesToProcess.length; i++) {
       const image = imagesToProcess[i];
