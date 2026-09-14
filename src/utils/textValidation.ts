@@ -29,16 +29,24 @@ export const validateExtractedText = (text: string, options: ValidationOptions =
 
 // Enhanced contextual character fixes
 const joinWrappedUrls = (text: string): string => {
-  // Repeatedly join URL lines that got wrapped/split across multiple lines
+  // Repeatedly join URL lines that got wrapped/split across multiple lines.
+  // A plain continuation such as "sharing" is safe only when the previous
+  // URL ends with a query/path delimiter (for example "?usp=" + "sharing").
   let result = text;
   let prev = '';
   while (prev !== result) {
     prev = result;
-    // Match a line ending with a URL fragment, followed by a continuation
-    // that looks like part of the same URL (starts with path/query/underscore chars, no spaces)
     result = result.replace(
-      /(https?:\/\/[^\s]+)\n\s*([^\s]*[\/\-_.?&#=%+][^\s]*)(?=\s|\n|$)/g,
-      '$1$2'
+      /(https?:\/\/\S+)\n[ \t]*(\S+)/g,
+      (match, url: string, continuation: string) => {
+        if (/^https?:\/\//i.test(continuation)) return match;
+        if (/^\d+[.)]/.test(continuation) || /^[-*•]/.test(continuation)) return match;
+        if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(continuation)) return match;
+
+        const hasUrlSyntax = /^[/?#&=.%_~]/.test(continuation) || /[/.?#&=%_~]/.test(continuation);
+        const previousExpectsValue = /[/?#&=.%_~-]$/.test(url);
+        return hasUrlSyntax || previousExpectsValue ? url + continuation : match;
+      }
     );
   }
   return result;
@@ -96,12 +104,13 @@ const applyEnhancedContextualFixes = (text: string, options: ValidationOptions =
   // and break each row onto its own line so the output matches the source layout.
   result = splitMultiUrlRows(result);
 
+  // Joining a URL split by visual wrapping preserves content while making the
+  // complete address clickable. It must run in both layout modes.
+  result = joinWrappedUrls(result);
+
   if (!preserveLayout) {
     // Only collapse spaces when smart formatting is intentionally enabled.
     result = result.replace(/[^\S\n]+/g, ' ');
-
-    // Join URLs that wrap across lines only in smart formatting mode.
-    result = joinWrappedUrls(result);
   }
 
   // Remove duplicate URL/email OCR artifacts only in Smart Formatting.

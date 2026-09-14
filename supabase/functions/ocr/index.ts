@@ -347,9 +347,11 @@ const joinWrappedUrlsServer = (text: string): string => {
         if (/^https?:\/\//i.test(b)) return match;         // brand new URL
         // Only allow url-safe tail characters
         if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(b)) return match;
-        // Plain words are usually the next row/paragraph, not a URL continuation.
-        // Allow only obvious URL continuations: domain/path/query/fragment characters.
-        if (!/^[/?#&=.%_~]/.test(b) && !/[/.?#&=%_~]/.test(b)) return match;
+        // Plain words are usually the next row/paragraph, but are valid when a
+        // wrapped URL ends with a delimiter expecting a value ("?usp=" + "sharing").
+        const hasUrlSyntax = /^[/?#&=.%_~]/.test(b) || /[/.?#&=%_~]/.test(b);
+        const previousExpectsValue = /[/?#&=.%_~-]$/.test(a);
+        if (!hasUrlSyntax && !previousExpectsValue) return match;
         // Reject if it looks like a normal word starting with a capital letter following a sentence
         if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
         return a + b;
