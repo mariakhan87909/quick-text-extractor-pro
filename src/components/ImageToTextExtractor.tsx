@@ -99,21 +99,12 @@ const ImageToTextExtractor: React.FC<ImageToTextExtractorProps> = ({ onActivityC
     return `${Math.max(Math.min(calculatedHeight, 160), 40)}px`;
   }, [getDisplayedText, isMobile]);
 
-  // Hide hero description when any image is processing or has been processed
+  // Hide hero section text when any image is processing or has been processed
   const isAnyProcessingOrProcessed = images.some(img => img.isProcessing || img.text);
   
   useEffect(() => {
-    const heroDescription = document.querySelector('.hero-description');
-    if (heroDescription) {
-      if (isAnyProcessingOrProcessed || images.length > 0) {
-        // Force-hide even on desktop breakpoints (overrides responsive display)
-        heroDescription.classList.add('!hidden');
-      } else {
-        // Only remove the forced hide; responsive classes decide visibility
-        heroDescription.classList.remove('!hidden');
-      }
-    }
-  }, [isAnyProcessingOrProcessed, images.length]);
+    onActivityChange?.(isAnyProcessingOrProcessed || images.length > 0);
+  }, [isAnyProcessingOrProcessed, images.length, onActivityChange]);
 
   const extractText = async (imageId?: string) => {
     const imagesToProcess = imageId ? images.filter(img => img.id === imageId) : images.filter(img => !img.text && !img.isProcessing);
