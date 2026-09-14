@@ -235,8 +235,6 @@ const Index = () => {
 
           </div>
 
-          <AdSlot slot="home_top" className="my-4 flex justify-center" />
-
           {/* Main Tool */}
           <ImageToTextExtractor />
 
@@ -246,6 +244,8 @@ const Index = () => {
         <AdSlot slot="home_bottom" className="my-6 flex justify-center container mx-auto px-2 sm:px-4" />
 
 
+
+        <AdSlot slot="home_top" className="my-4 flex justify-center container mx-auto px-2 sm:px-4" />
 
         <section className="py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
