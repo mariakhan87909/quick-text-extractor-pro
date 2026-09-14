@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -19,7 +19,6 @@ const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
 
 const Index = () => {
   const ratingStats = useRatingStats();
-  const [hideHeroText, setHideHeroText] = useState(false);
   return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
@@ -210,8 +209,7 @@ const Index = () => {
       <main>
         {/* Hero Section */}
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 lg:py-4">
-          {!hideHeroText && (
-            <div className="text-center mb-2 lg:mb-4">
+          <div className="text-center mb-2 lg:mb-4">
               <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-3 lg:mb-4 px-2 md:text-4xl">
                 <span className="text-primary">Image to Text</span> Extractor
               </h1>
@@ -235,11 +233,10 @@ const Index = () => {
                 <ArrowRight className="h-3.5 w-3.5 text-primary group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
-            </div>
-          )}
+          </div>
 
           {/* Main Tool */}
-          <ImageToTextExtractor onActivityChange={setHideHeroText} />
+          <ImageToTextExtractor />
 
           <AdSlot slot="home_below_tool" className="my-6 flex justify-center" />
         </section>
