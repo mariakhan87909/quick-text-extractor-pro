@@ -208,21 +208,21 @@ const Index = () => {
       
       <main>
         {/* Hero Section */}
-        <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
-          <div className="text-center mb-4 lg:mb-12">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">
+        <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 lg:py-4">
+          <div className="text-center mb-2 lg:mb-4">
+            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-3 lg:mb-4 px-2 md:text-4xl">
               <span className="text-primary">Image to Text</span> Extractor
             </h1>
             
             {/* Description hidden on mobile/tablet, shown only on desktop */}
-            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-4 hero-description text-base px-[14px] font-medium">
+            <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-2 hero-description text-base px-[14px] font-medium">
               Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
             </p>
 
             {/* NEW Batch processing promo badge */}
             <Link 
               to="/bulk-image-to-text" 
-              className="inline-flex items-center gap-1.5 bg-white border border-primary/30 rounded-full px-2.5 py-1 hover:border-primary hover:bg-primary/5 transition-colors group mb-4 lg:mb-6"
+              className="inline-flex items-center gap-1.5 bg-white border border-primary/30 rounded-full px-2.5 py-1 hover:border-primary hover:bg-primary/5 transition-colors group mb-2 lg:mb-3"
             >
               <span className="inline-flex items-center justify-center bg-orange-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
                 NEW
