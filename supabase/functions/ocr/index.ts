@@ -347,12 +347,22 @@ const joinWrappedUrlsServer = (text: string): string => {
         if (/^https?:\/\//i.test(b)) return match;         // brand new URL
         // Only allow url-safe tail characters
         if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(b)) return match;
-        // Plain words are usually the next row/paragraph, not a URL continuation.
-        // Allow only obvious URL continuations: domain/path/query/fragment characters.
-        if (!/^[/?#&=.%_~]/.test(b) && !/[/.?#&=%_~]/.test(b)) return match;
-        // Reject if it looks like a normal word starting with a capital letter following a sentence
-        if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
+        // A URL line that ends mid-token (=, &, ?, /, -, _, ., +, %) is clearly
+        // a wrapped hyperlink: the next fragment belongs to it even if it is a
+        // plain word (e.g. "...edit?usp=" + "sharing").
+        const endsMidUrl = /[=&?/\-_.+%]$/.test(a);
+        if (!endsMidUrl) {
+          // Plain words are usually the next row/paragraph, not a URL continuation.
+          // Allow only obvious URL continuations: domain/path/query/fragment characters.
+          if (!/^[/?#&=.%_~]/.test(b) && !/[/.?#&=%_~]/.test(b)) return match;
+          // Reject if it looks like a normal word starting with a capital letter following a sentence
+          if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%-]/.test(b)) return match;
+        } else if (/^[A-Z][a-z]{2,}/.test(b) && !/[\/?#=&_%.-]/.test(b)) {
+          // "…/" followed by a new capitalized heading is a new block, not a tail.
+          return match;
+        }
         return a + b;
+
       }
     );
   }
@@ -582,7 +592,9 @@ STRICT OCR RULES (highest priority):
 - Never substitute similar characters (w/u, m/n, rn/m, d/cl, 1/l/I, 0/o, 5/s).
 - Never grammar-correct or dictionary-correct any token.
 - Never drop repeated words, repeated punctuation, or repeated symbols if they are visible in the image.
+- WRAPPED LINKS (CRITICAL): when a long link is drawn across 2, 3 or more visual lines (common in emails and documents, e.g. a Google Docs link ending with "/edit?usp=sharing"), you MUST read EVERY visual line of that link, in top-to-bottom order, and concatenate ALL of them into ONE single unbroken URL. Never skip a middle line, never drop the final short fragment (like "sharing", "view", "edit"), never move a fragment to another place in the output, and never shorten or truncate the document ID / path. The joined URL must contain every character visible in every wrapped line.
 - Preserve reading order exactly from top to bottom.
+
 - Re-check both FIRST and LAST characters of each word before final output.
 - Do not add/remove/correct any character, space, or line break.
 - If the image has NO readable text, return an empty response. Do not invent placeholder text.
