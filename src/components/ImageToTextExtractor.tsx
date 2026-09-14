@@ -25,7 +25,11 @@ import LimitExceedModal from '@/components/LimitExceedModal';
 import AuthModal from '@/components/AuthModal';
 import { toast as sonnerToast } from 'sonner';
 
-const ImageToTextExtractor = () => {
+interface ImageToTextExtractorProps {
+  onActivityChange?: (active: boolean) => void;
+}
+
+const ImageToTextExtractor: React.FC<ImageToTextExtractorProps> = ({ onActivityChange }) => {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [progress, setProgress] = useState<number>(0);
   const [cropModalOpen, setCropModalOpen] = useState(false);
