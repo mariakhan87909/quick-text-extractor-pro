@@ -11,8 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 import { processUploadedFile, isPdfContentType, FILE_ACCEPT, SUPPORTED_FORMATS, convertPdfToImages } from '@/utils/fileConversion';
-import OcrModeSelector from '@/components/OcrModeSelector';
-import { SpeedMode } from '@/components/SpeedAccuracySlider';
+import SpeedAccuracySlider, { SpeedMode } from '@/components/SpeedAccuracySlider';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
@@ -36,7 +35,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onPreserveFormattingChange,
   handwritingMode = false,
   onHandwritingModeChange,
-  speedMode = 'precision',
+  speedMode = 'balanced',
   onSpeedModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -458,11 +457,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
   if (isMinimal) {
     return <div className="w-full mx-auto mb-4">
-        {onOcrModeChange && (
-          <div className="mt-3 mb-6">
-            <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
-          </div>
-        )}
         <div className="bg-background border-2 border-dashed border-blue-500 hover:border-blue-600 rounded-lg p-4 md:p-6 text-center hover:bg-accent/30 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
@@ -495,14 +489,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
+        {onSpeedModeChange && (
+          <div className="mt-3">
+            <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+          </div>
+        )}
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      {onOcrModeChange && (
-        <div className="mt-3 mb-6">
-          <OcrModeSelector value={ocrMode} onChange={onOcrModeChange} />
-        </div>
-      )}
       <div className="bg-background border-[3px] lg:border-2 border-dashed border-blue-500 hover:border-blue-600 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
         <div className="space-y-4">
           <div className="group-hover:scale-105 transition-transform duration-200">
@@ -615,8 +609,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
-
-
+      {onSpeedModeChange && (
+        <div className="mt-3">
+          <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+        </div>
+      )}
 
       {/* Conversion Loading Overlay */}
 
