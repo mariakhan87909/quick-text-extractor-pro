@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import ReviewSection from '@/components/ReviewSection';
 import ImageUpload from '@/components/ImageUpload';
 import ImageDisplay from '@/components/ImageDisplay';
+import RichTextDisplay from '@/components/RichTextDisplay';
 import CropModal from '@/components/CropModal';
 import BatchControls from '@/components/BatchControls';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
@@ -12,7 +13,6 @@ import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -853,11 +853,11 @@ const ImageToTextExtractor: React.FC = () => {
                                 </Button>
                               </div>
                             </div>
-                            <Textarea
-                              value={getDisplayedText(image.text)}
-                              onChange={(e) => handleTextChange(image.id, e.target.value)}
+                            <RichTextDisplay
+                              text={getDisplayedText(image.text)}
+                              onChange={(text) => handleTextChange(image.id, text)}
                               style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)), minHeight: 0 }}
-                              className="font-mono text-sm transition-all duration-300 resize-none mx-4 md:mx-0 shadow-none"
+                              className="transition-all duration-300 mx-4 md:mx-0"
                               placeholder="Extracted text will appear here..."
                             />
                           </div>
