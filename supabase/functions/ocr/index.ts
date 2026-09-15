@@ -352,6 +352,9 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
 
     if (!currentLine?.trim() || !candidateLine) continue;
     if (currentLine.trim() === candidateLine.trim()) continue;
+    // Never rewrite a line that carries a link/email, and never inject one.
+    if (containsLink(currentLine) || containsLink(candidateLine)) continue;
+    if (!sameLinkTokens(currentLine, candidateLine)) continue;
     if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
 
     updated[lineIndex] = candidateLine;
