@@ -272,21 +272,6 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// Links and emails must never be rewritten by the verification passes.
-const LINK_TOKEN_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
-
-const extractLinkTokens = (value: string): string[] => value.match(LINK_TOKEN_REGEX) || [];
-
-const preservesLinks = (current: string, candidate: string): boolean => {
-  const before = extractLinkTokens(current);
-  if (before.length === 0) return true;
-  const after = new Set(extractLinkTokens(candidate));
-  return before.every((token) => after.has(token));
-};
-
-// Apply a verification result only when every link/email survives untouched.
-const applyIfLinksPreserved = (current: string, candidate: string): string =>
-  preservesLinks(current, candidate) ? candidate : current;
 
 const hasBoundedGrowth = (current: string, candidate: string, maxGrowth = 4): boolean => {
   if (candidate.length < current.length) return false;
