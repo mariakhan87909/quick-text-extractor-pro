@@ -228,6 +228,7 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     const line = updated[lineIndex];
     const expectedLastWord = endings[i];
     if (!line?.trim() || !expectedLastWord) continue;
+    if (containsLink(line)) continue;
 
     const oldMatch = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
     if (!oldMatch) continue;
