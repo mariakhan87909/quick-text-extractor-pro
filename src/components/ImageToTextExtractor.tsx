@@ -553,8 +553,6 @@ const ImageToTextExtractor: React.FC = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
-              speedMode={speedMode}
-              onSpeedModeChange={setSpeedMode}
             />
           ) : (
             <ImageUpload 
