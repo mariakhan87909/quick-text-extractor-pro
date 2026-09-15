@@ -22,8 +22,6 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
-  speedMode?: SpeedMode;
-  onSpeedModeChange?: (mode: SpeedMode) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
