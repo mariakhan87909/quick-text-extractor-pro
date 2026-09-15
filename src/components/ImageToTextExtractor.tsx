@@ -39,8 +39,8 @@ const ImageToTextExtractor: React.FC = () => {
   const [preserveFormatting, setPreserveFormatting] = useState(true);
   // Typed screenshots/documents should use fast OCR by default; handwriting can still be enabled manually.
   const [handwritingMode, setHandwritingMode] = useState(false);
-  // User-selectable speed/accuracy trade-off; balanced is the safe default that never drops characters.
-  const [speedMode, setSpeedMode] = useState<'fast' | 'balanced' | 'precision'>('balanced');
+  // Accuracy is always maximum; only the output formatting (simple vs formatted) is user-selectable.
+  const speedMode = 'precision' as const;
   const [currentProcessingIndex, setCurrentProcessingIndex] = useState(0);
   const [totalToProcess, setTotalToProcess] = useState(0);
   const convertButtonRef = useRef<HTMLDivElement>(null);
@@ -553,8 +553,6 @@ const ImageToTextExtractor: React.FC = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
-              speedMode={speedMode}
-              onSpeedModeChange={setSpeedMode}
             />
           ) : (
             <ImageUpload 
@@ -567,8 +565,6 @@ const ImageToTextExtractor: React.FC = () => {
               onPreserveFormattingChange={setPreserveFormatting}
               handwritingMode={handwritingMode}
               onHandwritingModeChange={setHandwritingMode}
-              speedMode={speedMode}
-              onSpeedModeChange={setSpeedMode}
             />
           )
         )}

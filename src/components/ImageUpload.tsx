@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import uploadIcon from '@/assets/upload-tool-home-icon.svg';
 import { processUploadedFile, isPdfContentType, FILE_ACCEPT, SUPPORTED_FORMATS, convertPdfToImages } from '@/utils/fileConversion';
-import SpeedAccuracySlider, { SpeedMode } from '@/components/SpeedAccuracySlider';
+import OcrFormatToggle from '@/components/OcrFormatToggle';
 interface ImageUploadProps {
   onImageSelect: (file: File) => void;
   onMultipleImagesSelect?: (files: File[]) => void;
@@ -22,8 +22,6 @@ interface ImageUploadProps {
   onPreserveFormattingChange?: (value: boolean) => void;
   handwritingMode?: boolean;
   onHandwritingModeChange?: (value: boolean) => void;
-  speedMode?: SpeedMode;
-  onSpeedModeChange?: (mode: SpeedMode) => void;
 }
 const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageSelect,
@@ -34,9 +32,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   preserveFormatting = false,
   onPreserveFormattingChange,
   handwritingMode = false,
-  onHandwritingModeChange,
-  speedMode = 'balanced',
-  onSpeedModeChange
+  onHandwritingModeChange
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -489,9 +485,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
-        {onSpeedModeChange && (
+        {onOcrModeChange && (
           <div className="mt-3">
-            <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+            <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
           </div>
         )}
       </div>;
@@ -609,11 +605,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
-      {onSpeedModeChange && (
+      {onOcrModeChange && (
         <div className="mt-3">
-          <SpeedAccuracySlider value={speedMode} onChange={onSpeedModeChange} />
+          <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
         </div>
       )}
+
+
+
 
       {/* Conversion Loading Overlay */}
 
