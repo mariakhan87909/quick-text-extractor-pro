@@ -958,6 +958,11 @@ Rules:
           if (linesPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyFullLineCorrections(corrected, linesPro));
         }
 
+        // Final safety net: never accept a verification result that drops links or content.
+        if (!preservesLinks(text, corrected) || corrected.trim().length < text.trim().length * 0.95) {
+          corrected = text;
+        }
+
         if (corrected !== text) {
           console.log("Ultra Verify completed – corrected literal text");
           text = corrected;
