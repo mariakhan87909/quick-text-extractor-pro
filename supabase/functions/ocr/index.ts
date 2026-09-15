@@ -917,14 +917,14 @@ Rules:
           shouldRunFullLineVerify ? runFullLineVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
         ]);
 
-        let corrected = applyLineEndingCorrections(text, endingsFlash);
+        let corrected = applyIfLinksPreserved(text, applyLineEndingCorrections(text, endingsFlash));
 
         if (shouldRunStartTokenVerify && startsFlash.length > 0) {
-          corrected = applyLineStartCorrections(corrected, startsFlash);
+          corrected = applyIfLinksPreserved(corrected, applyLineStartCorrections(corrected, startsFlash));
         }
 
         if (shouldRunFullLineVerify && linesFlash.length > 0) {
-          corrected = applyFullLineCorrections(corrected, linesFlash);
+          corrected = applyIfLinksPreserved(corrected, applyFullLineCorrections(corrected, linesFlash));
         }
 
         // Only escalate to the deep verifier when handwriting remains risky after fast checks.
