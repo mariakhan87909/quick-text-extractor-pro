@@ -256,6 +256,7 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
     const line = updated[lineIndex];
     const expectedFirstWord = starts[i];
     if (!line?.trim() || !expectedFirstWord) continue;
+    if (containsLink(line)) continue;
 
     const oldMatch = line.match(/^(\s*)([A-Za-z0-9']+)/);
     if (!oldMatch) continue;
