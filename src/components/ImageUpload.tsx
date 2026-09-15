@@ -605,6 +605,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       </div>
 
+      {onOcrModeChange && (
+        <div className="mt-3">
+          <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
+        </div>
+      )}
+
+
+
 
       {/* Conversion Loading Overlay */}
 
