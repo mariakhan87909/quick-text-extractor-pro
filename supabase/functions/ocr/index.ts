@@ -953,9 +953,9 @@ Rules:
             needsProFullLine ? runFullLineVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
           ]);
 
-          if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
-          if (startsPro.length > 0) corrected = applyLineStartCorrections(corrected, startsPro);
-          if (linesPro.length > 0) corrected = applyFullLineCorrections(corrected, linesPro);
+          if (endingsPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyLineEndingCorrections(corrected, endingsPro));
+          if (startsPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyLineStartCorrections(corrected, startsPro));
+          if (linesPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyFullLineCorrections(corrected, linesPro));
         }
 
         if (corrected !== text) {
