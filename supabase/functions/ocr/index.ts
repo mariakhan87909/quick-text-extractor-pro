@@ -309,6 +309,7 @@ const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boole
   const candidate = normalizeCompareText(verifiedLine);
 
   if (!current || !candidate) return false;
+  if (!preservesLinks(currentLine, verifiedLine)) return false;
 
   const lengthGap = Math.abs(current.length - candidate.length);
   if (lengthGap > Math.max(8, Math.floor(current.length * 0.65))) return false;
