@@ -181,6 +181,32 @@ const replaceFirstWord = (line: string, newWord: string): string => {
   return `${leadingSpace}${newWord}${line.slice(consumedLength)}`;
 };
 
+// Links and emails must never be rewritten by the verification passes.
+const LINK_TOKEN_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+
+const extractLinkTokens = (value: string): string[] => value.match(LINK_TOKEN_REGEX) || [];
+
+const containsLink = (value: string): boolean => extractLinkTokens(value).length > 0;
+
+const sameLinkTokens = (a: string, b: string): boolean => {
+  const left = extractLinkTokens(a);
+  const right = extractLinkTokens(b);
+  if (left.length !== right.length) return false;
+  return left.every((token, i) => token === right[i]);
+};
+
+const preservesLinks = (current: string, candidate: string): boolean => {
+  const before = extractLinkTokens(current);
+  if (before.length === 0) return true;
+  const after = new Set(extractLinkTokens(candidate));
+  return before.every((token) => after.has(token));
+};
+
+// Apply a verification result only when every link/email survives untouched.
+const applyIfLinksPreserved = (current: string, candidate: string): string =>
+  preservesLinks(current, candidate) ? candidate : current;
+
+
 const getVisibleLineIndexes = (lines: string[]): number[] => {
   const indexes: number[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -202,6 +228,7 @@ const applyLineEndingCorrections = (text: string, endings: string[]): string => 
     const line = updated[lineIndex];
     const expectedLastWord = endings[i];
     if (!line?.trim() || !expectedLastWord) continue;
+    if (containsLink(line)) continue;
 
     const oldMatch = line.match(/([A-Za-z0-9']+)([.,!?;:]?)(\s*)$/);
     if (!oldMatch) continue;
@@ -229,6 +256,7 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
     const line = updated[lineIndex];
     const expectedFirstWord = starts[i];
     if (!line?.trim() || !expectedFirstWord) continue;
+    if (containsLink(line)) continue;
 
     const oldMatch = line.match(/^(\s*)([A-Za-z0-9']+)/);
     if (!oldMatch) continue;
@@ -245,6 +273,7 @@ const applyLineStartCorrections = (text: string, starts: string[]): string => {
 
 const normalizeCompareText = (value: string): string =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
 
 const hasBoundedGrowth = (current: string, candidate: string, maxGrowth = 4): boolean => {
   if (candidate.length < current.length) return false;
@@ -293,6 +322,7 @@ const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boole
   const candidate = normalizeCompareText(verifiedLine);
 
   if (!current || !candidate) return false;
+  if (!preservesLinks(currentLine, verifiedLine)) return false;
 
   const lengthGap = Math.abs(current.length - candidate.length);
   if (lengthGap > Math.max(8, Math.floor(current.length * 0.65))) return false;
@@ -322,6 +352,9 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
 
     if (!currentLine?.trim() || !candidateLine) continue;
     if (currentLine.trim() === candidateLine.trim()) continue;
+    // Never rewrite a line that carries a link/email, and never inject one.
+    if (containsLink(currentLine) || containsLink(candidateLine)) continue;
+    if (!sameLinkTokens(currentLine, candidateLine)) continue;
     if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
 
     updated[lineIndex] = candidateLine;
@@ -900,14 +933,14 @@ Rules:
           shouldRunFullLineVerify ? runFullLineVerify(FAST_MODEL) : Promise.resolve<string[]>([]),
         ]);
 
-        let corrected = applyLineEndingCorrections(text, endingsFlash);
+        let corrected = applyIfLinksPreserved(text, applyLineEndingCorrections(text, endingsFlash));
 
         if (shouldRunStartTokenVerify && startsFlash.length > 0) {
-          corrected = applyLineStartCorrections(corrected, startsFlash);
+          corrected = applyIfLinksPreserved(corrected, applyLineStartCorrections(corrected, startsFlash));
         }
 
         if (shouldRunFullLineVerify && linesFlash.length > 0) {
-          corrected = applyFullLineCorrections(corrected, linesFlash);
+          corrected = applyIfLinksPreserved(corrected, applyFullLineCorrections(corrected, linesFlash));
         }
 
         // Only escalate to the deep verifier when handwriting remains risky after fast checks.
@@ -936,9 +969,14 @@ Rules:
             needsProFullLine ? runFullLineVerify(DEEP_VERIFY_MODEL) : Promise.resolve<string[]>([]),
           ]);
 
-          if (endingsPro.length > 0) corrected = applyLineEndingCorrections(corrected, endingsPro);
-          if (startsPro.length > 0) corrected = applyLineStartCorrections(corrected, startsPro);
-          if (linesPro.length > 0) corrected = applyFullLineCorrections(corrected, linesPro);
+          if (endingsPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyLineEndingCorrections(corrected, endingsPro));
+          if (startsPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyLineStartCorrections(corrected, startsPro));
+          if (linesPro.length > 0) corrected = applyIfLinksPreserved(corrected, applyFullLineCorrections(corrected, linesPro));
+        }
+
+        // Final safety net: never accept a verification result that drops links or content.
+        if (!preservesLinks(text, corrected) || corrected.trim().length < text.trim().length * 0.95) {
+          corrected = text;
         }
 
         if (corrected !== text) {
