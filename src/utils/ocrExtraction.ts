@@ -59,9 +59,10 @@ export const extractTextFromImage = async (
       }
 
       lastError = result.error;
-      const message = `${(result.error as any)?.message || ''} ${(result.error as any)?.context || ''}`;
-      if (/429|rate limit/i.test(message)) throw new Error(RATE_LIMIT_ERROR);
-      if (/402|payment required|credits/i.test(message)) throw new Error(CREDITS_ERROR);
+      const status = (result.error as any)?.context?.status;
+      const message = `${(result.error as any)?.message || ''}`;
+      if (status === 429 || /429|rate limit/i.test(message)) throw new Error(RATE_LIMIT_ERROR);
+      if (status === 402 || /402|payment required|credits/i.test(message)) throw new Error(CREDITS_ERROR);
 
       if (attempt === 0) {
         console.warn('Server OCR attempt 1 failed, retrying...', result.error);
