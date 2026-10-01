@@ -803,9 +803,10 @@ const compressImageForOCR = (
         }
       }
 
-      // JPEG keeps OCR fast; handwriting can still use PNG to preserve faint pen strokes.
-      const jpegQuality = speedMode === 'precision' ? 0.92 : speedMode === 'fast' ? 0.86 : 0.9;
-      const output = handwritingMode || preferLossless || preprocess
+      // Precision uses lossless PNG: JPEG artifacts blur thin glyphs (1/l/I, O/0)
+      // inside random link IDs such as Google Docs/Sheets URLs.
+      const jpegQuality = speedMode === 'fast' ? 0.86 : 0.9;
+      const output = handwritingMode || preferLossless || preprocess || speedMode === 'precision'
         ? canvas.toDataURL('image/png')
         : canvas.toDataURL('image/jpeg', jpegQuality);
 
