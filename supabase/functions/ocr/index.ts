@@ -556,6 +556,182 @@ const callAI = async (
   }
 };
 
+// ── Link verification (independent re-reads + voting) ──
+// Google Docs/Sheets/Drive IDs are random strings (1/l/I, O/0, -/_) with no
+// dictionary context, so a single OCR read often drops or swaps a character.
+// Two independent link-only reads vote with the primary read per link.
+const LINK_VERIFY_MODEL = "openai/gpt-6-astra";
+const LINK_SECOND_MODEL = "google/gemini-3-flash-preview";
+
+const levenshtein = (a: string, b: string): number => {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+};
+
+const linkSimilarity = (a: string, b: string): number =>
+  1 - levenshtein(a, b) / Math.max(a.length, b.length, 1);
+
+const linkKey = (link: string): string => {
+  const email = link.match(/@([A-Za-z0-9.-]+)$/);
+  if (email) return `@${email[1].toLowerCase()}`;
+  const m = link.match(/^https?:\/\/([^/?#]+)/i);
+  return m ? m[1].toLowerCase().replace(/^www\./, "") : link.toLowerCase();
+};
+
+const cleanLinkCandidate = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const cleaned = value.trim().replace(/\s+/g, "").replace(/[),.;:\]*]+$/, "");
+  if (!cleaned) return null;
+  if (!/^https?:\/\/[^\s]+$/i.test(cleaned) && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(cleaned)) {
+    return null;
+  }
+  return cleaned;
+};
+
+const parseLinkList = (raw: string): string[] => {
+  const parsed = parseJsonObject(raw);
+  const list = Array.isArray(parsed?.links) ? parsed.links : [];
+  return list.map(cleanLinkCandidate).filter((v: string | null): v is string => !!v);
+};
+
+const LINK_READ_SYSTEM = `You are a character-exact link transcriber.
+Return STRICT JSON only: {"links":["...","..."]}
+Rules:
+- List EVERY URL (http/https) and email address visible in the image, top to bottom.
+- If a link visually wraps onto the next line(s), join the pieces into ONE complete link with no spaces.
+- Copy each character exactly as drawn. Document IDs (Google Docs/Sheets/Drive, etc.) are random: never guess, shorten, or "fix" them.
+- Check every ambiguous glyph carefully: 1 / l / I / |, 0 / O / o, - / _, rn / m, vv / w, 5 / S, 8 / B.
+- Count characters carefully; never drop or duplicate any character.
+- Include the full query/fragment (e.g. /edit?usp=sharing, #gid=0).
+- No markdown, no comments, no extra keys.`;
+
+const linkReadContent = (dataUrl: string) => [
+  { type: "text", text: "Transcribe every URL and email in this image character-by-character." },
+  { type: "image_url", image_url: { url: dataUrl } },
+];
+
+const readLinksWithAstra = async (apiKey: string, dataUrl: string): Promise<string[]> => {
+  try {
+    const resp = await fetch(GATEWAY, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: LINK_VERIFY_MODEL,
+        reasoning_effort: "low",
+        messages: [
+          { role: "system", content: LINK_READ_SYSTEM },
+          { role: "user", content: linkReadContent(dataUrl) },
+        ],
+        stream: false,
+      }),
+    });
+    if (!resp.ok) {
+      console.warn("Link verify (astra) failed:", resp.status, (await resp.text()).slice(0, 300));
+      return [];
+    }
+    const data = await resp.json();
+    return parseLinkList(data?.choices?.[0]?.message?.content ?? "");
+  } catch (err) {
+    console.warn("Link verify (astra) error:", err);
+    return [];
+  }
+};
+
+const readLinksWithGemini = async (apiKey: string, dataUrl: string): Promise<string[]> => {
+  try {
+    const resp = await callAI(apiKey, LINK_SECOND_MODEL, LINK_READ_SYSTEM, linkReadContent(dataUrl), 2500);
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return parseLinkList(data?.choices?.[0]?.message?.content ?? "");
+  } catch (err) {
+    console.warn("Link verify (gemini) error:", err);
+    return [];
+  }
+};
+
+const findLinkMatch = (token: string, candidates: string[]): string | null => {
+  const key = linkKey(token);
+  let best: string | null = null;
+  let bestScore = 0;
+  for (const c of candidates) {
+    if (linkKey(c) !== key) continue;
+    const score = c === token ? 1 : c.startsWith(token) || token.startsWith(c) ? 0.99 : linkSimilarity(token, c);
+    if (score > bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return bestScore >= 0.72 ? best : null;
+};
+
+// Majority vote between the primary read and two independent link reads.
+const voteLink = (primary: string, a: string | null, b: string | null): string => {
+  const readings = [primary, a, b].filter((v): v is string => !!v);
+  if (readings.length === 1) return primary;
+  if (a && b && a === b) return a;
+  if (a === primary || b === primary) return primary;
+
+  // Primary truncated: an independent read extends it.
+  const extensions = [a, b].filter((v): v is string => !!v && v.length > primary.length && v.startsWith(primary));
+  if (extensions.length) return extensions.sort((x, y) => y.length - x.length)[0];
+
+  if (readings.length === 2) {
+    const other = (a ?? b)!;
+    return levenshtein(primary, other) <= 2 ? other : primary;
+  }
+
+  // All three differ: choose the reading closest to the other two.
+  let best = primary;
+  let bestScore = -1;
+  for (const r of readings) {
+    const score = readings.reduce((sum, o) => sum + (o === r ? 0 : linkSimilarity(r, o)), 0);
+    if (score > bestScore + 1e-9 || (Math.abs(score - bestScore) < 1e-9 && r.length > best.length)) {
+      best = r;
+      bestScore = score;
+    }
+  }
+  return best;
+};
+
+const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[]): string => {
+  if (!astraLinks.length && !geminiLinks.length) return text;
+  return text.replace(LINK_TOKEN_REGEX, (token) => {
+    const trailing = token.match(/[),.;:\]*]+$/)?.[0] ?? "";
+    const core = trailing ? token.slice(0, -trailing.length) : token;
+    if (!core) return token;
+    const winner = voteLink(core, findLinkMatch(core, astraLinks), findLinkMatch(core, geminiLinks));
+    if (winner !== core) console.log("Link vote corrected:", core, "->", winner);
+    return winner + trailing;
+  });
+};
+
+// Drop a stray tail line left behind once a wrapped link is completed
+// (e.g. "edit?usp=sharing" alone right after the now-complete link).
+const removeOrphanLinkTails = (text: string): string => {
+  const lines = text.split("\n");
+  for (let i = 1; i < lines.length; i++) {
+    const tail = lines[i].trim();
+    if (!tail || /\s/.test(tail) || tail.length < 4 || !/[/?#=&]/.test(tail)) continue;
+    const prevLinks = extractLinkTokens(lines[i - 1]);
+    const last = prevLinks[prevLinks.length - 1];
+    if (last && last.length > tail.length && last.endsWith(tail)) {
+      lines.splice(i, 1);
+      i--;
+    }
+  }
+  return lines.join("\n");
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -810,6 +986,21 @@ Rules:
       }
     }
 
+    // ── Link verification: independent link-only reads vote on every URL/email ──
+    let linkVerifyApplied = false;
+    if (/https?:\/\/|@[A-Za-z0-9-]+\./i.test(text)) {
+      const [astraLinks, geminiLinks] = await Promise.all([
+        readLinksWithAstra(LOVABLE_API_KEY, dataUrl),
+        readLinksWithGemini(LOVABLE_API_KEY, dataUrl),
+      ]);
+      const voted = removeOrphanLinkTails(applyLinkVotes(text, astraLinks, geminiLinks));
+      if (voted !== text) {
+        text = voted;
+        linkVerifyApplied = true;
+        correctionsApplied = true;
+      }
+    }
+
     // ── Pass 2: Ultra Verify (only when ambiguity/cutoff risk is detected) ──
     const needsUltraVerify =
       (handwritingMode || normalizedSpeed === 'precision') &&
@@ -1000,6 +1191,7 @@ Rules:
         verifiedText: text,
         hadUltraVerify,
         visibilityGuardApplied,
+        linkVerifyApplied,
         correctionsApplied,
         fileName,
       }),
