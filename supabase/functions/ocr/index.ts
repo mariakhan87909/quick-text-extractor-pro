@@ -690,17 +690,10 @@ const voteLink = (primary: string, a: string | null, b: string | null): string =
     return levenshtein(primary, other) <= 2 ? other : primary;
   }
 
-  // All three differ: choose the reading closest to the other two.
-  let best = primary;
-  let bestScore = -1;
-  for (const r of readings) {
-    const score = readings.reduce((sum, o) => sum + (o === r ? 0 : linkSimilarity(r, o)), 0);
-    if (score > bestScore + 1e-9 || (Math.abs(score - bestScore) < 1e-9 && r.length > best.length)) {
-      best = r;
-      bestScore = score;
-    }
-  }
-  return best;
+  // All three differ (no majority). The dedicated character-by-character
+  // Gemini link read is the most reliable single source for random IDs; the
+  // primary read most often drops a glyph, so never fall back to it here.
+  return b ?? a ?? primary;
 };
 
 const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[]): string => {
