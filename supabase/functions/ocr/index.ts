@@ -561,6 +561,8 @@ const callAI = async (
 // dictionary context, so a single OCR read often drops or swaps a character.
 // Two independent link-only reads vote with the primary read per link.
 const LINK_VERIFY_MODEL = "openai/gpt-6-astra";
+// Also covers scheme-less links such as "docs.google.com/document/d/..." (browser address bars).
+const VOTE_LINK_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:www\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\/[^\s]+)/g;
 const LINK_SECOND_MODEL = "google/gemini-3-flash-preview";
 
 const levenshtein = (a: string, b: string): number => {
@@ -584,7 +586,7 @@ const linkSimilarity = (a: string, b: string): number =>
 const linkKey = (link: string): string => {
   const email = link.match(/@([A-Za-z0-9.-]+)$/);
   if (email) return `@${email[1].toLowerCase()}`;
-  const m = link.match(/^https?:\/\/([^/?#]+)/i);
+  const m = link.match(/^(?:https?:\/\/)?([^/?#]+)/i);
   return m ? m[1].toLowerCase().replace(/^www\./, "") : link.toLowerCase();
 };
 
@@ -592,7 +594,7 @@ const cleanLinkCandidate = (value: unknown): string | null => {
   if (typeof value !== "string") return null;
   const cleaned = value.trim().replace(/\s+/g, "").replace(/[),.;:\]*]+$/, "");
   if (!cleaned) return null;
-  if (!/^https?:\/\/[^\s]+$/i.test(cleaned) && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(cleaned)) {
+  if (!/^(?:https?:\/\/)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?:[/?#][^\s]*)?$/i.test(cleaned) && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(cleaned)) {
     return null;
   }
   return cleaned;
@@ -607,7 +609,9 @@ const parseLinkList = (raw: string): string[] => {
 const LINK_READ_SYSTEM = `You are a character-exact link transcriber.
 Return STRICT JSON only: {"links":["...","..."]}
 Rules:
-- List EVERY URL (http/https) and email address visible in the image, top to bottom.
+- List EVERY URL and email address visible in the image, top to bottom — including links shown WITHOUT http/https (e.g. a browser address bar "docs.google.com/document/d/...").
+- Copy the link exactly as shown: do NOT add "https://" or "www." if it is not drawn.
+- Upper/lower case matters (j vs J, k vs K, s vs S, w vs W). Compare each letter's height to neighbours to decide case.
 - If a link visually wraps onto the next line(s), join the pieces into ONE complete link with no spaces.
 - Copy each character exactly as drawn. Document IDs (Google Docs/Sheets/Drive, etc.) are random: never guess, shorten, or "fix" them.
 - Check every ambiguous glyph carefully: 1 / l / I / |, 0 / O / o, - / _, rn / m, vv / w, 5 / S, 8 / B.
@@ -698,7 +702,7 @@ const voteLink = (primary: string, a: string | null, b: string | null): string =
 
 const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[]): string => {
   if (!astraLinks.length && !geminiLinks.length) return text;
-  return text.replace(LINK_TOKEN_REGEX, (token) => {
+  return text.replace(VOTE_LINK_REGEX, (token) => {
     const trailing = token.match(/[),.;:\]*]+$/)?.[0] ?? "";
     const core = trailing ? token.slice(0, -trailing.length) : token;
     if (!core) return token;
@@ -981,7 +985,7 @@ Rules:
 
     // ── Link verification: independent link-only reads vote on every URL/email ──
     let linkVerifyApplied = false;
-    if (/https?:\/\/|@[A-Za-z0-9-]+\./i.test(text)) {
+    if (/https?:\/\/|@[A-Za-z0-9-]+\.|[A-Za-z0-9-]\.[A-Za-z]{2,}\/\S/i.test(text)) {
       const [astraLinks, geminiLinks] = await Promise.all([
         readLinksWithAstra(LOVABLE_API_KEY, dataUrl),
         readLinksWithGemini(LOVABLE_API_KEY, dataUrl),
