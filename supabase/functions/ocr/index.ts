@@ -706,7 +706,10 @@ const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[
     const trailing = token.match(/[),.;:\]*]+$/)?.[0] ?? "";
     const core = trailing ? token.slice(0, -trailing.length) : token;
     if (!core) return token;
-    const winner = voteLink(core, findLinkMatch(core, astraLinks), findLinkMatch(core, geminiLinks));
+    // Match the primary's scheme so "https://" added by a reader doesn't count as a difference.
+    const fit = (list: string[]) =>
+      /^https?:\/\//i.test(core) || core.includes("@") ? list : list.map((c) => c.replace(/^https?:\/\//i, ""));
+    const winner = voteLink(core, findLinkMatch(core, fit(astraLinks)), findLinkMatch(core, fit(geminiLinks)));
     if (winner !== core) console.log("Link vote corrected:", core, "->", winner);
     return winner + trailing;
   });
