@@ -9,7 +9,7 @@ const Privacy = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Privacy Policy - Data Protection & Security | ImageToText Pro</title>
+        <title>Privacy Policy - Data Protection & Security | Advance ImageToText</title>
         <meta name="description" content="ImageToText Pro privacy policy. All image processing happens locally in your browser. Your images are never uploaded or stored. Complete privacy and security guaranteed." />
         <meta name="robots" content="index, follow" />
         

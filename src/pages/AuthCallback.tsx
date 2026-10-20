@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -43,6 +44,10 @@ const AuthCallback = () => {
 
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+      <Helmet>
+        <title>Signing You In | Advance ImageToText</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <Loader2 className="h-6 w-6 animate-spin text-primary" />
       <p className="text-sm text-muted-foreground">Signing you in…</p>
     </div>

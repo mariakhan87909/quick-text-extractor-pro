@@ -38,7 +38,7 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>OCR & AI Blog - Tips & Insights | ImageToText Pro</title>
+        <title>OCR & AI Blog - Tips & Insights | Advance ImageToText</title>
         <meta name="description" content="Read expert articles about OCR technology, AI-powered text extraction, and document digitization." />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="OCR & AI Blog - ImageToText Pro" />

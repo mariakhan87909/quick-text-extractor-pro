@@ -15,7 +15,7 @@ const NotFound = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <Helmet>
-        <title>404 - Page Not Found | ImageToText Pro</title>
+        <title>404 - Page Not Found | Advance ImageToText</title>
         <meta name="description" content="The page you are looking for could not be found. Return to ImageToText Pro homepage to use our free OCR tool." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>

@@ -22,8 +22,8 @@ const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Free Image to Text Converter - AI-Powered OCR Tool | Advance ImagetoText</title>
-        <meta name="description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text. Fast, accurate, secure. No signup required. Try now!" />
+        <title>Image to Text Converter — #1 AI OCR, No Login, 50 Images at Once</title>
+        <meta name="description" content="Convert images to text with #1 accurate AI OCR. Extract text from 50 images at once — no login, no limits, 100% free. JPG, PNG, PDF supported." />
         <link rel="canonical" href="https://www.advimagetotext.com/" />
         
         {/* Open Graph */}
