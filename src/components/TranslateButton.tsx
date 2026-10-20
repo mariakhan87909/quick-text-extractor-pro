@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { Languages, Loader2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/integrations/supabase/client';
+import { translateText } from '@/utils/translateText';
 import { useToast } from '@/hooks/use-toast';
 
 const LANGUAGES = [
@@ -44,16 +44,13 @@ const TranslateButton: React.FC<TranslateButtonProps> = ({ text, onTranslated, c
       setOriginalText(text);
     }
 
+    const langName = langLabel.split('(')[1]?.replace(')', '') || langLabel;
     setIsTranslating(true);
     try {
-      const { data, error } = await supabase.functions.invoke('translate', {
-        body: { text, targetLanguage: langLabel.split('(')[1]?.replace(')', '') || langLabel },
-      });
-
-      if (error) throw error;
-      if (data?.translatedText) {
-        onTranslated(data.translatedText);
-        toast({ title: `Translated to ${langLabel.split('(')[1]?.replace(')', '') || langLabel}` });
+      const translated = await translateText(text, langCode, langName);
+      if (translated) {
+        onTranslated(translated);
+        toast({ title: `Translated to ${langName}` });
       }
     } catch (err: any) {
       console.error('Translation error:', err);
