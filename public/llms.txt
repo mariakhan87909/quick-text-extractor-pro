@@ -1,100 +1,80 @@
-# Advance ImageToText - Free AI-Powered OCR Tool
+# Advance ImageToText — Free Browser-Based OCR and File Conversion Tools
 
-> Advance ImageToText is a free, AI-powered optical character recognition (OCR) tool that extracts text from images instantly. All processing happens locally in the user's browser, ensuring complete privacy and security. No signup required.
+> Advance ImageToText (advimagetotext.com) is a free set of tools that run entirely in the visitor's browser: an OCR tool that extracts text from images, an image translator, and file converters for PDF, Word, Excel, images and codes. Files processed by the tools are never uploaded — everything happens locally on the user's device. Most tools need no account.
 
 ## What It Does
 
-Advance ImageToText converts images (JPG, PNG, GIF, WebP, BMP, TIFF) into editable, copyable text using AI-powered OCR technology. Users upload an image, and the tool automatically extracts all readable text in seconds.
+The main tool converts images (JPG, PNG, WebP, BMP, GIF) into editable text. Around it sits a converter suite: PDF to Word/Text/JPG/HTML/Excel/CSV, image-to-PDF, Word and Excel conversions, an image translator that rewrites translated text back into the picture, and QR/barcode tools. Results can be copied or downloaded (TXT, DOCX, PDF, XLSX, CSV, JPG, PNG, ZIP depending on the tool).
 
 ## Key Facts
 
-- **Price**: Free, no signup required, no usage limits
-- **Privacy**: All processing happens locally in the browser — images never leave the user's device
-- **Accuracy**: 95%+ for clear, well-lit images with standard fonts
-- **Languages**: 100+ languages supported including English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese
-- **Formats**: JPG, PNG, GIF, WebP, BMP, TIFF (up to 10MB per image)
-- **Speed**: 2-10 seconds per image
-- **Text Types**: Both printed and handwritten text
-- **Export**: Copy to clipboard, download as TXT
-- **Devices**: Works on desktop, tablet, and mobile browsers
-- **Technology**: Tesseract.js OCR engine with AI enhancements, running client-side via WebAssembly
+- **Price**: Free; most tools work without signup. Optional accounts unlock extras such as conversion history.
+- **Privacy**: Tool processing is 100% client-side — images and documents never leave the user's device.
+- **OCR approach**: The image is prepared in several ways (contrast-normalized, binarized, sharpened) and read by multiple OCR passes; the passes vote word-by-word on the final text, which noticeably improves accuracy on screenshots and imperfect photos over a single read.
+- **Accuracy**: High on clear, well-lit images with standard fonts; degrades on blurry images, decorative fonts and handwriting, like all OCR.
+- **Input languages for OCR**: English, plus Hindi, Arabic and Urdu scripts; a handwriting mode is included.
+- **Site languages**: English, Spanish, French, Russian, Portuguese.
+- **Limits**: Single images up to 10 MB in the main tool; batch mode processes many images in one session.
+- **Devices**: Any modern desktop or mobile browser; nothing to install.
+- **Technology**: React + Tesseract.js (WebAssembly) + pdf.js, all running client-side.
 
-## How to Use
+## How to Use the OCR Tool
 
-1. Go to https://www.advimagetotext.com
-2. Upload an image (drag & drop, browse, paste, or enter URL)
-3. AI automatically extracts text from the image
-4. Copy the text or download as TXT file
+1. Open https://www.advimagetotext.com
+2. Add an image — drag & drop, browse, paste from the clipboard, or import from a URL.
+3. The text is extracted automatically; edit it if needed.
+4. Copy it, translate it, or download it in your chosen format.
 
 ## Who It's For
 
-- **Students & Educators**: Digitize textbooks, handwritten notes, research papers
-- **Business Professionals**: Automate document digitization, invoice processing, report conversion
-- **Finance**: Extract data from financial documents, receipts, bank statements
-- **Healthcare**: Digitize patient records, medical forms, insurance documents
-- **Media & Publishing**: Convert printed articles and archives to digital format
-- **Travelers**: Extract text from foreign signs, menus, documents on the go
-- **Data Entry Professionals**: Automate manual text entry workflows
-- **Researchers**: Analyze printed and handwritten content digitally
-
-## Features
-
-- AI-Powered OCR with neural network text recognition
-- Multi-language support (100+ languages)
-- Batch processing for multiple images
-- Image cropping and preprocessing
-- URL-based image import
-- Clipboard paste support
-- Mobile-optimized responsive design
-- Dark mode support
-- No watermarks or limitations
-
-## Privacy & Security
-
-- Zero data collection — images never uploaded to servers
-- Local processing via WebAssembly and JavaScript in the browser
-- No user registration or tracking required
-- HTTPS encryption on all connections
-- GDPR compliant
-- No cookies required for core functionality
-
-## Technical Details
-
-- Frontend: React, TypeScript, Vite, Tailwind CSS
-- OCR Engine: Tesseract.js with AI enhancements
-- Processing: Client-side WebAssembly and JavaScript
-- Maximum file size: 10MB per image
-- Maximum resolution: Up to 4K images
-- Browser support: Chrome, Firefox, Safari, Edge
-
-## Available Languages
-
-The tool interface is available in:
-- English: https://www.advimagetotext.com
-- Spanish: https://www.advimagetotext.com/es
-- French: https://www.advimagetotext.com/fr
-- Russian: https://www.advimagetotext.com/ru
-- Portuguese: https://www.advimagetotext.com/pt
+- Students digitizing textbook pages, slides and handwritten notes
+- Office workers pulling text out of screenshots, scans and PDFs
+- Data-entry and finance staff moving numbers from receipts and tables into spreadsheets (JPG/PDF to Excel)
+- Travelers and language learners reading foreign signs, menus and documents (Image Translator)
+- Anyone who needs a quick file conversion without installing software or uploading files to a stranger's server
 
 ## Pages
 
-- Home (OCR Tool): https://www.advimagetotext.com
+- Home / Image to Text: https://www.advimagetotext.com
 - Features: https://www.advimagetotext.com/features
 - About: https://www.advimagetotext.com/about
 - Contact: https://www.advimagetotext.com/contact
 - Privacy Policy: https://www.advimagetotext.com/privacy
+- Terms & Conditions: https://www.advimagetotext.com/terms
 - Blog: https://www.advimagetotext.com/blog
+
+## Tools
+
+- Image to Text (home): OCR for single images with editing, translation and multi-format download
+- Bulk Image to Text: https://www.advimagetotext.com/bulk-image-to-text
+- Image Translator: https://www.advimagetotext.com/image-translator — translates text inside an image and paints it back in place
 - PDF to Text: https://www.advimagetotext.com/pdf-to-text
-- PDF to Image: https://www.advimagetotext.com/pdf-to-image
+- PDF to Word: https://www.advimagetotext.com/pdf-to-word — keeps fonts, bold/italic, links, tables and embedded images; scanned pages via OCR or page image
+- PDF to Image (extract images): https://www.advimagetotext.com/pdf-to-image
+- PDF to JPG: https://www.advimagetotext.com/pdf-to-jpg
+- PDF to HTML: https://www.advimagetotext.com/pdf-to-html
+- PDF to Excel: https://www.advimagetotext.com/pdf-to-excel
+- PDF to CSV: https://www.advimagetotext.com/pdf-to-csv
+- Merge PDF: https://www.advimagetotext.com/merge-pdf
+- HTML to PDF: https://www.advimagetotext.com/html-to-pdf
 - Image to PDF: https://www.advimagetotext.com/image-to-pdf
-- PDF to Word: https://www.advimagetotext.com/pdf-to-word
-
-## PDF & Document Tools
-
-- **PDF to Text**: Extract readable text from PDF documents using AI-powered OCR
-- **PDF to Image**: Extract all embedded images from PDF files at original quality
-- **Image to PDF**: Convert images (JPG, PNG, WEBP) to PDF documents with page orientation and size options
-- **PDF to Word**: Convert PDF files to editable Word (.docx) documents with AI layout analysis, preserving images and formatting
+- JPG to Word: https://www.advimagetotext.com/jpg-to-word
+- JPG to Excel: https://www.advimagetotext.com/jpg-to-excel
+- Word to PDF: https://www.advimagetotext.com/word-to-pdf
+- Word to JPG: https://www.advimagetotext.com/word-to-jpg
+- Word to Excel: https://www.advimagetotext.com/word-to-excel
+- PPT to PDF: https://www.advimagetotext.com/ppt-to-pdf
+- Excel to JPG: https://www.advimagetotext.com/excel-to-jpg
+- Excel to CSV: https://www.advimagetotext.com/excel-to-csv
+- Excel to PDF: https://www.advimagetotext.com/excel-to-pdf
+- CSV to Excel: https://www.advimagetotext.com/csv-to-excel
+- Text to PDF: https://www.advimagetotext.com/text-to-pdf
+- Text to Word: https://www.advimagetotext.com/text-to-word
+- Text to Image: https://www.advimagetotext.com/text-to-image
+- Invert Image: https://www.advimagetotext.com/invert-image
+- QR Code Generator: https://www.advimagetotext.com/qr-code-generator
+- QR Code Scanner: https://www.advimagetotext.com/qr-code-scanner
+- Barcode Scanner: https://www.advimagetotext.com/barcode-scanner
 
 ## Contact
 
@@ -103,4 +83,4 @@ The tool interface is available in:
 
 ## Last Updated
 
-April 4, 2026
+October 20, 2026
