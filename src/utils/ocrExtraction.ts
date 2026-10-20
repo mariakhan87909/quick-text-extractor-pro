@@ -442,7 +442,9 @@ const runVariantPasses = async (
         preserve_interword_spaces: '1',
       } as any);
 
-      const { data } = await worker.recognize(variant.canvas);
+      // Request blocks output explicitly: without it the returned page has no
+      // word geometry and the precision engine degrades to raw-text mode.
+      const { data } = await worker.recognize(variant.canvas, {}, { blocks: true } as any);
       const lines = extractLines(data, variant.canvas);
       results.push({
         lines,
@@ -463,10 +465,49 @@ const runVariantPasses = async (
   return results;
 };
 
-// Turn Tesseract word boxes into reading-order lines with per-word confidence.
+// Turn Tesseract output into reading-order lines with per-word confidence.
+// The output shape differs between builds: some return flat `words`, others
+// only the hierarchical `blocks` tree — flatten whichever exists before
+// giving up, because the precision engine needs word geometry for line
+// voting and junk rejection.
+const collectRawWords = (data: any): any[] => {
+  if (Array.isArray(data?.words) && data.words.length) return data.words;
+  const out: any[] = [];
+  const walk = (blocks: any[]) => {
+    for (const block of blocks || []) {
+      for (const para of block?.paragraphs || []) {
+        for (const line of para?.lines || []) {
+          for (const w of line?.words || []) out.push(w);
+        }
+      }
+    }
+  };
+  walk(data?.blocks);
+  if (out.length === 0) walk(data?.layoutBlocks);
+  if (out.length === 0 && typeof data?.tsv === 'string') {
+    // Last resort: parse the TSV dump (level 5 rows are words).
+    const rows = data.tsv.split('\n');
+    for (const row of rows) {
+      const cols = row.split('\t');
+      if (cols.length >= 12 && cols[0] === '5' && cols[11]?.trim()) {
+        const left = parseFloat(cols[6]) || 0;
+        const top = parseFloat(cols[7]) || 0;
+        const width = parseFloat(cols[8]) || 0;
+        const height = parseFloat(cols[9]) || 0;
+        out.push({
+          text: cols[11],
+          confidence: parseFloat(cols[10]) || 0,
+          bbox: { x0: left, y0: top, x1: left + width, y1: top + height },
+        });
+      }
+    }
+  }
+  return out;
+};
+
 const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
   const H = canvas.height || 1;
-  const rawWords: any[] = Array.isArray(data?.words) ? data.words : [];
+  const rawWords: any[] = collectRawWords(data);
   const words: OcrWord[] = [];
 
   for (const w of rawWords) {
@@ -528,7 +569,101 @@ const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
 
 // Fuse passes: lines overlapping in normalized-Y vote; the highest-confidence
 // reading of each visual line wins. Geometry lines win over raw-text fallbacks.
+// Word-level cross-pass confirmation.
+//
+// Why: decorative graphics inside screenshots and scans (chart sparklines, logos,
+// rules, textures) get "read" as short junk tokens ("LS", "Wh,", "WAL") that cling
+// to otherwise perfect lines. Real words are read identically by several
+// independent passes at the same position; junk is unstable — it changes or
+// vanishes between passes and scores low confidence. So a word only survives
+// when another pass saw (nearly) the same word at the same spot, or when its
+// own confidence is high enough to trust on its own. Nothing is rewritten or
+// dictionary-corrected — unreliable glyphs are simply not printed.
+const editDistance = (a: string, b: string): number => {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > 2) return 99;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...new Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+  }
+  return dp[m][n];
+};
+
+const sameWord = (a: string, b: string): boolean => {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  if (x === y) return true;
+  const minLen = Math.min(x.length, y.length);
+  const d = editDistance(x, y);
+  return (minLen >= 4 && d <= 1) || (minLen >= 8 && d <= 2);
+};
+
+const validateLineWords = (
+  best: OcrLine,
+  cluster: OcrLine[],
+  widthOf: Map<string, number>
+): OcrLine | null => {
+  if (best.words.length === 0) return best;
+
+  // Whole junk line seen by a single pass with nothing read confidently.
+  if (cluster.length === 1) {
+    const anyStrong = best.words.some((w) => w.confidence >= 75);
+    if (best.confidence < 50 && !anyStrong) return null;
+    return best;
+  }
+
+  const widthOfLine = (src: string) => widthOf.get(src) || 1;
+  const centerX = (w: OcrWord, src: string) => (w.x0 + w.x1) / 2 / widthOfLine(src);
+
+  // Glyphs of one printed line read at similar confidence; decoration
+  // "words" (sparkline squiggles, logo strokes) read much lower than the
+  // line they cling to. Kill short tokens far below the line's own level.
+  const medConf = median([...best.words].map((w) => w.confidence).sort((a, b) => a - b));
+
+  const kept: OcrWord[] = [];
+  for (const w of best.words) {
+    const cx = centerX(w, best.source);
+    const tolX = Math.max(0.015, ((w.x1 - w.x0) / widthOfLine(best.source)) * 0.9);
+    let confirmed = false;
+    for (const other of cluster) {
+      if (other === best) continue;
+      for (const ow of other.words) {
+        if (Math.abs(centerX(ow, other.source) - cx) <= tolX && sameWord(w.text, ow.text)) {
+          confirmed = true;
+          break;
+        }
+      }
+      if (confirmed) break;
+    }
+
+    const isShortAlpha = /^[A-Za-z]{1,3}$/.test(w.text);
+    const hasDigit = /\d/.test(w.text);
+    let keep: boolean;
+    if (confirmed) keep = isShortAlpha ? w.confidence >= 40 : true;
+    else if (isShortAlpha) keep = w.confidence >= 70;
+    else if (hasDigit) keep = w.confidence >= 50;
+    else keep = w.confidence >= 58;
+    // Even a "confirmed" short token dies when it reads far below its line.
+    if (!keep || (w.text.length <= 3 && !confirmed && medConf - w.confidence >= 25)) continue;
+    kept.push(w);
+  }
+
+  if (kept.length === 0) return null;
+  if (kept.length === best.words.length) return best;
+  const text = [...kept].sort((a, b) => a.x0 - b.x0).map((w) => w.text).join(' ');
+  return { ...best, words: kept, text };
+};
+
 const fusePasses = (passes: PassResult[]): OcrLine[] => {
+  const widthOf = new Map<string, number>(passes.map((p) => [p.source, p.canvas.width]));
   const geometric: OcrLine[] = [];
   for (const p of passes) {
     for (const l of p.lines) {
@@ -554,15 +689,20 @@ const fusePasses = (passes: PassResult[]): OcrLine[] => {
       if (!placed) clusters.push([line]);
     }
     const score = (l: OcrLine) => l.confidence * (1 + 0.04 * Math.min(l.words.length, 25));
-    const best = clusters.map((c) =>
-      c.reduce((a, b) => (score(b) > score(a) * 1.02 ? b : a))
-    );
-    best.sort((a, b) => a.ny0 - b.ny0);
-    return best.filter(
+    // Pick the best reading per line, then drop graphic junk words that the
+    // other passes never confirmed (e.g. sparkline "LS"/"WAL" tokens).
+    const validated: OcrLine[] = [];
+    for (const c of clusters) {
+      const bestLine = c.reduce((a, b) => (score(b) > score(a) * 1.02 ? b : a));
+      const v = validateLineWords(bestLine, c, widthOf);
+      if (v) validated.push(v);
+    }
+    validated.sort((a, b) => a.ny0 - b.ny0);
+    return validated.filter(
       (l, i) =>
         i === 0 ||
-        l.text.trim() !== best[i - 1].text.trim() ||
-        Math.abs(l.ny0 - best[i - 1].ny0) > 0.02
+        l.text.trim() !== validated[i - 1].text.trim() ||
+        Math.abs(l.ny0 - validated[i - 1].ny0) > 0.02
     );
   }
 
@@ -642,7 +782,7 @@ const numericRereadLine = async (
       classify_bln_numeric_mode: '1',
       preserve_interword_spaces: '1',
     } as any);
-    const { data } = await worker.recognize(crop);
+    const { data } = await worker.recognize(crop, {}, { blocks: true } as any);
     const text = ((data as any)?.text || '').replace(/\s+/g, ' ').trim();
     const conf = (data as any)?.confidence || 0;
     if (text && NUMERIC_LINE_RE.test(text) && conf >= line.confidence) {
