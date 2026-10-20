@@ -592,6 +592,8 @@ interface WordVote {
 interface WordCluster {
   nx: number;
   ny: number;
+  hn: number; // running average word height, normalized
+  joins: number;
   votes: Map<string, WordVote>;
 }
 
@@ -616,17 +618,30 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     const nx = (w.x0 + w.x1) / 2 / W;
     const ny = (w.y0 + w.y1) / 2 / H;
     const nw = (w.x1 - w.x0) / W;
+    const hn = (w.y1 - w.y0) / H;
     let target: WordCluster | null = null;
     for (const c of clusters) {
-      if (Math.abs(c.ny - ny) <= 0.009 && Math.abs(c.nx - nx) <= Math.max(0.02, nw * 0.6)) {
+      // Vertical tolerance scales with the word's own height: passes
+      // routinely disagree on a word's vertical centre by several pixels
+      // on upscaled/binarized variants — a fixed tight fraction of page
+      // height splits ONE printed word into two clusters that both win,
+      // and the word gets printed twice. (Verified on a real user
+      // screenshot: same word at cy 0.116 in 10 passes, 0.126 in 2.)
+      const yTol = Math.max(0.012, c.hn * 0.55, hn * 0.55);
+      if (Math.abs(c.ny - ny) > yTol) continue;
+      if (Math.abs(c.nx - nx) <= Math.max(0.02, nw * 0.6)) {
         target = c;
         break;
       }
     }
     if (!target) {
-      target = { nx, ny, votes: new Map() };
+      target = { nx, ny, hn, joins: 0, votes: new Map() };
       clusters.push(target);
     }
+    target.joins++;
+    target.nx += (nx - target.nx) / target.joins;
+    target.ny += (ny - target.ny) / target.joins;
+    target.hn += (hn - target.hn) / target.joins;
     const key = w.text.toLowerCase();
     const vote = target.votes.get(key);
     if (vote) {
@@ -686,6 +701,53 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
       if (bandMates >= 3) keep = false;
     }
     if (keep) kept.push(win.best);
+  }
+  if (kept.length === 0) return null;
+
+  // Safety net against split clusters: two surviving words whose boxes
+  // substantially overlap are the SAME printed word read at slightly
+  // different positions — keep only the stronger one. Genuinely repeated
+  // words ("chicken chicken" in a real screenshot) sit side by side and
+  // never overlap, so they are untouched. The overlap must be large
+  // relative to the WIDER box too: a short fragment ("https:") sitting
+  // inside a long word's box is a segmentation shard, not a duplicate —
+  // those are handled by the containment rule right below.
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const a = kept[i];
+    for (let j = 0; j < i; j++) {
+      const b = kept[j];
+      const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+      const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+      if (ox <= 0 || oy <= 0) continue;
+      const minW = Math.min(a.x1 - a.x0, b.x1 - b.x0);
+      const maxW = Math.max(a.x1 - a.x0, b.x1 - b.x0);
+      const minH = Math.min(a.y1 - a.y0, b.y1 - b.y0);
+      if (ox > minW * 0.4 && ox > maxW * 0.3 && oy > minH * 0.5) {
+        if (a.confidence <= b.confidence) kept.splice(i, 1);
+        else kept.splice(j, 1);
+        break;
+      }
+    }
+  }
+  // Fragment containment: a kept word whose box lies (mostly) inside a
+  // longer kept word's box on the same line, and whose text is contained
+  // in that word's text, is a shard of it (URLs split as "https:" +
+  // "//host/path" by some passes). Print the whole word only.
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const a = kept[i];
+    const aCy = (a.y0 + a.y1) / 2;
+    for (let j = 0; j < kept.length; j++) {
+      if (j === i) continue;
+      const b = kept[j];
+      if ((b.x1 - b.x0) <= (a.x1 - a.x0)) continue;
+      const bCy = (b.y0 + b.y1) / 2;
+      if (Math.abs(aCy - bCy) > Math.max(a.y1 - a.y0, b.y1 - b.y0)) continue;
+      const insideX = a.x0 >= b.x0 - 2 && a.x1 <= b.x1 + 2;
+      if (insideX && b.text.toLowerCase().includes(a.text.toLowerCase())) {
+        kept.splice(i, 1);
+        break;
+      }
+    }
   }
   if (kept.length === 0) return null;
 
