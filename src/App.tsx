@@ -55,6 +55,7 @@ import AdminPosts from "./pages/admin/AdminPosts";
 import AdminPostEditor from "./pages/admin/AdminPostEditor";
 import AdminCategories from "./pages/admin/AdminCategories";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminApis from "./pages/admin/AdminApis";
 import AdminRedirects from "./pages/admin/AdminRedirects";
 import AdminPages from "./pages/admin/AdminPages";
 import AdminSeoAudit from "./pages/admin/AdminSeoAudit";
@@ -129,6 +130,7 @@ const App = () => (
               <Route path="/admin/edit/:id" element={<AdminPostEditor />} />
               <Route path="/admin/categories" element={<AdminCategories />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/apis" element={<AdminApis />} />
               <Route path="/admin/redirects" element={<AdminRedirects />} />
               <Route path="/admin/pages" element={<AdminPages />} />
               <Route path="/admin/seo-audit" element={<AdminSeoAudit />} />
