@@ -24,8 +24,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 269 82% 51%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -41,23 +41,23 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 269 82% 51%;
 
     --radius: 0.5rem;
 
-    --upload-border: 217 91% 60%;
+    --upload-border: 269 82% 60%;
 
-    --footer: 240 100% 8%;
+    --footer: 269 45% 8%;
     --footer-foreground: 0 0% 100%;
-    --footer-muted: 240 20% 78%;
-    --footer-border: 240 40% 20%;
+    --footer-muted: 269 20% 78%;
+    --footer-border: 269 35% 20%;
 
 
     --sidebar-background: 0 0% 98%;
 
     --sidebar-foreground: 240 5.3% 26.1%;
 
-    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary: 269 82% 51%;
 
     --sidebar-primary-foreground: 0 0% 98%;
 
@@ -67,7 +67,7 @@
 
     --sidebar-border: 220 13% 91%;
 
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 269 82% 65%;
   }
 
 }
