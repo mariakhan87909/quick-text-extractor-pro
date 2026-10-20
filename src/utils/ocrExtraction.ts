@@ -78,7 +78,7 @@ export const extractTextFromImage = async (
   });
   if (visionResult) {
     onProgress(100);
-    return visionResult;
+    return withLinkRepairs(visionResult);
   }
 
   // 2) OCR.space (only when a key is configured in src/lib/ocrSpaceConfig.ts).
@@ -94,7 +94,7 @@ export const extractTextFromImage = async (
   });
   if (ocrSpaceResult) {
     onProgress(100);
-    return ocrSpaceResult;
+    return withLinkRepairs(ocrSpaceResult);
   }
 
   // 3) Best-effort server OCR. Works when credits exist; on ANY failure we fall
@@ -108,7 +108,7 @@ export const extractTextFromImage = async (
 
   if (serverResult) {
     onProgress(100);
-    return serverResult;
+    return withLinkRepairs(serverResult);
   }
 
   // 4) Credit-free advanced local OCR — always available.
@@ -121,6 +121,28 @@ export const extractTextFromImage = async (
   });
 };
 
+// Link repairs apply to EVERY provider's output, not just the local
+// engine — a wrapped URL must come back as one clickable token no matter
+// which engine read it.
+const withLinkRepairs = (r: OCRExtractionResult): OCRExtractionResult => ({
+  ...r,
+  text: repairLinkTokens(r.text),
+  rawText: repairLinkTokens(r.rawText),
+  verifiedText: repairLinkTokens(r.verifiedText),
+});
+
+// Read the user's ORIGINAL file as a data URL. Cloud OCR providers get
+// the untouched pixels whenever the file is small enough: the site's own
+// rescale + contrast pass measurably degrades thin screenshot glyphs
+// (1/l misread as |, capitals dropped to lowercase inside link IDs).
+const fileToDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
 // Google Cloud Vision attempt; returns null on ANY failure (including "no
 // key configured") so the caller falls through to the next provider.
 const tryGoogleVisionOCR = async (
@@ -130,14 +152,17 @@ const tryGoogleVisionOCR = async (
   const apiKey = (GOOGLE_VISION_API_KEY || '').trim();
   if (!apiKey) return null;
   try {
-    // Lossless PNG: JPEG artifacts blur the thin glyphs inside link IDs —
-    // the exact characters this provider is here to read correctly.
-    const dataUrl = await compressImageForOCR(file, {
-      handwritingMode: opts.handwritingMode,
-      preferLossless: true,
-      speedMode: opts.speedMode,
-      preprocess: false,
-    });
+    // Original pixels when the file is small enough (Vision accepts up
+    // to 20MB); the compressed re-encode is only a size fallback.
+    const dataUrl =
+      file.size > 0 && file.size <= 5_000_000
+        ? await fileToDataUrl(file)
+        : await compressImageForOCR(file, {
+            handwritingMode: opts.handwritingMode,
+            preferLossless: true,
+            speedMode: opts.speedMode,
+            preprocess: false,
+          });
     const content = dataUrl.replace(/^data:[^;]+;base64,/, '');
     if (!content) return null;
 
@@ -191,22 +216,28 @@ const tryOcrSpaceOCR = async (
   const apiKey = (OCR_SPACE_API_KEY || '').trim();
   if (!apiKey) return null;
   try {
-    // Lossless PNG first (thin glyphs in link IDs survive best), but the
-    // free tier rejects uploads over ~1MB — oversized PNGs are re-encoded
-    // as high-quality JPEG so the request still goes through.
-    let dataUrl = await compressImageForOCR(file, {
-      handwritingMode: opts.handwritingMode,
-      preferLossless: true,
-      speedMode: opts.speedMode,
-      preprocess: false,
-    });
-    if (dataUrl.length > 1_350_000) {
+    // Send the ORIGINAL file when it fits the free tier (~1MB): the
+    // rescale + contrast re-encode measurably degrades thin screenshot
+    // glyphs (1/l → |, capitals → lowercase inside link IDs). Larger
+    // files fall back to lossless PNG, then JPEG if still oversized.
+    let dataUrl: string;
+    if (file.size > 0 && file.size <= 1_000_000) {
+      dataUrl = await fileToDataUrl(file);
+    } else {
       dataUrl = await compressImageForOCR(file, {
         handwritingMode: opts.handwritingMode,
-        preferLossless: false,
+        preferLossless: true,
         speedMode: opts.speedMode,
         preprocess: false,
       });
+      if (dataUrl.length > 1_350_000) {
+        dataUrl = await compressImageForOCR(file, {
+          handwritingMode: opts.handwritingMode,
+          preferLossless: false,
+          speedMode: opts.speedMode,
+          preprocess: false,
+        });
+      }
     }
     if (!dataUrl) return null;
 
@@ -819,7 +850,11 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     target.ny += (ny - target.ny) / target.joins;
     target.hn += (hn - target.hn) / target.joins;
     target.wn += (nw - target.wn) / target.joins;
-    const key = w.text.toLowerCase();
+    // Case-SENSITIVE voting: random IDs/codes are case-significant, and a
+    // lowercased vote key let a stray lowercase read steal a capital
+    // ("dXfPd" → "dxfpd"-style flips). Exact forms vote separately; the
+    // form most passes actually wrote wins.
+    const key = w.text;
     const vote = target.votes.get(key);
     if (vote) {
       vote.count++;
@@ -1397,17 +1432,63 @@ const runAdvancedLocalOCR = async (
 // No letter/digit guesses are ever made inside link tokens.
 const LINK_TOKEN_RE = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|www\.[^\s]+)/i;
 
-const repairLinkTokens = (text: string): string => {
+export const repairLinkTokens = (text: string): string => {
   if (!text) return '';
-  return text
+  return joinWrappedUrlLines(text)
     .split('\n')
     .map((line) =>
       line
+        // A space right after ? & = # inside a URL is a read artifact —
+        // URLs never contain literal spaces ("edit? usp=" → "edit?usp=").
+        .replace(/(https?:\/\/[^\s]*?[?&=#])\s+/g, '$1')
         .split(/(\s+)/)
         .map((token) => (LINK_TOKEN_RE.test(token) ? repairSingleLinkToken(token) : token))
         .join('')
     )
     .join('\n');
+};
+
+// A long URL wraps across visual lines in chats/documents, and OCR returns
+// the pieces as separate lines — re-joining them WITH a space (or leaving
+// the break) makes the link unclickable and wrong. When a line ends with
+// an open URL token (contains "://" or starts with "www."), the next
+// line's FIRST token is checked: if it is a URL-charset fragment carrying
+// a digit or URL symbol (IDs/paths do; ordinary prose words don't), or a
+// lone lowercase fragment after a mid-word break, it belongs to the same
+// link and is joined with NO space; any remainder of that line follows
+// normally. Mechanical and link-scoped only; no characters are guessed.
+const joinWrappedUrlLines = (text: string): string => {
+  const lines = text.split('\n');
+  const out: string[] = [];
+  for (const line of lines) {
+    const prev = out[out.length - 1];
+    if (prev !== undefined) {
+      const prevTail = (prev.trimEnd().split(/\s+/).pop() || '') as string;
+      const trimmed = line.trim();
+      const firstTok = trimmed.split(/\s+/)[0] || '';
+      const rest = trimmed.slice(firstTok.length);
+      const prevIsOpenUrl = prevTail.includes('://') || /^www\./i.test(prevTail);
+      const hasDigitOrSymbol = /[0-9\-_/.?=%~#]/.test(firstTok);
+      // A line that is a single lowercase fragment after a URL that broke
+      // mid-word ("…/har" + "dware") is also a continuation.
+      const singleLowerFragment =
+        rest === '' && /^[a-z]/.test(firstTok) && !/[.,;:]$/.test(prevTail);
+      if (
+        prevIsOpenUrl &&
+        firstTok.length >= 4 &&
+        // Printable ASCII only — the digit/symbol test does the real
+        // discrimination; OCR noise inside a genuine fragment ("|" read
+        // for "11") must not disqualify it.
+        /^[\x21-\x7E]+$/.test(firstTok) &&
+        (hasDigitOrSymbol || singleLowerFragment)
+      ) {
+        out[out.length - 1] = prev.trimEnd() + firstTok + rest;
+        continue;
+      }
+    }
+    out.push(line);
+  }
+  return out.join('\n');
 };
 
 const repairSingleLinkToken = (token: string): string => {
