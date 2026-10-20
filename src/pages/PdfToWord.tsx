@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
@@ -23,7 +24,7 @@ const PdfToWord: React.FC = () => {
         <meta property="og:description" content="Convert any PDF to an editable Word document instantly. Free, private, no signup needed. Works in your browser." />
         <meta property="og:url" content="https://www.advimagetotext.com/pdf-to-word" />
         <meta property="og:site_name" content="Advance ImageToText" />
-        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -31,7 +32,7 @@ const PdfToWord: React.FC = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="PDF to Word - Convert PDF to DOCX Online Free" />
         <meta name="twitter:description" content="Turn PDFs into editable Word docs in seconds. Free, private, no watermarks." />
-        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
 
         <meta name="keywords" content="pdf to word, pdf to docx, convert pdf to word, pdf to word converter, free pdf to word, online pdf to docx, pdf converter, edit pdf as word" />
         <meta name="author" content="Advance ImageToText" />
