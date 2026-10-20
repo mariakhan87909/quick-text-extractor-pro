@@ -1,4 +1,5 @@
 
+import { SITE_URL } from "@/lib/site";
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
@@ -55,7 +56,7 @@ const Contact = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Contact Advance ImageToText Support" />
         <meta property="og:description" content="Get help with our OCR tool. Email, live chat, and phone support available Monday-Friday 9AM-6PM EST." />
-        <meta property="og:url" content={`${window.location.origin}/contact`} />
+        <meta property="og:url" content={`${SITE_URL}/contact`} />
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary" />
