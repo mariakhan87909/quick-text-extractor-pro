@@ -44,6 +44,7 @@ const STATIC: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/about', priority: '0.6', changefreq: 'monthly' },
   { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
   { loc: '/privacy', priority: '0.4', changefreq: 'yearly' },
+  { loc: '/terms', priority: '0.4', changefreq: 'yearly' },
   { loc: '/blog', priority: '0.7', changefreq: 'daily' },
 ];
 
