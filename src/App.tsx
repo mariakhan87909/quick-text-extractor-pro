@@ -21,6 +21,7 @@ import NotFound from "./pages/NotFound";
 import BulkImageToText from './pages/BulkImageToText';
 import Account from "./pages/Account";
 import PdfToText from "./pages/PdfToText";
+import Terms from "./pages/Terms";
 import ImageTranslator from "./pages/ImageTranslator";
 import JpgToWord from "./pages/JpgToWord";
 import PdfToJpg from "./pages/PdfToJpg";
@@ -93,6 +94,7 @@ const App = () => (
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
               <Route path="/pdf-to-word" element={<PdfToWord />} />
               <Route path="/image-translator" element={<ImageTranslator />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/jpg-to-word" element={<JpgToWord />} />
               <Route path="/text-to-pdf" element={<TextToPdf />} />
               <Route path="/text-to-word" element={<TextToWord />} />
