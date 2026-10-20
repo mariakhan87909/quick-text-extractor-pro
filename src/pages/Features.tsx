@@ -1,4 +1,5 @@
 
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
@@ -18,7 +19,7 @@ const Features = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Advanced OCR Features - ImageToText Pro" />
         <meta property="og:description" content="Explore powerful features including AI OCR, multi-language support, batch processing, and privacy-focused text extraction." />
-        <meta property="og:url" content={`${window.location.origin}/features`} />
+        <meta property="og:url" content={`${SITE_URL}/features`} />
         <meta property="og:site_name" content="Advance ImagetoText" />
         
         {/* Twitter Card */}
