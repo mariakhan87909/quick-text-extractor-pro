@@ -41,49 +41,27 @@ const PdfToWordConverter: React.FC = () => {
 
   const convertToWord = useCallback(async (file: File, convertMode: ConvertMode) => {
     setIsConverting(true);
-    setProgress(5);
+    setProgress(2);
     setResult(null);
 
-    let currentProgress = 5;
-    const progressInterval = setInterval(() => {
-      currentProgress += Math.random() * 3 + 0.5;
-      if (currentProgress > 85) currentProgress = 85 + Math.random() * 0.3;
-      if (currentProgress > 90) { clearInterval(progressInterval); return; }
-      setProgress(Math.round(currentProgress));
-    }, 400);
-
     try {
-      const formData = new FormData();
-      formData.append('file', file, file.name);
-      formData.append('mode', convertMode);
-
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-      const response = await fetch(`${supabaseUrl}/functions/v1/pdf-to-word`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${anonKey}` },
-        body: formData,
+      // Client-side high-fidelity conversion (no server/API): pdf.js extracts
+      // text styles, links, tables and images; docx rebuilds a real Word file.
+      const { convertPdfToWord } = await import('@/utils/pdfToWord');
+      const blob = await convertPdfToWord(file, {
+        advanced: convertMode === 'advanced',
+        onProgress: (fraction: number) => setProgress(Math.round(fraction * 100)),
       });
 
-
-      clearInterval(progressInterval);
-      setProgress(92);
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Conversion failed' }));
-        throw new Error(errorData.error || 'Conversion failed');
+      if (!blob || blob.size === 0) {
+        throw new Error('Conversion produced an empty file');
       }
 
-      setProgress(95);
-      const blob = await response.blob();
       const baseName = file.name.replace(/\.pdf$/i, '');
       setProgress(100);
-
       setResult({ name: `${baseName}.docx`, blob, size: blob.size });
-      toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word.' });
+      toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word with formatting preserved.' });
     } catch (error) {
-      clearInterval(progressInterval);
       console.error('PDF to Word conversion error:', error);
       toast({
         title: 'Conversion Failed',
