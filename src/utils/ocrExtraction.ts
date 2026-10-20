@@ -19,8 +19,7 @@
 import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
 import { validateExtractedText } from '@/utils/textValidation';
-import { GOOGLE_VISION_API_KEY } from '@/lib/visionConfig';
-import { OCR_SPACE_API_KEY } from '@/lib/ocrSpaceConfig';
+import { getApiSettings } from '@/lib/apiSettings';
 
 export interface OCRExtractionResult {
   text: string;
@@ -64,8 +63,8 @@ export const extractTextFromImage = async (
 
   onProgress(4);
 
-  // 1) Google Cloud Vision (only when an API key is configured in
-  //    src/lib/visionConfig.ts). Best-effort like everything else here:
+  // 1) Google Cloud Vision (only when enabled with a key — Admin -> API
+  //    Providers, fallback src/lib/visionConfig.ts). Best-effort:
   //    ANY failure — no key, quota, billing, network, empty text — falls
   //    through silently. Vision's DOCUMENT_TEXT_DETECTION reads random
   //    link IDs and look-alike glyphs (S/5, O/0, l/1) far more reliably
@@ -81,7 +80,22 @@ export const extractTextFromImage = async (
     return withLinkRepairs(visionResult);
   }
 
-  // 2) OCR.space (only when a key is configured in src/lib/ocrSpaceConfig.ts).
+  // 2) Azure AI Vision (Read OCR) — only when enabled with endpoint +
+  //    key in Admin -> API Providers. Best-effort: ANY failure (quota,
+  //    network, empty text) falls through silently.
+  const azureResult = await tryAzureVisionOCR(file, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
+  if (azureResult) {
+    onProgress(100);
+    return withLinkRepairs(azureResult);
+  }
+
+  // 3) OCR.space (only when enabled with a key — Admin -> API Providers,
+  //    fallback src/lib/ocrSpaceConfig.ts).
   //    Also best-effort: ANY failure (quota, 1MB free-tier size limit,
   //    network, empty text) falls through silently. Its engine reads random
   //    link IDs / look-alike glyphs (S/5, O/0, l/1) much more reliably than
@@ -97,7 +111,7 @@ export const extractTextFromImage = async (
     return withLinkRepairs(ocrSpaceResult);
   }
 
-  // 3) Best-effort server OCR. Works when credits exist; on ANY failure we fall
+  // 4) Best-effort server OCR. Works when credits exist; on ANY failure we fall
   //    through to the local engine — no more "AI credits exhausted" dead ends.
   const serverResult = await tryServerOCR(file, {
     preserveFormatting,
@@ -111,7 +125,7 @@ export const extractTextFromImage = async (
     return withLinkRepairs(serverResult);
   }
 
-  // 4) Credit-free advanced local OCR — always available.
+  // 5) Credit-free advanced local OCR — always available.
   onProgress(8);
   return runAdvancedLocalOCR(file, onProgress, {
     preserveFormatting,
@@ -149,7 +163,9 @@ const tryGoogleVisionOCR = async (
   file: File,
   opts: LocalOptions
 ): Promise<OCRExtractionResult | null> => {
-  const apiKey = (GOOGLE_VISION_API_KEY || '').trim();
+  const settings = await getApiSettings();
+  if (!settings.googleVision.enabled) return null;
+  const apiKey = (settings.googleVision.apiKey || '').trim();
   if (!apiKey) return null;
   try {
     // Original pixels when the file is small enough (Vision accepts up
@@ -206,6 +222,75 @@ const tryGoogleVisionOCR = async (
   }
 };
 
+
+// Azure AI Vision (Read) attempt; returns null on ANY failure (not
+// enabled, no key/endpoint, quota, network, empty text) so the caller
+// falls through to the next provider. Uses the synchronous Image
+// Analysis 4.0 "read" feature; lines come back in reading order.
+const tryAzureVisionOCR = async (
+  file: File,
+  opts: LocalOptions
+): Promise<OCRExtractionResult | null> => {
+  const settings = await getApiSettings();
+  if (!settings.azure.enabled) return null;
+  const apiKey = (settings.azure.apiKey || '').trim();
+  const endpoint = (settings.azure.endpoint || '').trim().replace(/\/+$/, '');
+  if (!apiKey || !endpoint) return null;
+  try {
+    // Original pixels when reasonably small (Azure accepts up to 20MB);
+    // larger files use the compressed re-encode, like other providers.
+    let blob: Blob = file;
+    if (!(file.size > 0 && file.size <= 10_000_000)) {
+      const dataUrl = await compressImageForOCR(file, {
+        handwritingMode: opts.handwritingMode,
+        preferLossless: true,
+        speedMode: opts.speedMode,
+        preprocess: false,
+      });
+      blob = await (await fetch(dataUrl)).blob();
+    }
+    const resp = await fetch(
+      `${endpoint}/computervision/imageanalysis:analyze?api-version=2024-02-01&features=read`,
+      {
+        method: 'POST',
+        headers: {
+          'Ocp-Apim-Subscription-Key': apiKey,
+          'Content-Type': 'application/octet-stream',
+        },
+        body: blob,
+      }
+    );
+    if (!resp.ok) {
+      console.warn('Azure Vision unavailable — falling back:', resp.status);
+      return null;
+    }
+    const json: any = await resp.json();
+    const blocks: any[] = json?.readResult?.blocks || [];
+    const lines: string[] = [];
+    for (const b of blocks) {
+      for (const l of b?.lines || []) {
+        if (l?.text) lines.push(l.text);
+      }
+    }
+    const text = lines.join('\n');
+    if (!text.trim()) {
+      console.warn('Azure Vision returned empty text — falling back');
+      return null;
+    }
+    const cleaned = validateExtractedText(text, { preserveLayout: true });
+    return {
+      text: cleaned,
+      rawText: cleaned,
+      verifiedText: cleaned,
+      hadUltraVerify: false,
+      correctionsApplied: false,
+    };
+  } catch (err) {
+    console.warn('Azure Vision error — falling back:', err);
+    return null;
+  }
+};
+
 // OCR.space attempt; returns null on ANY failure (including "no key
 // configured", quota errors, or an empty parse) so the caller falls
 // through to the next provider.
@@ -213,7 +298,9 @@ const tryOcrSpaceOCR = async (
   file: File,
   opts: LocalOptions
 ): Promise<OCRExtractionResult | null> => {
-  const apiKey = (OCR_SPACE_API_KEY || '').trim();
+  const settings = await getApiSettings();
+  if (!settings.ocrspace.enabled) return null;
+  const apiKey = (settings.ocrspace.apiKey || '').trim();
   if (!apiKey) return null;
   try {
     // Send the ORIGINAL file when it fits the free tier (~1MB): the

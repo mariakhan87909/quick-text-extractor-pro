@@ -1,4 +1,4 @@
-import { CLOUDCONVERT_API_KEY } from '@/lib/cloudConvertConfig';
+import { getApiSettings } from '@/lib/apiSettings';
 
 // PDF -> DOCX via the CloudConvert API (user-requested 2026-10-20): the best
 // layout fidelity available to this site. Same job shape as the verified
@@ -27,9 +27,12 @@ export async function convertPdfToWordViaCloud(
   file: File,
   opts: { onProgress?: (fraction: number) => void } = {},
 ): Promise<Blob> {
-  if (!CLOUDCONVERT_API_KEY) throw new Error('CloudConvert is not configured');
+  const settings = await getApiSettings();
+  if (!settings.cloudConvert.enabled) throw new Error('CloudConvert is disabled in API settings');
+  const apiKey = (settings.cloudConvert.apiKey || '').trim();
+  if (!apiKey) throw new Error('CloudConvert is not configured');
   const onProgress = opts.onProgress ?? (() => undefined);
-  const authHeaders = { Authorization: `Bearer ${CLOUDCONVERT_API_KEY}` };
+  const authHeaders = { Authorization: `Bearer ${apiKey}` };
 
   // 1) Create the job: upload -> convert to docx -> export a download URL.
   onProgress(0.05);
