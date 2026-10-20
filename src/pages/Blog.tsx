@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -41,7 +42,7 @@ const Blog = () => {
         <meta name="description" content="Read expert articles about OCR technology, AI-powered text extraction, and document digitization." />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="OCR & AI Blog - ImageToText Pro" />
-        <meta property="og:url" content={`${window.location.origin}/blog`} />
+        <meta property="og:url" content={`${SITE_URL}/blog`} />
       </Helmet>
       <Header />
 
