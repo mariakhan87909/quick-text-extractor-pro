@@ -5,30 +5,219 @@
     {
       "source": "/sitemap.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
       ]
     },
     {
       "source": "/robots.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
       ]
     },
     {
       "source": "/llms.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "https://hxmhdfyfuztwowycafif.supabase.co/functions/v1/sitemap" },
-    { "source": "/robots.txt", "destination": "/robots.txt" },
-    { "source": "/llms.txt", "destination": "/llms.txt" },
-    { "source": "/favicon.ico", "destination": "/favicon.ico" },
-    { "source": "/((?!api/|assets/|image-to-text/).*)", "destination": "/index.html" }
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://hxmhdfyfuztwowycafif.supabase.co/functions/v1/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/favicon.ico"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/barcode-scanner",
+      "destination": "/barcode-scanner/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog/index.html"
+    },
+    {
+      "source": "/bulk-image-to-text",
+      "destination": "/bulk-image-to-text/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/csv-to-excel",
+      "destination": "/csv-to-excel/index.html"
+    },
+    {
+      "source": "/es",
+      "destination": "/es/index.html"
+    },
+    {
+      "source": "/excel-to-csv",
+      "destination": "/excel-to-csv/index.html"
+    },
+    {
+      "source": "/excel-to-jpg",
+      "destination": "/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/excel-to-pdf",
+      "destination": "/excel-to-pdf/index.html"
+    },
+    {
+      "source": "/features",
+      "destination": "/features/index.html"
+    },
+    {
+      "source": "/fr",
+      "destination": "/fr/index.html"
+    },
+    {
+      "source": "/html-to-pdf",
+      "destination": "/html-to-pdf/index.html"
+    },
+    {
+      "source": "/image-to-pdf",
+      "destination": "/image-to-pdf/index.html"
+    },
+    {
+      "source": "/image-translator",
+      "destination": "/image-translator/index.html"
+    },
+    {
+      "source": "/invert-image",
+      "destination": "/invert-image/index.html"
+    },
+    {
+      "source": "/jpg-to-excel",
+      "destination": "/jpg-to-excel/index.html"
+    },
+    {
+      "source": "/jpg-to-word",
+      "destination": "/jpg-to-word/index.html"
+    },
+    {
+      "source": "/merge-pdf",
+      "destination": "/merge-pdf/index.html"
+    },
+    {
+      "source": "/pdf-to-csv",
+      "destination": "/pdf-to-csv/index.html"
+    },
+    {
+      "source": "/pdf-to-excel",
+      "destination": "/pdf-to-excel/index.html"
+    },
+    {
+      "source": "/pdf-to-html",
+      "destination": "/pdf-to-html/index.html"
+    },
+    {
+      "source": "/pdf-to-image",
+      "destination": "/pdf-to-image/index.html"
+    },
+    {
+      "source": "/pdf-to-jpg",
+      "destination": "/pdf-to-jpg/index.html"
+    },
+    {
+      "source": "/pdf-to-text",
+      "destination": "/pdf-to-text/index.html"
+    },
+    {
+      "source": "/pdf-to-word",
+      "destination": "/pdf-to-word/index.html"
+    },
+    {
+      "source": "/ppt-to-pdf",
+      "destination": "/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/pt",
+      "destination": "/pt/index.html"
+    },
+    {
+      "source": "/qr-code-generator",
+      "destination": "/qr-code-generator/index.html"
+    },
+    {
+      "source": "/qr-code-scanner",
+      "destination": "/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/ru",
+      "destination": "/ru/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/text-to-image",
+      "destination": "/text-to-image/index.html"
+    },
+    {
+      "source": "/text-to-pdf",
+      "destination": "/text-to-pdf/index.html"
+    },
+    {
+      "source": "/text-to-word",
+      "destination": "/text-to-word/index.html"
+    },
+    {
+      "source": "/word-to-excel",
+      "destination": "/word-to-excel/index.html"
+    },
+    {
+      "source": "/word-to-jpg",
+      "destination": "/word-to-jpg/index.html"
+    },
+    {
+      "source": "/word-to-pdf",
+      "destination": "/word-to-pdf/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|image-to-text/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
