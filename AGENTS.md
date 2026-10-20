@@ -37,3 +37,4 @@
 - Test media + harness live in `.test-media/` + `test-fusion2.mjs`
   (workspace, durable) — /tmp wipes between sessions; recreate
   /tmp/stub.mjs before `node bundle-engine.mjs`.
+- Image Translator UI (2026-10-20): the tool mirrors the main extractor's three-pane Results layout (Extracted Text | Translate To | Translation) and keeps its signature Visual Translation section (translations painted back into the image) below it. The Extracted Text pane is editable — re-translation maps edited lines back onto the original line boxes when the line count still matches; the Translation pane is dir=auto (RTL-safe) with copy/download/listen. Never strip the visual-translation feature when restyling this tool.
