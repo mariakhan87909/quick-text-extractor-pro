@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import { translateText } from '@/utils/translateText';
+import { collectTessLines } from '@/utils/tesseractWords';
 
 const loadImageFromFile = (file: File): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -95,10 +96,11 @@ const ImageTranslatorTool: React.FC = () => {
       langPath: 'https://tessdata.projectnaptha.com/4.0.0',
     });
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, preserve_interword_spaces: '1' });
-    const { data } = await worker.recognize(canvas);
+    const { data } = await worker.recognize(canvas, {}, { blocks: true } as any);
     await worker.terminate();
     const out: OcrLine[] = [];
-    for (const line of ((data as any).lines || [])) {
+    // v6 word geometry lives in the blocks tree (requested via output above).
+    for (const line of collectTessLines(data)) {
       const text = (line.text || '').trim();
       if (!text) continue;
       out.push({
