@@ -59,6 +59,7 @@ export const SITE_ROUTES: SiteRoute[] = [
   { path: "/about", label: "About", group: "info" },
   { path: "/contact", label: "Contact", group: "info" },
   { path: "/privacy", label: "Privacy Policy", group: "info" },
+  { path: "/terms", label: "Terms & Conditions", group: "info" },
 ];
 
 export const SITE_ROUTE_PATHS = SITE_ROUTES.map((r) => r.path);
