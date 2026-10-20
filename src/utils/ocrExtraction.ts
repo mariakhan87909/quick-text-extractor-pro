@@ -1468,6 +1468,12 @@ const joinWrappedUrlLines = (text: string): string => {
       const firstTok = trimmed.split(/\s+/)[0] || '';
       const rest = trimmed.slice(firstTok.length);
       const prevIsOpenUrl = prevTail.includes('://') || /^www\./i.test(prevTail);
+      // A token that itself starts a URL (scheme or www.) begins a NEW
+      // link — it can never be the wrapped tail of the previous one.
+      // Joining it would glue two separate links into one broken token
+      // ("https://a.com" + "https://a.com/hardware" — the contact-card
+      // regression of 2026-10-20).
+      const firstTokStartsNewUrl = /^(https?:\/\/|www\.)/i.test(firstTok);
       const hasDigitOrSymbol = /[0-9\-_/.?=%~#]/.test(firstTok);
       // A line that is a single lowercase fragment after a URL that broke
       // mid-word ("…/har" + "dware") is also a continuation.
@@ -1475,6 +1481,7 @@ const joinWrappedUrlLines = (text: string): string => {
         rest === '' && /^[a-z]/.test(firstTok) && !/[.,;:]$/.test(prevTail);
       if (
         prevIsOpenUrl &&
+        !firstTokStartsNewUrl &&
         firstTok.length >= 4 &&
         // Printable ASCII only — the digit/symbol test does the real
         // discrimination; OCR noise inside a genuine fragment ("|" read
