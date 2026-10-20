@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
@@ -21,7 +22,7 @@ const PdfToText: React.FC = () => {
         <meta property="og:description" content="Convert PDF to text online for free. Extract text from any PDF file instantly using AI-powered OCR. No signup required." />
         <meta property="og:url" content="https://www.advimagetotext.com/pdf-to-text" />
         <meta property="og:site_name" content="Advance ImageToText" />
-        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -29,7 +30,7 @@ const PdfToText: React.FC = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Free PDF to Text Converter Online" />
         <meta name="twitter:description" content="Extract text from PDF files instantly. Free, private, AI-powered PDF to text converter." />
-        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
 
         <meta name="keywords" content="pdf to text, convert pdf to text, extract text from pdf, pdf text extractor, free pdf converter, online pdf to text, pdf ocr, scanned pdf to text, pdf to txt, pdf reader online" />
         <meta name="author" content="Advance ImageToText" />
