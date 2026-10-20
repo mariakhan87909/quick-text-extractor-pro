@@ -3,6 +3,9 @@ import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { absoluteUrl } from "@/lib/site";
+import { SITE_ROUTE_PATHS } from "@/lib/siteRoutes";
+
+const LANG_PATHS = ["/", "/es", "/fr", "/ru", "/pt"];
 
 interface PageSeoRow {
   path: string;
@@ -99,7 +102,36 @@ export default function GlobalPageSeo() {
     setMeta('meta[name="robots"]', "name", "robots", row.robots);
   }, [row]);
 
-  if (!row) return null;
+  // Fallback when the admin has not saved a page_seo row for this route:
+  // every known public page still gets a self-referencing canonical + og:url
+  // (plus the hreflang cluster on language homepages), so no public URL is
+  // ever left canonical-less.
+  if (!row) {
+    const inRoutes = SITE_ROUTE_PATHS.includes(normalized);
+    const skipFallback =
+      pathname.startsWith("/admin") ||
+      pathname.startsWith("/account") ||
+      pathname.startsWith("/auth") ||
+      pathname.startsWith("/blog/");
+    if (!inRoutes || skipFallback) return null;
+    const canonical = absoluteUrl(normalized);
+    return (
+      <Helmet prioritizeSeoTags>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+        {LANG_PATHS.includes(normalized) && (
+          <>
+            <link rel="alternate" hrefLang="en" href={absoluteUrl("/")} />
+            <link rel="alternate" hrefLang="es" href={absoluteUrl("/es")} />
+            <link rel="alternate" hrefLang="fr" href={absoluteUrl("/fr")} />
+            <link rel="alternate" hrefLang="ru" href={absoluteUrl("/ru")} />
+            <link rel="alternate" hrefLang="pt" href={absoluteUrl("/pt")} />
+            <link rel="alternate" hrefLang="x-default" href={absoluteUrl("/")} />
+          </>
+        )}
+      </Helmet>
+    );
+  }
 
   const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
 
