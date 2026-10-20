@@ -140,12 +140,28 @@ export const convertPdfToWord = async (
       children.push(new Paragraph({ children: [new PageBreak()] }));
     }
 
-    const pageChildren = await convertPage(pdfjsLib, page, viewport, {
-      advanced,
-      pageNum,
-      numberingRefs,
-    });
-    children.push(...pageChildren);
+    // A single pathological page must never freeze or kill the whole file:
+    // cap each page at 60s and continue with the next page on any failure.
+    try {
+      const pageChildren = await Promise.race([
+        convertPage(pdfjsLib, page, viewport, {
+          advanced,
+          pageNum,
+          numberingRefs,
+        }),
+        new Promise<never>((_resolve, reject) =>
+          setTimeout(() => reject(new Error(`Page ${pageNum} timed out`)), 60000)
+        ),
+      ]);
+      children.push(...pageChildren);
+    } catch (err) {
+      console.warn(`PDF page ${pageNum} skipped:`, err);
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: `[Page ${pageNum} could not be converted]`, italics: true })],
+        })
+      );
+    }
 
     onProgress(0.05 + (pageNum / pdf.numPages) * 0.9);
   }
@@ -773,14 +789,38 @@ const imageObjectToPng = async (img: any): Promise<Uint8Array | null> => {
   }
 };
 
-const getImageObject = (page: any, id: string): Promise<any> =>
-  new Promise((resolve) => {
-    try {
-      page.objs.get(id, (img: any) => resolve(img));
-    } catch {
-      resolve(null);
-    }
-  });
+// pdf.js keeps resolved image objects in TWO stores: page.objs and
+// page.commonObjs. Asking the wrong store means the callback NEVER fires and
+// the await hangs forever (this froze conversion on real PDFs at ~23%).
+// Always race a hard timeout and fall back to the other store.
+const getImageObject = async (page: any, id: string): Promise<any> => {
+  const tryStore = (store: any): Promise<any> =>
+    new Promise((resolve) => {
+      if (!store) return resolve(null);
+      let settled = false;
+      const done = (v: any) => {
+        if (!settled) {
+          settled = true;
+          resolve(v ?? null);
+        }
+      };
+      const timer = setTimeout(() => done(null), 1200);
+      try {
+        const maybe = store.get(id, (img: any) => {
+          clearTimeout(timer);
+          done(img);
+        });
+        if (maybe) {
+          clearTimeout(timer);
+          done(maybe);
+        }
+      } catch {
+        clearTimeout(timer);
+        done(null);
+      }
+    });
+  return (await tryStore(page.objs)) ?? (await tryStore(page.commonObjs));
+};
 
 const extractImages = async (pdfjsLib: any, page: any, viewport: any): Promise<PdfImageBlock[]> => {
   const blocks: PdfImageBlock[] = [];
