@@ -593,6 +593,7 @@ interface WordCluster {
   nx: number;
   ny: number;
   hn: number; // running average word height, normalized
+  wn: number; // running average word width, normalized
   joins: number;
   votes: Map<string, WordVote>;
 }
@@ -620,6 +621,7 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     const nw = (w.x1 - w.x0) / W;
     const hn = (w.y1 - w.y0) / H;
     let target: WordCluster | null = null;
+    let bestDist = Infinity;
     for (const c of clusters) {
       // Vertical tolerance scales with the word's own height: passes
       // routinely disagree on a word's vertical centre by several pixels
@@ -629,19 +631,29 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
       // screenshot: same word at cy 0.116 in 10 passes, 0.126 in 2.)
       const yTol = Math.max(0.012, c.hn * 0.55, hn * 0.55);
       if (Math.abs(c.ny - ny) > yTol) continue;
-      if (Math.abs(c.nx - nx) <= Math.max(0.02, nw * 0.6)) {
+      // Horizontal tolerance is SYMMETRIC (smaller width wins): with the
+      // incoming word's width alone, a wide word ("strawberries,") can
+      // swallow a thin neighbour's cluster ("1") — 0.6 × the wide word
+      // reaches across the gap — and winner-take-all then deletes the
+      // swallowed token entirely.
+      const xTol = Math.max(0.02, Math.min(nw, c.wn) * 0.6);
+      const dx = Math.abs(c.nx - nx);
+      if (dx > xTol) continue;
+      const dist = dx + Math.abs(c.ny - ny);
+      if (dist < bestDist) {
+        bestDist = dist;
         target = c;
-        break;
       }
     }
     if (!target) {
-      target = { nx, ny, hn, joins: 0, votes: new Map() };
+      target = { nx, ny, hn, wn: nw, joins: 0, votes: new Map() };
       clusters.push(target);
     }
     target.joins++;
     target.nx += (nx - target.nx) / target.joins;
     target.ny += (ny - target.ny) / target.joins;
     target.hn += (hn - target.hn) / target.joins;
+    target.wn += (nw - target.wn) / target.joins;
     const key = w.text.toLowerCase();
     const vote = target.votes.get(key);
     if (vote) {
@@ -729,21 +741,27 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
       }
     }
   }
-  // Fragment containment: a kept word whose box lies (mostly) inside a
-  // longer kept word's box on the same line, and whose text is contained
-  // in that word's text, is a shard of it (URLs split as "https:" +
-  // "//host/path" by some passes). Print the whole word only.
+  // Fragment containment: a kept word whose text is contained in a
+  // longer kept word's text AND whose box sits mostly on top of that
+  // word's box on the same line is a shard of it (URLs split as "https:"
+  // + "//host/path", or a trailing "com" re-read by some passes). The box
+  // does NOT have to be fully inside — shard boxes routinely stick out a
+  // few pixels past the parent (underlines, halo) — so majority overlap
+  // (≥60% of the shard's own width over the parent) is the test. A real
+  // neighbouring word never overlaps its neighbour's box by 60% of its
+  // own width, so legitimate text is untouched.
   for (let i = kept.length - 1; i >= 0; i--) {
     const a = kept[i];
     const aCy = (a.y0 + a.y1) / 2;
+    const aW = a.x1 - a.x0;
     for (let j = 0; j < kept.length; j++) {
       if (j === i) continue;
       const b = kept[j];
-      if ((b.x1 - b.x0) <= (a.x1 - a.x0)) continue;
+      if ((b.x1 - b.x0) <= aW) continue;
       const bCy = (b.y0 + b.y1) / 2;
       if (Math.abs(aCy - bCy) > Math.max(a.y1 - a.y0, b.y1 - b.y0)) continue;
-      const insideX = a.x0 >= b.x0 - 2 && a.x1 <= b.x1 + 2;
-      if (insideX && b.text.toLowerCase().includes(a.text.toLowerCase())) {
+      const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+      if (ox > aW * 0.6 && b.text.toLowerCase().includes(a.text.toLowerCase())) {
         kept.splice(i, 1);
         break;
       }
