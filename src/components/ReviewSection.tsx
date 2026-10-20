@@ -1,4 +1,5 @@
 
+import { SITE_URL } from "@/lib/site";
 import React, { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -134,7 +135,7 @@ const ReviewSection = ({ className }: ReviewSectionProps) => {
             "@type": "SoftwareApplication",
             "name": "Image to Text Converter",
             "description": "Advanced AI-powered OCR tool for extracting text from images",
-            "url": window.location.origin,
+            "url": SITE_URL,
             "applicationCategory": "Utility",
             "operatingSystem": "Web Browser",
             "aggregateRating": {
