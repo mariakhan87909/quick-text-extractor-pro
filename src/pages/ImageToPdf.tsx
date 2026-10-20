@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
@@ -23,7 +24,7 @@ const ImageToPdf: React.FC = () => {
         <meta property="og:description" content="Convert JPG, PNG, WEBP images to PDF. Merge multiple photos into one document. Free, private, browser-based." />
         <meta property="og:url" content="https://www.advimagetotext.com/image-to-pdf" />
         <meta property="og:site_name" content="Advance ImageToText" />
-        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -31,7 +32,7 @@ const ImageToPdf: React.FC = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Image to PDF - Convert Photos to PDF Online Free" />
         <meta name="twitter:description" content="Merge JPG, PNG images into a single PDF. Reorder, customize. Free and private." />
-        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
 
         <meta name="keywords" content="image to pdf, jpg to pdf, png to pdf, convert image to pdf, merge images to pdf, photos to pdf, picture to pdf, free image to pdf converter, online image to pdf" />
         <meta name="author" content="Advance ImageToText" />
