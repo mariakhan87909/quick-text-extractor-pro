@@ -8,6 +8,7 @@ import { Document, Packer, Paragraph, TextRun } from 'docx';
 import ToolCard, { type ToolOutput } from './ToolCard';
 import { extractTextFromImage } from '@/utils/ocrExtraction';
 import { buildXlsxBlob } from '@/utils/miniXlsx';
+import { collectTessWords } from '@/utils/tesseractWords';
 
 // ── Invert Image ────────────────────────────────────────────────────────────
 export const InvertImageTool: React.FC = () => {
@@ -90,11 +91,11 @@ const ocrWords = async (file: File): Promise<{ words: OcrWordBox[]; text: string
     langPath: 'https://tessdata.projectnaptha.com/4.0.0',
   });
   await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, preserve_interword_spaces: '1' });
-  const { data } = await worker.recognize(canvas);
+  const { data } = await worker.recognize(canvas, {}, { blocks: true } as any);
   await worker.terminate();
-  const words: OcrWordBox[] = ((data as any).words || [])
-    .filter((w: any) => (w.confidence ?? 0) >= 40 && (w.text || '').trim())
-    .map((w: any) => ({ text: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: (w.bbox.y0 + w.bbox.y1) / 2 }));
+  const words: OcrWordBox[] = collectTessWords(data)
+    .filter((w) => (w.confidence ?? 0) >= 40 && (w.text || '').trim())
+    .map((w) => ({ text: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: (w.bbox.y0 + w.bbox.y1) / 2 }));
   return { words, text: data.text || '' };
 };
 
