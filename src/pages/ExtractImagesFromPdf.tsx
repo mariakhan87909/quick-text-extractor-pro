@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
@@ -23,7 +24,7 @@ const ExtractImagesFromPdf: React.FC = () => {
         <meta property="og:description" content="Extract every embedded image from your PDF files at original resolution. Free, private, browser-based. No signup needed." />
         <meta property="og:url" content="https://www.advimagetotext.com/pdf-to-image" />
         <meta property="og:site_name" content="Advance ImageToText" />
-        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -31,7 +32,7 @@ const ExtractImagesFromPdf: React.FC = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="PDF to Image - Extract Images from PDF Online Free" />
         <meta name="twitter:description" content="Pull embedded photos, charts, logos from PDFs instantly. Free, private, no watermarks." />
-        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
 
         <meta name="keywords" content="pdf to image, extract images from pdf, pdf image extractor, get images from pdf, download images from pdf, pull images from pdf, save images from pdf, free pdf image converter, online pdf to image" />
         <meta name="author" content="Advance ImageToText" />
