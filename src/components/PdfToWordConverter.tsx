@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { toast } from '@/hooks/use-toast';
 import ShareGateModal from '@/components/ShareGateModal';
+import { isStaleChunkError, reloadOnceForStaleChunk } from '@/utils/reloadOnStaleChunk';
 
 interface WordResult {
   name: string;
@@ -45,13 +46,30 @@ const PdfToWordConverter: React.FC = () => {
     setResult(null);
 
     try {
-      // Client-side high-fidelity conversion (no server/API): pdf.js extracts
-      // text styles, links, tables and images; docx rebuilds a real Word file.
-      const { convertPdfToWord } = await import('@/utils/pdfToWord');
-      const blob = await convertPdfToWord(file, {
-        advanced: convertMode === 'advanced',
-        onProgress: (fraction: number) => setProgress(Math.round(fraction * 100)),
-      });
+      let blob: Blob | null = null;
+
+      // Primary: CloudConvert API (best layout fidelity). ANY failure —
+      // credits exhausted, network, timeout — falls through silently to the
+      // local converter below, so the user always gets a DOCX.
+      try {
+        const { convertPdfToWordViaCloud } = await import('@/utils/pdfToWordCloud');
+        blob = await convertPdfToWordViaCloud(file, {
+          onProgress: (fraction: number) => setProgress(Math.round(fraction * 100)),
+        });
+      } catch (cloudError) {
+        console.warn('Cloud PDF to Word failed, using local converter:', cloudError);
+        blob = null;
+      }
+
+      if (!blob) {
+        // Fallback: fully client-side conversion — pdf.js extracts text
+        // styles, links, tables and images; docx rebuilds a real Word file.
+        const { convertPdfToWord } = await import('@/utils/pdfToWord');
+        blob = await convertPdfToWord(file, {
+          advanced: convertMode === 'advanced',
+          onProgress: (fraction: number) => setProgress(Math.round(fraction * 100)),
+        });
+      }
 
       if (!blob || blob.size === 0) {
         throw new Error('Conversion produced an empty file');
@@ -62,6 +80,9 @@ const PdfToWordConverter: React.FC = () => {
       setResult({ name: `${baseName}.docx`, blob, size: blob.size });
       toast({ title: 'Conversion Complete!', description: 'Your PDF has been converted to Word with formatting preserved.' });
     } catch (error) {
+      // A page left open across a redeploy points at JS chunks that no
+      // longer exist — reload once onto the new build instead of failing.
+      if (isStaleChunkError(error) && reloadOnceForStaleChunk()) return;
       console.error('PDF to Word conversion error:', error);
       toast({
         title: 'Conversion Failed',
