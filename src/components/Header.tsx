@@ -66,15 +66,15 @@ const Header = memo(() => {
             <button
               type="button"
               onClick={() => setPricingOpen(true)}
-              className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
+              className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#7D1AE8] transition-colors"
             >
-              <Crown className="h-4 w-4 text-[#5500C0]" />
+              <Crown className="h-4 w-4 text-[#7D1AE8]" />
               <span>Pricing</span>
             </button>
             {accountLabel ? (
               <Link
                 to="/account"
-                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors max-w-[180px]"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#7D1AE8] transition-colors max-w-[180px]"
               >
                 <span className="relative shrink-0">
                   <LogIn className="h-4 w-4" />
@@ -88,7 +88,7 @@ const Header = memo(() => {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#5500C0] transition-colors"
+                className="flex items-center gap-2 font-medium text-sm text-foreground hover:text-[#7D1AE8] transition-colors"
               >
                 <LogIn className="h-4 w-4" />
                 <span>Login</span>
@@ -120,7 +120,7 @@ const Header = memo(() => {
                 <span>Extract Images</span>
               </Link>
               <button type="button" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center space-x-3 px-2 py-2 rounded-md hover:bg-accent" onClick={() => { closeMenu(); setPricingOpen(true); }}>
-                <Crown className="h-5 w-5 text-[#5500C0]" />
+                <Crown className="h-5 w-5 text-[#7D1AE8]" />
                 <span>Pricing</span>
               </button>
               {accountLabel ? (

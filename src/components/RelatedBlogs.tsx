@@ -31,7 +31,7 @@ const RelatedBlogs = ({ limit = 3 }: { limit?: number }) => {
       <div className="max-w-6xl mx-auto">
         <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">Related Blogs</h2>
         <div className="mx-auto mt-3 mb-8 flex w-32 justify-center">
-          <span className="h-1 w-1/2 rounded-l bg-blue-500" />
+          <span className="h-1 w-1/2 rounded-l bg-violet-500" />
           <span className="h-1 w-1/2 rounded-r bg-pink-500" />
         </div>
 

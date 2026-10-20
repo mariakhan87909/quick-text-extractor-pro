@@ -267,7 +267,7 @@ const ImageToPdfConverter: React.FC = () => {
                   <p className="text-sm font-semibold text-foreground truncate">{truncateName(result.name, 24)}</p>
                 </div>
                 {/* Status */}
-                <span className="text-sm text-blue-500 font-medium shrink-0 hidden sm:inline">Finished</span>
+                <span className="text-sm text-violet-500 font-medium shrink-0 hidden sm:inline">Finished</span>
                 {/* Size */}
                 <span className="text-xs sm:text-sm text-muted-foreground shrink-0">PDF / {formatSize(result.size)}</span>
                 {/* Download */}
@@ -319,8 +319,8 @@ const ImageToPdfConverter: React.FC = () => {
         <div
           className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
-              : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
+              ? 'border-violet-500 bg-violet-50/50 scale-[1.01]'
+              : 'border-violet-400 hover:border-violet-500 hover:bg-accent/30'
           }`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
@@ -334,7 +334,7 @@ const ImageToPdfConverter: React.FC = () => {
               <p className="text-lg sm:text-xl font-semibold text-foreground mb-1">Drop, Upload or Paste Images</p>
               <p className="text-sm text-muted-foreground">Supported formats: JPG, PNG, WEBP, GIF</p>
             </div>
-            <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6">
+            <Button type="button" className="bg-violet-600 hover:bg-violet-700 text-white gap-2 px-6">
               <Upload className="h-4 w-4" />
               Browse
             </Button>
@@ -352,7 +352,7 @@ const ImageToPdfConverter: React.FC = () => {
         <div className="flex-1 min-w-0">
           <div
             className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all duration-200 mb-4 ${
-              isDragging ? 'border-blue-500 bg-blue-50/50' : 'border-blue-400 hover:border-blue-500'
+              isDragging ? 'border-violet-500 bg-violet-50/50' : 'border-violet-400 hover:border-violet-500'
             }`}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}
@@ -402,38 +402,38 @@ const ImageToPdfConverter: React.FC = () => {
               <button
                 onClick={() => setOrientation('portrait')}
                 className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
-                  orientation === 'portrait' ? 'border-blue-500 bg-blue-50' : 'border-border hover:border-muted-foreground/30'
+                  orientation === 'portrait' ? 'border-violet-500 bg-violet-50' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-6 h-8 sm:w-8 sm:h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-blue-500' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'portrait' ? 'text-blue-500' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-6 h-8 sm:w-8 sm:h-10 border-2 rounded-sm flex items-center justify-center ${orientation === 'portrait' ? 'border-violet-500' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'portrait' ? 'text-violet-500' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'portrait' && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-blue-500 rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-violet-500 rounded-full flex items-center justify-center">
                       <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
-                <span className={`text-xs font-medium ${orientation === 'portrait' ? 'text-blue-500' : 'text-muted-foreground'}`}>Portrait</span>
+                <span className={`text-xs font-medium ${orientation === 'portrait' ? 'text-violet-500' : 'text-muted-foreground'}`}>Portrait</span>
               </button>
               <button
                 onClick={() => setOrientation('landscape')}
                 className={`flex flex-row sm:flex-col items-center gap-2 p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all ${
-                  orientation === 'landscape' ? 'border-blue-500 bg-blue-50' : 'border-border hover:border-muted-foreground/30'
+                  orientation === 'landscape' ? 'border-violet-500 bg-violet-50' : 'border-border hover:border-muted-foreground/30'
                 }`}
               >
                 <div className="relative">
-                  <div className={`w-8 h-6 sm:w-10 sm:h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-blue-500' : 'border-muted-foreground/50'}`}>
-                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'landscape' ? 'text-blue-500' : 'text-muted-foreground/50'}`} />
+                  <div className={`w-8 h-6 sm:w-10 sm:h-8 border-2 rounded-sm flex items-center justify-center ${orientation === 'landscape' ? 'border-violet-500' : 'border-muted-foreground/50'}`}>
+                    <ImageIcon className={`h-3 w-3 sm:h-4 sm:w-4 ${orientation === 'landscape' ? 'text-violet-500' : 'text-muted-foreground/50'}`} />
                   </div>
                   {orientation === 'landscape' && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-blue-500 rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-violet-500 rounded-full flex items-center justify-center">
                       <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full" />
                     </div>
                   )}
                 </div>
-                <span className={`text-xs font-medium ${orientation === 'landscape' ? 'text-blue-500' : 'text-muted-foreground'}`}>Landscape</span>
+                <span className={`text-xs font-medium ${orientation === 'landscape' ? 'text-violet-500' : 'text-muted-foreground'}`}>Landscape</span>
               </button>
             </div>
           </div>
@@ -475,7 +475,7 @@ const ImageToPdfConverter: React.FC = () => {
             </label>
           )}
 
-          <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 text-base font-semibold" size="lg">
+          <Button onClick={convertToPdf} disabled={isConverting} className="w-full gap-2 bg-violet-600 hover:bg-violet-700 text-white py-3 text-base font-semibold" size="lg">
             {isConverting ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting...</>) : 'Convert'}
           </Button>
         </div>

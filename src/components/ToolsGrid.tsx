@@ -27,11 +27,11 @@ interface ToolItem {
 }
 
 const tools: ToolItem[] = [
-  { name: 'JPG to Word', href: '/jpg-to-word', icon: FileType2, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
+  { name: 'JPG to Word', href: '/jpg-to-word', icon: FileType2, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
   { name: 'PDF to Text', href: '/pdf-to-text', icon: FileText, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
-  { name: 'PDF to Word', href: '/pdf-to-word', icon: FileType, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
+  { name: 'PDF to Word', href: '/pdf-to-word', icon: FileType, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
   { name: 'Text to PDF', href: '/text-to-pdf', icon: FileText, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
-  { name: 'Text to Word', href: '/text-to-word', icon: FileType2, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
+  { name: 'Text to Word', href: '/text-to-word', icon: FileType2, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
   { name: 'Invert Image', href: '/invert-image', icon: Contrast, iconBg: 'bg-slate-100', iconColor: 'text-slate-600' },
   { name: 'Text to Image', href: '/text-to-image', icon: Image, iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
   { name: 'Image to PDF', href: '/image-to-pdf', icon: ImageDown, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
@@ -42,7 +42,7 @@ const tools: ToolItem[] = [
   { name: 'Merge PDF', href: '/merge-pdf', icon: FileStack, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
   { name: 'JPG to Excel', href: '/jpg-to-excel', icon: Table2, iconBg: 'bg-green-100', iconColor: 'text-green-600' },
   { name: 'QR Code Generator', href: '/qr-code-generator', icon: QrCode, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
-  { name: 'Word to JPG', href: '/word-to-jpg', icon: Image, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
+  { name: 'Word to JPG', href: '/word-to-jpg', icon: Image, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
   { name: 'PDF to Excel', href: '/pdf-to-excel', icon: Table2, iconBg: 'bg-green-100', iconColor: 'text-green-600' },
   { name: 'Barcode Scanner', href: '/barcode-scanner', icon: ScanBarcode, iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
   { name: 'Excel to JPG', href: '/excel-to-jpg', icon: Images, iconBg: 'bg-green-100', iconColor: 'text-green-600' },
@@ -50,7 +50,7 @@ const tools: ToolItem[] = [
   { name: 'HTML to PDF', href: '/html-to-pdf', icon: Code, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
   { name: 'PDF to HTML', href: '/pdf-to-html', icon: Code, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
   { name: 'Bulk Image to Text', href: '/bulk-image-to-text', icon: Images, iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
-  { name: 'Word to Excel', href: '/word-to-excel', icon: Table2, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
+  { name: 'Word to Excel', href: '/word-to-excel', icon: Table2, iconBg: 'bg-violet-100', iconColor: 'text-violet-600' },
   { name: 'PPT to PDF', href: '/ppt-to-pdf', icon: Presentation, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
   { name: 'CSV to Excel', href: '/csv-to-excel', icon: Table2, iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600' },
   { name: 'Excel to CSV', href: '/excel-to-csv', icon: Table2, iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600' },

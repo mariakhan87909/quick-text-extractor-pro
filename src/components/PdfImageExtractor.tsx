@@ -225,8 +225,8 @@ const PdfImageExtractor: React.FC = () => {
         <div
           className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 lg:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
-              : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
+              ? 'border-violet-500 bg-violet-50/50 scale-[1.01]'
+              : 'border-violet-400 hover:border-violet-500 hover:bg-accent/30'
           }`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
@@ -250,7 +250,7 @@ const PdfImageExtractor: React.FC = () => {
                 Supported format: PDF • Max 50MB
               </p>
             </div>
-            <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6">
+            <Button type="button" className="bg-violet-600 hover:bg-violet-700 text-white gap-2 px-6">
               <Upload className="h-4 w-4" />
               Browse
             </Button>

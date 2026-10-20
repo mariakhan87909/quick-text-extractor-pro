@@ -180,14 +180,14 @@ const PdfToWordConverter: React.FC = () => {
             <div className="flex items-center gap-3 sm:gap-4 border border-border rounded-xl p-3 sm:p-4 bg-background">
               <div className="shrink-0 w-10 h-12 sm:w-11 sm:h-14 rounded-lg border border-border bg-muted/30 flex items-center justify-center relative">
                 <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground" />
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold text-blue-600 bg-white px-0.5 rounded">DOCX</span>
+                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold text-violet-600 bg-white px-0.5 rounded">DOCX</span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground truncate">{result.name}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">DOCX / {formatSize(result.size)}</p>
               </div>
               <div className="flex-1 flex justify-center shrink-0">
-                <span className="text-sm text-blue-500 font-semibold">Finished</span>
+                <span className="text-sm text-violet-500 font-semibold">Finished</span>
               </div>
               <Button onClick={downloadResult} className="shrink-0 bg-foreground hover:bg-foreground/90 text-background gap-2 px-5 sm:px-6 py-2.5 font-semibold rounded-xl">
                 <Download className="h-4 w-4" />
@@ -260,15 +260,15 @@ const PdfToWordConverter: React.FC = () => {
                 onClick={() => setMode('standard')}
                 className={`text-left rounded-xl border-2 p-3 sm:p-4 transition-all ${
                   mode === 'standard'
-                    ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
-                    : 'border-border bg-background hover:border-blue-300'
+                    ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/20'
+                    : 'border-border bg-background hover:border-violet-300'
                 }`}
               >
                 <div className="flex items-start gap-2">
                   <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                    mode === 'standard' ? 'border-blue-500' : 'border-muted-foreground/40'
+                    mode === 'standard' ? 'border-violet-500' : 'border-muted-foreground/40'
                   }`}>
-                    {mode === 'standard' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
+                    {mode === 'standard' && <div className="w-2 h-2 rounded-full bg-violet-500" />}
                   </div>
                   <div>
                     <p className="text-sm sm:text-base font-semibold text-foreground">Standard</p>
@@ -280,15 +280,15 @@ const PdfToWordConverter: React.FC = () => {
                 onClick={() => setMode('advanced')}
                 className={`text-left rounded-xl border-2 p-3 sm:p-4 transition-all ${
                   mode === 'advanced'
-                    ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
-                    : 'border-border bg-background hover:border-blue-300'
+                    ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/20'
+                    : 'border-border bg-background hover:border-violet-300'
                 }`}
               >
                 <div className="flex items-start gap-2">
                   <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                    mode === 'advanced' ? 'border-blue-500' : 'border-muted-foreground/40'
+                    mode === 'advanced' ? 'border-violet-500' : 'border-muted-foreground/40'
                   }`}>
-                    {mode === 'advanced' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
+                    {mode === 'advanced' && <div className="w-2 h-2 rounded-full bg-violet-500" />}
                   </div>
                   <div>
                     <p className="text-sm sm:text-base font-semibold text-foreground">Advanced</p>
@@ -301,7 +301,7 @@ const PdfToWordConverter: React.FC = () => {
             <div className="flex flex-col items-center gap-3">
               <Button
                 onClick={handleConvert}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-10 sm:px-14 py-5 sm:py-6 text-base sm:text-lg font-semibold rounded-full"
+                className="bg-violet-600 hover:bg-violet-700 text-white px-10 sm:px-14 py-5 sm:py-6 text-base sm:text-lg font-semibold rounded-full"
               >
                 Convert
               </Button>
@@ -320,8 +320,8 @@ const PdfToWordConverter: React.FC = () => {
         <div
           className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 lg:p-12 text-center transition-all duration-200 cursor-pointer ${
             isDragging
-              ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
-              : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
+              ? 'border-violet-500 bg-violet-50/50 scale-[1.01]'
+              : 'border-violet-400 hover:border-violet-500 hover:bg-accent/30'
           }`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
@@ -339,7 +339,7 @@ const PdfToWordConverter: React.FC = () => {
                 Supported format: PDF • Max 50MB
               </p>
             </div>
-            <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6">
+            <Button type="button" className="bg-violet-600 hover:bg-violet-700 text-white gap-2 px-6">
               <Upload className="h-4 w-4" />
               Browse
             </Button>

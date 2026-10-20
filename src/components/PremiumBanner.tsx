@@ -36,7 +36,7 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
   return (
     <>
       <div
-        className={`rounded-2xl bg-gradient-to-r from-[#2b1152] to-[#5500C0] text-white px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center gap-4 ${className}`}
+        className={`rounded-2xl bg-gradient-to-r from-[#2b1152] to-[#7D1AE8] text-white px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center gap-4 ${className}`}
       >
         <img
           src={batchIcon.url}
@@ -56,7 +56,7 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
         <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto shrink-0">
           <Button
             onClick={() => setPricingOpen(true)}
-            className="w-full sm:w-auto shrink-0 bg-white text-[#5500C0] border-0 hover:bg-white/90 transition-all font-semibold"
+            className="w-full sm:w-auto shrink-0 bg-white text-[#7D1AE8] border-0 hover:bg-white/90 transition-all font-semibold"
           >
             {cta}
           </Button>

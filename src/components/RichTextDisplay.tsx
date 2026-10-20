@@ -80,7 +80,7 @@ const renderTextWithLinks = (text: string) => {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-500 hover:text-blue-600 break-all"
+          className="text-violet-500 hover:text-violet-600 break-all"
           onClick={(e) => e.stopPropagation()}
         >
           {part.text}

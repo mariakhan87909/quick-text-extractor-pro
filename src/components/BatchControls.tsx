@@ -39,7 +39,7 @@ const BatchControls: React.FC<BatchControlsProps> = ({
               </div>
             )}
             {processingImages > 0 && (
-              <div className="text-sm text-blue-600">
+              <div className="text-sm text-violet-600">
                 {processingImages} processing...
               </div>
             )}
