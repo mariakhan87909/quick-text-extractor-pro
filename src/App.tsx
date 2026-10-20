@@ -21,6 +21,30 @@ import NotFound from "./pages/NotFound";
 import BulkImageToText from './pages/BulkImageToText';
 import Account from "./pages/Account";
 import PdfToText from "./pages/PdfToText";
+import ImageTranslator from "./pages/ImageTranslator";
+import JpgToWord from "./pages/JpgToWord";
+import PdfToJpg from "./pages/PdfToJpg";
+import MergePdf from "./pages/MergePdf";
+import PdfToHtml from "./pages/PdfToHtml";
+import HtmlToPdf from "./pages/HtmlToPdf";
+import PdfToExcel from "./pages/PdfToExcel";
+import PdfToCsv from "./pages/PdfToCsv";
+import WordToPdf from "./pages/WordToPdf";
+import WordToJpg from "./pages/WordToJpg";
+import WordToExcel from "./pages/WordToExcel";
+import PptToPdf from "./pages/PptToPdf";
+import JpgToExcel from "./pages/JpgToExcel";
+import ExcelToJpg from "./pages/ExcelToJpg";
+import ExcelToCsv from "./pages/ExcelToCsv";
+import CsvToExcel from "./pages/CsvToExcel";
+import ExcelToPdf from "./pages/ExcelToPdf";
+import TextToPdf from "./pages/TextToPdf";
+import TextToWord from "./pages/TextToWord";
+import InvertImage from "./pages/InvertImage";
+import TextToImage from "./pages/TextToImage";
+import QrCodeGenerator from "./pages/QrCodeGenerator";
+import QrCodeScanner from "./pages/QrCodeScanner";
+import BarcodeScanner from "./pages/BarcodeScanner";
 
 import ExtractImagesFromPdf from "./pages/ExtractImagesFromPdf";
 import ImageToPdf from "./pages/ImageToPdf";
@@ -68,6 +92,30 @@ const App = () => (
               <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
               <Route path="/pdf-to-word" element={<PdfToWord />} />
+              <Route path="/image-translator" element={<ImageTranslator />} />
+              <Route path="/jpg-to-word" element={<JpgToWord />} />
+              <Route path="/text-to-pdf" element={<TextToPdf />} />
+              <Route path="/text-to-word" element={<TextToWord />} />
+              <Route path="/invert-image" element={<InvertImage />} />
+              <Route path="/text-to-image" element={<TextToImage />} />
+              <Route path="/pdf-to-jpg" element={<PdfToJpg />} />
+              <Route path="/merge-pdf" element={<MergePdf />} />
+              <Route path="/pdf-to-html" element={<PdfToHtml />} />
+              <Route path="/html-to-pdf" element={<HtmlToPdf />} />
+              <Route path="/pdf-to-excel" element={<PdfToExcel />} />
+              <Route path="/pdf-to-csv" element={<PdfToCsv />} />
+              <Route path="/word-to-pdf" element={<WordToPdf />} />
+              <Route path="/word-to-jpg" element={<WordToJpg />} />
+              <Route path="/word-to-excel" element={<WordToExcel />} />
+              <Route path="/ppt-to-pdf" element={<PptToPdf />} />
+              <Route path="/jpg-to-excel" element={<JpgToExcel />} />
+              <Route path="/excel-to-jpg" element={<ExcelToJpg />} />
+              <Route path="/excel-to-csv" element={<ExcelToCsv />} />
+              <Route path="/csv-to-excel" element={<CsvToExcel />} />
+              <Route path="/excel-to-pdf" element={<ExcelToPdf />} />
+              <Route path="/qr-code-generator" element={<QrCodeGenerator />} />
+              <Route path="/qr-code-scanner" element={<QrCodeScanner />} />
+              <Route path="/barcode-scanner" element={<BarcodeScanner />} />
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
