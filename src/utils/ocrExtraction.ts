@@ -19,6 +19,7 @@
 import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
 import { validateExtractedText } from '@/utils/textValidation';
+import { GOOGLE_VISION_API_KEY } from '@/lib/visionConfig';
 
 export interface OCRExtractionResult {
   text: string;
@@ -62,7 +63,24 @@ export const extractTextFromImage = async (
 
   onProgress(4);
 
-  // 1) Best-effort server OCR. Works when credits exist; on ANY failure we fall
+  // 1) Google Cloud Vision (only when an API key is configured in
+  //    src/lib/visionConfig.ts). Best-effort like everything else here:
+  //    ANY failure — no key, quota, billing, network, empty text — falls
+  //    through silently. Vision's DOCUMENT_TEXT_DETECTION reads random
+  //    link IDs and look-alike glyphs (S/5, O/0, l/1) far more reliably
+  //    than a single local read, which is why it goes first.
+  const visionResult = await tryGoogleVisionOCR(file, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
+  if (visionResult) {
+    onProgress(100);
+    return visionResult;
+  }
+
+  // 2) Best-effort server OCR. Works when credits exist; on ANY failure we fall
   //    through to the local engine — no more "AI credits exhausted" dead ends.
   const serverResult = await tryServerOCR(file, {
     preserveFormatting,
@@ -76,7 +94,7 @@ export const extractTextFromImage = async (
     return serverResult;
   }
 
-  // 2) Credit-free advanced local OCR — always available.
+  // 3) Credit-free advanced local OCR — always available.
   onProgress(8);
   return runAdvancedLocalOCR(file, onProgress, {
     preserveFormatting,
@@ -84,6 +102,66 @@ export const extractTextFromImage = async (
     formattedMode,
     speedMode,
   });
+};
+
+// Google Cloud Vision attempt; returns null on ANY failure (including "no
+// key configured") so the caller falls through to the next provider.
+const tryGoogleVisionOCR = async (
+  file: File,
+  opts: LocalOptions
+): Promise<OCRExtractionResult | null> => {
+  const apiKey = (GOOGLE_VISION_API_KEY || '').trim();
+  if (!apiKey) return null;
+  try {
+    // Lossless PNG: JPEG artifacts blur the thin glyphs inside link IDs —
+    // the exact characters this provider is here to read correctly.
+    const dataUrl = await compressImageForOCR(file, {
+      handwritingMode: opts.handwritingMode,
+      preferLossless: true,
+      speedMode: opts.speedMode,
+      preprocess: false,
+    });
+    const content = dataUrl.replace(/^data:[^;]+;base64,/, '');
+    if (!content) return null;
+
+    const resp = await fetch(
+      `https://vision.googleapis.com/v1/images:annotate?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requests: [
+            {
+              image: { content },
+              features: [{ type: 'DOCUMENT_TEXT_DETECTION' }],
+              imageContext: { languageHints: ['en'] },
+            },
+          ],
+        }),
+      }
+    );
+    if (!resp.ok) {
+      console.warn('Google Vision unavailable — falling back:', resp.status);
+      return null;
+    }
+    const json: any = await resp.json();
+    const text: string = json?.responses?.[0]?.fullTextAnnotation?.text || '';
+    if (!text.trim()) {
+      console.warn('Google Vision returned empty text — falling back');
+      return null;
+    }
+    const cleaned = validateExtractedText(text, { preserveLayout: true });
+    return {
+      text: cleaned,
+      rawText: cleaned,
+      verifiedText: cleaned,
+      hadUltraVerify: false,
+      correctionsApplied: false,
+    };
+  } catch (err) {
+    console.warn('Google Vision error — falling back:', err);
+    return null;
+  }
 };
 
 // Single server attempt; returns null on any failure so the caller goes local.
@@ -693,7 +771,11 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     const isPurePunct = !/[A-Za-z0-9]/.test(win.text);
     let keep: boolean;
     if (isShortAlpha) keep = (win.count >= 2 && avgConf >= 45) || win.best.confidence >= 80;
-    else if (win.count >= 2) keep = true;
+    // 1–2 char glyph mixes ("[J", "w/" — wallpaper doodles, tick marks)
+    // read as low-mid confidence tokens: real ones read ≥80 on good
+    // images; art junk clusters around 50–70. Floor at 70.
+    else if (len <= 2) keep = avgConf >= 70;
+    else if (win.count >= 2) keep = avgConf >= 30 || win.best.confidence >= 55;
     else if (hasDigit) keep = win.best.confidence >= 55;
     else keep = win.best.confidence >= 72;
     // Pure punctuation tokens (rule lines, borders read as — : ( )) only
@@ -854,10 +936,14 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
   // Margin fragments: another panel bleeding in at the image edge (cut-off
   // dates/numbers from a neighbouring UI column). Real columns are aligned —
   // several lines share the same left edge — so only ISOLATED short lines in
-  // the right-edge strip are dropped.
+  // the right-edge strip are dropped. The line must also be CUT OFF by the
+  // image edge (x1 ≈ 1.0): a real in-image element that merely sits far
+  // right — a chat timestamp like "4:07 pm" — ends well before the edge
+  // and must survive.
   const x0n = (l: OcrLine) => Math.min(...l.words.map((w) => w.x0)) / W;
+  const x1n = (l: OcrLine) => Math.max(...l.words.map((w) => w.x1)) / W;
   lines = lines.filter((l, i) => {
-    if (l.words.length > 3 || x0n(l) < 0.8) return true;
+    if (l.words.length > 3 || x0n(l) < 0.8 || x1n(l) < 0.985) return true;
     const support = lines.filter(
       (o, j) => j !== i && Math.abs(x0n(o) - x0n(l)) <= 0.035
     ).length;
@@ -970,6 +1056,177 @@ const numericRereadLine = async (
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Link / ID rescue. Random link IDs (Google Docs, share links, tokens) have
+// no dictionary context, so a single full-page read regularly swaps look-
+// alike glyphs inside them (S/5, O/0, l/1, 8/B). Lines that look like a
+// URL, an email, or a long ID token are re-read: the line's own region is
+// cropped from up to 3 different variant canvases at 2 zoom levels and
+// recognized as a SINGLE line with a URL-safe character whitelist, and a
+// consensus vote across those independent re-reads picks the reading.
+// Nothing is guessed or "corrected" — this is only more, bigger looks at
+// the same pixels, exactly like the numeric re-read above.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const URL_CHARSET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=%";
+
+const looksLikeLinkLine = (text: string): boolean => {
+  const t = text.replace(/\s+/g, '');
+  if (t.length < 12) return false;
+  if (/https?:\/\//i.test(t)) return true;
+  if (/www\./i.test(t)) return true;
+  if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(t)) return true;
+  // One long unbroken ID/code token (doc IDs, share tokens, hashes).
+  if (/^[^\s]*[A-Za-z0-9_-]{24,}[^\s]*$/.test(t)) return true;
+  // Wrapped-URL continuation line: a single unbroken token with URL anatomy.
+  if (
+    !/\s/.test(text.trim()) &&
+    (t.includes('/') || t.includes('?') || t.includes('=')) &&
+    /^[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+$/.test(t)
+  ) {
+    return true;
+  }
+  return false;
+};
+
+const editDistance = (a: string, b: string): number => {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > Math.max(4, Math.floor(Math.max(m, n) * 0.25))) return Infinity;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+    prev = cur;
+  }
+  return prev[n];
+};
+
+/** Pure consensus picker — exported so the offline harness can test it. */
+export const pickLinkConsensus = (
+  fusedText: string,
+  rescueReads: Array<{ text: string; confidence: number }>
+): string | null => {
+  const clean = (s: string) => s.replace(/\s+/g, '');
+  const base = clean(fusedText);
+  if (!base) return null;
+  const votes = new Map<string, { count: number; confSum: number }>();
+  const add = (s: string, c: number) => {
+    const k = clean(s);
+    if (!k) return;
+    const v = votes.get(k) || { count: 0, confSum: 0 };
+    v.count++;
+    v.confSum += c;
+    votes.set(k, v);
+  };
+  add(fusedText, 0);
+  for (const r of rescueReads) add(r.text, r.confidence);
+  const ranked = [...votes.entries()].sort(
+    (a, b) => b[1].count - a[1].count || b[1].confSum - a[1].confSum
+  );
+  const [bestText, best] = ranked[0];
+  if (bestText === base) return null; // re-reads agree with the fused line
+  if (best.count < 2) return null; // needs a real consensus, not one stray read
+  // Guard: the winner must still be recognizably the same string — small
+  // edit distance from the fused reading — a wild misread never replaces it.
+  if (editDistance(bestText, base) > Math.max(3, Math.floor(base.length * 0.2))) {
+    return null;
+  }
+  return bestText;
+};
+
+const linkRescueReads = async (
+  line: OcrLine,
+  passes: PassResult[]
+): Promise<Array<{ text: string; confidence: number }>> => {
+  const canvases: HTMLCanvasElement[] = [];
+  for (const p of passes) {
+    if (p.canvas && !canvases.includes(p.canvas)) canvases.push(p.canvas);
+    if (canvases.length >= 3) break;
+  }
+  if (canvases.length === 0 || line.words.length === 0) return [];
+
+  const x0 = Math.min(...line.words.map((w) => w.x0));
+  const x1 = Math.max(...line.words.map((w) => w.x1));
+  const y0 = Math.min(...line.words.map((w) => w.y0));
+  const y1 = Math.max(...line.words.map((w) => w.y1));
+  const lh = Math.max(1, y1 - y0);
+  const pad = lh * 0.35;
+
+  const reads: Array<{ text: string; confidence: number }> = [];
+  const worker = await Tesseract.createWorker('eng');
+  try {
+    for (const canvas of canvases) {
+      const cx0 = Math.max(0, Math.floor(x0 - pad));
+      const cy0 = Math.max(0, Math.floor(y0 - pad));
+      const cx1 = Math.min(canvas.width, Math.ceil(x1 + pad));
+      const cy1 = Math.min(canvas.height, Math.ceil(y1 + pad));
+      const cw = cx1 - cx0;
+      const ch = cy1 - cy0;
+      if (cw < 8 || ch < 8) continue;
+      for (const targetH of [300, 600]) {
+        const k = Math.min(6, Math.max(1, targetH / ch));
+        const crop = document.createElement('canvas');
+        crop.width = Math.round(cw * k);
+        crop.height = Math.round(ch * k);
+        const cctx = crop.getContext('2d')!;
+        cctx.imageSmoothingEnabled = true;
+        cctx.imageSmoothingQuality = 'high';
+        cctx.drawImage(canvas, cx0, cy0, cw, ch, 0, 0, crop.width, crop.height);
+        await worker.setParameters({
+          tessedit_pageseg_mode: '7', // single text line
+          tessedit_ocr_engine_mode: '1',
+          user_defined_dpi: '400',
+          tessedit_char_whitelist: URL_CHARSET,
+          preserve_interword_spaces: '1',
+        } as any);
+        const { data } = await worker.recognize(crop, {}, { blocks: true } as any);
+        const text = ((data as any)?.text || '').replace(/\s+/g, ' ').trim();
+        if (text) reads.push({ text, confidence: (data as any)?.confidence || 0 });
+      }
+    }
+  } finally {
+    try {
+      await worker.terminate();
+    } catch {
+      /* ignore */
+    }
+  }
+  return reads;
+};
+
+const refineLinkLines = async (
+  lines: OcrLine[],
+  passes: PassResult[],
+  opts: LocalOptions
+): Promise<OcrLine[]> => {
+  if (opts.handwritingMode || opts.speedMode === 'fast') return lines;
+  const out: OcrLine[] = [];
+  for (const line of lines) {
+    if (!looksLikeLinkLine(line.text) || line.words.length === 0) {
+      out.push(line);
+      continue;
+    }
+    try {
+      const reads = await linkRescueReads(line, passes);
+      const better = pickLinkConsensus(line.text, reads);
+      out.push(
+        better ? { ...line, text: better, source: `${line.source}/link-rescue` } : line
+      );
+    } catch {
+      out.push(line);
+    }
+  }
+  return out;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Local engine driver
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1018,8 +1275,11 @@ const runAdvancedLocalOCR = async (
   onProgress(88);
   const refined = await refineNumericLines(fused, passes, opts);
 
+  onProgress(91);
+  const linkRefined = await refineLinkLines(refined, passes, opts);
+
   onProgress(94);
-  let text = cleanupLayoutText(refined.map((l) => l.text).join('\n'));
+  let text = cleanupLayoutText(linkRefined.map((l) => l.text).join('\n'));
   // Conservative, link-scoped repairs only — never rewrite ordinary words.
   text = repairLinkTokens(text);
   text = validateExtractedText(text, { preserveLayout: true });
