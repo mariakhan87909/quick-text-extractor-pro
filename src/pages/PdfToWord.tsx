@@ -16,12 +16,12 @@ const PdfToWord: React.FC = () => {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>PDF to Word Converter Online Free - Convert PDF to DOCX | Advance ImageToText</title>
-        <meta name="description" content="Convert PDF to Word (DOCX) online for free. Preserve formatting, extract text perfectly. No signup, no watermarks, 100% private browser-based conversion." />
+        <meta name="description" content="Convert PDF to Word (DOCX) online for free. Preserve formatting, extract text perfectly. No signup, no watermarks. Converted securely — files are deleted right after conversion, never stored." />
         <link rel="canonical" href="https://www.advimagetotext.com/pdf-to-word" />
 
         <meta property="og:type" content="website" />
         <meta property="og:title" content="PDF to Word Converter - Convert PDF to DOCX Free" />
-        <meta property="og:description" content="Convert any PDF to an editable Word document instantly. Free, private, no signup needed. Works in your browser." />
+        <meta property="og:description" content="Convert any PDF to an editable Word document instantly. Free, no signup needed. Secure conversion — files deleted right after conversion." />
         <meta property="og:url" content="https://www.advimagetotext.com/pdf-to-word" />
         <meta property="og:site_name" content="Advance ImageToText" />
         <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
@@ -48,7 +48,7 @@ const PdfToWord: React.FC = () => {
             "applicationCategory": "UtilityApplication",
             "operatingSystem": "Web Browser",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "featureList": ["PDF to DOCX Conversion", "Text Extraction", "Format Preservation", "No Watermarks", "Browser-Based", "100% Free", "Privacy First"]
+            "featureList": ["PDF to DOCX Conversion", "Text Extraction", "Format Preservation", "No Watermarks", "Secure Cloud Conversion", "100% Free", "Privacy First"]
           })}
         </script>
 
@@ -85,9 +85,9 @@ const PdfToWord: React.FC = () => {
             "@type": "FAQPage",
             "mainEntity": [
               { "@type": "Question", "name": "How do I convert a PDF to Word?", "acceptedAnswer": { "@type": "Answer", "text": "Upload your PDF to our converter. It extracts all text content and creates an editable Word (.docx) document that you can download instantly." } },
-              { "@type": "Question", "name": "Is the conversion free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no limits. No signup, no watermarks, no ads. Your files are processed in your browser for maximum privacy." } },
+              { "@type": "Question", "name": "Is the conversion free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no limits. No signup, no watermarks, no ads. Your files are converted over an encrypted connection and deleted right after conversion." } },
               { "@type": "Question", "name": "Can I edit the converted Word file?", "acceptedAnswer": { "@type": "Answer", "text": "Absolutely. The output is a standard .docx file that opens in Microsoft Word, Google Docs, LibreOffice, or any word processor." } },
-              { "@type": "Question", "name": "Is my PDF uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything happens in your browser. Your PDF never leaves your device. Close the tab and the data is gone." } },
+              { "@type": "Question", "name": "Is my PDF kept or stored anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Your PDF is sent over an encrypted connection to our conversion provider and deleted immediately after conversion — never stored or shared. If the cloud converter is unavailable, the tool converts entirely in your browser instead." } },
               { "@type": "Question", "name": "What about scanned PDFs?", "acceptedAnswer": { "@type": "Answer", "text": "This tool works best with text-based PDFs. For scanned documents (image-only PDFs), use our Image to Text OCR tool to extract text from the images first." } }
             ]
           })}
@@ -104,7 +104,7 @@ const PdfToWord: React.FC = () => {
               <span className="text-primary">PDF to Word</span> — Convert PDF to DOCX
             </h1>
             <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 text-base px-[14px] font-medium">
-              Turn any PDF into an editable Word document. Preserves text content, 100% browser-based, completely private.
+              Turn any PDF into an editable Word document. Preserves text content and formatting — converted securely, files deleted right after conversion.
             </p>
           </div>
           <PdfToWordConverter />
@@ -255,7 +255,7 @@ const PdfToWord: React.FC = () => {
                 Why Use Our PDF to Word Converter?
               </h2>
               <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-                Fast, free, and fully private — no strings attached
+                Fast, free, and secure — no strings attached
               </p>
             </div>
 
@@ -275,8 +275,8 @@ const PdfToWord: React.FC = () => {
                   <div className="bg-primary/10 rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-3">
                     <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                   </div>
-                  <h3 className="text-base sm:text-lg font-semibold mb-2">Completely Private</h3>
-                  <p className="text-sm text-muted-foreground">Everything runs in your browser. Your PDF never touches a server. Close the tab and the data is gone.</p>
+                  <h3 className="text-base sm:text-lg font-semibold mb-2">Private & Secure</h3>
+                  <p className="text-sm text-muted-foreground">Files travel over an encrypted connection and are deleted immediately after conversion — never stored. An on-device converter takes over automatically if the cloud is unavailable.</p>
                 </CardContent>
               </Card>
 
@@ -340,8 +340,8 @@ const PdfToWord: React.FC = () => {
                   <p className="text-sm sm:text-base text-muted-foreground">Yes! The output is a standard .docx file that opens in Microsoft Word, Google Docs, LibreOffice, or any word processor. You can edit, reformat, and save as you normally would.</p>
                 </div>
                 <div className="border border-border rounded-xl p-4 sm:p-6">
-                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">Is my PDF uploaded to a server?</h3>
-                  <p className="text-sm sm:text-base text-muted-foreground">No. Everything is processed locally in your browser. Your PDF file never leaves your device. This makes it safe for confidential documents like contracts and legal files.</p>
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">Is my PDF kept or stored anywhere?</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">No. Your file is converted over an encrypted connection and deleted immediately after conversion — never stored, logged, or shared. If the cloud converter is ever unavailable, conversion happens entirely in your browser, so the tool keeps working either way.</p>
                 </div>
                 <div className="border border-border rounded-xl p-4 sm:p-6">
                   <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">What about scanned PDFs?</h3>
