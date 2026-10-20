@@ -20,6 +20,7 @@ import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
 import { validateExtractedText } from '@/utils/textValidation';
 import { GOOGLE_VISION_API_KEY } from '@/lib/visionConfig';
+import { OCR_SPACE_API_KEY } from '@/lib/ocrSpaceConfig';
 
 export interface OCRExtractionResult {
   text: string;
@@ -80,7 +81,23 @@ export const extractTextFromImage = async (
     return visionResult;
   }
 
-  // 2) Best-effort server OCR. Works when credits exist; on ANY failure we fall
+  // 2) OCR.space (only when a key is configured in src/lib/ocrSpaceConfig.ts).
+  //    Also best-effort: ANY failure (quota, 1MB free-tier size limit,
+  //    network, empty text) falls through silently. Its engine reads random
+  //    link IDs / look-alike glyphs (S/5, O/0, l/1) much more reliably than
+  //    the local ensemble, so it outranks the older paths below.
+  const ocrSpaceResult = await tryOcrSpaceOCR(file, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
+  if (ocrSpaceResult) {
+    onProgress(100);
+    return ocrSpaceResult;
+  }
+
+  // 3) Best-effort server OCR. Works when credits exist; on ANY failure we fall
   //    through to the local engine — no more "AI credits exhausted" dead ends.
   const serverResult = await tryServerOCR(file, {
     preserveFormatting,
@@ -94,7 +111,7 @@ export const extractTextFromImage = async (
     return serverResult;
   }
 
-  // 3) Credit-free advanced local OCR — always available.
+  // 4) Credit-free advanced local OCR — always available.
   onProgress(8);
   return runAdvancedLocalOCR(file, onProgress, {
     preserveFormatting,
@@ -160,6 +177,76 @@ const tryGoogleVisionOCR = async (
     };
   } catch (err) {
     console.warn('Google Vision error — falling back:', err);
+    return null;
+  }
+};
+
+// OCR.space attempt; returns null on ANY failure (including "no key
+// configured", quota errors, or an empty parse) so the caller falls
+// through to the next provider.
+const tryOcrSpaceOCR = async (
+  file: File,
+  opts: LocalOptions
+): Promise<OCRExtractionResult | null> => {
+  const apiKey = (OCR_SPACE_API_KEY || '').trim();
+  if (!apiKey) return null;
+  try {
+    // Lossless PNG first (thin glyphs in link IDs survive best), but the
+    // free tier rejects uploads over ~1MB — oversized PNGs are re-encoded
+    // as high-quality JPEG so the request still goes through.
+    let dataUrl = await compressImageForOCR(file, {
+      handwritingMode: opts.handwritingMode,
+      preferLossless: true,
+      speedMode: opts.speedMode,
+      preprocess: false,
+    });
+    if (dataUrl.length > 1_350_000) {
+      dataUrl = await compressImageForOCR(file, {
+        handwritingMode: opts.handwritingMode,
+        preferLossless: false,
+        speedMode: opts.speedMode,
+        preprocess: false,
+      });
+    }
+    if (!dataUrl) return null;
+
+    const form = new FormData();
+    form.append('apikey', apiKey);
+    form.append('base64Image', dataUrl);
+    form.append('language', 'eng');
+    form.append('OCREngine', '2');
+    form.append('scale', 'true');
+    form.append('isOverlayRequired', 'false');
+    form.append('detectOrientation', 'true');
+
+    const resp = await fetch('https://api.ocr.space/parse/image', {
+      method: 'POST',
+      body: form,
+    });
+    if (!resp.ok) {
+      console.warn('OCR.space unavailable — falling back:', resp.status);
+      return null;
+    }
+    const json: any = await resp.json();
+    if (json?.IsErroredOnProcessing) {
+      console.warn('OCR.space processing error — falling back:', json?.ErrorMessage);
+      return null;
+    }
+    const text: string = json?.ParsedResults?.[0]?.ParsedText || '';
+    if (!text.trim()) {
+      console.warn('OCR.space returned empty text — falling back');
+      return null;
+    }
+    const cleaned = validateExtractedText(text, { preserveLayout: true });
+    return {
+      text: cleaned,
+      rawText: cleaned,
+      verifiedText: cleaned,
+      hadUltraVerify: false,
+      correctionsApplied: false,
+    };
+  } catch (err) {
+    console.warn('OCR.space error — falling back:', err);
     return null;
   }
 };
