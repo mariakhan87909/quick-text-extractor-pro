@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
@@ -29,9 +30,9 @@ const Index = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Free Image to Text Converter - AI OCR Tool" />
         <meta property="og:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text in seconds." />
-        <meta property="og:url" content={window.location.origin} />
+        <meta property="og:url" content={SITE_URL} />
         <meta property="og:site_name" content="Advance ImageToText" />
-        <meta property="og:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
@@ -40,13 +41,13 @@ const Index = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Free Image to Text Converter - AI OCR Tool" />
         <meta name="twitter:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text." />
-        <meta name="twitter:image" content={`${window.location.origin}/image-to-text/advance-image-to-text.png`} />
+        <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         
         {/* Additional SEO */}
         <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, free OCR tool" />
         <meta name="author" content="Advance ImageToText" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <link rel="alternate" hrefLang="en" href={window.location.origin} />
+        <link rel="alternate" hrefLang="en" href={SITE_URL} />
         
         {/* Structured Data - Organization & WebSite */}
         <script type="application/ld+json">
@@ -55,7 +56,7 @@ const Index = () => {
           "@type": "WebApplication",
           "name": "Advance ImageToText",
           "description": "Free AI-powered OCR tool to extract text from images",
-          "url": window.location.origin,
+          "url": SITE_URL,
           "applicationCategory": "UtilityApplication",
           "operatingSystem": "Web Browser",
           "offers": {
