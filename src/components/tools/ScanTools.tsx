@@ -51,7 +51,7 @@ export const QrGeneratorTool: React.FC = () => {
         {qrUrl && (
           <div className="text-center mt-6">
             <img src={qrUrl} alt="Generated QR code" className="mx-auto rounded-xl border border-border" width={256} height={256} />
-            <Button onClick={download} disabled={busy} className="mt-4 gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white">
+            <Button onClick={download} disabled={busy} className="mt-4 gap-2 rounded-full bg-violet-600 hover:bg-violet-700 text-white">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download QR Code (PNG)
             </Button>
           </div>
@@ -172,13 +172,13 @@ const ScannerTool: React.FC<ScannerKindProps> = ({ formats, label }) => {
       <div className="bg-background border border-border rounded-2xl p-4 sm:p-6">
         {!cameraOn ? (
           <div className="grid sm:grid-cols-2 gap-3">
-            <label className="border-2 border-dashed border-blue-400 rounded-xl p-6 text-center cursor-pointer hover:bg-accent/30 transition-all">
+            <label className="border-2 border-dashed border-violet-400 rounded-xl p-6 text-center cursor-pointer hover:bg-accent/30 transition-all">
               <Upload className="w-8 h-8 mx-auto text-primary mb-2" />
               <span className="text-sm font-semibold block">Upload a photo</span>
               <span className="text-xs text-muted-foreground">of the {label}</span>
               <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanFile(f); e.target.value = ''; }} />
             </label>
-            <button onClick={startCamera} className="border-2 border-dashed border-blue-400 rounded-xl p-6 text-center cursor-pointer hover:bg-accent/30 transition-all">
+            <button onClick={startCamera} className="border-2 border-dashed border-violet-400 rounded-xl p-6 text-center cursor-pointer hover:bg-accent/30 transition-all">
               <Camera className="w-8 h-8 mx-auto text-primary mb-2" />
               <span className="text-sm font-semibold block">Use camera</span>
               <span className="text-xs text-muted-foreground">point at the {label}</span>

@@ -93,7 +93,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
       {!file && (
         <div
           className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all ${
-            dragging ? 'border-blue-500 bg-blue-50/50 scale-[1.01]' : 'border-blue-400 hover:border-blue-500 hover:bg-accent/30'
+            dragging ? 'border-violet-500 bg-violet-50/50 scale-[1.01]' : 'border-violet-400 hover:border-violet-500 hover:bg-accent/30'
           }`}
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
@@ -129,7 +129,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
           </div>
           {children}
           <div className="flex flex-col items-center gap-3">
-            <Button onClick={convert} disabled={busy} className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 text-base font-semibold rounded-full">
+            <Button onClick={convert} disabled={busy} className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-5 text-base font-semibold rounded-full">
               {busy ? (<><Loader2 className="h-5 w-5 animate-spin mr-2" /> Converting…</>) : convertLabel}
             </Button>
             <p className="text-xs text-muted-foreground italic">*Processed locally in your browser — nothing is uploaded or stored.</p>

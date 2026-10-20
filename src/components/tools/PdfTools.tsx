@@ -171,7 +171,7 @@ export const MergePdfTool: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="border-2 border-dashed border-blue-400 rounded-2xl p-8 text-center cursor-pointer hover:border-blue-500 hover:bg-accent/30 transition-all" onClick={() => inputRef.current?.click()}>
+      <div className="border-2 border-dashed border-violet-400 rounded-2xl p-8 text-center cursor-pointer hover:border-violet-500 hover:bg-accent/30 transition-all" onClick={() => inputRef.current?.click()}>
         <input ref={inputRef} type="file" accept="application/pdf" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
         <FilePlus2 className="w-10 h-10 mx-auto text-primary mb-3" />
         <p className="font-semibold">Add PDF files to merge</p>
@@ -189,7 +189,7 @@ export const MergePdfTool: React.FC = () => {
             </div>
           ))}
           <div className="text-center pt-2">
-            <Button onClick={merge} disabled={busy || files.length < 2} className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 rounded-full font-semibold gap-2">
+            <Button onClick={merge} disabled={busy || files.length < 2} className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-5 rounded-full font-semibold gap-2">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />} Merge PDFs
             </Button>
           </div>
@@ -276,7 +276,7 @@ export const HtmlToPdfTool: React.FC = () => {
         </div>
       </div>
       <div className="text-center mt-5">
-        <Button onClick={convert} disabled={busy || !html.trim()} className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 rounded-full font-semibold gap-2">
+        <Button onClick={convert} disabled={busy || !html.trim()} className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-5 rounded-full font-semibold gap-2">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />} Download PDF
         </Button>
       </div>

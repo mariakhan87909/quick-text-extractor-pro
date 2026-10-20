@@ -261,7 +261,7 @@ const ImageTranslatorTool: React.FC = () => {
       {/* Upload */}
       {!originalUrl && (
         <div
-          className="border-2 border-dashed border-blue-400 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-blue-500 hover:bg-accent/30 transition-all"
+          className="border-2 border-dashed border-violet-400 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-violet-500 hover:bg-accent/30 transition-all"
           onClick={() => fileRef.current?.click()}
         >
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />

@@ -32,7 +32,7 @@ const TextInputShell: React.FC<{
           <Button
             disabled={busy || !text.trim()}
             onClick={() => void onAction(text)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 text-base font-semibold rounded-full gap-2"
+            className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-5 text-base font-semibold rounded-full gap-2"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
             {actionLabel}
