@@ -1,4 +1,5 @@
 
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
@@ -16,7 +17,7 @@ const Privacy = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Privacy Policy - ImageToText Pro" />
         <meta property="og:description" content="Learn how we protect your privacy. All processing is local - your images never leave your device." />
-        <meta property="og:url" content={`${window.location.origin}/privacy`} />
+        <meta property="og:url" content={`${SITE_URL}/privacy`} />
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary" />
