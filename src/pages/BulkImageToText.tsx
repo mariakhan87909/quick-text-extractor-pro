@@ -127,7 +127,7 @@ const BulkImageToText: React.FC = () => {
                 </p>
                 <p>
                   Under the hood it is the same engine as our{' '}
-                  <Link to="/" className="text-blue-600 no-underline">image to text converter</Link>, so accuracy does not drop
+                  <Link to="/" className="text-violet-600 no-underline">image to text converter</Link>, so accuracy does not drop
                   when the queue grows. Handwriting, tables, multi-column layouts and non-English scripts are handled per image.
                 </p>
               </div>

@@ -16,7 +16,7 @@ import { useRatingStats } from '@/hooks/useRatingStats';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin, ArrowRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
-const linkCls = "text-blue-600 hover:text-blue-700 no-underline";
+const linkCls = "text-violet-600 hover:text-violet-700 no-underline";
 
 const Index = () => {
   const ratingStats = useRatingStats();
@@ -522,10 +522,10 @@ const Index = () => {
               <p className="text-sm sm:text-base text-muted-foreground mb-3 leading-relaxed">
                 Honestly, the fastest route is a browser-based OCR engine — no installs, no setup, no account.
                 Drop a screenshot, receipt or scanned page into our{' '}
-                <a href="/" className="text-blue-600 no-underline hover:underline">image to text converter</a>{' '}
+                <a href="/" className="text-violet-600 no-underline hover:underline">image to text converter</a>{' '}
                 and you get clean, editable text in a second or two. If your file is a document rather than a photo,
                 the{' '}
-                <a href="/pdf-to-word" className="text-blue-600 no-underline hover:underline">PDF to Word converter</a>{' '}
+                <a href="/pdf-to-word" className="text-violet-600 no-underline hover:underline">PDF to Word converter</a>{' '}
                 keeps the layout intact instead of flattening it.
               </p>
               <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
@@ -556,7 +556,7 @@ const Index = () => {
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                 For everyday use — a lecture slide, a WhatsApp screenshot, a printed form — you don't need any of that
                 plumbing. Upload the image above, or read our{' '}
-                <a href="/blog" className="text-blue-600 no-underline hover:underline">OCR guides on the blog</a>{' '}
+                <a href="/blog" className="text-violet-600 no-underline hover:underline">OCR guides on the blog</a>{' '}
                 if you want to compare accuracy for your own files.
               </p>
             </article>

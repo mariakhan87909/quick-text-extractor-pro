@@ -126,7 +126,7 @@ const Account: React.FC = () => {
         <main className="flex-1 container mx-auto px-4 py-20 text-center">
           <h1 className="text-2xl font-bold mb-3">Your account</h1>
           <p className="text-muted-foreground mb-6">Sign in or create a free account to manage your profile and plan.</p>
-          <Button onClick={() => setAuthOpen(true)} className="bg-[#5500C0] hover:bg-[#5500C0]/90 text-white">Sign in / Sign up</Button>
+          <Button onClick={() => setAuthOpen(true)} className="bg-[#7D1AE8] hover:bg-[#7D1AE8]/90 text-white">Sign in / Sign up</Button>
         </main>
         <Footer />
         <AuthModal open={authOpen} onOpenChange={setAuthOpen} onSuccess={() => window.location.reload()} />
@@ -204,7 +204,7 @@ const Account: React.FC = () => {
                   <Row label="Tool Plan:">
                     <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-4 py-3">
                       <span className="text-muted-foreground capitalize">{profile?.plan === 'premium' ? 'Premium User' : 'Free User'}</span>
-                      <Button onClick={() => setPricingOpen(true)} className="bg-[#5500C0] hover:bg-[#5500C0]/90 text-white">
+                      <Button onClick={() => setPricingOpen(true)} className="bg-[#7D1AE8] hover:bg-[#7D1AE8]/90 text-white">
                         Get Premium <ArrowUpRight className="ml-1 h-4 w-4" />
                       </Button>
                     </div>
@@ -212,7 +212,7 @@ const Account: React.FC = () => {
                   <Row label="API Plan:">
                     <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-4 py-3">
                       <span className="text-muted-foreground">{profile?.api_plan === 'none' ? 'Not a Member' : profile?.api_plan}</span>
-                      <Button onClick={() => setPricingOpen(true)} className="bg-[#5500C0] hover:bg-[#5500C0]/90 text-white">
+                      <Button onClick={() => setPricingOpen(true)} className="bg-[#7D1AE8] hover:bg-[#7D1AE8]/90 text-white">
                         Get API <ArrowUpRight className="ml-1 h-4 w-4" />
                       </Button>
                     </div>
@@ -227,7 +227,7 @@ const Account: React.FC = () => {
                 <p className="text-muted-foreground mt-1">Change your password</p>
                 <div className="mt-6 max-w-md space-y-3">
                   <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password" />
-                  <Button onClick={changePassword} className="bg-[#5500C0] hover:bg-[#5500C0]/90 text-white">Update password</Button>
+                  <Button onClick={changePassword} className="bg-[#7D1AE8] hover:bg-[#7D1AE8]/90 text-white">Update password</Button>
                 </div>
               </>
             )}
@@ -260,7 +260,7 @@ const Account: React.FC = () => {
                     <p className="font-medium capitalize">{profile?.plan === 'premium' ? 'Premium' : 'Free plan'}</p>
                     <p className="text-sm text-muted-foreground">Upgrade for bulk processing and priority speed.</p>
                   </div>
-                  <Button onClick={() => setPricingOpen(true)} className="bg-[#5500C0] hover:bg-[#5500C0]/90 text-white">View plans</Button>
+                  <Button onClick={() => setPricingOpen(true)} className="bg-[#7D1AE8] hover:bg-[#7D1AE8]/90 text-white">View plans</Button>
                 </div>
               </>
             )}
@@ -269,7 +269,7 @@ const Account: React.FC = () => {
               <>
                 <h1 className="text-2xl sm:text-3xl font-bold">Help</h1>
                 <p className="text-muted-foreground mt-1">
-                  Need a hand? Reach out via our <a href="/contact" className="text-blue-600 no-underline">contact page</a>.
+                  Need a hand? Reach out via our <a href="/contact" className="text-violet-600 no-underline">contact page</a>.
                 </p>
               </>
             )}
