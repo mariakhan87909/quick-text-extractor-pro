@@ -1,133 +1,9 @@
-import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { X, Download, Copy, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { diffLineChars, DiffChunk } from '@/utils/lineDiff';
-
-type HoverPayload = {
-  lineIndex: number;
-  totalLines: number;
-  charOffset: number;
-  lineLength: number;
-  clientX: number;
-  clientY: number;
-};
-
-type ChunkRenderOpts = {
-  lineIndex: number;
-  totalLines: number;
-  lineLength: number;
-  onHover: (p: HoverPayload | null) => void;
-};
-
-const renderChunks = (chunks: DiffChunk[], side: 'left' | 'right', opts: ChunkRenderOpts) => {
-  if (chunks.length === 0) return <span className="text-muted-foreground/60">·</span>;
-  let offset = 0;
-  return chunks.map((c, i) => {
-    const chunkStart = offset;
-    offset += c.ch.length;
-    if (c.kind === 'equal') return <span key={i}>{c.ch}</span>;
-    const isPunct = c.kind === 'diff-punct';
-    const base = side === 'left'
-      ? (isPunct
-          ? 'bg-red-500/25 text-red-700 dark:text-red-300 rounded-sm ring-1 ring-red-500/40 px-0.5'
-          : 'bg-red-500/10 text-red-700/90 dark:text-red-300/90 rounded-sm')
-      : (isPunct
-          ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 rounded-sm ring-1 ring-emerald-500/40 px-0.5'
-          : 'bg-emerald-500/10 text-emerald-700/90 dark:text-emerald-300/90 rounded-sm');
-    const fire = (e: React.MouseEvent | React.TouchEvent) => {
-      const point = 'touches' in e
-        ? { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }
-        : { x: (e as React.MouseEvent).clientX, y: (e as React.MouseEvent).clientY };
-      opts.onHover({
-        lineIndex: opts.lineIndex,
-        totalLines: opts.totalLines,
-        charOffset: chunkStart + Math.floor(c.ch.length / 2),
-        lineLength: opts.lineLength,
-        clientX: point.x,
-        clientY: point.y,
-      });
-    };
-    return (
-      <span
-        key={i}
-        className={`${base} cursor-help`}
-        onMouseEnter={fire}
-        onMouseMove={fire}
-        onMouseLeave={() => opts.onHover(null)}
-        onTouchStart={fire}
-        onTouchEnd={() => opts.onHover(null)}
-      >
-        {c.ch || '␠'}
-      </span>
-    );
-  });
-};
-
-interface RegionPreviewProps {
-  imageUrl: string;
-  imgW: number;
-  imgH: number;
-  hover: HoverPayload;
-}
-const RegionPreview: React.FC<RegionPreviewProps> = ({ imageUrl, imgW, imgH, hover }) => {
-  const boxW = 260;
-  const boxH = 110;
-  if (!imgW || !imgH) return null;
-
-  // Estimate character position within the image based on line index and char offset.
-  const lineY = ((hover.lineIndex + 0.5) / Math.max(hover.totalLines, 1)) * imgH;
-  const lineHeightPx = imgH / Math.max(hover.totalLines, 1);
-  const charX = hover.lineLength > 0
-    ? ((hover.charOffset + 0.5) / hover.lineLength) * imgW
-    : imgW / 2;
-
-  // Fit ~2 lines vertically into the preview box.
-  const targetStripH = Math.max(lineHeightPx * 2, imgH * 0.06);
-  const scale = boxH / targetStripH;
-  const bgW = imgW * scale;
-  const bgH = imgH * scale;
-  const bgX = boxW / 2 - charX * scale;
-  const bgY = boxH / 2 - lineY * scale;
-
-  // Position popover near cursor but keep on screen.
-  const padding = 14;
-  let left = hover.clientX + padding;
-  let top = hover.clientY + padding;
-  if (typeof window !== 'undefined') {
-    if (left + boxW + 8 > window.innerWidth) left = hover.clientX - boxW - padding;
-    if (top + boxH + 34 > window.innerHeight) top = hover.clientY - boxH - padding - 24;
-    left = Math.max(8, left);
-    top = Math.max(8, top);
-  }
-
-  return (
-    <div
-      className="pointer-events-none fixed z-[60] rounded-md border border-border bg-background shadow-xl"
-      style={{ left, top, width: boxW }}
-    >
-      <div className="px-2 py-1 text-[10px] text-muted-foreground border-b border-border">
-        Image region · line {hover.lineIndex + 1}
-      </div>
-      <div
-        className="relative overflow-hidden bg-muted/40"
-        style={{
-          width: boxW,
-          height: boxH,
-          backgroundImage: `url(${imageUrl})`,
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: `${bgW}px ${bgH}px`,
-          backgroundPosition: `${bgX}px ${bgY}px`,
-        }}
-      >
-        {/* crosshair marker */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full ring-2 ring-primary/80 shadow-[0_0_0_2px_rgba(255,255,255,0.6)]" />
-      </div>
-    </div>
-  );
-};
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -150,10 +26,7 @@ const CompareModal: React.FC<CompareModalProps> = ({
   imageUrl,
   imageName,
   extractedText,
-  rawText,
   verifiedText,
-  hadUltraVerify = false,
-  correctionsApplied = false,
   onCopyText,
   onDownloadText,
   showCopyTooltip
@@ -164,44 +37,12 @@ const CompareModal: React.FC<CompareModalProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [hover, setHover] = useState<HoverPayload | null>(null);
-  const [imgDims, setImgDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
 
-  useEffect(() => {
-    if (!imageUrl) return;
-    const img = new Image();
-    img.onload = () => setImgDims({ w: img.naturalWidth, h: img.naturalHeight });
-    img.src = imageUrl;
-  }, [imageUrl]);
-
-  const finalVerifiedText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
-  const finalRawText = (rawText && rawText.trim().length > 0 ? rawText : finalVerifiedText) || '';
-
-  const diffRows = useMemo(() => {
-    const rawLines = finalRawText.split('\n');
-    const verifiedLines = finalVerifiedText.split('\n');
-    const maxLines = Math.max(rawLines.length, verifiedLines.length, 1);
-
-    return Array.from({ length: maxLines }, (_, index) => {
-      const rawLine = rawLines[index] ?? '';
-      const verifiedLine = verifiedLines[index] ?? '';
-      const changed = rawLine !== verifiedLine;
-      const { left, right } = changed
-        ? diffLineChars(rawLine, verifiedLine)
-        : { left: [{ ch: rawLine, kind: 'equal' as const }], right: [{ ch: verifiedLine, kind: 'equal' as const }] };
-      return {
-        id: `${index}-${changed ? 'changed' : 'same'}`,
-        lineNumber: index + 1,
-        rawLine,
-        verifiedLine,
-        changed,
-        left,
-        right,
-      };
-    });
-  }, [finalRawText, finalVerifiedText]);
-
-  const hasDiffChanges = correctionsApplied || diffRows.some((row) => row.changed);
+  // Compare shows the image against the FINAL extracted text only — the
+  // verified text when verification ran, otherwise the plain extraction.
+  // No raw-vs-verified diff in this view (user request, 2026-10-20).
+  const finalText = (verifiedText && verifiedText.trim().length > 0 ? verifiedText : extractedText) || '';
+  const textLines = finalText.split('\n');
   
   // Desktop image pan state
   const [imagePan, setImagePan] = useState({ x: 0, y: 0 });
@@ -462,12 +303,12 @@ const CompareModal: React.FC<CompareModalProps> = ({
               <div className="w-1/2 h-full flex flex-col min-h-0">
                 {/* Text actions */}
                 <div className="p-3 border-b border-border flex items-center justify-between flex-shrink-0">
-                  <div className="text-sm text-muted-foreground truncate flex-1 max-w-[120px]">{imageName.length > 15 ? imageName.slice(0, 12) + '...' : imageName}</div>
+                  <div className="text-sm font-medium text-foreground truncate flex-1">Extracted Text</div>
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       size="icon"
-onClick={() => onDownloadText(finalVerifiedText)}
+onClick={() => onDownloadText(finalText)}
                       className="h-8 w-8"
                     >
                       <Download className="h-4 w-4" />
@@ -477,7 +318,7 @@ onClick={() => onDownloadText(finalVerifiedText)}
                         <Button
                           variant="outline"
                           size="icon"
-onClick={() => onCopyText(finalVerifiedText)}
+onClick={() => onCopyText(finalText)}
                           className="h-8 w-8"
                         >
                           <Copy className="h-4 w-4" />
@@ -491,30 +332,19 @@ onClick={() => onCopyText(finalVerifiedText)}
                 </div>
                 {/* OCR Diff content */}
                 <div className="flex-1 p-3 overflow-auto bg-muted/20 min-h-0">
-                  <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
-                    <span>{hasDiffChanges ? 'Corrections applied' : 'No corrections detected'}</span>
-                  </div>
-
                     <div className="rounded-md border border-border bg-background/70 overflow-hidden">
-                      <div className="grid grid-cols-2 border-b border-border text-[10px] font-semibold text-foreground">
-                        <div className="px-2 py-1.5 border-r border-border">Raw</div>
-                        <div className="px-2 py-1.5">Verified</div>
-                      </div>
                       <div className="max-h-[280px] overflow-auto">
-                        {diffRows.map((row) => (
+                        {finalText.trim() ? textLines.map((line, i) => (
                           <div
-                            key={`mobile-diff-${row.id}`}
-                            className={`grid grid-cols-2 font-mono text-[11px] border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
+                            key={`m-line-${i}`}
+                            className="grid grid-cols-[2rem_1fr] font-mono text-[11px] border-b border-border/50"
                           >
-                            <div className="px-2 py-1 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
-                              {renderChunks(row.left, 'left', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.rawLine.length, onHover: setHover })}
-                            </div>
-                            <div className="px-2 py-1 whitespace-pre-wrap break-words text-foreground">
-                              {renderChunks(row.right, 'right', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.verifiedLine.length, onHover: setHover })}
-                            </div>
+                            <div className="px-2 py-1 border-r border-border/50 text-muted-foreground">{i + 1}</div>
+                            <div className="px-2 py-1 whitespace-pre-wrap break-words text-foreground">{line || ' '}</div>
                           </div>
-                        ))}
+                        )) : (
+                          <p className="px-3 py-4 font-sans text-sm text-muted-foreground">No text extracted from this image.</p>
+                        )}
                       </div>
                     </div>
                 </div>
@@ -559,7 +389,6 @@ onClick={() => onCopyText(finalVerifiedText)}
             )}
           </div>
         </div>
-        {hover && <RegionPreview imageUrl={imageUrl} imgW={imgDims.w} imgH={imgDims.h} hover={hover} />}
       </div>
     );
   }
@@ -649,11 +478,11 @@ onClick={() => onCopyText(finalVerifiedText)}
           <div className="flex flex-col min-h-0 overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-semibold text-foreground">Raw vs Verified — Punctuation Diff</h3>
+                <h3 className="text-lg font-semibold text-foreground">Extracted Text</h3>
                 <Button
                   variant="outline"
                   size="icon"
-onClick={() => onDownloadText(finalVerifiedText)}
+onClick={() => onDownloadText(finalText)}
                   className="h-8 w-8 shadow-sm hover:shadow-md"
                 >
                   <Download className="h-4 w-4" />
@@ -663,7 +492,7 @@ onClick={() => onDownloadText(finalVerifiedText)}
                     <Button
                       variant="outline"
                       size="icon"
-onClick={() => onCopyText(finalVerifiedText)}
+onClick={() => onCopyText(finalText)}
                       className="h-8 w-8 shadow-sm hover:shadow-md"
                     >
                       <Copy className="h-4 w-4" />
@@ -676,45 +505,27 @@ onClick={() => onCopyText(finalVerifiedText)}
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-muted/20 p-4">
-              <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-                <span className="truncate">{imageName}</span>
-                <span>{hadUltraVerify ? 'Ultra Verify enabled' : 'Ultra Verify not triggered'}</span>
-              </div>
-
-              <div className="mb-3 text-xs text-muted-foreground flex items-center gap-3">
-                <span>{hasDiffChanges ? 'Punctuation & character differences highlighted inline.' : 'No differences detected.'}</span>
-                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-red-500/40 ring-1 ring-red-500/60" /> Raw</span>
-                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-emerald-500/40 ring-1 ring-emerald-500/60" /> Verified</span>
-              </div>
+              <div className="mb-3 text-xs text-muted-foreground truncate">{imageName}</div>
 
               <div className="rounded-md border border-border bg-background/70 overflow-hidden">
-                <div className="grid grid-cols-[2.5rem_1fr_1fr] border-b border-border text-xs font-semibold text-foreground">
-                  <div className="px-2 py-2 border-r border-border text-muted-foreground">#</div>
-                  <div className="px-3 py-2 border-r border-border">Raw</div>
-                  <div className="px-3 py-2">Verified</div>
-                </div>
                 <div className="max-h-[60vh] overflow-auto">
-                  {diffRows.map((row) => (
+                  {finalText.trim() ? textLines.map((line, i) => (
                     <div
-                      key={`desktop-diff-${row.id}`}
-                      className={`grid grid-cols-[2.5rem_1fr_1fr] font-mono text-xs border-b border-border/50 ${row.changed ? 'bg-accent/30' : ''}`}
+                      key={`line-${i}`}
+                      className="grid grid-cols-[2.5rem_1fr] font-mono text-xs border-b border-border/50"
                     >
-                      <div className="px-2 py-1.5 border-r border-border/50 text-muted-foreground">{row.lineNumber}</div>
-                      <div className="px-3 py-1.5 border-r border-border/50 whitespace-pre-wrap break-words text-foreground">
-                        {renderChunks(row.left, 'left', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.rawLine.length, onHover: setHover })}
-                      </div>
-                      <div className="px-3 py-1.5 whitespace-pre-wrap break-words text-foreground">
-                        {renderChunks(row.right, 'right', { lineIndex: row.lineNumber - 1, totalLines: diffRows.length, lineLength: row.verifiedLine.length, onHover: setHover })}
-                      </div>
+                      <div className="px-2 py-1.5 border-r border-border/50 text-muted-foreground">{i + 1}</div>
+                      <div className="px-3 py-1.5 whitespace-pre-wrap break-words text-foreground">{line || ' '}</div>
                     </div>
-                  ))}
+                  )) : (
+                    <p className="px-3 py-4 font-sans text-sm text-muted-foreground">No text extracted from this image.</p>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      {hover && <RegionPreview imageUrl={imageUrl} imgW={imgDims.w} imgH={imgDims.h} hover={hover} />}
     </div>
   );
 };
