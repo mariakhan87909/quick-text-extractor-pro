@@ -505,7 +505,7 @@ const collectRawWords = (data: any): any[] => {
   return out;
 };
 
-const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
+export const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
   const H = canvas.height || 1;
   const rawWords: any[] = collectRawWords(data);
   const words: OcrWord[] = [];
@@ -569,142 +569,233 @@ const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
 
 // Fuse passes: lines overlapping in normalized-Y vote; the highest-confidence
 // reading of each visual line wins. Geometry lines win over raw-text fallbacks.
-// Word-level cross-pass confirmation.
-//
-// Why: decorative graphics inside screenshots and scans (chart sparklines, logos,
-// rules, textures) get "read" as short junk tokens ("LS", "Wh,", "WAL") that cling
-// to otherwise perfect lines. Real words are read identically by several
-// independent passes at the same position; junk is unstable — it changes or
-// vanishes between passes and scores low confidence. So a word only survives
-// when another pass saw (nearly) the same word at the same spot, or when its
-// own confidence is high enough to trust on its own. Nothing is rewritten or
-// dictionary-corrected — unreliable glyphs are simply not printed.
-const editDistance = (a: string, b: string): number => {
-  const m = a.length;
-  const n = b.length;
-  if (Math.abs(m - n) > 2) return 99;
-  const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...new Array(n).fill(0)]);
-  for (let j = 1; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-      );
-    }
-  }
-  return dp[m][n];
-};
+// ── Word-vote fusion ────────────────────────────────────────────────────────
+// Line-level fusion fails on real screenshots: different passes group the
+// same visual rows differently (one merges two rows into a line, another
+// splits them), so whole junk lines and duplicate copies survive. Voting at
+// the WORD level avoids all of that:
+//  1. Every word from every pass is clustered by position (all variants share
+//     one canvas size, so pixel coordinates are directly comparable).
+//  2. Per position, the reading with the most votes wins; ties break on total
+//     confidence. Real words are read identically by many passes — decorative
+//     graphics (sparkline squiggles, logos) are read differently each time or
+//     not at all, so their readings never collect votes.
+//  3. Lines are rebuilt from the surviving words only.
+// Nothing is rewritten, spell-checked or dictionary-corrected: unreliable
+// glyphs are simply not printed.
+interface WordVote {
+  text: string;
+  count: number;
+  sumConf: number;
+  best: OcrWord & { source: string };
+}
+interface WordCluster {
+  nx: number;
+  ny: number;
+  votes: Map<string, WordVote>;
+}
 
-const sameWord = (a: string, b: string): boolean => {
-  const x = a.toLowerCase();
-  const y = b.toLowerCase();
-  if (x === y) return true;
-  const minLen = Math.min(x.length, y.length);
-  const d = editDistance(x, y);
-  return (minLen >= 4 && d <= 1) || (minLen >= 8 && d <= 2);
-};
+const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
+  const ref = passes.find((p) => p.canvas.width > 0) || passes[0];
+  if (!ref) return null;
+  const W = ref.canvas.width || 1;
+  const H = ref.canvas.height || 1;
 
-const validateLineWords = (
-  best: OcrLine,
-  cluster: OcrLine[],
-  widthOf: Map<string, number>
-): OcrLine | null => {
-  if (best.words.length === 0) return best;
-
-  // Whole junk line seen by a single pass with nothing read confidently.
-  if (cluster.length === 1) {
-    const anyStrong = best.words.some((w) => w.confidence >= 75);
-    if (best.confidence < 50 && !anyStrong) return null;
-    return best;
-  }
-
-  const widthOfLine = (src: string) => widthOf.get(src) || 1;
-  const centerX = (w: OcrWord, src: string) => (w.x0 + w.x1) / 2 / widthOfLine(src);
-
-  // Glyphs of one printed line read at similar confidence; decoration
-  // "words" (sparkline squiggles, logo strokes) read much lower than the
-  // line they cling to. Kill short tokens far below the line's own level.
-  const medConf = median([...best.words].map((w) => w.confidence).sort((a, b) => a - b));
-
-  const kept: OcrWord[] = [];
-  for (const w of best.words) {
-    const cx = centerX(w, best.source);
-    const tolX = Math.max(0.015, ((w.x1 - w.x0) / widthOfLine(best.source)) * 0.9);
-    let confirmed = false;
-    for (const other of cluster) {
-      if (other === best) continue;
-      for (const ow of other.words) {
-        if (Math.abs(centerX(ow, other.source) - cx) <= tolX && sameWord(w.text, ow.text)) {
-          confirmed = true;
-          break;
-        }
-      }
-      if (confirmed) break;
-    }
-
-    const isShortAlpha = /^[A-Za-z]{1,3}$/.test(w.text);
-    const hasDigit = /\d/.test(w.text);
-    let keep: boolean;
-    if (confirmed) keep = isShortAlpha ? w.confidence >= 40 : true;
-    else if (isShortAlpha) keep = w.confidence >= 70;
-    else if (hasDigit) keep = w.confidence >= 50;
-    else keep = w.confidence >= 58;
-    // Even a "confirmed" short token dies when it reads far below its line.
-    if (!keep || (w.text.length <= 3 && !confirmed && medConf - w.confidence >= 25)) continue;
-    kept.push(w);
-  }
-
-  if (kept.length === 0) return null;
-  if (kept.length === best.words.length) return best;
-  const text = [...kept].sort((a, b) => a.x0 - b.x0).map((w) => w.text).join(' ');
-  return { ...best, words: kept, text };
-};
-
-const fusePasses = (passes: PassResult[]): OcrLine[] => {
-  const widthOf = new Map<string, number>(passes.map((p) => [p.source, p.canvas.width]));
-  const geometric: OcrLine[] = [];
+  const words: Array<OcrWord & { source: string }> = [];
   for (const p of passes) {
     for (const l of p.lines) {
-      if (l.ny0 >= 0) geometric.push({ ...l, source: p.source });
+      if (l.ny0 < 0) continue;
+      for (const w of l.words) words.push({ ...w, source: p.source });
+    }
+  }
+  if (words.length === 0) return null;
+
+  words.sort((a, b) => (a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2 || a.x0 - b.x0);
+  const clusters: WordCluster[] = [];
+  for (const w of words) {
+    const nx = (w.x0 + w.x1) / 2 / W;
+    const ny = (w.y0 + w.y1) / 2 / H;
+    const nw = (w.x1 - w.x0) / W;
+    let target: WordCluster | null = null;
+    for (const c of clusters) {
+      if (Math.abs(c.ny - ny) <= 0.009 && Math.abs(c.nx - nx) <= Math.max(0.02, nw * 0.6)) {
+        target = c;
+        break;
+      }
+    }
+    if (!target) {
+      target = { nx, ny, votes: new Map() };
+      clusters.push(target);
+    }
+    const key = w.text.toLowerCase();
+    const vote = target.votes.get(key);
+    if (vote) {
+      vote.count++;
+      vote.sumConf += w.confidence;
+      if (w.confidence > vote.best.confidence) vote.best = w;
+    } else {
+      target.votes.set(key, { text: w.text, count: 1, sumConf: w.confidence, best: w });
     }
   }
 
-  if (geometric.length > 0) {
-    geometric.sort((a, b) => a.ny0 - b.ny0);
-    const TOL = 0.006; // normalized-y clustering tolerance
-    const clusters: OcrLine[][] = [];
-    for (const line of geometric) {
-      const my = (line.ny0 + line.ny1) / 2;
-      let placed = false;
-      for (const c of clusters) {
-        const mean = c.reduce((s, l) => s + (l.ny0 + l.ny1) / 2, 0) / c.length;
-        if (Math.abs(my - mean) <= TOL) {
-          c.push(line);
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) clusters.push([line]);
-    }
-    const score = (l: OcrLine) => l.confidence * (1 + 0.04 * Math.min(l.words.length, 25));
-    // Pick the best reading per line, then drop graphic junk words that the
-    // other passes never confirmed (e.g. sparkline "LS"/"WAL" tokens).
-    const validated: OcrLine[] = [];
-    for (const c of clusters) {
-      const bestLine = c.reduce((a, b) => (score(b) > score(a) * 1.02 ? b : a));
-      const v = validateLineWords(bestLine, c, widthOf);
-      if (v) validated.push(v);
-    }
-    validated.sort((a, b) => a.ny0 - b.ny0);
-    return validated.filter(
-      (l, i) =>
-        i === 0 ||
-        l.text.trim() !== validated[i - 1].text.trim() ||
-        Math.abs(l.ny0 - validated[i - 1].ny0) > 0.02
+  const kept: Array<OcrWord & { source: string }> = [];
+  const winners: Array<{
+    cluster: WordCluster;
+    win: WordVote;
+    nx: number;
+    len: number;
+    avgConf: number;
+  }> = [];
+  for (const c of clusters) {
+    const ranked = [...c.votes.values()].sort(
+      (a, b) => b.count - a.count || b.sumConf - a.sumConf
     );
+    const win = ranked[0];
+    if (!win) continue;
+    winners.push({
+      cluster: c,
+      win,
+      nx: c.nx,
+      len: win.text.length,
+      avgConf: win.sumConf / win.count,
+    });
   }
+  for (const { win, nx, len, avgConf } of winners) {
+    const isShortAlpha = /^[A-Za-z]{1,3}$/.test(win.text);
+    const hasDigit = /\d/.test(win.text);
+    const isPurePunct = !/[A-Za-z0-9]/.test(win.text);
+    let keep: boolean;
+    if (isShortAlpha) keep = (win.count >= 2 && avgConf >= 45) || win.best.confidence >= 80;
+    else if (win.count >= 2) keep = true;
+    else if (hasDigit) keep = win.best.confidence >= 55;
+    else keep = win.best.confidence >= 72;
+    // Pure punctuation tokens (rule lines, borders read as — : ( )) only
+    // survive when read very consistently and confidently.
+    if (keep && isPurePunct) keep = win.count >= 6 && avgConf >= 70;
+    // Graphic-strip junk: a column of short tokens that reads DIFFERENTLY on
+    // every row (chart sparklines beside a list) — real repeated text in a
+    // column reads the same, graphics never do.
+    if (keep && len <= 4 && avgConf < 70 && win.count < 6) {
+      const bandMates = winners.filter(
+        (o) =>
+          o.win !== win &&
+          Math.abs(o.nx - nx) <= 0.03 &&
+          o.len <= 4 &&
+          o.win.text.toLowerCase() !== win.text.toLowerCase()
+      ).length;
+      if (bandMates >= 3) keep = false;
+    }
+    if (keep) kept.push(win.best);
+  }
+  if (kept.length === 0) return null;
+
+  // Rebuild lines from surviving words, clustered by vertical center.
+  const medH = median(kept.map((w) => Math.max(1, w.y1 - w.y0))) || 12;
+  const tol = Math.max(4, medH * 0.55);
+  const sorted = [...kept].sort((a, b) => (a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2 || a.x0 - b.x0);
+  const lineGroups: Array<Array<OcrWord & { source: string }>> = [];
+  for (const w of sorted) {
+    const cy = (w.y0 + w.y1) / 2;
+    const g = lineGroups.find(
+      (g) => Math.abs((g[0].y0 + g[0].y1) / 2 - cy) <= tol
+    );
+    if (g) g.push(w);
+    else lineGroups.push([w]);
+  }
+
+  let lines: OcrLine[] = lineGroups.map((g) => {
+    const ws = [...g].sort((a, b) => a.x0 - b.x0);
+    const sourceCounts = new Map<string, number>();
+    for (const w of ws) sourceCounts.set(w.source, (sourceCounts.get(w.source) || 0) + 1);
+    const source = [...sourceCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    return {
+      text: ws.map((w) => w.text).join(' '),
+      confidence: ws.reduce((s, w) => s + w.confidence, 0) / ws.length,
+      words: ws.map(({ source: _s, ...w }) => w),
+      ny0: Math.min(...ws.map((w) => w.y0)) / H,
+      ny1: Math.max(...ws.map((w) => w.y1)) / H,
+      source,
+    };
+  });
+  lines.sort((a, b) => a.ny0 - b.ny0);
+
+  // Edge-clipped tail words: a neighbouring panel bleeding into the crop —
+  // its words are cut by the image edge (x1 ≈ page width) and sit beyond a
+  // wide gutter from the line's real body ("…longhorn   date|"). Drop them
+  // unless they form a repeated numeric column (receipt prices).
+  const numericTailSupport = (x0: number, except: OcrLine) =>
+    lines.filter(
+      (o) =>
+        o !== except &&
+        o.words.some((w) => /\d/.test(w.text) && Math.abs(w.x0 - x0) / W <= 0.02)
+    ).length;
+  for (const l of lines) {
+    if (l.words.length < 2) continue;
+    for (let i = l.words.length - 1; i >= 1; i--) {
+      const w = l.words[i];
+      const prev = l.words[i - 1];
+      const clipped = w.x1 >= W - 3;
+      const gutter = (w.x0 - prev.x1) / W >= 0.12;
+      if (!clipped || !gutter) break;
+      const numeric = /\d/.test(w.text);
+      if (numeric && numericTailSupport(w.x0, l) >= 2) break;
+      l.words.splice(i, 1);
+    }
+    l.text = l.words.map((w) => w.text).join(' ');
+  }
+  lines = lines.filter((l) => l.words.length > 0);
+
+  // Re-join lines that sloppy passes split apart: two fragments of one
+  // visual row sit much closer than the document's real line pitch and
+  // their horizontal ranges meet or overlap.
+  const medLineH = median(lines.map((l) => l.ny1 - l.ny0)) || 0.02;
+  const merged: OcrLine[] = [];
+  for (const l of lines) {
+    const prev = merged[merged.length - 1];
+    if (prev) {
+      const dy = ((l.ny0 + l.ny1) / 2) - ((prev.ny0 + prev.ny1) / 2);
+      const gapX =
+        Math.max(Math.min(...l.words.map((w) => w.x0)), Math.min(...prev.words.map((w) => w.x0))) -
+        Math.min(Math.max(...l.words.map((w) => w.x1)), Math.max(...prev.words.map((w) => w.x1)));
+      if (dy > 0 && dy < medLineH * 0.85 && gapX / W <= 0.06) {
+        const ws = [...prev.words, ...l.words].sort((a, b) => a.x0 - b.x0);
+        prev.words = ws;
+        prev.text = ws.map((w) => w.text).join(' ');
+        prev.confidence = ws.reduce((s, w) => s + w.confidence, 0) / ws.length;
+        prev.ny0 = Math.min(prev.ny0, l.ny0);
+        prev.ny1 = Math.max(prev.ny1, l.ny1);
+        continue;
+      }
+    }
+    merged.push(l);
+  }
+  lines = merged;
+
+  // Margin fragments: another panel bleeding in at the image edge (cut-off
+  // dates/numbers from a neighbouring UI column). Real columns are aligned —
+  // several lines share the same left edge — so only ISOLATED short lines in
+  // the right-edge strip are dropped.
+  const x0n = (l: OcrLine) => Math.min(...l.words.map((w) => w.x0)) / W;
+  lines = lines.filter((l, i) => {
+    if (l.words.length > 3 || x0n(l) < 0.8) return true;
+    const support = lines.filter(
+      (o, j) => j !== i && Math.abs(x0n(o) - x0n(l)) <= 0.035
+    ).length;
+    return support >= 3;
+  });
+
+  return lines.filter(
+    (l, i) =>
+      i === 0 ||
+      l.text.trim() !== lines[i - 1].text.trim() ||
+      Math.abs(l.ny0 - lines[i - 1].ny0) > 0.02
+  );
+};
+
+export const fusePasses = (passes: PassResult[]): OcrLine[] => {
+  // Primary: word-level voting (needs word geometry from ≥1 pass).
+  const voted = wordVoteFuse(passes);
+  if (voted && voted.length > 0) return voted;
 
   // No geometry anywhere — best raw-text pass wins.
   const raw = passes.filter((p) => p.rawText.trim());
