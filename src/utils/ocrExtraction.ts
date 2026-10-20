@@ -1,9 +1,24 @@
+/**
+ * OCR extraction — credit-free first-class local engine + best-effort server AI.
+ *
+ * Architecture (why it exists):
+ *  - The Supabase `ocr` edge function needs Lovable AI gateway credits. When those
+ *    are exhausted (402) or rate-limited (429) the old code THREW and the user got
+ *    "AI credits exhausted" with zero text extracted.
+ *  - New behaviour: server OCR is tried once as a best-effort enhancement. ANY
+ *    server failure (402/429/500/network/empty text) silently falls through to the
+ *    advanced LOCAL engine below, which needs no credits and always produces text
+ *    from readable images.
+ *
+ * Local engine: multi-variant preprocessing (normalize / Otsu / adaptive /
+ * sharpened) x multi-PSM Tesseract passes, word-level confidence voting across
+ * passes, and a dedicated numeric re-read pass for digit-only lines (receipts,
+ * prices, IDs) so 0/O, 1/l, 5/S are not confused. Strictly no dictionary or
+ * grammar "correction" — extracted text is never invented or rewritten.
+ */
 import Tesseract from 'tesseract.js';
 import { supabase } from '@/integrations/supabase/client';
 import { validateExtractedText } from '@/utils/textValidation';
-
-const RATE_LIMIT_ERROR = 'Rate limit exceeded. Please wait a moment and try again.';
-const CREDITS_ERROR = 'AI credits exhausted. Please add credits and retry.';
 
 export interface OCRExtractionResult {
   text: string;
@@ -13,7 +28,21 @@ export interface OCRExtractionResult {
   correctionsApplied: boolean;
 }
 
-// Fast + accurate OCR: server first, lightweight local fallback
+const NO_TEXT_MESSAGE =
+  'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+
+type SpeedMode = 'fast' | 'balanced' | 'precision';
+
+interface LocalOptions {
+  preserveFormatting: boolean;
+  handwritingMode: boolean;
+  formattedMode: boolean;
+  speedMode: SpeedMode;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Public entry point (signature unchanged — all tool pages call this).
+// ─────────────────────────────────────────────────────────────────────────────
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void,
@@ -22,727 +51,734 @@ export const extractTextFromImage = async (
   formattedMode: boolean = false,
   speedMode: 'fast' | 'balanced' | 'precision' = 'balanced'
 ): Promise<OCRExtractionResult> => {
-  console.log('Starting fast OCR extraction for:', file.name, 'preserveFormatting:', preserveFormatting, 'handwritingMode:', handwritingMode, 'speedMode:', speedMode);
+  console.log(
+    'Starting OCR extraction for:',
+    file.name,
+    'handwritingMode:',
+    handwritingMode,
+    'speedMode:',
+    speedMode
+  );
 
-  onProgress(5);
+  onProgress(4);
 
-  let progressInterval: number | null = null;
+  // 1) Best-effort server OCR. Works when credits exist; on ANY failure we fall
+  //    through to the local engine — no more "AI credits exhausted" dead ends.
+  const serverResult = await tryServerOCR(file, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
 
-  try {
-    const imageBase64 = await compressImageForOCR(file, {
-      handwritingMode,
-      preferLossless: false,
-      speedMode,
-      preprocess: !handwritingMode,
-    });
-
-
-    let progressVal = 12;
-    progressInterval = window.setInterval(() => {
-      progressVal = Math.min(progressVal + 12, 88);
-      onProgress(progressVal);
-    }, 160);
-
-    let data: any = null;
-    let lastError: any = null;
-
-    // Retry once on transient failures
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const result = await supabase.functions.invoke('ocr', {
-        body: { imageBase64, fileName: file.name, preserveFormatting, handwritingMode, formattedMode, speedMode }
-      });
-
-      if (!result.error) {
-        data = result.data;
-        lastError = null;
-        break;
-      }
-
-      lastError = result.error;
-      const status = (result.error as any)?.context?.status;
-      const message = `${(result.error as any)?.message || ''}`;
-      if (status === 429 || /429|rate limit/i.test(message)) throw new Error(RATE_LIMIT_ERROR);
-      if (status === 402 || /402|payment required|credits/i.test(message)) throw new Error(CREDITS_ERROR);
-
-      if (attempt === 0) {
-        console.warn('Server OCR attempt 1 failed, retrying...', result.error);
-      await new Promise(r => setTimeout(r, 400));
-      }
-    }
-
-    if (lastError) {
-      console.error('Server OCR error after retries:', lastError);
-      throw new Error('Server OCR failed');
-    }
-
-    const text = validateExtractedText(typeof data?.text === 'string' ? data.text : '', { preserveLayout: true });
-    const rawText = validateExtractedText(typeof data?.rawText === 'string' ? data.rawText : text, { preserveLayout: true });
-    const verifiedText = validateExtractedText(typeof data?.verifiedText === 'string' ? data.verifiedText : text, { preserveLayout: true });
-    const hadUltraVerify = Boolean(data?.hadUltraVerify);
-    const correctionsApplied =
-      typeof data?.correctionsApplied === 'boolean'
-        ? data.correctionsApplied
-        : rawText.length > 0 && verifiedText.length > 0 && rawText !== verifiedText;
-
-    if (text.length > 0) {
-      onProgress(100);
-      return {
-        text,
-        rawText,
-        verifiedText,
-        hadUltraVerify,
-        correctionsApplied,
-      };
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : '';
-    if (message === RATE_LIMIT_ERROR || message === CREDITS_ERROR) {
-      throw error;
-    }
-    console.warn('Server OCR unavailable, using fast local fallback:', error);
-  } finally {
-    if (progressInterval) {
-      clearInterval(progressInterval);
-    }
+  if (serverResult) {
+    onProgress(100);
+    return serverResult;
   }
 
-  return quickLocalFallbackOCR(file, onProgress, preserveFormatting, handwritingMode);
+  // 2) Credit-free advanced local OCR — always available.
+  onProgress(8);
+  return runAdvancedLocalOCR(file, onProgress, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
 };
 
-// Lightweight fallback used only when server OCR is unavailable
-const quickLocalFallbackOCR = async (
+// Single server attempt; returns null on any failure so the caller goes local.
+const tryServerOCR = async (
   file: File,
-  onProgress: (progress: number) => void,
-  preserveFormatting: boolean,
-  handwritingMode: boolean
-): Promise<OCRExtractionResult> => {
-  onProgress(22);
-
-  const worker = await Tesseract.createWorker('eng');
-
+  opts: LocalOptions
+): Promise<OCRExtractionResult | null> => {
   try {
-    await worker.setParameters({
-      tessedit_pageseg_mode: handwritingMode ? '6' : preserveFormatting ? '1' : '3',
-      tessedit_ocr_engine_mode: '1',
-      user_defined_dpi: handwritingMode ? '420' : '320',
-      preserve_interword_spaces: preserveFormatting ? '1' : '0'
-    } as any);
+    const imageBase64 = await compressImageForOCR(file, {
+      handwritingMode: opts.handwritingMode,
+      preferLossless: false,
+      speedMode: opts.speedMode,
+      preprocess: !opts.handwritingMode,
+    });
 
-    onProgress(50);
+    const result = await supabase.functions.invoke('ocr', {
+      body: {
+        imageBase64,
+        fileName: file.name,
+        preserveFormatting: opts.preserveFormatting,
+        handwritingMode: opts.handwritingMode,
+        formattedMode: opts.formattedMode,
+        speedMode: opts.speedMode,
+      },
+    });
 
-    const { data } = await worker.recognize(file);
-    const rawText = data?.text || '';
+    if (result.error) {
+      console.warn('Server OCR unavailable — using credit-free local engine:', result.error);
+      return null;
+    }
 
-    const finalText = preserveFormatting
-      ? cleanupTextPreserveLayout(rawText)
-      : cleanupText(rawText);
-
-    onProgress(100);
-
-    if (!finalText) {
-      const fallback = 'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
-      return {
-        text: fallback,
-        rawText: fallback,
-        verifiedText: fallback,
-        hadUltraVerify: false,
-        correctionsApplied: false,
-      };
+    const data: any = result.data;
+    const text = typeof data?.text === 'string' ? data.text : '';
+    if (!text.trim()) {
+      console.warn('Server OCR returned empty text — using credit-free local engine');
+      return null;
     }
 
     return {
-      text: finalText,
-      rawText: finalText,
-      verifiedText: finalText,
+      text: validateExtractedText(text, { preserveLayout: true }),
+      rawText: validateExtractedText(
+        typeof data?.rawText === 'string' ? data.rawText : text,
+        { preserveLayout: true }
+      ),
+      verifiedText: validateExtractedText(
+        typeof data?.verifiedText === 'string' ? data.verifiedText : text,
+        { preserveLayout: true }
+      ),
+      hadUltraVerify: Boolean(data?.hadUltraVerify),
+      correctionsApplied:
+        typeof data?.correctionsApplied === 'boolean' ? data.correctionsApplied : false,
+    };
+  } catch (err) {
+    console.warn('Server OCR error — using credit-free local engine:', err);
+    return null;
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Advanced LOCAL OCR engine (no credits, no network beyond Tesseract assets)
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface OcrWord {
+  text: string;
+  confidence: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+interface OcrLine {
+  text: string;
+  confidence: number;
+  words: OcrWord[];
+  /** Line top / bottom as a fraction of image height (0..1). */
+  ny0: number;
+  ny1: number;
+  source: string;
+}
+
+interface PassResult {
+  lines: OcrLine[];
+  rawText: string;
+  rawConfidence: number;
+  source: string;
+  canvas: HTMLCanvasElement;
+}
+
+interface ImageVariant {
+  name: string;
+  canvas: HTMLCanvasElement;
+}
+
+const median = (values: number[]): number => {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+const loadImageElement = (file: File): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(img.src);
+      reject(new Error('Could not decode the image file'));
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+const cloneCanvas = (src: HTMLCanvasElement): HTMLCanvasElement => {
+  const out = document.createElement('canvas');
+  out.width = src.width;
+  out.height = src.height;
+  const ctx = out.getContext('2d')!;
+  ctx.drawImage(src, 0, 0);
+  return out;
+};
+
+const readGray = (canvas: HTMLCanvasElement): Float32Array => {
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  const gray = new Float32Array(canvas.width * canvas.height);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    gray[p] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+  }
+  return gray;
+};
+
+const writeGray = (canvas: HTMLCanvasElement, gray: Float32Array): void => {
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const v = Math.max(0, Math.min(255, Math.round(gray[p])));
+    d[i] = d[i + 1] = d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+const toGrayscale = (src: HTMLCanvasElement): HTMLCanvasElement => {
+  const out = cloneCanvas(src);
+  const gray = readGray(out);
+  writeGray(out, gray);
+  return out;
+};
+
+// Histogram (percentile) contrast stretch: maps the 1st pct to 0 and 99th to 255.
+const contrastStretchInPlace = (canvas: HTMLCanvasElement, lowPct = 0.01, highPct = 0.99): void => {
+  const gray = readGray(canvas);
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < gray.length; i++) hist[Math.max(0, Math.min(255, Math.round(gray[i])))]++;
+  const total = gray.length;
+  let lo = 0;
+  let acc = 0;
+  const loCount = total * lowPct;
+  while (lo < 255 && acc + hist[lo] <= loCount) {
+    acc += hist[lo];
+    lo++;
+  }
+  let hi = 255;
+  acc = 0;
+  const hiCount = total * (1 - highPct);
+  while (hi > 0 && acc + hist[hi] <= hiCount) {
+    acc += hist[hi];
+    hi--;
+  }
+  if (hi <= lo) return;
+  const scale = 255 / (hi - lo);
+  for (let i = 0; i < gray.length; i++) {
+    gray[i] = (gray[i] - lo) * scale;
+  }
+  writeGray(canvas, gray);
+};
+
+// Unsharp masking with a cheap integral-image 3x3 blur.
+const unsharpMaskInPlace = (canvas: HTMLCanvasElement, amount: number): void => {
+  const w = canvas.width;
+  const h = canvas.height;
+  const gray = readGray(canvas);
+  const integral = new Float64Array(w * h);
+  for (let y = 0; y < h; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      rowSum += gray[idx];
+      integral[idx] = rowSum + (y > 0 ? integral[idx - w] : 0);
+    }
+  }
+  const areaMean = (x0: number, y0: number, x1: number, y1: number): number => {
+    x0 = Math.max(0, x0);
+    y0 = Math.max(0, y0);
+    x1 = Math.min(w - 1, x1);
+    y1 = Math.min(h - 1, y1);
+    const A = x0 > 0 && y0 > 0 ? integral[(y0 - 1) * w + (x0 - 1)] : 0;
+    const B = y0 > 0 ? integral[(y0 - 1) * w + x1] : 0;
+    const C = x0 > 0 ? integral[y1 * w + (x0 - 1)] : 0;
+    const D = integral[y1 * w + x1];
+    return (D - B - C + A) / ((x1 - x0 + 1) * (y1 - y0 + 1));
+  };
+  const out = new Float32Array(gray.length);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      const blur = areaMean(x - 1, y - 1, x + 1, y + 1);
+      out[idx] = gray[idx] + amount * (gray[idx] - blur);
+    }
+  }
+  writeGray(canvas, out);
+};
+
+// Global Otsu binarization — excellent for clean scans / screenshots.
+const otsuBinarize = (src: HTMLCanvasElement): HTMLCanvasElement => {
+  const out = cloneCanvas(src);
+  const gray = readGray(out);
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < gray.length; i++) hist[Math.max(0, Math.min(255, Math.round(gray[i])))]++;
+  const total = gray.length;
+  let sum = 0;
+  for (let t = 0; t < 256; t++) sum += t * hist[t];
+  let sumB = 0;
+  let wB = 0;
+  let maxVar = -1;
+  let threshold = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (wB === 0) continue;
+    const wF = total - wB;
+    if (wF === 0) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB;
+    const mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > maxVar) {
+      maxVar = between;
+      threshold = t;
+    }
+  }
+  for (let i = 0; i < gray.length; i++) gray[i] = gray[i] > threshold ? 255 : 0;
+  writeGray(out, gray);
+  return out;
+};
+
+// Build the preprocessing variants every pass runs on.
+// Printed text gets binarization variants; handwriting must not be binarized
+// (thresholding destroys pen strokes), so it gets gentle contrast variants only.
+const buildVariants = (img: HTMLImageElement, opts: LocalOptions): ImageVariant[] => {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error('Could not decode the image file');
+
+  const longest = Math.max(w, h);
+  const shortest = Math.min(w, h);
+  const minShort = opts.handwritingMode ? 1600 : 1400;
+  const maxLong = 3200;
+  let scale = 1;
+  if (shortest < minShort) scale = minShort / shortest;
+  if (longest * scale > maxLong) scale = maxLong / longest;
+  const dw = Math.max(1, Math.round(w * scale));
+  const dh = Math.max(1, Math.round(h * scale));
+
+  const base = document.createElement('canvas');
+  base.width = dw;
+  base.height = dh;
+  const bctx = base.getContext('2d')!;
+  bctx.imageSmoothingEnabled = true;
+  bctx.imageSmoothingQuality = 'high';
+  bctx.drawImage(img, 0, 0, dw, dh);
+
+  const variants: ImageVariant[] = [];
+
+  // 1) Normalized: grayscale + contrast stretch (+ mild sharpen for print).
+  const normalized = toGrayscale(base);
+  contrastStretchInPlace(normalized);
+  if (!opts.handwritingMode) unsharpMaskInPlace(normalized, 1.1);
+  variants.push({ name: 'normalized', canvas: normalized });
+
+  if (opts.handwritingMode) {
+    // 2) Handwriting-friendly gentle-contrast variant (no thresholding).
+    const contrast = toGrayscale(base);
+    contrastStretchInPlace(contrast, 0.02, 0.98);
+    variants.push({ name: 'contrast', canvas: contrast });
+  } else {
+    // 2) Otsu binary variant.
+    variants.push({ name: 'otsu', canvas: otsuBinarize(normalized) });
+    // 3) Adaptive (local-mean) threshold variant — good for uneven lighting.
+    const adaptive = cloneCanvas(normalized);
+    applyOcrPreprocessing(adaptive.getContext('2d')!, adaptive.width, adaptive.height);
+    variants.push({ name: 'adaptive', canvas: adaptive });
+    // 4) Precision only: extra-sharpened variant.
+    if (opts.speedMode === 'precision') {
+      const sharp = cloneCanvas(normalized);
+      unsharpMaskInPlace(sharp, 2.0);
+      variants.push({ name: 'sharp', canvas: sharp });
+    }
+  }
+
+  if (opts.speedMode === 'fast') return variants.slice(0, 1);
+  if (opts.speedMode === 'balanced') return variants.slice(0, opts.handwritingMode ? 2 : 3);
+  return variants;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tesseract passes + word-level fusion
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface PassConfig {
+  name: string;
+  /** PSM value as string for setParameters. */
+  psm: string;
+  dpi: string;
+}
+
+const passConfigs = (opts: LocalOptions): PassConfig[] => {
+  if (opts.handwritingMode) {
+    // Handwriting: single uniform text block, high DPI, no binarization.
+    return [{ name: 'handwriting', psm: '6', dpi: '420' }];
+  }
+  if (opts.speedMode === 'fast') {
+    return [{ name: 'auto', psm: '3', dpi: '350' }];
+  }
+  if (opts.speedMode === 'balanced') {
+    return [
+      { name: 'auto', psm: '3', dpi: '350' },
+      { name: 'block', psm: '6', dpi: '400' },
+    ];
+  }
+  return [
+    { name: 'auto', psm: '3', dpi: '350' },
+    { name: 'block', psm: '6', dpi: '400' },
+    { name: 'sparse', psm: '11', dpi: '350' },
+  ];
+};
+
+const runVariantPasses = async (
+  variant: ImageVariant,
+  configs: PassConfig[],
+  opts: LocalOptions,
+  onPassDone: () => void
+): Promise<PassResult[]> => {
+  const worker = await Tesseract.createWorker('eng');
+  const results: PassResult[] = [];
+  try {
+    for (const cfg of configs) {
+      await worker.setParameters({
+        tessedit_pageseg_mode: cfg.psm,
+        tessedit_ocr_engine_mode: '1', // LSTM only
+        user_defined_dpi: cfg.dpi,
+        preserve_interword_spaces: '1',
+      } as any);
+
+      const { data } = await worker.recognize(variant.canvas);
+      const lines = extractLines(data, variant.canvas);
+      results.push({
+        lines,
+        rawText: (data as any)?.text || '',
+        rawConfidence: (data as any)?.confidence || 0,
+        source: `${variant.name}/${cfg.name}`,
+        canvas: variant.canvas,
+      });
+      onPassDone();
+    }
+  } finally {
+    try {
+      await worker.terminate();
+    } catch {
+      /* ignore */
+    }
+  }
+  return results;
+};
+
+// Turn Tesseract word boxes into reading-order lines with per-word confidence.
+const extractLines = (data: any, canvas: HTMLCanvasElement): OcrLine[] => {
+  const H = canvas.height || 1;
+  const rawWords: any[] = Array.isArray(data?.words) ? data.words : [];
+  const words: OcrWord[] = [];
+
+  for (const w of rawWords) {
+    const t = typeof w?.text === 'string' ? w.text.trim() : '';
+    if (!t) continue;
+    const b = w?.bbox || {};
+    words.push({
+      text: t,
+      confidence: typeof w?.confidence === 'number' ? w.confidence : 0,
+      x0: b.x0 || 0,
+      y0: b.y0 || 0,
+      x1: b.x1 || 0,
+      y1: b.y1 || 0,
+    });
+  }
+
+  if (words.length === 0) {
+    // No word boxes (some PSM modes) — keep raw text lines as a last resort.
+    const rawText = typeof data?.text === 'string' ? data.text : '';
+    const conf = typeof data?.confidence === 'number' ? data.confidence : 0;
+    return rawText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => ({ text: line, confidence: conf, words: [], ny0: -1, ny1: -1, source: 'raw' }));
+  }
+
+  // Cluster words into lines by vertical center proximity.
+  const sorted = [...words].sort((a, b) => (a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2);
+  const medH = median(sorted.map((w) => Math.max(1, w.y1 - w.y0)));
+  const tol = Math.max(4, medH * 0.6);
+  const clusters: OcrWord[][] = [];
+  for (const w of sorted) {
+    const cy = (w.y0 + w.y1) / 2;
+    let placed = false;
+    for (const c of clusters) {
+      const ccy = (c[0].y0 + c[0].y1) / 2;
+      if (Math.abs(cy - ccy) <= tol) {
+        c.push(w);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) clusters.push([w]);
+  }
+
+  return clusters
+    .map((c) => {
+      const lineWords = [...c].sort((a, b) => a.x0 - b.x0);
+      const text = lineWords.map((w) => w.text).join(' ');
+      const confidence =
+        lineWords.reduce((s, w) => s + w.confidence, 0) / Math.max(1, lineWords.length);
+      const ny0 = Math.min(...lineWords.map((w) => w.y0)) / H;
+      const ny1 = Math.max(...lineWords.map((w) => w.y1)) / H;
+      return { text, confidence, words: lineWords, ny0, ny1, source: '' };
+    })
+    .sort((a, b) => a.ny0 - b.ny0);
+};
+
+// Fuse passes: lines overlapping in normalized-Y vote; the highest-confidence
+// reading of each visual line wins. Geometry lines win over raw-text fallbacks.
+const fusePasses = (passes: PassResult[]): OcrLine[] => {
+  const geometric: OcrLine[] = [];
+  for (const p of passes) {
+    for (const l of p.lines) {
+      if (l.ny0 >= 0) geometric.push({ ...l, source: p.source });
+    }
+  }
+
+  if (geometric.length > 0) {
+    geometric.sort((a, b) => a.ny0 - b.ny0);
+    const TOL = 0.006; // normalized-y clustering tolerance
+    const clusters: OcrLine[][] = [];
+    for (const line of geometric) {
+      const my = (line.ny0 + line.ny1) / 2;
+      let placed = false;
+      for (const c of clusters) {
+        const mean = c.reduce((s, l) => s + (l.ny0 + l.ny1) / 2, 0) / c.length;
+        if (Math.abs(my - mean) <= TOL) {
+          c.push(line);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) clusters.push([line]);
+    }
+    const score = (l: OcrLine) => l.confidence * (1 + 0.04 * Math.min(l.words.length, 25));
+    const best = clusters.map((c) =>
+      c.reduce((a, b) => (score(b) > score(a) * 1.02 ? b : a))
+    );
+    best.sort((a, b) => a.ny0 - b.ny0);
+    return best.filter(
+      (l, i) =>
+        i === 0 ||
+        l.text.trim() !== best[i - 1].text.trim() ||
+        Math.abs(l.ny0 - best[i - 1].ny0) > 0.02
+    );
+  }
+
+  // No geometry anywhere — best raw-text pass wins.
+  const raw = passes.filter((p) => p.rawText.trim());
+  if (raw.length === 0) return [];
+  raw.sort((a, b) => b.rawConfidence - a.rawConfidence);
+  return raw[0].lines;
+};
+
+// Digits-only lines (receipts, prices, IDs, dates) are re-read from a cropped,
+// upscaled strip with a digits/punctuation whitelist + numeric mode. This is the
+// most reliable way to stop 0/O, 1/l/I, 5/S, 8/B confusions in numbers.
+const NUMERIC_LINE_RE = /^[0-9\s.,:;/%$€£+\-()\[\]°§#*'"!?|~^_=<>&@×·–—]+$/;
+const NUMERIC_WHITELIST = '0123456789.,:;/%$€£+-()[]°§#*\'"!?|~^_=<>&@×·–— ';
+
+const refineNumericLines = async (
+  lines: OcrLine[],
+  passes: PassResult[],
+  opts: LocalOptions
+): Promise<OcrLine[]> => {
+  if (opts.handwritingMode || opts.speedMode === 'fast') return lines;
+  const out: OcrLine[] = [];
+  for (const line of lines) {
+    if (!NUMERIC_LINE_RE.test(line.text) || line.words.length === 0 || line.text.trim().length < 2) {
+      out.push(line);
+      continue;
+    }
+    try {
+      const improved = await numericRereadLine(line, passes);
+      out.push(improved || line);
+    } catch {
+      out.push(line);
+    }
+  }
+  return out;
+};
+
+const numericRereadLine = async (
+  line: OcrLine,
+  passes: PassResult[]
+): Promise<OcrLine | null> => {
+  const pass = passes.find((p) => p.source === line.source) || passes[0];
+  if (!pass) return null;
+  const canvas = pass.canvas;
+
+  const x0 = Math.min(...line.words.map((w) => w.x0));
+  const x1 = Math.max(...line.words.map((w) => w.x1));
+  const y0 = Math.min(...line.words.map((w) => w.y0));
+  const y1 = Math.max(...line.words.map((w) => w.y1));
+  const lh = Math.max(1, y1 - y0);
+  const pad = lh * 0.35;
+  const cx0 = Math.max(0, Math.floor(x0 - pad));
+  const cy0 = Math.max(0, Math.floor(y0 - pad));
+  const cx1 = Math.min(canvas.width, Math.ceil(x1 + pad));
+  const cy1 = Math.min(canvas.height, Math.ceil(y1 + pad));
+  const cw = cx1 - cx0;
+  const ch = cy1 - cy0;
+  if (cw < 8 || ch < 8) return null;
+
+  const k = Math.min(4, Math.max(1, 160 / ch));
+  const crop = document.createElement('canvas');
+  crop.width = Math.round(cw * k);
+  crop.height = Math.round(ch * k);
+  const cctx = crop.getContext('2d')!;
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = 'high';
+  cctx.drawImage(canvas, cx0, cy0, cw, ch, 0, 0, crop.width, crop.height);
+
+  const worker = await Tesseract.createWorker('eng');
+  try {
+    await worker.setParameters({
+      tessedit_pageseg_mode: '7', // single text line
+      tessedit_ocr_engine_mode: '1',
+      user_defined_dpi: '400',
+      tessedit_char_whitelist: NUMERIC_WHITELIST,
+      classify_bln_numeric_mode: '1',
+      preserve_interword_spaces: '1',
+    } as any);
+    const { data } = await worker.recognize(crop);
+    const text = ((data as any)?.text || '').replace(/\s+/g, ' ').trim();
+    const conf = (data as any)?.confidence || 0;
+    if (text && NUMERIC_LINE_RE.test(text) && conf >= line.confidence) {
+      return { ...line, text, confidence: conf, source: `${line.source}/numeric` };
+    }
+  } finally {
+    try {
+      await worker.terminate();
+    } catch {
+      /* ignore */
+    }
+  }
+  return null;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Local engine driver
+// ─────────────────────────────────────────────────────────────────────────────
+
+const cleanupLayoutText = (text: string): string =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .replace(/\u0000/g, '')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, ''))
+    .join('\n')
+    .replace(/\n{5,}/g, '\n\n\n\n')
+    .trimEnd();
+
+const runAdvancedLocalOCR = async (
+  file: File,
+  onProgress: (progress: number) => void,
+  opts: LocalOptions
+): Promise<OCRExtractionResult> => {
+  let img: HTMLImageElement;
+  try {
+    img = await loadImageElement(file);
+  } catch {
+    throw new Error('Text extraction failed. Please try with a clearer image.');
+  }
+
+  onProgress(14);
+  const variants = buildVariants(img, opts);
+  onProgress(24);
+
+  const configs = passConfigs(opts);
+  const totalPasses = variants.length * configs.length;
+  let donePasses = 0;
+  const passes: PassResult[] = [];
+
+  for (const variant of variants) {
+    const results = await runVariantPasses(variant, configs, opts, () => {
+      donePasses++;
+      onProgress(Math.round(24 + (donePasses / Math.max(1, totalPasses)) * 56));
+    });
+    passes.push(...results);
+  }
+
+  onProgress(84);
+  const fused = fusePasses(passes);
+
+  onProgress(88);
+  const refined = await refineNumericLines(fused, passes, opts);
+
+  onProgress(94);
+  let text = cleanupLayoutText(refined.map((l) => l.text).join('\n'));
+  // Conservative, link-scoped repairs only — never rewrite ordinary words.
+  text = repairLinkTokens(text);
+  text = validateExtractedText(text, { preserveLayout: true });
+  onProgress(100);
+
+  if (!text.trim()) {
+    return {
+      text: NO_TEXT_MESSAGE,
+      rawText: NO_TEXT_MESSAGE,
+      verifiedText: NO_TEXT_MESSAGE,
       hadUltraVerify: false,
       correctionsApplied: false,
     };
-  } catch (error) {
-    console.error('Fast local fallback OCR failed:', error);
-    throw new Error('Text extraction failed. Please try with a clearer image.');
-  } finally {
-    await worker.terminate();
-  }
-};
-
-// Create multiple optimized image variants for better OCR accuracy
-const createImageVariants = async (file: File): Promise<File[]> => {
-  const variants: File[] = [];
-  
-  try {
-    // Original image
-    variants.push(file);
-    
-    // High contrast black and white
-    const bwImage = await createBlackWhiteVariant(file);
-    if (bwImage) variants.push(bwImage);
-    
-    // Enhanced sharpness
-    const sharpImage = await createSharpVariant(file);
-    if (sharpImage) variants.push(sharpImage);
-    
-    // Scaled up version
-    const scaledImage = await createScaledVariant(file);
-    if (scaledImage) variants.push(scaledImage);
-    
-    console.log(`Created ${variants.length} image variants for OCR`);
-    return variants;
-    
-  } catch (error) {
-    console.error('Error creating image variants:', error);
-    return [file];
-  }
-};
-
-// Create ultra-high contrast variant optimized for complex images
-const createBlackWhiteVariant = async (file: File): Promise<File | null> => {
-  return new Promise((resolve) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d')!;
-    const img = new Image();
-    
-    img.onload = () => {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      ctx.drawImage(img, 0, 0);
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      
-      // Advanced adaptive thresholding for better text separation
-      const threshold = calculateAdaptiveThreshold(data, canvas.width, canvas.height);
-      
-      for (let i = 0; i < data.length; i += 4) {
-        const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-        
-        // Use adaptive threshold with local area consideration
-        const localThreshold = getLocalThreshold(data, i, canvas.width, canvas.height, threshold);
-        const value = gray > localThreshold ? 255 : 0;
-        
-        data[i] = data[i + 1] = data[i + 2] = value;
-      }
-      
-      ctx.putImageData(imageData, 0, 0);
-      
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(new File([blob], `bw_${file.name}`, { type: 'image/png' }));
-        } else {
-          resolve(null);
-        }
-      }, 'image/png', 1.0);
-    };
-    
-    img.onerror = () => resolve(null);
-    img.src = URL.createObjectURL(file);
-  });
-};
-
-// Calculate adaptive threshold for better text extraction
-const calculateAdaptiveThreshold = (data: Uint8ClampedArray, width: number, height: number): number => {
-  let total = 0;
-  let count = 0;
-  
-  for (let i = 0; i < data.length; i += 4) {
-    const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-    total += gray;
-    count++;
-  }
-  
-  return (total / count) * 0.85; // Slightly below average for better text extraction
-};
-
-// Get local threshold for better character recognition
-const getLocalThreshold = (data: Uint8ClampedArray, index: number, width: number, height: number, globalThreshold: number): number => {
-  const pixelIndex = Math.floor(index / 4);
-  const y = Math.floor(pixelIndex / width);
-  const x = pixelIndex % width;
-  
-  // Sample local area (9x9 window)
-  let localSum = 0;
-  let localCount = 0;
-  
-  for (let dy = -4; dy <= 4; dy++) {
-    for (let dx = -4; dx <= 4; dx++) {
-      const ny = y + dy;
-      const nx = x + dx;
-      
-      if (ny >= 0 && ny < height && nx >= 0 && nx < width) {
-        const localIndex = (ny * width + nx) * 4;
-        const gray = data[localIndex] * 0.299 + data[localIndex + 1] * 0.587 + data[localIndex + 2] * 0.114;
-        localSum += gray;
-        localCount++;
-      }
-    }
-  }
-  
-  const localAvg = localCount > 0 ? localSum / localCount : globalThreshold;
-  return Math.min(globalThreshold, localAvg * 0.9);
-};
-
-// Create ultra-sharpened variant with advanced edge enhancement
-const createSharpVariant = async (file: File): Promise<File | null> => {
-  return new Promise((resolve) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d')!;
-    const img = new Image();
-    
-    img.onload = () => {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      // First pass: enhance contrast and remove color distraction
-      ctx.filter = 'contrast(300%) brightness(120%) saturate(0%) blur(0px)';
-      ctx.drawImage(img, 0, 0);
-      
-      // Second pass: apply advanced sharpening via manual convolution
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const sharpened = applyAdvancedSharpening(imageData);
-      ctx.putImageData(sharpened, 0, 0);
-      
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(new File([blob], `sharp_${file.name}`, { type: 'image/png' }));
-        } else {
-          resolve(null);
-        }
-      }, 'image/png', 1.0);
-    };
-    
-    img.onerror = () => resolve(null);
-    img.src = URL.createObjectURL(file);
-  });
-};
-
-// Apply advanced sharpening filter for better character recognition
-const applyAdvancedSharpening = (imageData: ImageData): ImageData => {
-  const data = imageData.data;
-  const width = imageData.width;
-  const height = imageData.height;
-  const output = new ImageData(width, height);
-  
-  // Enhanced sharpening kernel for text
-  const kernel = [
-    0, -1, 0,
-    -1, 5, -1,
-    0, -1, 0
-  ];
-  
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      for (let c = 0; c < 3; c++) {
-        let sum = 0;
-        
-        for (let ky = -1; ky <= 1; ky++) {
-          for (let kx = -1; kx <= 1; kx++) {
-            const pixelIndex = ((y + ky) * width + (x + kx)) * 4 + c;
-            const kernelIndex = (ky + 1) * 3 + (kx + 1);
-            sum += data[pixelIndex] * kernel[kernelIndex];
-          }
-        }
-        
-        const outputIndex = (y * width + x) * 4 + c;
-        output.data[outputIndex] = Math.min(255, Math.max(0, sum));
-      }
-      
-      const alphaIndex = (y * width + x) * 4 + 3;
-      output.data[alphaIndex] = 255;
-    }
-  }
-  
-  return output;
-};
-
-// Create scaled up variant
-const createScaledVariant = async (file: File): Promise<File | null> => {
-  return new Promise((resolve) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d')!;
-    const img = new Image();
-    
-    img.onload = () => {
-      const scale = 2;
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(new File([blob], `scaled_${file.name}`, { type: 'image/png' }));
-        } else {
-          resolve(null);
-        }
-      }, 'image/png', 1.0);
-    };
-    
-    img.onerror = () => resolve(null);
-    img.src = URL.createObjectURL(file);
-  });
-};
-
-// Enhanced text clarity processing for better OCR
-const enhanceTextClarity = (imageData: ImageData): ImageData => {
-  const data = imageData.data;
-  const width = imageData.width;
-  const height = imageData.height;
-  const output = new ImageData(width, height);
-  
-  // Advanced sharpening kernel optimized for text
-  const kernel = [
-    0, -0.5, 0,
-    -0.5, 3, -0.5,
-    0, -0.5, 0
-  ];
-  
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      for (let c = 0; c < 3; c++) { // RGB channels
-        let sum = 0;
-        for (let ky = -1; ky <= 1; ky++) {
-          for (let kx = -1; kx <= 1; kx++) {
-            const pixelIndex = ((y + ky) * width + (x + kx)) * 4 + c;
-            const kernelIndex = (ky + 1) * 3 + (kx + 1);
-            sum += data[pixelIndex] * kernel[kernelIndex];
-          }
-        }
-        const outputIndex = (y * width + x) * 4 + c;
-        
-        // Apply adaptive thresholding for better text contrast
-        const pixelValue = Math.min(255, Math.max(0, sum));
-        const threshold = 128;
-        output.data[outputIndex] = pixelValue > threshold ? 255 : 0;
-      }
-      // Copy alpha channel
-      const alphaIndex = (y * width + x) * 4 + 3;
-      output.data[alphaIndex] = 255;
-    }
-  }
-  
-  return output;
-};
-
-// Run layout-preserving OCR on image variants
-const runComprehensiveOCR = async (
-  imageVariants: File[],
-  onProgress: (progress: number) => void,
-  startProgress: number,
-  endProgress: number
-): Promise<Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }>> => {
-  
-  const strategies = [
-    {
-      name: 'Ultra High DPI Complex',
-      config: {
-        tessedit_pageseg_mode: '1', // Auto page segmentation with OSD
-        tessedit_ocr_engine_mode: '1', // Neural nets LSTM
-        user_defined_dpi: '900', // Very high DPI for complex images
-        preserve_interword_spaces: '1',
-        tessedit_char_blacklist: '|',
-        language_model_penalty_non_freq_dict_word: '0.1',
-        language_model_penalty_non_dict_word: '0.15'
-      },
-      preserveLayout: true,
-      isUrlMode: false
-    },
-    {
-      name: 'URL Detection Mode',
-      config: {
-        tessedit_pageseg_mode: '6', // Single uniform block
-        tessedit_ocr_engine_mode: '1', // Neural nets LSTM
-        user_defined_dpi: '450',
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:?=&-_@#%+()',
-        preserve_interword_spaces: '1',
-        tessedit_char_blacklist: '|Il1'
-      },
-      preserveLayout: true,
-      isUrlMode: true
-    },
-    {
-      name: 'Document Structure Enhanced',
-      config: {
-        tessedit_pageseg_mode: '3', // Fully automatic page segmentation
-        tessedit_ocr_engine_mode: '1',
-        user_defined_dpi: '600',
-        preserve_interword_spaces: '1',
-        tessedit_char_blacklist: '|',
-        textord_debug_tabfind: '0',
-        textord_tablefind_good_width: '5'
-      },
-      preserveLayout: true
-    },
-    {
-      name: 'Character Recognition Focus',
-      config: {
-        tessedit_pageseg_mode: '8', // Single word
-        tessedit_ocr_engine_mode: '1',
-        user_defined_dpi: '750',
-        preserve_interword_spaces: '1',
-        tessedit_char_blacklist: '|',
-        classify_bln_numeric_mode: '1'
-      },
-      preserveLayout: true
-    }
-  ];
-
-  const allResults: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }> = [];
-  const totalOperations = imageVariants.length * strategies.length;
-  const progressStep = (endProgress - startProgress) / totalOperations;
-  let currentOperation = 0;
-
-  for (let i = 0; i < imageVariants.length; i++) {
-    const variant = imageVariants[i];
-    const variantName = variant.name;
-    
-    for (const strategy of strategies) {
-      const currentProgress = startProgress + (currentOperation * progressStep);
-      
-      try {
-        const result = await performOCRWithConfig(variant, strategy.config, strategy.preserveLayout);
-        
-        if (result.text && result.text.trim().length > 0) {
-          let processedText = result.text;
-          
-          // Apply URL-specific corrections only when text actually looks like a URL/email
-          if (strategy.isUrlMode && /(?:https?:\/\/|www\.|@[a-zA-Z0-9.-]+|\.(?:com|org|net|edu|gov|info|biz)\b)/i.test(processedText)) {
-            processedText = fixUrlExtractionIssues(processedText);
-          }
-          
-          allResults.push({
-            text: processedText,
-            confidence: result.confidence,
-            source: `${variantName} - ${strategy.name}`,
-            preserveLayout: strategy.preserveLayout
-          });
-          
-          console.log(`${variantName} ${strategy.name}: ${result.confidence}% confidence, ${processedText.length} chars`);
-        }
-        
-      } catch (error) {
-        console.error(`OCR failed for ${variantName} ${strategy.name}:`, error);
-      }
-      
-      currentOperation++;
-      onProgress(Math.round(currentProgress + progressStep));
-    }
   }
 
-  console.log(`Comprehensive OCR completed: ${allResults.length} successful extractions`);
-  return allResults;
+  return {
+    text,
+    rawText: text,
+    verifiedText: text,
+    hadUltraVerify: false,
+    correctionsApplied: true,
+  };
 };
 
-// Intelligently combine multiple OCR results with layout preservation
-const combineResults = (
-  results: Array<{ text: string; confidence: number; source: string; preserveLayout?: boolean; isUrlMode?: boolean }>
-): string => {
-  if (results.length === 0) return '';
-  
-  console.log(`Combining ${results.length} OCR results...`);
-  
-  // Prioritize layout-preserving results
-  const layoutResults = results.filter(r => r.preserveLayout && r.text.trim().length > 0);
-  const regularResults = results.filter(r => !r.preserveLayout && r.text.trim().length > 0);
-  
-  const sortedResults = [...layoutResults, ...regularResults]
-    .sort((a, b) => {
-      // Boost score for layout preservation
-      const layoutBoostA = a.preserveLayout ? 1.5 : 1;
-      const layoutBoostB = b.preserveLayout ? 1.5 : 1;
-      
-      const scoreA = a.text.length * (a.confidence / 100) * layoutBoostA;
-      const scoreB = b.text.length * (b.confidence / 100) * layoutBoostB;
-      return scoreB - scoreA;
-    });
-  
-  if (sortedResults.length === 0) return '';
-  
-  // Use the best result as base
-  const bestResult = sortedResults[0];
-  console.log(`Best result from ${bestResult.source}: ${bestResult.confidence}% confidence, ${bestResult.text.length} chars, Layout: ${bestResult.preserveLayout}`);
-  
-  // Apply minimal cleanup for layout preservation
-  return bestResult.preserveLayout ? cleanupTextPreserveLayout(bestResult.text) : cleanupText(bestResult.text);
-};
+// Link-scoped OCR repairs. Per project rules, links/emails are random strings
+// with no dictionary context — so ONLY mechanical, unambiguous fixes are applied
+// (broken scheme, @ mistaken for a dot inside a domain, space inside a URL).
+// No letter/digit guesses are ever made inside link tokens.
+const LINK_TOKEN_RE = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|www\.[^\s]+)/i;
 
-// Perform OCR with specific configuration and layout options
-const performOCRWithConfig = async (
-  file: File,
-  config: Record<string, string>,
-  preserveLayout: boolean = false
-): Promise<{ text: string; confidence: number }> => {
-  const worker = await Tesseract.createWorker('eng');
-  
-  try {
-    await worker.setParameters(config);
-    
-    const { data } = await worker.recognize(file);
-    
-    let extractedText = '';
-    let confidence = 0;
-    
-    if (preserveLayout && data.blocks) {
-      // Extract text while preserving spatial layout
-      extractedText = extractLayoutPreservedText(data);
-      confidence = data.confidence || 0;
-    } else {
-      extractedText = data.text || '';
-      confidence = data.confidence || 0;
-    }
-    
-    await worker.terminate();
-    return { text: extractedText, confidence };
-    
-  } catch (error) {
-    await worker.terminate();
-    console.error('OCR with config failed:', error);
-    return { text: '', confidence: 0 };
-  }
-};
-
-// Extract text preserving layout structure from Tesseract data
-const extractLayoutPreservedText = (data: any): string => {
-  if (!data.blocks || data.blocks.length === 0) {
-    return data.text || '';
-  }
-
-  let result = '';
-  
-  // Sort blocks by position (top to bottom, left to right)
-  const sortedBlocks = data.blocks
-    .filter((block: any) => block.text && block.text.trim())
-    .sort((a: any, b: any) => {
-      const yDiff = a.bbox.y0 - b.bbox.y0;
-      if (Math.abs(yDiff) > 10) return yDiff; // Different lines
-      return a.bbox.x0 - b.bbox.x0; // Same line, left to right
-    });
-
-  let lastY = -1;
-  
-  for (const block of sortedBlocks) {
-    const currentY = block.bbox.y0;
-    
-    // Add line break for new lines (with some tolerance)
-    if (lastY !== -1 && Math.abs(currentY - lastY) > 10) {
-      result += '\n';
-    }
-    
-    // Add the text with appropriate spacing
-    const blockText = block.text.trim();
-    if (blockText) {
-      if (result && !result.endsWith('\n') && !result.endsWith(' ')) {
-        result += ' ';
-      }
-      result += blockText;
-    }
-    
-    lastY = currentY;
-  }
-  
-  return result;
-};
-
-// Clean up extracted text with minimal changes
-const cleanupText = (text: string): string => {
-  if (!text || text.trim().length === 0) return '';
-
-  return text
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/^\s+|\s+$/gm, '')
-    .trim();
-};
-
-// Clean up text while preserving layout structure
-const cleanupTextPreserveLayout = (text: string): string => {
-  if (!text || text.trim().length === 0) return '';
-
-  return text
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\u0000/g, '')
-    .replace(/\n{5,}/g, '\n\n\n\n')
-    .trimEnd();
-};
-
-// Advanced text post-processing with character recognition fixes
-const fixUrlExtractionIssues = (text: string): string => {
+const repairLinkTokens = (text: string): string => {
   if (!text) return '';
-  
-  let fixed = text;
-  
-  // 1. REMOVE UNWANTED ARTIFACTS FIRST
-  // Remove pipe characters and extra "I" that appear as OCR artifacts
-  fixed = fixed.replace(/^\|+\s*/gm, ''); // Remove pipes at start of lines
-  fixed = fixed.replace(/^[I|l1]+\s*/gm, ''); // Remove I/l/1 artifacts at start
-  fixed = fixed.replace(/\|\s*/g, ' '); // Replace remaining pipes with space
-  
-  // 2. FIX @ SYMBOL CONFUSION IN URLS/DOMAINS (most critical fix)
-  // Handle duplicate www with @: www@www.domain.com -> www.domain.com
-  fixed = fixed.replace(/\b(www|WWW)@(www|WWW)\.([a-zA-Z0-9.-]+)\b/gi, 'www.$3');
-  
-  // Handle all variations: WWW@domain.com, www@domain, WWW@domain
-  fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*(?:\.[a-zA-Z]{2,})?)\b/gi, 'www.$2');
-  fixed = fixed.replace(/\b(WWW|www)@([a-zA-Z0-9-]+)\b/gi, 'www.$2.com'); // Add .com if missing
-  
-  // Fix standalone domains with @ instead of dot: domain@com -> domain.com
-  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)@(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
-  
-  // Fix emails where @ became space or other character (preserve real emails)
-  const emailPattern = /\b([a-zA-Z0-9._-]+)[@\s]+([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
-  fixed = fixed.replace(emailPattern, (match, user, domain) => {
-    // Only fix if it's not already a proper email format
-    if (match.includes('@') && !match.includes(' ')) return match;
-    return `${user}@${domain}`;
-  });
-  
-  // 3. FIX MISSING DOTS IN DOMAINS
-  // Handle spaced domains: "domain com" -> "domain.com"
-  fixed = fixed.replace(/\b([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2');
-  
-  // Handle three-part domains: "sub domain com" -> "sub.domain.com"
-  fixed = fixed.replace(/\b(www|mail|ftp|shop|blog|news)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
-  
-  // Fix URLs with missing dots: "https://domain com" -> "https://domain.com"
-  fixed = fixed.replace(/\b(https?:\/\/[a-zA-Z0-9-]+)\s+([a-zA-Z0-9-]+)\s+(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, '$1.$2.$3');
-  
-  // 4. FIX INCOMPLETE URLS
-  // Add missing www: "domain.com" -> "www.domain.com" (only if it looks like a complete domain)
-  fixed = fixed.replace(/\b(?<!www\.)([a-zA-Z0-9-]{3,})\.(com|org|net|edu|gov|info|biz|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi, (match, domain, tld) => {
-    // Don't add www to email addresses or if it already has a subdomain
-    if (domain.includes('@') || match.includes('@')) return match;
-    return `www.${domain}.${tld}`;
-  });
-  
-  // 5. FIX BROKEN PROTOCOLS
-  fixed = fixed.replace(/\bhtps:\/\//g, 'https://');
-  fixed = fixed.replace(/\bhtp:\/\//g, 'http://');
-  fixed = fixed.replace(/\bhttps?:\s*\/\s*\//g, 'https://');
-  
-  // 6. FIX CHARACTER RECOGNITION ERRORS
-  // Common OCR mistakes for digits/letters
-  fixed = fixed.replace(/\b0([a-zA-Z])/g, 'o$1'); // 0 confused with o
-  fixed = fixed.replace(/\b([a-zA-Z])0\b/g, '$1o'); // trailing 0 -> o
-  fixed = fixed.replace(/\b5([a-zA-Z])/g, 's$1'); // 5 confused with s
-  fixed = fixed.replace(/\b1([a-zA-Z])/g, 'l$1'); // 1 confused with l
-  
-  // Fix common number/letter confusion in domains
-  fixed = fixed.replace(/\.c0m\b/gi, '.com');
-  fixed = fixed.replace(/\.0rg\b/gi, '.org');
-  fixed = fixed.replace(/\.n3t\b/gi, '.net');
-  
-  // 7. FIX IP ADDRESSES
-  fixed = fixed.replace(/\b(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/g, '$1.$2.$3.$4');
-  
-  // 8. CLEAN UP WHITESPACE
-  fixed = fixed.replace(/\s{2,}/g, ' '); // Multiple spaces to single
-  fixed = fixed.replace(/\n\s+/g, '\n'); // Remove leading spaces on new lines
-  fixed = fixed.trim();
-  
-  return fixed;
-}
+  return text
+    .split('\n')
+    .map((line) =>
+      line
+        .split(/(\s+)/)
+        .map((token) => (LINK_TOKEN_RE.test(token) ? repairSingleLinkToken(token) : token))
+        .join('')
+    )
+    .join('\n');
+};
+
+const repairSingleLinkToken = (token: string): string => {
+  let t = token;
+  // Broken scheme forms.
+  t = t.replace(/^htps:\/\//i, 'https://');
+  t = t.replace(/^htp:\/\//i, 'http://');
+  t = t.replace(/^https?:\s*\/\/+/i, (m) => (m.toLowerCase().includes('https') ? 'https://' : 'http://'));
+  t = t.replace(/^(https?:\/\/)\s+/i, '$1');
+  // "www@domain.com" misread of "www.domain.com".
+  t = t.replace(/\bwww@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/i, 'www.$1');
+  // "domain@com" misread of "domain.com" — only for known TLDs, and never when
+  // it's a real email (token contains an @ followed by a full domain already).
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(t)) {
+    t = t.replace(
+      /\b([A-Za-z0-9-]+)@(com|org|net|edu|gov|info|biz|io|co|co\.uk|co\.in|de|fr|jp|au|br|ca)\b/gi,
+      '$1.$2'
+    );
+  }
+  // TLD digit confusions are unambiguous: c0m / 0rg / n3t are never real TLDs.
+  t = t.replace(/\.c0m\b/gi, '.com');
+  t = t.replace(/\.0rg\b/gi, '.org');
+  t = t.replace(/\.n3t\b/gi, '.net');
+  return t;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Server-upload preparation (kept) + shared preprocessing used by variants
+// ─────────────────────────────────────────────────────────────────────────────
 
 // Prepare image before sending to server for OCR (fast for screenshots, sharp for handwriting)
 const compressImageForOCR = (
@@ -771,7 +807,6 @@ const compressImageForOCR = (
       const originalLongest = Math.max(width, height);
       const isUpscaling = originalLongest < (handwritingMode ? 1500 : speedMode === 'precision' ? 1300 : speedMode === 'fast' ? 1000 : 1150);
 
-      // Keep images sharp but smaller before AI OCR: faster upload/model vision time without dropping tiny text.
       const minReadableSide = handwritingMode ? 1500 : speedMode === 'precision' ? 1300 : speedMode === 'fast' ? 1000 : 1150;
       const maxSide = handwritingMode ? 2400 : speedMode === 'precision' ? 2100 : speedMode === 'fast' ? 1600 : 1900;
 
@@ -851,7 +886,6 @@ const applyOcrPreprocessing = (
   }
 
   // 2. Light 3x3 box denoise via separable integral-image mean.
-  //    Cheap O(W*H) — safe for large screenshots.
   const integral = new Float64Array(size);
   for (let y = 0; y < height; y++) {
     let rowSum = 0;
@@ -882,8 +916,7 @@ const applyOcrPreprocessing = (
   }
 
   // 3. Adaptive mean threshold: window scales with resolution.
-  //    C offset keeps light gray text from vanishing.
-  const window = Math.max(11, Math.floor(Math.min(width, height) / 40)); // ~2.5% of shorter side
+  const window = Math.max(11, Math.floor(Math.min(width, height) / 40));
   const half = Math.floor(window / 2);
   const C = 10;
 
@@ -900,4 +933,3 @@ const applyOcrPreprocessing = (
 
   ctx.putImageData(imageData, 0, 0);
 };
-
