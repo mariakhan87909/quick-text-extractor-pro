@@ -1,14 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import {
-  WordFileIcon,
+  pairIcon,
   PdfFileIcon,
-  ExcelFileIcon,
-  PptFileIcon,
-  CsvFileIcon,
-  HtmlFileIcon,
-  TextFileIcon,
-  ImageFileIcon,
   InvertFileIcon,
   TranslateFileIcon,
   QrFileIcon,
@@ -21,40 +14,41 @@ type FileIcon = React.FC<{ className?: string }>;
 interface ToolItem {
   name: string;
   href: string;
-  // Converter pills carry a FROM -> TO icon pair (source format icon first,
-  // target format icon second); utility tools carry a single icon.
-  icons: FileIcon[];
+  // Converter pills carry a FROM -> TO pair of overlapping format tiles;
+  // utility tools carry a single tile/glyph.
+  icon: FileIcon;
+  wide?: boolean;
 }
 
 const tools: ToolItem[] = [
-  { name: 'JPG to Word', href: '/jpg-to-word', icons: [ImageFileIcon, WordFileIcon] },
-  { name: 'PDF to Text', href: '/pdf-to-text', icons: [PdfFileIcon, TextFileIcon] },
-  { name: 'PDF to Word', href: '/pdf-to-word', icons: [PdfFileIcon, WordFileIcon] },
-  { name: 'Text to PDF', href: '/text-to-pdf', icons: [TextFileIcon, PdfFileIcon] },
-  { name: 'Text to Word', href: '/text-to-word', icons: [TextFileIcon, WordFileIcon] },
-  { name: 'Invert Image', href: '/invert-image', icons: [InvertFileIcon] },
-  { name: 'Text to Image', href: '/text-to-image', icons: [TextFileIcon, ImageFileIcon] },
-  { name: 'Image to PDF', href: '/image-to-pdf', icons: [ImageFileIcon, PdfFileIcon] },
-  { name: 'Image Translator', href: '/image-translator', icons: [TranslateFileIcon] },
-  { name: 'QR Code Scanner', href: '/qr-code-scanner', icons: [QrFileIcon] },
-  { name: 'Word to PDF', href: '/word-to-pdf', icons: [WordFileIcon, PdfFileIcon] },
-  { name: 'PDF to JPG', href: '/pdf-to-jpg', icons: [PdfFileIcon, ImageFileIcon] },
-  { name: 'Merge PDF', href: '/merge-pdf', icons: [PdfFileIcon] },
-  { name: 'JPG to Excel', href: '/jpg-to-excel', icons: [ImageFileIcon, ExcelFileIcon] },
-  { name: 'QR Code Generator', href: '/qr-code-generator', icons: [QrFileIcon] },
-  { name: 'Word to JPG', href: '/word-to-jpg', icons: [WordFileIcon, ImageFileIcon] },
-  { name: 'PDF to Excel', href: '/pdf-to-excel', icons: [PdfFileIcon, ExcelFileIcon] },
-  { name: 'Barcode Scanner', href: '/barcode-scanner', icons: [BarcodeFileIcon] },
-  { name: 'Excel to JPG', href: '/excel-to-jpg', icons: [ExcelFileIcon, ImageFileIcon] },
-  { name: 'PDF to CSV', href: '/pdf-to-csv', icons: [PdfFileIcon, CsvFileIcon] },
-  { name: 'HTML to PDF', href: '/html-to-pdf', icons: [HtmlFileIcon, PdfFileIcon] },
-  { name: 'PDF to HTML', href: '/pdf-to-html', icons: [PdfFileIcon, HtmlFileIcon] },
-  { name: 'Bulk Image to Text', href: '/bulk-image-to-text', icons: [BatchFileIcon, TextFileIcon] },
-  { name: 'Word to Excel', href: '/word-to-excel', icons: [WordFileIcon, ExcelFileIcon] },
-  { name: 'PPT to PDF', href: '/ppt-to-pdf', icons: [PptFileIcon, PdfFileIcon] },
-  { name: 'CSV to Excel', href: '/csv-to-excel', icons: [CsvFileIcon, ExcelFileIcon] },
-  { name: 'Excel to CSV', href: '/excel-to-csv', icons: [ExcelFileIcon, CsvFileIcon] },
-  { name: 'Excel to PDF', href: '/excel-to-pdf', icons: [ExcelFileIcon, PdfFileIcon] },
+  { name: 'JPG to Word', href: '/jpg-to-word', icon: pairIcon('image', 'word'), wide: true },
+  { name: 'PDF to Text', href: '/pdf-to-text', icon: pairIcon('pdf', 'text'), wide: true },
+  { name: 'PDF to Word', href: '/pdf-to-word', icon: pairIcon('pdf', 'word'), wide: true },
+  { name: 'Text to PDF', href: '/text-to-pdf', icon: pairIcon('text', 'pdf'), wide: true },
+  { name: 'Text to Word', href: '/text-to-word', icon: pairIcon('text', 'word'), wide: true },
+  { name: 'Invert Image', href: '/invert-image', icon: InvertFileIcon },
+  { name: 'Text to Image', href: '/text-to-image', icon: pairIcon('text', 'image'), wide: true },
+  { name: 'Image to PDF', href: '/image-to-pdf', icon: pairIcon('image', 'pdf'), wide: true },
+  { name: 'Image Translator', href: '/image-translator', icon: TranslateFileIcon },
+  { name: 'QR Code Scanner', href: '/qr-code-scanner', icon: QrFileIcon },
+  { name: 'Word to PDF', href: '/word-to-pdf', icon: pairIcon('word', 'pdf'), wide: true },
+  { name: 'PDF to JPG', href: '/pdf-to-jpg', icon: pairIcon('pdf', 'image'), wide: true },
+  { name: 'Merge PDF', href: '/merge-pdf', icon: PdfFileIcon },
+  { name: 'JPG to Excel', href: '/jpg-to-excel', icon: pairIcon('image', 'excel'), wide: true },
+  { name: 'QR Code Generator', href: '/qr-code-generator', icon: QrFileIcon },
+  { name: 'Word to JPG', href: '/word-to-jpg', icon: pairIcon('word', 'image'), wide: true },
+  { name: 'PDF to Excel', href: '/pdf-to-excel', icon: pairIcon('pdf', 'excel'), wide: true },
+  { name: 'Barcode Scanner', href: '/barcode-scanner', icon: BarcodeFileIcon },
+  { name: 'Excel to JPG', href: '/excel-to-jpg', icon: pairIcon('excel', 'image'), wide: true },
+  { name: 'PDF to CSV', href: '/pdf-to-csv', icon: pairIcon('pdf', 'csv'), wide: true },
+  { name: 'HTML to PDF', href: '/html-to-pdf', icon: pairIcon('html', 'pdf'), wide: true },
+  { name: 'PDF to HTML', href: '/pdf-to-html', icon: pairIcon('pdf', 'html'), wide: true },
+  { name: 'Bulk Image to Text', href: '/bulk-image-to-text', icon: BatchFileIcon },
+  { name: 'Word to Excel', href: '/word-to-excel', icon: pairIcon('word', 'excel'), wide: true },
+  { name: 'PPT to PDF', href: '/ppt-to-pdf', icon: pairIcon('ppt', 'pdf'), wide: true },
+  { name: 'CSV to Excel', href: '/csv-to-excel', icon: pairIcon('csv', 'excel'), wide: true },
+  { name: 'Excel to CSV', href: '/excel-to-csv', icon: pairIcon('excel', 'csv'), wide: true },
+  { name: 'Excel to PDF', href: '/excel-to-pdf', icon: pairIcon('excel', 'pdf'), wide: true },
 ];
 
 const ToolsGrid: React.FC = () => {
@@ -70,13 +64,10 @@ const ToolsGrid: React.FC = () => {
           </h2>
           <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             {tools.map((tool) => {
+              const Icon = tool.icon;
               const content = (
                 <>
-                  <span className="flex items-center gap-1 shrink-0">
-                    {tool.icons.map((Icon, i) => (
-                      <Icon key={i} className="w-5 h-5" />
-                    ))}
-                  </span>
+                  <Icon className={tool.wide ? 'w-8 h-6 shrink-0' : 'w-6 h-6 shrink-0'} />
                   <span>{tool.name}</span>
                 </>
               );

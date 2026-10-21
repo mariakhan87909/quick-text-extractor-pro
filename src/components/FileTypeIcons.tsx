@@ -1,101 +1,140 @@
 import React from 'react';
 
-// Classic file-type SVG icons (document with folded corner + letter badge),
-// drawn to match the pill icons used across converter sites: blue Word "W",
-// red PDF, green Excel "X", orange PowerPoint "P", plus image / QR /
-// barcode / translate glyphs. Each accepts className for sizing.
+// File-format icons in the "overlapping tiles" style used across converter
+// sites: each format is a rounded-square tile in a flat brand color with a
+// white letter/glyph; a converter pill shows the FROM tile behind and the
+// TO tile overlapping it at the lower right, with a small gray swoosh
+// under the back tile. Utility tools use a single tile or glyph.
 
 interface IconProps {
   className?: string;
 }
 
-const Doc: React.FC<{ className?: string; color: string; label: string; labelSize?: number }> = ({
-  className,
-  color,
-  label,
-  labelSize = 9,
-}) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-    <path
-      d="M7 3h6l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6 19.5V4.5A1.5 1.5 0 0 1 7 3z"
-      fill={color}
-    />
-    <path d="M13 3l4 4h-4z" fill="#ffffff" opacity="0.45" />
+type Fmt =
+  | 'word'
+  | 'pdf'
+  | 'excel'
+  | 'ppt'
+  | 'csv'
+  | 'html'
+  | 'text'
+  | 'image'
+  | 'batch';
+
+const FMT_COLORS: Record<Fmt, string> = {
+  word: '#4A90D9',
+  pdf: '#EF5350',
+  excel: '#2FA84F',
+  ppt: '#F0653A',
+  csv: '#43A047',
+  html: '#0F9D58',
+  text: '#F6A83B',
+  image: '#8B5CF6',
+  batch: '#F59E0B',
+};
+
+// Glyph for one tile whose top-left corner is (x, y) and size is s (15 in a
+// pair, 17 in a single). Letters are centered; image/batch are picture
+// glyphs.
+const TileGlyph: React.FC<{ fmt: Fmt; x: number; y: number; s: number }> = ({ fmt, x, y, s }) => {
+  const cx = x + s / 2;
+  const letter = (label: string, size: number) => (
     <text
-      x="11.4"
-      y={labelSize <= 6 ? 15.8 : 16.6}
+      x={cx}
+      y={y + s / 2 + size * 0.36}
       textAnchor="middle"
       fontFamily="Arial, Helvetica, sans-serif"
       fontWeight="700"
-      fontSize={labelSize}
+      fontSize={size}
       fill="#ffffff"
     >
       {label}
     </text>
-  </svg>
-);
+  );
+  switch (fmt) {
+    case 'word':
+      return letter('W', s * 0.58);
+    case 'excel':
+      return letter('X', s * 0.58);
+    case 'ppt':
+      return letter('P', s * 0.58);
+    case 'text':
+      return letter('T', s * 0.58);
+    case 'pdf':
+      return letter('PDF', s * 0.30);
+    case 'csv':
+      return letter('CSV', s * 0.27);
+    case 'html':
+      return letter('</>', s * 0.34);
+    case 'image':
+      return (
+        <g fill="#ffffff">
+          <circle cx={x + s * 0.36} cy={y + s * 0.36} r={s * 0.075} />
+          <path
+            d={`M${x + s * 0.18} ${y + s * 0.78} L${x + s * 0.42} ${y + s * 0.5} L${x + s * 0.58} ${y + s * 0.66} L${x + s * 0.68} ${y + s * 0.54} L${x + s * 0.84} ${y + s * 0.78} Z`}
+          />
+        </g>
+      );
+    case 'batch':
+      return (
+        <g>
+          <rect x={x + s * 0.22} y={y + s * 0.16} width={s * 0.6} height={s * 0.6} rx={s * 0.1} fill="none" stroke="#ffffff" strokeWidth={s * 0.07} />
+          <rect x={x + s * 0.16} y={y + s * 0.28} width={s * 0.6} height={s * 0.6} rx={s * 0.1} fill="#ffffff" opacity="0.92" />
+          <circle cx={x + s * 0.36} cy={y + s * 0.48} r={s * 0.06} fill={FMT_COLORS.batch} />
+          <path
+            d={`M${x + s * 0.24} ${y + s * 0.82} L${x + s * 0.42} ${y + s * 0.62} L${x + s * 0.55} ${y + s * 0.74} L${x + s * 0.63} ${y + s * 0.64} L${x + s * 0.72} ${y + s * 0.82} Z`}
+            fill={FMT_COLORS.batch}
+          />
+        </g>
+      );
+  }
+};
 
-export const WordFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#2B579A" label="W" />
-);
-
-export const PdfFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#D93025" label="PDF" labelSize={5} />
-);
-
-export const ExcelFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#217346" label="X" />
-);
-
-export const PptFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#D24726" label="P" />
-);
-
-export const CsvFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#43A047" label="CSV" labelSize={4.6} />
-);
-
-export const HtmlFileIcon: React.FC<IconProps> = ({ className }) => (
-  <Doc className={className} color="#0F9D58" label="</>" labelSize={5.5} />
-);
-
-// Orange document with text lines for "Text" as a source/target format.
-export const TextFileIcon: React.FC<IconProps> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-    <path
-      d="M7 3h6l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6 19.5V4.5A1.5 1.5 0 0 1 7 3z"
-      fill="#F97316"
+const Tile: React.FC<{ fmt: Fmt; x: number; y: number; s: number; ring?: boolean }> = ({ fmt, x, y, s, ring }) => (
+  <g>
+    <rect
+      x={x}
+      y={y}
+      width={s}
+      height={s}
+      rx={s * 0.24}
+      fill={FMT_COLORS[fmt]}
+      stroke={ring ? '#ffffff' : 'none'}
+      strokeWidth={ring ? 1.1 : 0}
     />
-    <path d="M13 3l4 4h-4z" fill="#ffffff" opacity="0.45" />
-    <g stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round">
-      <line x1="8.8" y1="11" x2="15.2" y2="11" />
-      <line x1="8.8" y1="14" x2="15.2" y2="14" />
-      <line x1="8.8" y1="17" x2="13" y2="17" />
-    </g>
-  </svg>
+    <TileGlyph fmt={fmt} x={x} y={y} s={s} />
+  </g>
 );
 
-// Orange image icon (frame + sun + mountains) for image-output tools.
-export const ImageFileIcon: React.FC<IconProps> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-    <rect x="3" y="4" width="18" height="16" rx="2.5" fill="#F59E0B" />
-    <circle cx="9" cy="10" r="1.8" fill="#ffffff" />
-    <path d="M4.5 18.5l4.2-4.6 3 3.4 3.1-3.8 4.7 5z" fill="#ffffff" />
-  </svg>
-);
+// Factory for a FROM -> TO pair icon (viewBox 32x24).
+export const pairIcon =
+  (from: Fmt, to: Fmt): React.FC<IconProps> =>
+  ({ className }) => (
+    <svg viewBox="0 0 32 24" className={className} aria-hidden="true">
+      <path d="M2.5 20.6c1.8 1.7 4.2 2.5 6.8 2.3" stroke="#C3CAD4" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <Tile fmt={from} x={1} y={1} s={15} />
+      <Tile fmt={to} x={16} y={8} s={15} ring />
+    </svg>
+  );
 
-// Red document with a white picture mark (PDF -> image style tools).
-export const PdfImageFileIcon: React.FC<IconProps> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-    <path
-      d="M7 3h6l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6 19.5V4.5A1.5 1.5 0 0 1 7 3z"
-      fill="#D93025"
-    />
-    <path d="M13 3l4 4h-4z" fill="#ffffff" opacity="0.45" />
-    <circle cx="10" cy="12.2" r="1.1" fill="#ffffff" />
-    <path d="M7.6 17.6l2.7-3 1.9 2.2 1.9-2.4 2.3 3.2z" fill="#ffffff" />
-  </svg>
-);
+// Factory for a single centered tile icon (viewBox 24x24).
+export const singleTileIcon =
+  (fmt: Fmt): React.FC<IconProps> =>
+  ({ className }) => (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <Tile fmt={fmt} x={3.5} y={3.5} s={17} />
+    </svg>
+  );
+
+export const WordFileIcon = singleTileIcon('word');
+export const PdfFileIcon = singleTileIcon('pdf');
+export const ExcelFileIcon = singleTileIcon('excel');
+export const PptFileIcon = singleTileIcon('ppt');
+export const CsvFileIcon = singleTileIcon('csv');
+export const HtmlFileIcon = singleTileIcon('html');
+export const TextFileIcon = singleTileIcon('text');
+export const ImageFileIcon = singleTileIcon('image');
+export const BatchFileIcon = singleTileIcon('batch');
 
 // Half-black / half-white diamond for Invert Image.
 export const InvertFileIcon: React.FC<IconProps> = ({ className }) => (
@@ -105,7 +144,7 @@ export const InvertFileIcon: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
-// Pink sparkle badge for Image Translator.
+// Pink sparkle tile for Image Translator.
 export const TranslateFileIcon: React.FC<IconProps> = ({ className }) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
     <rect x="3" y="3" width="18" height="18" rx="4.5" fill="#EC4899" />
@@ -145,15 +184,5 @@ export const BarcodeFileIcon: React.FC<IconProps> = ({ className }) => (
       <rect x="14.5" y="7.5" width="1.7" height="9" />
       <rect x="17" y="7.5" width="1.1" height="9" />
     </g>
-  </svg>
-);
-
-// Stacked images for bulk/batch tools.
-export const BatchFileIcon: React.FC<IconProps> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-    <rect x="6.5" y="3.5" width="14" height="12" rx="2" fill="#FDBA55" />
-    <rect x="3.5" y="7" width="14" height="12.5" rx="2" fill="#F59E0B" />
-    <circle cx="8.3" cy="11.4" r="1.4" fill="#ffffff" />
-    <path d="M5 17.9l3.4-3.7 2.4 2.7 2.5-3 3.2 4z" fill="#ffffff" />
   </svg>
 );
