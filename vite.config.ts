@@ -15,6 +15,12 @@ export default defineConfig(({ mode }) => ({
     mode === 'development' &&
     componentTagger(),
     VitePWA({
+      // RESCUE MODE (2026-10-22): a stale service worker from the rapid
+      // deploy run left some visitors on a blank page. The generated SW now
+      // unregisters itself and wipes all caches so every client heals on
+      // its next visit. Remove selfDestroying after a few days to restore
+      // the normal offline PWA.
+      selfDestroying: true,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'image-to-text/advance-image-to-text.png'],
       workbox: {
