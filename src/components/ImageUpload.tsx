@@ -485,11 +485,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
           <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
         </div>
-        {onOcrModeChange && (
-          <div className="mt-3">
-            <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
-          </div>
-        )}
       </div>;
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
