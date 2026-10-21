@@ -494,7 +494,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   }
   return <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
       <div className="bg-background border-[3px] lg:border-2 border-dashed border-violet-500 hover:border-violet-600 rounded-lg p-4 text-center hover:bg-accent/30 dark:hover:bg-accent/20 transition-all duration-200 cursor-pointer group shadow-sm" onDrop={handleDrop} onDragOver={handleDragOver} onClick={handleUploadAreaClick}>
-        <div className="space-y-4">
+        <p className="lg:hidden text-xl font-semibold text-foreground">Drop, Upload or Paste Images</p>
+        <div className="space-y-4 hidden lg:block">
           <div className="group-hover:scale-105 transition-transform duration-200">
             <img src={uploadIcon} alt="Upload" className="mx-auto h-24 w-24 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
@@ -532,26 +533,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </Button>
           </div>
           
-          {/* Browse Button - Mobile/Tablet */}
-          <Button onClick={e => {
-            e.stopPropagation();
-            fileInputRef.current?.click();
-          }} className="px-8 py-2 text-white font-medium rounded-lg bg-[#7D1AE8] hover:bg-[#6D15D6] lg:hidden">
-            <Upload className="h-4 w-4 mr-2" />
-            Browse
-          </Button>
-          
-          {/* Camera and URL icons below - Mobile/Tablet only */}
-          <div className="flex items-center justify-center gap-4 lg:hidden">
-            <Button onClick={handleCameraCapture} variant="outline" size="icon" className="h-10 w-10 p-0 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/5 shadow-none">
-              <Camera className="h-5 w-5" strokeWidth={1.5} />
+          {/* Buttons row - Mobile/Tablet: Browse + URL + Camera (reference layout) */}
+          <div className="flex items-center justify-center gap-3 lg:hidden">
+            <Button onClick={e => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }} className="px-8 py-2 h-10 text-white font-medium rounded-lg bg-[#7D1AE8] hover:bg-[#6D15D6]">
+              <Upload className="h-4 w-4 mr-2" />
+              Browse
             </Button>
-            <div className="h-6 w-px bg-border" />
             <Button onClick={handleMobileUrlPrompt} variant="outline" size="icon" className="h-10 w-10 p-0 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/5 shadow-none">
               <LinkIcon className="h-5 w-5" strokeWidth={1.5} />
             </Button>
+            <Button onClick={handleCameraCapture} variant="outline" size="icon" className="h-10 w-10 p-0 border-[#7D1AE8] text-[#7D1AE8] hover:bg-[#7D1AE8]/5 shadow-none">
+              <Camera className="h-5 w-5" strokeWidth={1.5} />
+            </Button>
           </div>
           
+
           {/* URL input below buttons - Desktop only */}
           <div className={`hidden lg:flex items-center gap-2 overflow-hidden transition-all duration-300 ease-in-out ${showUrlInput ? 'max-h-12 opacity-100 mt-2' : 'max-h-0 opacity-0'}`} onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-1 bg-background border border-muted-foreground/30 rounded-md px-3 py-1">
@@ -576,16 +575,22 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           
         </div>
         
+        {onOcrModeChange && (
+          <div className="mt-4 lg:hidden">
+            <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
+          </div>
+        )}
+
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
 
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-center lg:justify-between">
           {/* Left - Privacy text */}
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <div className="flex items-center justify-center h-5 w-5 rounded-full flex-shrink-0 bg-[#949494]">
+            <div className="hidden lg:flex items-center justify-center h-5 w-5 rounded-full flex-shrink-0 bg-[#949494]">
               <Lock className="h-3 w-3 text-white" />
             </div>
-            <span className="text-[10px] lg:text-xs">Your privacy is protected. No data is transmitted or stored.</span>
+            <span className="text-[10px] lg:text-xs italic lg:not-italic">*Your privacy is protected! No data is transmitted or stored.</span>
           </div>
           
           {/* Right - Supported files with tooltip - desktop only */}
@@ -606,7 +611,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>
 
       {onOcrModeChange && (
-        <div className="mt-3">
+        <div className="mt-3 hidden lg:block">
           <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
         </div>
       )}
