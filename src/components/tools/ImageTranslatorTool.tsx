@@ -76,7 +76,7 @@ const langNameOf = (code: string): string => {
 };
 
 const ImageTranslatorTool: React.FC = () => {
-  const [target, setTarget] = useState('ur');
+  const [target, setTarget] = useState('es');
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [translatedUrl, setTranslatedUrl] = useState<string | null>(null);
   const [sourceText, setSourceText] = useState('');
