@@ -179,7 +179,7 @@ function Inner() {
           const form = new FormData();
           form.append("apikey", key);
           form.append("base64Image", await blobToDataUrl(blob));
-          form.append("OCREngine", "2");
+          form.append("OCREngine", "3");
           form.append("scale", "true");
           const resp = await fetch("https://api.ocr.space/parse/image", { method: "POST", body: form });
           const j = await resp.json();
