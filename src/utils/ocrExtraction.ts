@@ -330,29 +330,44 @@ const tryOcrSpaceOCR = async (
     }
     if (!dataUrl) return null;
 
-    const form = new FormData();
-    form.append('apikey', apiKey);
-    form.append('base64Image', dataUrl);
-    form.append('language', 'eng');
-    form.append('OCREngine', '2');
-    form.append('scale', 'true');
-    form.append('isOverlayRequired', 'false');
-    form.append('detectOrientation', 'true');
+    // Engine 3 is the primary read (verified 2026-10-21): it is the only
+    // free engine that reads small colored keyword pills on pastel
+    // prompt cards correctly (PRODUCT/STYLE/PAGES/RULE — Engine 2
+    // garbles them: CRODUCT/GYU/CAGED/CuL) and it reads fraction glyphs
+    // (½, ¼) that every other engine drops. It occasionally returns an
+    // empty result on a transient failure, so any empty/errored Engine 3
+    // response falls back to Engine 2 before giving up to the next
+    // provider in the chain.
+    const callEngine = async (engine: '3' | '2'): Promise<string> => {
+      const form = new FormData();
+      form.append('apikey', apiKey);
+      form.append('base64Image', dataUrl);
+      form.append('language', 'eng');
+      form.append('OCREngine', engine);
+      form.append('scale', 'true');
+      form.append('isOverlayRequired', 'false');
+      form.append('detectOrientation', 'true');
+      const resp = await fetch('https://api.ocr.space/parse/image', {
+        method: 'POST',
+        body: form,
+      });
+      if (!resp.ok) {
+        console.warn(`OCR.space engine ${engine} unavailable:`, resp.status);
+        return '';
+      }
+      const json: any = await resp.json();
+      if (json?.IsErroredOnProcessing) {
+        console.warn(`OCR.space engine ${engine} processing error:`, json?.ErrorMessage);
+        return '';
+      }
+      return json?.ParsedResults?.[0]?.ParsedText || '';
+    };
 
-    const resp = await fetch('https://api.ocr.space/parse/image', {
-      method: 'POST',
-      body: form,
-    });
-    if (!resp.ok) {
-      console.warn('OCR.space unavailable — falling back:', resp.status);
-      return null;
+    let text = await callEngine('3');
+    if (!text.trim()) {
+      console.warn('OCR.space engine 3 empty — retrying with engine 2');
+      text = await callEngine('2');
     }
-    const json: any = await resp.json();
-    if (json?.IsErroredOnProcessing) {
-      console.warn('OCR.space processing error — falling back:', json?.ErrorMessage);
-      return null;
-    }
-    const text: string = json?.ParsedResults?.[0]?.ParsedText || '';
     if (!text.trim()) {
       console.warn('OCR.space returned empty text — falling back');
       return null;
