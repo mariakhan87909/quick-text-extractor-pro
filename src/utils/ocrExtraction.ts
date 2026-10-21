@@ -80,7 +80,23 @@ export const extractTextFromImage = async (
     return withLinkRepairs(visionResult);
   }
 
-  // 2) Azure AI Vision (Read OCR) — only when enabled with endpoint +
+  // 2) Server OCR (Gemini via the Supabase edge function, with its
+  //    two-read link verification) — the quality leader whenever Lovable
+  //    credits exist, which is why it outranks the other cloud engines.
+  //    While credits are exhausted it fails fast (HTTP 402) and the chain
+  //    continues below — no "AI credits exhausted" dead end for users.
+  const serverResult = await tryServerOCR(file, {
+    preserveFormatting,
+    handwritingMode,
+    formattedMode,
+    speedMode,
+  });
+  if (serverResult) {
+    onProgress(100);
+    return withLinkRepairs(serverResult);
+  }
+
+  // 3) Azure AI Vision (Read OCR) — only when enabled with endpoint +
   //    key in Admin -> API Providers. Best-effort: ANY failure (quota,
   //    network, empty text) falls through silently.
   const azureResult = await tryAzureVisionOCR(file, {
@@ -94,7 +110,7 @@ export const extractTextFromImage = async (
     return withLinkRepairs(azureResult);
   }
 
-  // 3) OCR.space (only when enabled with a key — Admin -> API Providers,
+  // 4) OCR.space (only when enabled with a key — Admin -> API Providers,
   //    fallback src/lib/ocrSpaceConfig.ts).
   //    Also best-effort: ANY failure (quota, 1MB free-tier size limit,
   //    network, empty text) falls through silently. Its engine reads random
@@ -109,20 +125,6 @@ export const extractTextFromImage = async (
   if (ocrSpaceResult) {
     onProgress(100);
     return withLinkRepairs(ocrSpaceResult);
-  }
-
-  // 4) Best-effort server OCR. Works when credits exist; on ANY failure we fall
-  //    through to the local engine — no more "AI credits exhausted" dead ends.
-  const serverResult = await tryServerOCR(file, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
-
-  if (serverResult) {
-    onProgress(100);
-    return withLinkRepairs(serverResult);
   }
 
   // 5) Credit-free advanced local OCR — always available.
