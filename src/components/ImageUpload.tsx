@@ -453,7 +453,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
   if (isMinimal) {
     return <div className="w-full mx-auto mb-4">
-        <div className="bg-background border-2 border-dashed border-violet-500 hover:border-violet-600 rounded-lg p-3 lg:p-6 text-center hover:bg-accent/30 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
+        <div className="bg-background border-2 border-dashed border-violet-500 hover:border-violet-600 rounded-lg p-3 lg:px-5 lg:py-3 text-center hover:bg-accent/30 transition-all duration-200 group" onDrop={handleDrop} onDragOver={handleDragOver}>
           
           {/* Mobile/Tablet buttons - inside box */}
           <div className="grid grid-cols-3 gap-2 mb-0 lg:hidden">
@@ -474,12 +474,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             </Button>
           </div>
 
-          {/* Desktop view - clickable drag-drop */}
-          <div className="hidden lg:flex items-center justify-center space-x-3 cursor-pointer" onClick={handleUploadAreaClick}>
-            <Upload className="h-5 w-5 text-violet-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
-            <p className="text-sm font-medium text-foreground group-hover:text-violet-600 transition-colors duration-200">
-              Add more images or <span className="text-violet-500 font-semibold">Browse</span>
-            </p>
+          {/* Desktop view - slim bar: Add/Browse left, OCR mode segmented right */}
+          <div className="hidden lg:flex items-center justify-between">
+            <div className="flex items-center gap-3 cursor-pointer" onClick={handleUploadAreaClick}>
+              <Upload className="h-5 w-5 text-violet-500 opacity-70 group-hover:opacity-100 transition-opacity duration-200" />
+              <p className="text-sm font-medium text-foreground group-hover:text-violet-600 transition-colors duration-200">
+                Add more images or <span className="text-violet-500 font-semibold">Browse</span>
+              </p>
+            </div>
+            {onOcrModeChange && (
+              <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5" onClick={e => e.stopPropagation()}>
+                <button type="button" onClick={() => onOcrModeChange('simple')} className={`px-3 py-1.5 text-sm rounded-md transition-colors ${ocrMode === 'simple' ? 'bg-background shadow-sm text-[#7D1AE8] font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
+                  Simple OCR
+                </button>
+                <button type="button" onClick={() => onOcrModeChange('formatted')} className={`px-3 py-1.5 text-sm rounded-md transition-colors ${ocrMode === 'formatted' ? 'bg-background shadow-sm text-[#7D1AE8] font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
+                  Formatted
+                </button>
+              </div>
+            )}
           </div>
           
           <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} multiple onChange={handleImageSelect} className="hidden" />
