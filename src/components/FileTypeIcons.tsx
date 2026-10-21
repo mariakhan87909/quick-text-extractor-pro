@@ -51,6 +51,30 @@ export const PptFileIcon: React.FC<IconProps> = ({ className }) => (
   <Doc className={className} color="#D24726" label="P" />
 );
 
+export const CsvFileIcon: React.FC<IconProps> = ({ className }) => (
+  <Doc className={className} color="#43A047" label="CSV" labelSize={4.6} />
+);
+
+export const HtmlFileIcon: React.FC<IconProps> = ({ className }) => (
+  <Doc className={className} color="#0F9D58" label="</>" labelSize={5.5} />
+);
+
+// Orange document with text lines for "Text" as a source/target format.
+export const TextFileIcon: React.FC<IconProps> = ({ className }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <path
+      d="M7 3h6l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6 19.5V4.5A1.5 1.5 0 0 1 7 3z"
+      fill="#F97316"
+    />
+    <path d="M13 3l4 4h-4z" fill="#ffffff" opacity="0.45" />
+    <g stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round">
+      <line x1="8.8" y1="11" x2="15.2" y2="11" />
+      <line x1="8.8" y1="14" x2="15.2" y2="14" />
+      <line x1="8.8" y1="17" x2="13" y2="17" />
+    </g>
+  </svg>
+);
+
 // Orange image icon (frame + sun + mountains) for image-output tools.
 export const ImageFileIcon: React.FC<IconProps> = ({ className }) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
