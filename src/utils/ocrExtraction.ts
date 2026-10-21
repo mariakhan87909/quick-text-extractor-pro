@@ -1536,6 +1536,37 @@ const runAdvancedLocalOCR = async (
 // No letter/digit guesses are ever made inside link tokens.
 const LINK_TOKEN_RE = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|www\.[^\s]+)/i;
 
+// Homoglyph normalization (2026-10-21): OCR.space Engine 3 sometimes emits
+// CYRILLIC/GREEK look-alike letters inside otherwise-Latin link tokens
+// ("1TBt…" came back as "1TВт…" — visually identical, but the link is
+// broken because the characters are different codepoints). Real URLs and
+// emails are ASCII, so inside a link token that is mostly ASCII letters a
+// confusable letter is definitionally a misread of its Latin glyph twin.
+// This is script normalization, not content guessing: each mapped pair is
+// the same printed shape. Tokens that are mostly non-Latin (a genuine
+// Cyrillic/Greek URL) stay literal, and prose is never touched — this only
+// runs inside repairSingleLinkToken.
+const LINK_CONFUSABLES: Record<string, string> = {
+  'А': 'A', 'а': 'a', 'В': 'B', 'в': 'b', 'Е': 'E', 'е': 'e',
+  'К': 'K', 'к': 'k', 'М': 'M', 'м': 'm', 'Н': 'H',
+  'О': 'O', 'о': 'o', 'Р': 'P', 'р': 'p', 'С': 'C', 'с': 'c',
+  'Т': 'T', 'т': 't', 'Х': 'X', 'х': 'x', 'у': 'y',
+  'І': 'I', 'і': 'i', 'Ј': 'J', 'ј': 'j', 'Ѕ': 'S', 'ѕ': 's',
+  'һ': 'h',
+  'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H',
+  'Ι': 'I', 'Κ': 'K', 'Μ': 'M', 'Ν': 'N', 'Ο': 'O',
+  'Ρ': 'P', 'Τ': 'T', 'Χ': 'X', 'ο': 'o',
+};
+
+const normalizeLinkConfusables = (t: string): string => {
+  if (!/[^ -]/.test(t)) return t;
+  const letters = t.replace(/[^A-Za-zЀ-ӿΐ-Ϗ]/g, '');
+  if (!letters) return t;
+  const asciiCount = (letters.match(/[A-Za-z]/g) || []).length;
+  if (asciiCount / letters.length < 0.6) return t; // genuinely non-Latin token
+  return t.replace(/[Ѐ-ӿΐ-Ϗ]/g, (c) => LINK_CONFUSABLES[c] ?? c);
+};
+
 export const repairLinkTokens = (text: string): string => {
   if (!text) return '';
   return joinWrappedUrlLines(text)
@@ -1603,7 +1634,7 @@ const joinWrappedUrlLines = (text: string): string => {
 };
 
 const repairSingleLinkToken = (token: string): string => {
-  let t = token;
+  let t = normalizeLinkConfusables(token);
   // Broken scheme forms.
   t = t.replace(/^htps:\/\//i, 'https://');
   t = t.replace(/^htp:\/\//i, 'http://');
