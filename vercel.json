@@ -117,6 +117,22 @@
       "destination": "/es/pdf-to-jpg/index.html"
     },
     {
+      "source": "/es/ppt-to-pdf",
+      "destination": "/es/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/es/word-to-excel",
+      "destination": "/es/word-to-excel/index.html"
+    },
+    {
+      "source": "/es/word-to-jpg",
+      "destination": "/es/word-to-jpg/index.html"
+    },
+    {
+      "source": "/es/word-to-pdf",
+      "destination": "/es/word-to-pdf/index.html"
+    },
+    {
       "source": "/excel-to-csv",
       "destination": "/excel-to-csv/index.html"
     },
@@ -155,6 +171,22 @@
     {
       "source": "/fr/pdf-to-jpg",
       "destination": "/fr/pdf-to-jpg/index.html"
+    },
+    {
+      "source": "/fr/ppt-to-pdf",
+      "destination": "/fr/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/word-to-excel",
+      "destination": "/fr/word-to-excel/index.html"
+    },
+    {
+      "source": "/fr/word-to-jpg",
+      "destination": "/fr/word-to-jpg/index.html"
+    },
+    {
+      "source": "/fr/word-to-pdf",
+      "destination": "/fr/word-to-pdf/index.html"
     },
     {
       "source": "/html-to-pdf",
@@ -245,6 +277,22 @@
       "destination": "/pt/pdf-to-jpg/index.html"
     },
     {
+      "source": "/pt/ppt-to-pdf",
+      "destination": "/pt/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/pt/word-to-excel",
+      "destination": "/pt/word-to-excel/index.html"
+    },
+    {
+      "source": "/pt/word-to-jpg",
+      "destination": "/pt/word-to-jpg/index.html"
+    },
+    {
+      "source": "/pt/word-to-pdf",
+      "destination": "/pt/word-to-pdf/index.html"
+    },
+    {
       "source": "/qr-code-generator",
       "destination": "/qr-code-generator/index.html"
     },
@@ -275,6 +323,22 @@
     {
       "source": "/ru/pdf-to-jpg",
       "destination": "/ru/pdf-to-jpg/index.html"
+    },
+    {
+      "source": "/ru/ppt-to-pdf",
+      "destination": "/ru/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/word-to-excel",
+      "destination": "/ru/word-to-excel/index.html"
+    },
+    {
+      "source": "/ru/word-to-jpg",
+      "destination": "/ru/word-to-jpg/index.html"
+    },
+    {
+      "source": "/ru/word-to-pdf",
+      "destination": "/ru/word-to-pdf/index.html"
     },
     {
       "source": "/terms",
