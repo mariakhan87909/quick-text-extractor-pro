@@ -1,6 +1,6 @@
 # Advance ImageToText — Free Browser-Based OCR and File Conversion Tools
 
-> Advance ImageToText (advimagetotext.com) is a free set of tools that run entirely in the visitor's browser: an OCR tool that extracts text from images, an image translator, and file converters for PDF, Word, Excel, images and codes. Files processed by the tools are never uploaded — everything happens locally on the user's device. Most tools need no account.
+> Advance ImageToText (advimagetotext.com) is a free set of browser-based tools: an OCR tool that extracts text from images, an image translator, and file converters for PDF, Word, Excel, images and codes. Almost every tool processes files locally on the user's device; the one exception is PDF to Word, which converts over an encrypted connection (files are deleted right after) and falls back to on-device conversion if the cloud is unavailable. Most tools need no account.
 
 ## What It Does
 
@@ -9,11 +9,11 @@ The main tool converts images (JPG, PNG, WebP, BMP, GIF) into editable text. Aro
 ## Key Facts
 
 - **Price**: Free; most tools work without signup. Optional accounts unlock extras such as conversion history.
-- **Privacy**: Tool processing is 100% client-side — images and documents never leave the user's device.
+- **Privacy**: Nearly all tool processing is client-side. PDF to Word is the exception: it converts via an encrypted cloud connection, deletes files immediately after conversion, and silently falls back to on-device conversion on any failure.
 - **OCR approach**: The image is prepared in several ways (contrast-normalized, binarized, sharpened) and read by multiple OCR passes; the passes vote word-by-word on the final text, which noticeably improves accuracy on screenshots and imperfect photos over a single read.
 - **Accuracy**: High on clear, well-lit images with standard fonts; degrades on blurry images, decorative fonts and handwriting, like all OCR.
 - **Input languages for OCR**: English, plus Hindi, Arabic and Urdu scripts; a handwriting mode is included.
-- **Site languages**: English, Spanish, French, Russian, Portuguese.
+- **Site languages**: English, Spanish, French, Russian, Portuguese. Every page and tool below also exists in Spanish, French, Portuguese and Russian under the /es, /fr, /pt and /ru URL prefixes (for example https://www.advimagetotext.com/es/pdf-to-word).
 - **Limits**: Single images up to 10 MB in the main tool; batch mode processes many images in one session.
 - **Devices**: Any modern desktop or mobile browser; nothing to install.
 - **Technology**: React + Tesseract.js (WebAssembly) + pdf.js, all running client-side.
@@ -49,7 +49,7 @@ The main tool converts images (JPG, PNG, WebP, BMP, GIF) into editable text. Aro
 - Bulk Image to Text: https://www.advimagetotext.com/bulk-image-to-text
 - Image Translator: https://www.advimagetotext.com/image-translator — translates text inside an image and paints it back in place
 - PDF to Text: https://www.advimagetotext.com/pdf-to-text
-- PDF to Word: https://www.advimagetotext.com/pdf-to-word — keeps fonts, bold/italic, links, tables and embedded images; scanned pages via OCR or page image
+- PDF to Word: https://www.advimagetotext.com/pdf-to-word — cloud conversion keeps fonts, bold/italic, links, tables and embedded images; automatic on-device fallback; scanned pages via OCR or page image
 - PDF to Image (extract images): https://www.advimagetotext.com/pdf-to-image
 - PDF to JPG: https://www.advimagetotext.com/pdf-to-jpg
 - PDF to HTML: https://www.advimagetotext.com/pdf-to-html
@@ -83,4 +83,4 @@ The main tool converts images (JPG, PNG, WebP, BMP, GIF) into editable text. Aro
 
 ## Last Updated
 
-October 20, 2026
+October 22, 2026
