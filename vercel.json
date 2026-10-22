@@ -97,8 +97,20 @@
       "destination": "/es/index.html"
     },
     {
+      "source": "/es/csv-to-excel",
+      "destination": "/es/csv-to-excel/index.html"
+    },
+    {
+      "source": "/es/excel-to-csv",
+      "destination": "/es/excel-to-csv/index.html"
+    },
+    {
       "source": "/es/excel-to-jpg",
       "destination": "/es/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/es/excel-to-pdf",
+      "destination": "/es/excel-to-pdf/index.html"
     },
     {
       "source": "/es/html-to-pdf",
@@ -137,6 +149,10 @@
       "destination": "/es/ppt-to-pdf/index.html"
     },
     {
+      "source": "/es/text-to-pdf",
+      "destination": "/es/text-to-pdf/index.html"
+    },
+    {
       "source": "/es/word-to-excel",
       "destination": "/es/word-to-excel/index.html"
     },
@@ -169,8 +185,20 @@
       "destination": "/fr/index.html"
     },
     {
+      "source": "/fr/csv-to-excel",
+      "destination": "/fr/csv-to-excel/index.html"
+    },
+    {
+      "source": "/fr/excel-to-csv",
+      "destination": "/fr/excel-to-csv/index.html"
+    },
+    {
       "source": "/fr/excel-to-jpg",
       "destination": "/fr/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/fr/excel-to-pdf",
+      "destination": "/fr/excel-to-pdf/index.html"
     },
     {
       "source": "/fr/html-to-pdf",
@@ -207,6 +235,10 @@
     {
       "source": "/fr/ppt-to-pdf",
       "destination": "/fr/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/text-to-pdf",
+      "destination": "/fr/text-to-pdf/index.html"
     },
     {
       "source": "/fr/word-to-excel",
@@ -289,8 +321,20 @@
       "destination": "/pt/index.html"
     },
     {
+      "source": "/pt/csv-to-excel",
+      "destination": "/pt/csv-to-excel/index.html"
+    },
+    {
+      "source": "/pt/excel-to-csv",
+      "destination": "/pt/excel-to-csv/index.html"
+    },
+    {
       "source": "/pt/excel-to-jpg",
       "destination": "/pt/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/pt/excel-to-pdf",
+      "destination": "/pt/excel-to-pdf/index.html"
     },
     {
       "source": "/pt/html-to-pdf",
@@ -329,6 +373,10 @@
       "destination": "/pt/ppt-to-pdf/index.html"
     },
     {
+      "source": "/pt/text-to-pdf",
+      "destination": "/pt/text-to-pdf/index.html"
+    },
+    {
       "source": "/pt/word-to-excel",
       "destination": "/pt/word-to-excel/index.html"
     },
@@ -353,8 +401,20 @@
       "destination": "/ru/index.html"
     },
     {
+      "source": "/ru/csv-to-excel",
+      "destination": "/ru/csv-to-excel/index.html"
+    },
+    {
+      "source": "/ru/excel-to-csv",
+      "destination": "/ru/excel-to-csv/index.html"
+    },
+    {
       "source": "/ru/excel-to-jpg",
       "destination": "/ru/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/ru/excel-to-pdf",
+      "destination": "/ru/excel-to-pdf/index.html"
     },
     {
       "source": "/ru/html-to-pdf",
@@ -391,6 +451,10 @@
     {
       "source": "/ru/ppt-to-pdf",
       "destination": "/ru/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/text-to-pdf",
+      "destination": "/ru/text-to-pdf/index.html"
     },
     {
       "source": "/ru/word-to-excel",
