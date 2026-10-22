@@ -28,7 +28,8 @@ const PROTECTED_TOKEN_RE =
 export const translateText = async (
   text: string,
   targetCode: string,
-  targetName: string
+  targetName: string,
+  sourceCode?: string
 ): Promise<string> => {
   if (!text || !text.trim()) return text;
 
@@ -37,7 +38,7 @@ export const translateText = async (
   if (serverResult) return serverResult;
 
   // 2) Free chain.
-  const providers: Array<(t: string, code: string) => Promise<string>> = [
+  const providers: Array<(t: string, code: string, src?: string) => Promise<string>> = [
     translateViaGoogleGtx,
     translateViaMyMemory,
     translateViaLingva,
@@ -46,7 +47,7 @@ export const translateText = async (
   let lastError: unknown = null;
   for (const provider of providers) {
     try {
-      const out = await provider(text, targetCode);
+      const out = await provider(text, targetCode, sourceCode);
       if (out && out.trim()) return out;
     } catch (err) {
       lastError = err;
@@ -135,13 +136,13 @@ const withProtection = async (
 };
 
 // ── Provider 1: Google Translate (unofficial gtx endpoint, free, no key) ──
-const translateViaGoogleGtx = async (text: string, targetCode: string): Promise<string> => {
+const translateViaGoogleGtx = async (text: string, targetCode: string, sourceCode?: string): Promise<string> => {
   const tl = GTX_LANG_MAP[targetCode] || targetCode;
   return withProtection(text, 1500, async (chunks) => {
     const out: string[] = [];
     for (const chunk of chunks) {
       const url =
-        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto` +
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sourceCode ? GTX_LANG_MAP[sourceCode] || sourceCode : 'auto')}` +
         `&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(chunk)}`;
       const data = await fetchJson(url);
       const segments = Array.isArray(data?.[0]) ? data[0] : [];
@@ -157,7 +158,7 @@ const translateViaGoogleGtx = async (text: string, targetCode: string): Promise<
 // Source must be explicit (no auto-detect). The OCR text on this site is
 // usually English, so en|<target> is tried; any non-English source falls
 // through to Lingva which supports auto-detection.
-const translateViaMyMemory = async (text: string, targetCode: string): Promise<string> => {
+const translateViaMyMemory = async (text: string, targetCode: string, sourceCode?: string): Promise<string> => {
   const tl = MYMEMORY_LANG_MAP[targetCode] || targetCode;
   // MyMemory free API caps each request at ~500 characters.
   return withProtection(text, 400, async (chunks) => {
@@ -165,7 +166,7 @@ const translateViaMyMemory = async (text: string, targetCode: string): Promise<s
     for (const chunk of chunks) {
       const url =
         `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}` +
-        `&langpair=en|${encodeURIComponent(tl)}`;
+        `&langpair=${encodeURIComponent(sourceCode && sourceCode !== 'auto' ? MYMEMORY_LANG_MAP[sourceCode] || sourceCode : 'en')}|${encodeURIComponent(tl)}`;
       const data = await fetchJson(url);
       const translated =
         typeof data?.responseData?.translatedText === 'string'
