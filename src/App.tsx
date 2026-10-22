@@ -88,6 +88,10 @@ const App = () => (
               <Route path="/pt" element={<IndexPT />} />
               <Route path="/features" element={<Features />} />
               <Route path="/about" element={<About />} />
+              <Route path="/es/about" element={<About locale="es" />} />
+              <Route path="/fr/about" element={<About locale="fr" />} />
+              <Route path="/pt/about" element={<About locale="pt" />} />
+              <Route path="/ru/about" element={<About locale="ru" />} />
               <Route path="/bulk-image-to-text" element={<BulkImageToText />} />
               <Route path="/es/bulk-image-to-text" element={<BulkImageToText locale="es" />} />
               <Route path="/fr/bulk-image-to-text" element={<BulkImageToText locale="fr" />} />
