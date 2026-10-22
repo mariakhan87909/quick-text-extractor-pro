@@ -125,6 +125,10 @@
       "destination": "/es/excel-to-pdf/index.html"
     },
     {
+      "source": "/es/features",
+      "destination": "/es/features/index.html"
+    },
+    {
       "source": "/es/html-to-pdf",
       "destination": "/es/html-to-pdf/index.html"
     },
@@ -263,6 +267,10 @@
     {
       "source": "/fr/excel-to-pdf",
       "destination": "/fr/excel-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/features",
+      "destination": "/fr/features/index.html"
     },
     {
       "source": "/fr/html-to-pdf",
@@ -453,6 +461,10 @@
       "destination": "/pt/excel-to-pdf/index.html"
     },
     {
+      "source": "/pt/features",
+      "destination": "/pt/features/index.html"
+    },
+    {
       "source": "/pt/html-to-pdf",
       "destination": "/pt/html-to-pdf/index.html"
     },
@@ -583,6 +595,10 @@
     {
       "source": "/ru/excel-to-pdf",
       "destination": "/ru/excel-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/features",
+      "destination": "/ru/features/index.html"
     },
     {
       "source": "/ru/html-to-pdf",
