@@ -38,10 +38,14 @@ const BespokeSeo: React.FC<Props> = ({ slug, locale, c }) => {
       <meta property="og:url" content={url} />
       <meta property="og:site_name" content="Advance ImageToText" />
       <meta property="og:locale" content={localeMeta(locale).og} />
+      <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={c.twTitle} />
       <meta name="twitter:description" content={c.twDescription} />
+      <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
 
       <meta name="keywords" content={c.keywords} />
       <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
