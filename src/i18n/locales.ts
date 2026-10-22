@@ -50,6 +50,10 @@ export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/html-to-pdf': ['es', 'fr', 'pt', 'ru'],
   '/jpg-to-excel': ['es', 'fr', 'pt', 'ru'],
   '/excel-to-jpg': ['es', 'fr', 'pt', 'ru'],
+  '/excel-to-csv': ['es', 'fr', 'pt', 'ru'],
+  '/csv-to-excel': ['es', 'fr', 'pt', 'ru'],
+  '/excel-to-pdf': ['es', 'fr', 'pt', 'ru'],
+  '/text-to-pdf': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
