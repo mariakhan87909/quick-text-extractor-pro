@@ -205,6 +205,10 @@
       "destination": "/es/qr-code-scanner/index.html"
     },
     {
+      "source": "/es/terms",
+      "destination": "/es/terms/index.html"
+    },
+    {
       "source": "/es/text-to-image",
       "destination": "/es/text-to-image/index.html"
     },
@@ -355,6 +359,10 @@
     {
       "source": "/fr/qr-code-scanner",
       "destination": "/fr/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/fr/terms",
+      "destination": "/fr/terms/index.html"
     },
     {
       "source": "/fr/text-to-image",
@@ -557,6 +565,10 @@
       "destination": "/pt/qr-code-scanner/index.html"
     },
     {
+      "source": "/pt/terms",
+      "destination": "/pt/terms/index.html"
+    },
+    {
       "source": "/pt/text-to-image",
       "destination": "/pt/text-to-image/index.html"
     },
@@ -699,6 +711,10 @@
     {
       "source": "/ru/qr-code-scanner",
       "destination": "/ru/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/ru/terms",
+      "destination": "/ru/terms/index.html"
     },
     {
       "source": "/ru/text-to-image",
