@@ -64,13 +64,17 @@ const Index = () => {
             "price": "0",
             "priceCurrency": "USD"
           },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": ratingStats.ratingValue,
-            "reviewCount": ratingStats.reviewCount,
-            "bestRating": "5",
-            "worstRating": "1"
-          },
+          ...(ratingStats.reviewCount > 0
+            ? {
+                "aggregateRating": {
+                  "@type": "AggregateRating",
+                  "ratingValue": ratingStats.ratingValue,
+                  "reviewCount": ratingStats.reviewCount,
+                  "bestRating": "5",
+                  "worstRating": "1"
+                }
+              }
+            : {}),
           "featureList": ["AI-Powered OCR", "Multi-language Support", "Batch Processing", "Privacy Focused", "Mobile Friendly", "Free to Use"]
         })}
         </script>
