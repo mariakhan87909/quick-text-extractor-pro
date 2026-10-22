@@ -97,6 +97,18 @@
       "destination": "/es/index.html"
     },
     {
+      "source": "/es/excel-to-jpg",
+      "destination": "/es/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/es/html-to-pdf",
+      "destination": "/es/html-to-pdf/index.html"
+    },
+    {
+      "source": "/es/jpg-to-excel",
+      "destination": "/es/jpg-to-excel/index.html"
+    },
+    {
       "source": "/es/jpg-to-word",
       "destination": "/es/jpg-to-word/index.html"
     },
@@ -111,6 +123,10 @@
     {
       "source": "/es/pdf-to-excel",
       "destination": "/es/pdf-to-excel/index.html"
+    },
+    {
+      "source": "/es/pdf-to-html",
+      "destination": "/es/pdf-to-html/index.html"
     },
     {
       "source": "/es/pdf-to-jpg",
@@ -153,6 +169,18 @@
       "destination": "/fr/index.html"
     },
     {
+      "source": "/fr/excel-to-jpg",
+      "destination": "/fr/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/fr/html-to-pdf",
+      "destination": "/fr/html-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/jpg-to-excel",
+      "destination": "/fr/jpg-to-excel/index.html"
+    },
+    {
       "source": "/fr/jpg-to-word",
       "destination": "/fr/jpg-to-word/index.html"
     },
@@ -167,6 +195,10 @@
     {
       "source": "/fr/pdf-to-excel",
       "destination": "/fr/pdf-to-excel/index.html"
+    },
+    {
+      "source": "/fr/pdf-to-html",
+      "destination": "/fr/pdf-to-html/index.html"
     },
     {
       "source": "/fr/pdf-to-jpg",
@@ -257,6 +289,18 @@
       "destination": "/pt/index.html"
     },
     {
+      "source": "/pt/excel-to-jpg",
+      "destination": "/pt/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/pt/html-to-pdf",
+      "destination": "/pt/html-to-pdf/index.html"
+    },
+    {
+      "source": "/pt/jpg-to-excel",
+      "destination": "/pt/jpg-to-excel/index.html"
+    },
+    {
       "source": "/pt/jpg-to-word",
       "destination": "/pt/jpg-to-word/index.html"
     },
@@ -271,6 +315,10 @@
     {
       "source": "/pt/pdf-to-excel",
       "destination": "/pt/pdf-to-excel/index.html"
+    },
+    {
+      "source": "/pt/pdf-to-html",
+      "destination": "/pt/pdf-to-html/index.html"
     },
     {
       "source": "/pt/pdf-to-jpg",
@@ -305,6 +353,18 @@
       "destination": "/ru/index.html"
     },
     {
+      "source": "/ru/excel-to-jpg",
+      "destination": "/ru/excel-to-jpg/index.html"
+    },
+    {
+      "source": "/ru/html-to-pdf",
+      "destination": "/ru/html-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/jpg-to-excel",
+      "destination": "/ru/jpg-to-excel/index.html"
+    },
+    {
       "source": "/ru/jpg-to-word",
       "destination": "/ru/jpg-to-word/index.html"
     },
@@ -319,6 +379,10 @@
     {
       "source": "/ru/pdf-to-excel",
       "destination": "/ru/pdf-to-excel/index.html"
+    },
+    {
+      "source": "/ru/pdf-to-html",
+      "destination": "/ru/pdf-to-html/index.html"
     },
     {
       "source": "/ru/pdf-to-jpg",
