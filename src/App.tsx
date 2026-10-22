@@ -94,6 +94,10 @@ const App = () => (
               <Route path="/pt/bulk-image-to-text" element={<BulkImageToText locale="pt" />} />
               <Route path="/ru/bulk-image-to-text" element={<BulkImageToText locale="ru" />} />
               <Route path="/pdf-to-text" element={<PdfToText />} />
+              <Route path="/es/pdf-to-text" element={<PdfToText locale="es" />} />
+              <Route path="/fr/pdf-to-text" element={<PdfToText locale="fr" />} />
+              <Route path="/pt/pdf-to-text" element={<PdfToText locale="pt" />} />
+              <Route path="/ru/pdf-to-text" element={<PdfToText locale="ru" />} />
               
               <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
