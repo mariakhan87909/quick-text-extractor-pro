@@ -64,6 +64,7 @@ export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/bulk-image-to-text': ['es', 'fr', 'pt', 'ru'],
   '/pdf-to-text': ['es', 'fr', 'pt', 'ru'],
   '/pdf-to-word': ['es', 'fr', 'pt', 'ru'],
+  '/image-to-pdf': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
