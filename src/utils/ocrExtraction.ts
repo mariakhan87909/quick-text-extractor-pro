@@ -1176,6 +1176,35 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     return support >= 3;
   });
 
+  // Texture/photo junk lines: on photo-heavy images (food, fabric,
+  // foliage) Tesseract "reads" the texture as letter/digit confetti —
+  // lines built ONLY of 1-2 character tokens ("4 4", "A A", "[4", "y").
+  // A real text line virtually always carries a word of 3+ characters.
+  // A short-token line survives only when it looks like real short-form
+  // prose (2-letter alphabetic words: "I am on it") — texture confetti is
+  // single characters or digit/punct mixes. Price-shaped tokens and a
+  // numeric-column context (receipt totals) also protect a line. Only
+  // applied when the page has enough lines that a stray one is expendable.
+  if (lines.length >= 5) {
+    lines = lines.filter((l) => {
+      if (l.words.some((w) => w.text.length >= 3)) return true;
+      if (l.words.some((w) => /\d+[.,]\d+/.test(w.text))) return true;
+      const allSingleChar = l.words.every((w) => w.text.length === 1);
+      const nonAlpha = l.words.filter((w) => !/^[A-Za-z]+$/.test(w.text)).length;
+      if (!allSingleChar && nonAlpha * 2 < l.words.length) return true;
+      const hasColumn = l.words.some(
+        (w) =>
+          /\d/.test(w.text) &&
+          lines.filter(
+            (o) =>
+              o !== l &&
+              o.words.some((ow) => ow.text.length >= 3) &&
+              o.words.some((ow) => /\d/.test(ow.text) && Math.abs(ow.x0 - w.x0) / W <= 0.02)
+          ).length >= 2
+      );
+      return hasColumn;
+    });
+  }
   return lines.filter(
     (l, i) =>
       i === 0 ||
