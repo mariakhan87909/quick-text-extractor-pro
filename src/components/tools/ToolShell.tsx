@@ -55,11 +55,6 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: props.ratingValue || '4.8',
-      ratingCount: props.ratingCount || '2314',
-    },
     description: props.appDescription,
   };
 
