@@ -54,6 +54,13 @@ export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/csv-to-excel': ['es', 'fr', 'pt', 'ru'],
   '/excel-to-pdf': ['es', 'fr', 'pt', 'ru'],
   '/text-to-pdf': ['es', 'fr', 'pt', 'ru'],
+  '/text-to-word': ['es', 'fr', 'pt', 'ru'],
+  '/text-to-image': ['es', 'fr', 'pt', 'ru'],
+  '/invert-image': ['es', 'fr', 'pt', 'ru'],
+  '/qr-code-generator': ['es', 'fr', 'pt', 'ru'],
+  '/qr-code-scanner': ['es', 'fr', 'pt', 'ru'],
+  '/barcode-scanner': ['es', 'fr', 'pt', 'ru'],
+  '/image-translator': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
