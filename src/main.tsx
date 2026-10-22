@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { reloadOnceForStaleChunk } from './utils/reloadOnStaleChunk'
+import { installNofollowOutbound } from './utils/nofollowOutbound'
 
 // A page left open across a redeploy references JS chunks that no longer
 // exist; Vite reports that as a preload error. Reload once onto the new
@@ -13,3 +14,6 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Tag every outbound link rel="nofollow noopener" (internal links untouched).
+installNofollowOutbound();
