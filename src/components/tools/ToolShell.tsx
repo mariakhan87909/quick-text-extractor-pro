@@ -126,7 +126,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
           <span className="inline-block text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary mb-4">
             {props.badge}
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
             {props.heroTitle}
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
@@ -139,7 +139,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
 
         {/* Features */}
         <section className="py-10 sm:py-14">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground mb-8">
+          <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
             Why use our {props.title.toLowerCase()}?
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto">
@@ -163,7 +163,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
 
         {/* How to */}
         <section className="py-8 sm:py-12 max-w-4xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground mb-8">
+          <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
             How to use the {props.title.toLowerCase()}
           </h2>
           <ol className="space-y-4">
@@ -180,7 +180,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
 
         {/* FAQ */}
         <section className="py-8 sm:py-12 max-w-4xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground mb-8">
+          <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
             Frequently asked questions
           </h2>
           <div className="space-y-3">

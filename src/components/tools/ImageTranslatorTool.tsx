@@ -8,7 +8,7 @@
  */
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
-  Upload, Download, Loader2, Languages, Image as ImageIcon, Copy, Check,
+  Upload, Download, Loader2, ArrowRightLeft, Image as ImageIcon, Copy, Check,
   FileText, Globe, Volume2, Power, Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -77,6 +77,7 @@ const langNameOf = (code: string): string => {
 
 const ImageTranslatorTool: React.FC = () => {
   const [target, setTarget] = useState('es');
+  const [source, setSource] = useState('en');
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [translatedUrl, setTranslatedUrl] = useState<string | null>(null);
   const [sourceText, setSourceText] = useState('');
@@ -184,11 +185,11 @@ const ImageTranslatorTool: React.FC = () => {
   // Translate the text pane (full text, best prose quality) AND the visual
   // overlay (per line, so each translation lands on its own line box).
   const translateAll = useCallback(
-    async (paintLines: OcrLine[], paneText: string, langCode: string) => {
+    async (paintLines: OcrLine[], paneText: string, langCode: string, srcCode: string) => {
       const langName = langNameOf(langCode);
       setStage(`Translating to ${langName}…`);
       const pane = paneText.trim()
-        ? await translateText(paneText, langCode, langName).catch(() => paneText)
+        ? await translateText(paneText, langCode, langName, srcCode).catch(() => paneText)
         : '';
       setTranslatedText(pane);
 
@@ -199,7 +200,7 @@ const ImageTranslatorTool: React.FC = () => {
         const done = await Promise.all(
           chunk.map(async (line) => {
             try {
-              const t = await translateText(line.text, langCode, langName);
+              const t = await translateText(line.text, langCode, langName, srcCode);
               return { line, text: t };
             } catch {
               return { line, text: line.text };
@@ -238,7 +239,7 @@ const ImageTranslatorTool: React.FC = () => {
         const joined = lines.map((l) => l.text).join('\n');
         setSourceText(joined);
 
-        await translateAll(lines, joined, target);
+        await translateAll(lines, joined, target, source);
         toast({ title: 'Translation done!', description: 'Text and visual translation are ready below.' });
       } catch (err) {
         console.error(err);
@@ -252,7 +253,7 @@ const ImageTranslatorTool: React.FC = () => {
         setStage('');
       }
     },
-    [target, ocrLines, translateAll]
+    [target, source, ocrLines, translateAll]
   );
 
   // Re-translate after the user edits the extracted text or switches language.
@@ -268,7 +269,7 @@ const ImageTranslatorTool: React.FC = () => {
         edited.length === orig.length
           ? orig.map((l, i) => ({ ...l, text: edited[i] }))
           : orig;
-      await translateAll(paintLines, sourceText, target);
+      await translateAll(paintLines, sourceText, target, source);
       toast({ title: 'Translation updated!' });
     } catch (err) {
       console.error(err);
@@ -353,30 +354,54 @@ const ImageTranslatorTool: React.FC = () => {
 
   const paneBtn = 'h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-accent transition-colors';
 
+  // Short English language name for the FROM/TO bar ("Español (Spanish)" -> "Spanish").
+  const shortLabel = (label: string): string =>
+    label.includes('(') ? label.split('(')[1].replace(')', '').trim() : label;
+  const swapLangs = () => {
+    setSource(target);
+    setTarget(source);
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       {/* Upload — shown until an image is loaded */}
       {!originalUrl && (
         <div>
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <div className="flex items-center gap-2">
-              <Languages className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Translate to:</span>
-            </div>
-            <Select value={target} onValueChange={setTarget}>
-              <SelectTrigger className="w-[190px]">
-                <SelectValue placeholder="Language" />
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
+            <Select value={source} onValueChange={setSource}>
+              <SelectTrigger className="w-[168px] sm:w-[200px]">
+                <SelectValue placeholder="From" />
               </SelectTrigger>
               <SelectContent className="max-h-64">
                 {TARGET_LANGS.map((l) => (
-                  <SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>
+                  <SelectItem key={l.code} value={l.code}>{shortLabel(l.label)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0 rounded-full"
+              onClick={swapLangs}
+              aria-label="Swap languages"
+            >
+              <ArrowRightLeft className="h-4 w-4" />
+            </Button>
+            <Select value={target} onValueChange={setTarget}>
+              <SelectTrigger className="w-[168px] sm:w-[200px]">
+                <SelectValue placeholder="To" />
+              </SelectTrigger>
+              <SelectContent className="max-h-64">
+                {TARGET_LANGS.map((l) => (
+                  <SelectItem key={l.code} value={l.code}>{shortLabel(l.label)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
           <div
-            className="border-2 border-dashed border-violet-400 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-violet-500 hover:bg-accent/30 transition-all"
+            className="max-w-3xl mx-auto w-full border-2 border-dashed border-violet-400 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-violet-500 hover:bg-accent/30 transition-all"
             onClick={() => fileRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
