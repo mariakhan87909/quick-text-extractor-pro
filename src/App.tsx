@@ -87,6 +87,10 @@ const App = () => (
               <Route path="/ru" element={<IndexRU />} />
               <Route path="/pt" element={<IndexPT />} />
               <Route path="/features" element={<Features />} />
+              <Route path="/es/features" element={<Features locale="es" />} />
+              <Route path="/fr/features" element={<Features locale="fr" />} />
+              <Route path="/pt/features" element={<Features locale="pt" />} />
+              <Route path="/ru/features" element={<Features locale="ru" />} />
               <Route path="/about" element={<About />} />
               <Route path="/es/about" element={<About locale="es" />} />
               <Route path="/fr/about" element={<About locale="fr" />} />
