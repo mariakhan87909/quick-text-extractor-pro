@@ -128,9 +128,25 @@ const App = () => (
               <Route path="/pt/pdf-to-csv" element={<PdfToCsv locale="pt" />} />
               <Route path="/ru/pdf-to-csv" element={<PdfToCsv locale="ru" />} />
               <Route path="/word-to-pdf" element={<WordToPdf />} />
+              <Route path="/es/word-to-pdf" element={<WordToPdf locale="es" />} />
+              <Route path="/fr/word-to-pdf" element={<WordToPdf locale="fr" />} />
+              <Route path="/pt/word-to-pdf" element={<WordToPdf locale="pt" />} />
+              <Route path="/ru/word-to-pdf" element={<WordToPdf locale="ru" />} />
               <Route path="/word-to-jpg" element={<WordToJpg />} />
+              <Route path="/es/word-to-jpg" element={<WordToJpg locale="es" />} />
+              <Route path="/fr/word-to-jpg" element={<WordToJpg locale="fr" />} />
+              <Route path="/pt/word-to-jpg" element={<WordToJpg locale="pt" />} />
+              <Route path="/ru/word-to-jpg" element={<WordToJpg locale="ru" />} />
               <Route path="/word-to-excel" element={<WordToExcel />} />
+              <Route path="/es/word-to-excel" element={<WordToExcel locale="es" />} />
+              <Route path="/fr/word-to-excel" element={<WordToExcel locale="fr" />} />
+              <Route path="/pt/word-to-excel" element={<WordToExcel locale="pt" />} />
+              <Route path="/ru/word-to-excel" element={<WordToExcel locale="ru" />} />
               <Route path="/ppt-to-pdf" element={<PptToPdf />} />
+              <Route path="/es/ppt-to-pdf" element={<PptToPdf locale="es" />} />
+              <Route path="/fr/ppt-to-pdf" element={<PptToPdf locale="fr" />} />
+              <Route path="/pt/ppt-to-pdf" element={<PptToPdf locale="pt" />} />
+              <Route path="/ru/ppt-to-pdf" element={<PptToPdf locale="ru" />} />
               <Route path="/jpg-to-excel" element={<JpgToExcel />} />
               <Route path="/excel-to-jpg" element={<ExcelToJpg />} />
               <Route path="/excel-to-csv" element={<ExcelToCsv />} />
