@@ -246,6 +246,10 @@ const App = () => (
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/es/contact" element={<Contact locale="es" />} />
+              <Route path="/fr/contact" element={<Contact locale="fr" />} />
+              <Route path="/pt/contact" element={<Contact locale="pt" />} />
+              <Route path="/ru/contact" element={<Contact locale="ru" />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:id" element={<BlogPost />} />
               <Route path="/admin/login" element={<AdminLogin />} />
