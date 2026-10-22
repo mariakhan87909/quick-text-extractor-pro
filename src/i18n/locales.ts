@@ -42,6 +42,10 @@ export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/merge-pdf': ['es', 'fr', 'pt', 'ru'],
   '/pdf-to-excel': ['es', 'fr', 'pt', 'ru'],
   '/pdf-to-csv': ['es', 'fr', 'pt', 'ru'],
+  '/word-to-pdf': ['es', 'fr', 'pt', 'ru'],
+  '/word-to-jpg': ['es', 'fr', 'pt', 'ru'],
+  '/word-to-excel': ['es', 'fr', 'pt', 'ru'],
+  '/ppt-to-pdf': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
