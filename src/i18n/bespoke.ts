@@ -25,10 +25,14 @@ export interface BespokeCopy {
   /** Optional inline link rendered instead of whatParas[para]. */
   whatLink?: { para: number; pre: string; text: string; post: string };
   howH: string;
+  howSub?: string;
+  stepsStyle?: "cards" | "numbered";
   steps: { title: string; text: string }[];
   whyH: string;
+  whySub?: string;
   features: { title: string; text: string }[];
   whoH?: string;
+  whoSub?: string;
   audience?: { title: string; text: string }[];
   faqH: string;
   faqs: { q: string; a: string }[];
