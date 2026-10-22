@@ -97,6 +97,10 @@
       "destination": "/es/index.html"
     },
     {
+      "source": "/es/barcode-scanner",
+      "destination": "/es/barcode-scanner/index.html"
+    },
+    {
       "source": "/es/csv-to-excel",
       "destination": "/es/csv-to-excel/index.html"
     },
@@ -115,6 +119,14 @@
     {
       "source": "/es/html-to-pdf",
       "destination": "/es/html-to-pdf/index.html"
+    },
+    {
+      "source": "/es/image-translator",
+      "destination": "/es/image-translator/index.html"
+    },
+    {
+      "source": "/es/invert-image",
+      "destination": "/es/invert-image/index.html"
     },
     {
       "source": "/es/jpg-to-excel",
@@ -149,8 +161,24 @@
       "destination": "/es/ppt-to-pdf/index.html"
     },
     {
+      "source": "/es/qr-code-generator",
+      "destination": "/es/qr-code-generator/index.html"
+    },
+    {
+      "source": "/es/qr-code-scanner",
+      "destination": "/es/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/es/text-to-image",
+      "destination": "/es/text-to-image/index.html"
+    },
+    {
       "source": "/es/text-to-pdf",
       "destination": "/es/text-to-pdf/index.html"
+    },
+    {
+      "source": "/es/text-to-word",
+      "destination": "/es/text-to-word/index.html"
     },
     {
       "source": "/es/word-to-excel",
@@ -185,6 +213,10 @@
       "destination": "/fr/index.html"
     },
     {
+      "source": "/fr/barcode-scanner",
+      "destination": "/fr/barcode-scanner/index.html"
+    },
+    {
       "source": "/fr/csv-to-excel",
       "destination": "/fr/csv-to-excel/index.html"
     },
@@ -203,6 +235,14 @@
     {
       "source": "/fr/html-to-pdf",
       "destination": "/fr/html-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/image-translator",
+      "destination": "/fr/image-translator/index.html"
+    },
+    {
+      "source": "/fr/invert-image",
+      "destination": "/fr/invert-image/index.html"
     },
     {
       "source": "/fr/jpg-to-excel",
@@ -237,8 +277,24 @@
       "destination": "/fr/ppt-to-pdf/index.html"
     },
     {
+      "source": "/fr/qr-code-generator",
+      "destination": "/fr/qr-code-generator/index.html"
+    },
+    {
+      "source": "/fr/qr-code-scanner",
+      "destination": "/fr/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/fr/text-to-image",
+      "destination": "/fr/text-to-image/index.html"
+    },
+    {
       "source": "/fr/text-to-pdf",
       "destination": "/fr/text-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/text-to-word",
+      "destination": "/fr/text-to-word/index.html"
     },
     {
       "source": "/fr/word-to-excel",
@@ -321,6 +377,10 @@
       "destination": "/pt/index.html"
     },
     {
+      "source": "/pt/barcode-scanner",
+      "destination": "/pt/barcode-scanner/index.html"
+    },
+    {
       "source": "/pt/csv-to-excel",
       "destination": "/pt/csv-to-excel/index.html"
     },
@@ -339,6 +399,14 @@
     {
       "source": "/pt/html-to-pdf",
       "destination": "/pt/html-to-pdf/index.html"
+    },
+    {
+      "source": "/pt/image-translator",
+      "destination": "/pt/image-translator/index.html"
+    },
+    {
+      "source": "/pt/invert-image",
+      "destination": "/pt/invert-image/index.html"
     },
     {
       "source": "/pt/jpg-to-excel",
@@ -373,8 +441,24 @@
       "destination": "/pt/ppt-to-pdf/index.html"
     },
     {
+      "source": "/pt/qr-code-generator",
+      "destination": "/pt/qr-code-generator/index.html"
+    },
+    {
+      "source": "/pt/qr-code-scanner",
+      "destination": "/pt/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/pt/text-to-image",
+      "destination": "/pt/text-to-image/index.html"
+    },
+    {
       "source": "/pt/text-to-pdf",
       "destination": "/pt/text-to-pdf/index.html"
+    },
+    {
+      "source": "/pt/text-to-word",
+      "destination": "/pt/text-to-word/index.html"
     },
     {
       "source": "/pt/word-to-excel",
@@ -401,6 +485,10 @@
       "destination": "/ru/index.html"
     },
     {
+      "source": "/ru/barcode-scanner",
+      "destination": "/ru/barcode-scanner/index.html"
+    },
+    {
       "source": "/ru/csv-to-excel",
       "destination": "/ru/csv-to-excel/index.html"
     },
@@ -419,6 +507,14 @@
     {
       "source": "/ru/html-to-pdf",
       "destination": "/ru/html-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/image-translator",
+      "destination": "/ru/image-translator/index.html"
+    },
+    {
+      "source": "/ru/invert-image",
+      "destination": "/ru/invert-image/index.html"
     },
     {
       "source": "/ru/jpg-to-excel",
@@ -453,8 +549,24 @@
       "destination": "/ru/ppt-to-pdf/index.html"
     },
     {
+      "source": "/ru/qr-code-generator",
+      "destination": "/ru/qr-code-generator/index.html"
+    },
+    {
+      "source": "/ru/qr-code-scanner",
+      "destination": "/ru/qr-code-scanner/index.html"
+    },
+    {
+      "source": "/ru/text-to-image",
+      "destination": "/ru/text-to-image/index.html"
+    },
+    {
       "source": "/ru/text-to-pdf",
       "destination": "/ru/text-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/text-to-word",
+      "destination": "/ru/text-to-word/index.html"
     },
     {
       "source": "/ru/word-to-excel",
