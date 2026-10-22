@@ -161,6 +161,10 @@
       "destination": "/es/pdf-to-html/index.html"
     },
     {
+      "source": "/es/pdf-to-image",
+      "destination": "/es/pdf-to-image/index.html"
+    },
+    {
       "source": "/es/pdf-to-jpg",
       "destination": "/es/pdf-to-jpg/index.html"
     },
@@ -291,6 +295,10 @@
     {
       "source": "/fr/pdf-to-html",
       "destination": "/fr/pdf-to-html/index.html"
+    },
+    {
+      "source": "/fr/pdf-to-image",
+      "destination": "/fr/pdf-to-image/index.html"
     },
     {
       "source": "/fr/pdf-to-jpg",
@@ -473,6 +481,10 @@
       "destination": "/pt/pdf-to-html/index.html"
     },
     {
+      "source": "/pt/pdf-to-image",
+      "destination": "/pt/pdf-to-image/index.html"
+    },
+    {
       "source": "/pt/pdf-to-jpg",
       "destination": "/pt/pdf-to-jpg/index.html"
     },
@@ -595,6 +607,10 @@
     {
       "source": "/ru/pdf-to-html",
       "destination": "/ru/pdf-to-html/index.html"
+    },
+    {
+      "source": "/ru/pdf-to-image",
+      "destination": "/ru/pdf-to-image/index.html"
     },
     {
       "source": "/ru/pdf-to-jpg",
