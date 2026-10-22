@@ -101,6 +101,10 @@ const App = () => (
               
               <Route path="/pdf-to-image" element={<ExtractImagesFromPdf />} />
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
+              <Route path="/es/image-to-pdf" element={<ImageToPdf locale="es" />} />
+              <Route path="/fr/image-to-pdf" element={<ImageToPdf locale="fr" />} />
+              <Route path="/pt/image-to-pdf" element={<ImageToPdf locale="pt" />} />
+              <Route path="/ru/image-to-pdf" element={<ImageToPdf locale="ru" />} />
               <Route path="/pdf-to-word" element={<PdfToWord />} />
               <Route path="/es/pdf-to-word" element={<PdfToWord locale="es" />} />
               <Route path="/fr/pdf-to-word" element={<PdfToWord locale="fr" />} />
