@@ -106,11 +106,27 @@ const App = () => (
               <Route path="/invert-image" element={<InvertImage />} />
               <Route path="/text-to-image" element={<TextToImage />} />
               <Route path="/pdf-to-jpg" element={<PdfToJpg />} />
+              <Route path="/es/pdf-to-jpg" element={<PdfToJpg locale="es" />} />
+              <Route path="/fr/pdf-to-jpg" element={<PdfToJpg locale="fr" />} />
+              <Route path="/pt/pdf-to-jpg" element={<PdfToJpg locale="pt" />} />
+              <Route path="/ru/pdf-to-jpg" element={<PdfToJpg locale="ru" />} />
               <Route path="/merge-pdf" element={<MergePdf />} />
+              <Route path="/es/merge-pdf" element={<MergePdf locale="es" />} />
+              <Route path="/fr/merge-pdf" element={<MergePdf locale="fr" />} />
+              <Route path="/pt/merge-pdf" element={<MergePdf locale="pt" />} />
+              <Route path="/ru/merge-pdf" element={<MergePdf locale="ru" />} />
               <Route path="/pdf-to-html" element={<PdfToHtml />} />
               <Route path="/html-to-pdf" element={<HtmlToPdf />} />
               <Route path="/pdf-to-excel" element={<PdfToExcel />} />
+              <Route path="/es/pdf-to-excel" element={<PdfToExcel locale="es" />} />
+              <Route path="/fr/pdf-to-excel" element={<PdfToExcel locale="fr" />} />
+              <Route path="/pt/pdf-to-excel" element={<PdfToExcel locale="pt" />} />
+              <Route path="/ru/pdf-to-excel" element={<PdfToExcel locale="ru" />} />
               <Route path="/pdf-to-csv" element={<PdfToCsv />} />
+              <Route path="/es/pdf-to-csv" element={<PdfToCsv locale="es" />} />
+              <Route path="/fr/pdf-to-csv" element={<PdfToCsv locale="fr" />} />
+              <Route path="/pt/pdf-to-csv" element={<PdfToCsv locale="pt" />} />
+              <Route path="/ru/pdf-to-csv" element={<PdfToCsv locale="ru" />} />
               <Route path="/word-to-pdf" element={<WordToPdf />} />
               <Route path="/word-to-jpg" element={<WordToJpg />} />
               <Route path="/word-to-excel" element={<WordToExcel />} />
