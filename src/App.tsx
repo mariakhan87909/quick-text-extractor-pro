@@ -116,7 +116,15 @@ const App = () => (
               <Route path="/pt/merge-pdf" element={<MergePdf locale="pt" />} />
               <Route path="/ru/merge-pdf" element={<MergePdf locale="ru" />} />
               <Route path="/pdf-to-html" element={<PdfToHtml />} />
+              <Route path="/es/pdf-to-html" element={<PdfToHtml locale="es" />} />
+              <Route path="/fr/pdf-to-html" element={<PdfToHtml locale="fr" />} />
+              <Route path="/pt/pdf-to-html" element={<PdfToHtml locale="pt" />} />
+              <Route path="/ru/pdf-to-html" element={<PdfToHtml locale="ru" />} />
               <Route path="/html-to-pdf" element={<HtmlToPdf />} />
+              <Route path="/es/html-to-pdf" element={<HtmlToPdf locale="es" />} />
+              <Route path="/fr/html-to-pdf" element={<HtmlToPdf locale="fr" />} />
+              <Route path="/pt/html-to-pdf" element={<HtmlToPdf locale="pt" />} />
+              <Route path="/ru/html-to-pdf" element={<HtmlToPdf locale="ru" />} />
               <Route path="/pdf-to-excel" element={<PdfToExcel />} />
               <Route path="/es/pdf-to-excel" element={<PdfToExcel locale="es" />} />
               <Route path="/fr/pdf-to-excel" element={<PdfToExcel locale="fr" />} />
@@ -148,7 +156,15 @@ const App = () => (
               <Route path="/pt/ppt-to-pdf" element={<PptToPdf locale="pt" />} />
               <Route path="/ru/ppt-to-pdf" element={<PptToPdf locale="ru" />} />
               <Route path="/jpg-to-excel" element={<JpgToExcel />} />
+              <Route path="/es/jpg-to-excel" element={<JpgToExcel locale="es" />} />
+              <Route path="/fr/jpg-to-excel" element={<JpgToExcel locale="fr" />} />
+              <Route path="/pt/jpg-to-excel" element={<JpgToExcel locale="pt" />} />
+              <Route path="/ru/jpg-to-excel" element={<JpgToExcel locale="ru" />} />
               <Route path="/excel-to-jpg" element={<ExcelToJpg />} />
+              <Route path="/es/excel-to-jpg" element={<ExcelToJpg locale="es" />} />
+              <Route path="/fr/excel-to-jpg" element={<ExcelToJpg locale="fr" />} />
+              <Route path="/pt/excel-to-jpg" element={<ExcelToJpg locale="pt" />} />
+              <Route path="/ru/excel-to-jpg" element={<ExcelToJpg locale="ru" />} />
               <Route path="/excel-to-csv" element={<ExcelToCsv />} />
               <Route path="/csv-to-excel" element={<CsvToExcel />} />
               <Route path="/excel-to-pdf" element={<ExcelToPdf />} />
