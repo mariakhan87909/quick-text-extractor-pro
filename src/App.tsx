@@ -102,6 +102,10 @@ const App = () => (
               <Route path="/pt/jpg-to-word" element={<JpgToWord locale="pt" />} />
               <Route path="/ru/jpg-to-word" element={<JpgToWord locale="ru" />} />
               <Route path="/text-to-pdf" element={<TextToPdf />} />
+              <Route path="/es/text-to-pdf" element={<TextToPdf locale="es" />} />
+              <Route path="/fr/text-to-pdf" element={<TextToPdf locale="fr" />} />
+              <Route path="/pt/text-to-pdf" element={<TextToPdf locale="pt" />} />
+              <Route path="/ru/text-to-pdf" element={<TextToPdf locale="ru" />} />
               <Route path="/text-to-word" element={<TextToWord />} />
               <Route path="/invert-image" element={<InvertImage />} />
               <Route path="/text-to-image" element={<TextToImage />} />
@@ -166,8 +170,20 @@ const App = () => (
               <Route path="/pt/excel-to-jpg" element={<ExcelToJpg locale="pt" />} />
               <Route path="/ru/excel-to-jpg" element={<ExcelToJpg locale="ru" />} />
               <Route path="/excel-to-csv" element={<ExcelToCsv />} />
+              <Route path="/es/excel-to-csv" element={<ExcelToCsv locale="es" />} />
+              <Route path="/fr/excel-to-csv" element={<ExcelToCsv locale="fr" />} />
+              <Route path="/pt/excel-to-csv" element={<ExcelToCsv locale="pt" />} />
+              <Route path="/ru/excel-to-csv" element={<ExcelToCsv locale="ru" />} />
               <Route path="/csv-to-excel" element={<CsvToExcel />} />
+              <Route path="/es/csv-to-excel" element={<CsvToExcel locale="es" />} />
+              <Route path="/fr/csv-to-excel" element={<CsvToExcel locale="fr" />} />
+              <Route path="/pt/csv-to-excel" element={<CsvToExcel locale="pt" />} />
+              <Route path="/ru/csv-to-excel" element={<CsvToExcel locale="ru" />} />
               <Route path="/excel-to-pdf" element={<ExcelToPdf />} />
+              <Route path="/es/excel-to-pdf" element={<ExcelToPdf locale="es" />} />
+              <Route path="/fr/excel-to-pdf" element={<ExcelToPdf locale="fr" />} />
+              <Route path="/pt/excel-to-pdf" element={<ExcelToPdf locale="pt" />} />
+              <Route path="/ru/excel-to-pdf" element={<ExcelToPdf locale="ru" />} />
               <Route path="/qr-code-generator" element={<QrCodeGenerator />} />
               <Route path="/qr-code-scanner" element={<QrCodeScanner />} />
               <Route path="/barcode-scanner" element={<BarcodeScanner />} />
