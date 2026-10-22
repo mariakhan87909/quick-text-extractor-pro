@@ -95,6 +95,10 @@ const App = () => (
               <Route path="/image-to-pdf" element={<ImageToPdf />} />
               <Route path="/pdf-to-word" element={<PdfToWord />} />
               <Route path="/image-translator" element={<ImageTranslator />} />
+              <Route path="/es/image-translator" element={<ImageTranslator locale="es" />} />
+              <Route path="/fr/image-translator" element={<ImageTranslator locale="fr" />} />
+              <Route path="/pt/image-translator" element={<ImageTranslator locale="pt" />} />
+              <Route path="/ru/image-translator" element={<ImageTranslator locale="ru" />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/jpg-to-word" element={<JpgToWord />} />
               <Route path="/es/jpg-to-word" element={<JpgToWord locale="es" />} />
@@ -107,8 +111,20 @@ const App = () => (
               <Route path="/pt/text-to-pdf" element={<TextToPdf locale="pt" />} />
               <Route path="/ru/text-to-pdf" element={<TextToPdf locale="ru" />} />
               <Route path="/text-to-word" element={<TextToWord />} />
+              <Route path="/es/text-to-word" element={<TextToWord locale="es" />} />
+              <Route path="/fr/text-to-word" element={<TextToWord locale="fr" />} />
+              <Route path="/pt/text-to-word" element={<TextToWord locale="pt" />} />
+              <Route path="/ru/text-to-word" element={<TextToWord locale="ru" />} />
               <Route path="/invert-image" element={<InvertImage />} />
+              <Route path="/es/invert-image" element={<InvertImage locale="es" />} />
+              <Route path="/fr/invert-image" element={<InvertImage locale="fr" />} />
+              <Route path="/pt/invert-image" element={<InvertImage locale="pt" />} />
+              <Route path="/ru/invert-image" element={<InvertImage locale="ru" />} />
               <Route path="/text-to-image" element={<TextToImage />} />
+              <Route path="/es/text-to-image" element={<TextToImage locale="es" />} />
+              <Route path="/fr/text-to-image" element={<TextToImage locale="fr" />} />
+              <Route path="/pt/text-to-image" element={<TextToImage locale="pt" />} />
+              <Route path="/ru/text-to-image" element={<TextToImage locale="ru" />} />
               <Route path="/pdf-to-jpg" element={<PdfToJpg />} />
               <Route path="/es/pdf-to-jpg" element={<PdfToJpg locale="es" />} />
               <Route path="/fr/pdf-to-jpg" element={<PdfToJpg locale="fr" />} />
@@ -185,8 +201,20 @@ const App = () => (
               <Route path="/pt/excel-to-pdf" element={<ExcelToPdf locale="pt" />} />
               <Route path="/ru/excel-to-pdf" element={<ExcelToPdf locale="ru" />} />
               <Route path="/qr-code-generator" element={<QrCodeGenerator />} />
+              <Route path="/es/qr-code-generator" element={<QrCodeGenerator locale="es" />} />
+              <Route path="/fr/qr-code-generator" element={<QrCodeGenerator locale="fr" />} />
+              <Route path="/pt/qr-code-generator" element={<QrCodeGenerator locale="pt" />} />
+              <Route path="/ru/qr-code-generator" element={<QrCodeGenerator locale="ru" />} />
               <Route path="/qr-code-scanner" element={<QrCodeScanner />} />
+              <Route path="/es/qr-code-scanner" element={<QrCodeScanner locale="es" />} />
+              <Route path="/fr/qr-code-scanner" element={<QrCodeScanner locale="fr" />} />
+              <Route path="/pt/qr-code-scanner" element={<QrCodeScanner locale="pt" />} />
+              <Route path="/ru/qr-code-scanner" element={<QrCodeScanner locale="ru" />} />
               <Route path="/barcode-scanner" element={<BarcodeScanner />} />
+              <Route path="/es/barcode-scanner" element={<BarcodeScanner locale="es" />} />
+              <Route path="/fr/barcode-scanner" element={<BarcodeScanner locale="fr" />} />
+              <Route path="/pt/barcode-scanner" element={<BarcodeScanner locale="pt" />} />
+              <Route path="/ru/barcode-scanner" element={<BarcodeScanner locale="ru" />} />
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/contact" element={<Contact />} />
