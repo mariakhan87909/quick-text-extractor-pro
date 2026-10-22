@@ -1176,8 +1176,9 @@ const wordVoteFuse = (passes: PassResult[]): OcrLine[] | null => {
     return support >= 3;
   });
 
-  // Texture/photo junk lines: on photo-heavy images (food, fabric,
-  // foliage) Tesseract "reads" the texture as letter/digit confetti —
+  // Texture/photo junk lines (found 2026-10-22 on a lemon-parmesan pasta
+  // pin: 12 confetti lines around 3 real text lines): on photo-heavy
+  // images (food, fabric, foliage) Tesseract "reads" the texture as letter/digit confetti —
   // lines built ONLY of 1-2 character tokens ("4 4", "A A", "[4", "y").
   // A real text line virtually always carries a word of 3+ characters.
   // A short-token line survives only when it looks like real short-form
