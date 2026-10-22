@@ -14,6 +14,7 @@ export interface ContentSeoProps {
   twTitle: string;
   twDescription: string;
   crumbName: string;
+  keywords?: string;
   faqs?: { q: string; a: string }[];
 }
 
@@ -23,7 +24,7 @@ export interface ContentSeoProps {
  * og:locale, breadcrumb schema and optional FAQ schema.
  */
 const ContentSeo: React.FC<ContentSeoProps> = ({
-  slug, locale, title, description, ogTitle, ogDescription, twTitle, twDescription, crumbName, faqs,
+  slug, locale, title, description, ogTitle, ogDescription, twTitle, twDescription, crumbName, keywords, faqs,
 }) => {
   const meta = localeMeta(locale);
   const canonical = `${SITE_URL}${slug === '/' ? meta.prefix || '/' : `${meta.prefix}${slug}`}`;
@@ -71,6 +72,7 @@ const ContentSeo: React.FC<ContentSeoProps> = ({
       <meta name="twitter:title" content={twTitle} />
       <meta name="twitter:description" content={twDescription} />
 
+      {keywords && <meta name="keywords" content={keywords} />}
       <meta name="robots" content="index, follow" />
 
       <script type="application/ld+json">{JSON.stringify(breadcrumb)}</script>
