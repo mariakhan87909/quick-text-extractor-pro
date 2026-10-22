@@ -9,7 +9,15 @@
  * also covers content rendered later (blog posts from the database, lazy
  * sections, modals) without editing every component.
  */
+// Blog pages are EXCLUDED (user decision 2026-10-22): the user manages
+// blog links themselves, so the guard never touches /blog or /blog/*.
+const isBlogPath = (): boolean => {
+  const p = window.location.pathname;
+  return p === '/blog' || p.startsWith('/blog/');
+};
+
 export function applyNofollowToOutboundLinks(root: ParentNode = document): void {
+  if (isBlogPath()) return;
   const anchors = root.querySelectorAll<HTMLAnchorElement>(
     'a[href^="http://"], a[href^="https://"]'
   );
