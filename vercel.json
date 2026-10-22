@@ -109,6 +109,10 @@
       "destination": "/es/bulk-image-to-text/index.html"
     },
     {
+      "source": "/es/contact",
+      "destination": "/es/contact/index.html"
+    },
+    {
       "source": "/es/csv-to-excel",
       "destination": "/es/csv-to-excel/index.html"
     },
@@ -251,6 +255,10 @@
     {
       "source": "/fr/bulk-image-to-text",
       "destination": "/fr/bulk-image-to-text/index.html"
+    },
+    {
+      "source": "/fr/contact",
+      "destination": "/fr/contact/index.html"
     },
     {
       "source": "/fr/csv-to-excel",
@@ -445,6 +453,10 @@
       "destination": "/pt/bulk-image-to-text/index.html"
     },
     {
+      "source": "/pt/contact",
+      "destination": "/pt/contact/index.html"
+    },
+    {
       "source": "/pt/csv-to-excel",
       "destination": "/pt/csv-to-excel/index.html"
     },
@@ -579,6 +591,10 @@
     {
       "source": "/ru/bulk-image-to-text",
       "destination": "/ru/bulk-image-to-text/index.html"
+    },
+    {
+      "source": "/ru/contact",
+      "destination": "/ru/contact/index.html"
     },
     {
       "source": "/ru/csv-to-excel",
