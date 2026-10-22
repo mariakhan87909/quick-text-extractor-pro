@@ -125,6 +125,10 @@
       "destination": "/es/html-to-pdf/index.html"
     },
     {
+      "source": "/es/image-to-pdf",
+      "destination": "/es/image-to-pdf/index.html"
+    },
+    {
       "source": "/es/image-translator",
       "destination": "/es/image-translator/index.html"
     },
@@ -251,6 +255,10 @@
     {
       "source": "/fr/html-to-pdf",
       "destination": "/fr/html-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/image-to-pdf",
+      "destination": "/fr/image-to-pdf/index.html"
     },
     {
       "source": "/fr/image-translator",
@@ -429,6 +437,10 @@
       "destination": "/pt/html-to-pdf/index.html"
     },
     {
+      "source": "/pt/image-to-pdf",
+      "destination": "/pt/image-to-pdf/index.html"
+    },
+    {
       "source": "/pt/image-translator",
       "destination": "/pt/image-translator/index.html"
     },
@@ -547,6 +559,10 @@
     {
       "source": "/ru/html-to-pdf",
       "destination": "/ru/html-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/image-to-pdf",
+      "destination": "/ru/image-to-pdf/index.html"
     },
     {
       "source": "/ru/image-translator",
