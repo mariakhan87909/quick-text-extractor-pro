@@ -45,7 +45,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
     h1: "Contact Us",
     intro: "Have questions about our OCR tool? Need technical support? We're here to help!",
     cards: [
-      { title: "Email Us", line: "For general inquiries and support", linkText: "support@imagetextpro.com", linkHref: "mailto:support@imagetextpro.com" },
+      { title: "Email Us", line: "For general inquiries and support", linkText: "support@advimagetotext.com", linkHref: "mailto:support@advimagetotext.com" },
       { title: "Live Chat", line: "Available Monday - Friday", plainValue: "9:00 AM - 6:00 PM EST" },
       { title: "Phone Support", line: "For urgent technical issues", linkText: "+1 (555) OCR-HELP", linkHref: "tel:+1-555-OCR-HELP" },
       { title: "Office Location", line: "", address: ["123 Innovation Drive", "Tech Valley, CA 94000", "United States"] },
@@ -90,7 +90,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
     h1: "Contáctanos",
     intro: "¿Tienes preguntas sobre nuestra herramienta OCR? ¿Necesitas soporte técnico? ¡Estamos aquí para ayudarte!",
     cards: [
-      { title: "Escríbenos", line: "Para consultas generales y soporte", linkText: "support@imagetextpro.com", linkHref: "mailto:support@imagetextpro.com" },
+      { title: "Escríbenos", line: "Para consultas generales y soporte", linkText: "support@advimagetotext.com", linkHref: "mailto:support@advimagetotext.com" },
       { title: "Chat en vivo", line: "Disponible de lunes a viernes", plainValue: "9:00 AM - 6:00 PM EST" },
       { title: "Soporte telefónico", line: "Para problemas técnicos urgentes", linkText: "+1 (555) OCR-HELP", linkHref: "tel:+1-555-OCR-HELP" },
       { title: "Ubicación de la oficina", line: "", address: ["123 Innovation Drive", "Tech Valley, CA 94000", "United States"] },
@@ -135,7 +135,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
     h1: "Contactez-nous",
     intro: "Des questions sur notre outil OCR ? Besoin d'assistance technique ? Nous sommes là pour vous aider !",
     cards: [
-      { title: "Écrivez-nous", line: "Pour les demandes générales et l'assistance", linkText: "support@imagetextpro.com", linkHref: "mailto:support@imagetextpro.com" },
+      { title: "Écrivez-nous", line: "Pour les demandes générales et l'assistance", linkText: "support@advimagetotext.com", linkHref: "mailto:support@advimagetotext.com" },
       { title: "Chat en direct", line: "Disponible du lundi au vendredi", plainValue: "9:00 AM - 6:00 PM EST" },
       { title: "Assistance téléphonique", line: "Pour les problèmes techniques urgents", linkText: "+1 (555) OCR-HELP", linkHref: "tel:+1-555-OCR-HELP" },
       { title: "Adresse du bureau", line: "", address: ["123 Innovation Drive", "Tech Valley, CA 94000", "United States"] },
@@ -180,7 +180,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
     h1: "Fale conosco",
     intro: "Tem dúvidas sobre nossa ferramenta de OCR? Precisa de suporte técnico? Estamos aqui para ajudar!",
     cards: [
-      { title: "Envie um e-mail", line: "Para consultas gerais e suporte", linkText: "support@imagetextpro.com", linkHref: "mailto:support@imagetextpro.com" },
+      { title: "Envie um e-mail", line: "Para consultas gerais e suporte", linkText: "support@advimagetotext.com", linkHref: "mailto:support@advimagetotext.com" },
       { title: "Chat ao vivo", line: "Disponível de segunda a sexta", plainValue: "9:00 AM - 6:00 PM EST" },
       { title: "Suporte por telefone", line: "Para problemas técnicos urgentes", linkText: "+1 (555) OCR-HELP", linkHref: "tel:+1-555-OCR-HELP" },
       { title: "Endereço do escritório", line: "", address: ["123 Innovation Drive", "Tech Valley, CA 94000", "United States"] },
@@ -225,7 +225,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
     h1: "Свяжитесь с нами",
     intro: "Есть вопросы о нашем инструменте OCR? Нужна техническая поддержка? Мы здесь, чтобы помочь!",
     cards: [
-      { title: "Напишите нам", line: "Для общих вопросов и поддержки", linkText: "support@imagetextpro.com", linkHref: "mailto:support@imagetextpro.com" },
+      { title: "Напишите нам", line: "Для общих вопросов и поддержки", linkText: "support@advimagetotext.com", linkHref: "mailto:support@advimagetotext.com" },
       { title: "Живой чат", line: "Доступен с понедельника по пятницу", plainValue: "9:00 AM - 6:00 PM EST" },
       { title: "Поддержка по телефону", line: "Для срочных технических проблем", linkText: "+1 (555) OCR-HELP", linkHref: "tel:+1-555-OCR-HELP" },
       { title: "Адрес офиса", line: "", address: ["123 Innovation Drive", "Tech Valley, CA 94000", "United States"] },

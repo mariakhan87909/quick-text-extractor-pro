@@ -97,7 +97,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
       { h: "Contact Us", blocks: [
         { p: "If you have any questions about this privacy policy or our data practices, please contact us:" },
         { ul: [
-          { b: "Email: ", t: "privacy@imagetextpro.com" },
+          { b: "Email: ", t: "privacy@advimagetotext.com" },
           { b: "Address: ", t: "123 Privacy Street, Secure City, SC 12345" },
         ], ulPlain: true },
       ] },
@@ -183,7 +183,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
       { h: "Contáctanos", blocks: [
         { p: "Si tienes alguna pregunta sobre esta política de privacidad o nuestras prácticas de datos, contáctanos:" },
         { ul: [
-          { b: "Correo: ", t: "privacy@imagetextpro.com" },
+          { b: "Correo: ", t: "privacy@advimagetotext.com" },
           { b: "Dirección: ", t: "123 Privacy Street, Secure City, SC 12345" },
         ], ulPlain: true },
       ] },
@@ -269,7 +269,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
       { h: "Contactez-nous", blocks: [
         { p: "Si vous avez des questions sur cette politique de confidentialité ou sur nos pratiques en matière de données, contactez-nous :" },
         { ul: [
-          { b: "E-mail : ", t: "privacy@imagetextpro.com" },
+          { b: "E-mail : ", t: "privacy@advimagetotext.com" },
           { b: "Adresse : ", t: "123 Privacy Street, Secure City, SC 12345" },
         ], ulPlain: true },
       ] },
@@ -355,7 +355,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
       { h: "Fale conosco", blocks: [
         { p: "Se você tiver alguma dúvida sobre esta política de privacidade ou nossas práticas de dados, entre em contato conosco:" },
         { ul: [
-          { b: "E-mail: ", t: "privacy@imagetextpro.com" },
+          { b: "E-mail: ", t: "privacy@advimagetotext.com" },
           { b: "Endereço: ", t: "123 Privacy Street, Secure City, SC 12345" },
         ], ulPlain: true },
       ] },
@@ -441,7 +441,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
       { h: "Свяжитесь с нами", blocks: [
         { p: "Если у вас есть вопросы об этой политике конфиденциальности или наших практиках работы с данными, свяжитесь с нами:" },
         { ul: [
-          { b: "Почта: ", t: "privacy@imagetextpro.com" },
+          { b: "Почта: ", t: "privacy@advimagetotext.com" },
           { b: "Адрес: ", t: "123 Privacy Street, Secure City, SC 12345" },
         ], ulPlain: true },
       ] },
