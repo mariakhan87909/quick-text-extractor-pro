@@ -193,6 +193,10 @@
       "destination": "/es/ppt-to-pdf/index.html"
     },
     {
+      "source": "/es/privacy",
+      "destination": "/es/privacy/index.html"
+    },
+    {
       "source": "/es/qr-code-generator",
       "destination": "/es/qr-code-generator/index.html"
     },
@@ -339,6 +343,10 @@
     {
       "source": "/fr/ppt-to-pdf",
       "destination": "/fr/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/fr/privacy",
+      "destination": "/fr/privacy/index.html"
     },
     {
       "source": "/fr/qr-code-generator",
@@ -537,6 +545,10 @@
       "destination": "/pt/ppt-to-pdf/index.html"
     },
     {
+      "source": "/pt/privacy",
+      "destination": "/pt/privacy/index.html"
+    },
+    {
       "source": "/pt/qr-code-generator",
       "destination": "/pt/qr-code-generator/index.html"
     },
@@ -675,6 +687,10 @@
     {
       "source": "/ru/ppt-to-pdf",
       "destination": "/ru/ppt-to-pdf/index.html"
+    },
+    {
+      "source": "/ru/privacy",
+      "destination": "/ru/privacy/index.html"
     },
     {
       "source": "/ru/qr-code-generator",
