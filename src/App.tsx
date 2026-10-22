@@ -245,6 +245,10 @@ const App = () => (
               <Route path="/ru/barcode-scanner" element={<BarcodeScanner locale="ru" />} />
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/es/privacy" element={<Privacy locale="es" />} />
+              <Route path="/fr/privacy" element={<Privacy locale="fr" />} />
+              <Route path="/pt/privacy" element={<Privacy locale="pt" />} />
+              <Route path="/ru/privacy" element={<Privacy locale="ru" />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/es/contact" element={<Contact locale="es" />} />
               <Route path="/fr/contact" element={<Contact locale="fr" />} />
