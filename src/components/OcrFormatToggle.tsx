@@ -16,7 +16,7 @@ const OPTIONS: { value: OcrFormatMode; label: string; sub: string }[] = [
 const OcrFormatToggle: React.FC<OcrFormatToggleProps> = ({ value, onChange, className = '' }) => {
   return (
     <div
-      className={`flex flex-wrap items-stretch justify-center gap-2 ${className}`}
+      className={`flex flex-wrap items-stretch justify-center gap-1.5 lg:gap-2 ${className}`}
       role="radiogroup"
       aria-label="Output format"
       onClick={(e) => e.stopPropagation()}
@@ -33,20 +33,20 @@ const OcrFormatToggle: React.FC<OcrFormatToggleProps> = ({ value, onChange, clas
               e.stopPropagation();
               onChange(opt.value);
             }}
-            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
+            className={`flex items-center gap-1.5 lg:gap-2 rounded-lg border px-2.5 py-1.5 lg:px-3 lg:py-2 text-left transition-colors ${
               active ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
             }`}
           >
             <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+              className={`flex h-3.5 w-3.5 lg:h-4 lg:w-4 shrink-0 items-center justify-center rounded-full border ${
                 active ? 'border-primary' : 'border-muted-foreground/40'
               }`}
             >
-              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+              {active && <span className="h-1.5 w-1.5 lg:h-2 lg:w-2 rounded-full bg-primary" />}
             </span>
             <span className="leading-tight">
-              <span className="block text-xs sm:text-sm font-medium text-foreground">{opt.label}</span>
-              <span className="block text-[10px] sm:text-xs text-muted-foreground">{opt.sub}</span>
+              <span className="block text-[11px] lg:text-sm font-medium text-foreground">{opt.label}</span>
+              <span className="block text-[9px] lg:text-xs text-muted-foreground">{opt.sub}</span>
             </span>
           </button>
         );

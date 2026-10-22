@@ -583,7 +583,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
         
         {onOcrModeChange && (
-          <div className="mt-4 lg:hidden">
+          <div className="mt-6 lg:hidden">
             <OcrFormatToggle value={ocrMode} onChange={onOcrModeChange} />
           </div>
         )}
