@@ -11,6 +11,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ToolsGrid from '@/components/ToolsGrid';
 import { absoluteUrl } from '@/lib/site';
+import { alternatePaths, bestPath, localeMeta, localePath, type LocaleCode } from '@/i18n/locales';
+import { SHELL_CHROME } from '@/i18n/chrome';
 import type { LucideIcon } from 'lucide-react';
 
 export interface ToolFeature {
@@ -41,10 +43,14 @@ interface ToolShellProps {
   appDescription: string;
   ratingValue?: string;
   ratingCount?: string;
+  locale?: LocaleCode;
 }
 
 const ToolShell: React.FC<ToolShellProps> = (props) => {
-  const canonical = absoluteUrl(props.path);
+  const locale: LocaleCode = props.locale ?? 'en';
+  const chrome = SHELL_CHROME[locale];
+  const canonical = absoluteUrl(localePath(locale, props.path));
+  const alternates = alternatePaths(props.path);
   const ogImage = props.ogImage || absoluteUrl('/image-to-text/advance-image-to-text.png');
 
   const webAppSchema = {
@@ -84,19 +90,27 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 1, name: chrome.home, item: absoluteUrl(localePath(locale, '/')) },
       { '@type': 'ListItem', position: 2, name: props.title, item: canonical },
     ],
   };
 
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
+      <Helmet htmlAttributes={{ lang: locale }}>
         <title>{props.metaTitle}</title>
         <meta name="description" content={props.metaDescription} />
         <meta name="keywords" content={props.keywords} />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={canonical} />
+        <meta property="og:locale" content={localeMeta(locale).og} />
+        {alternates.length > 1 &&
+          alternates.map((a) => (
+            <link key={a.locale} rel="alternate" hrefLang={a.locale} href={absoluteUrl(a.path)} />
+          ))}
+        {alternates.length > 1 && (
+          <link rel="alternate" hrefLang="x-default" href={absoluteUrl(props.path)} />
+        )}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={props.metaTitle} />
         <meta property="og:description" content={props.metaDescription} />
@@ -135,7 +149,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
         {/* Features */}
         <section className="py-10 sm:py-14">
           <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
-            Why use our {props.title.toLowerCase()}?
+            {chrome.whyUse(props.title.toLowerCase())}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto">
             {props.features.map((f, i) => {
@@ -159,7 +173,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
         {/* How to */}
         <section className="py-8 sm:py-12 max-w-4xl mx-auto">
           <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
-            How to use the {props.title.toLowerCase()}
+            {chrome.howToUse(props.title.toLowerCase())}
           </h2>
           <ol className="space-y-4">
             {props.howTo.map((step, i) => (
@@ -176,7 +190,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
         {/* FAQ */}
         <section className="py-8 sm:py-12 max-w-4xl mx-auto">
           <h2 className="text-xl sm:text-2xl font-bold text-center text-foreground mb-8">
-            Frequently asked questions
+            {chrome.faq}
           </h2>
           <div className="space-y-3">
             {props.faqs.map((f, i) => (
@@ -196,15 +210,15 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
 
         <div className="pb-4">
           <p className="text-center text-sm text-muted-foreground">
-            Looking for more? Try our{' '}
-            <Link to="/" className="text-primary hover:underline font-medium">image to text converter</Link>,{' '}
-            <Link to="/pdf-to-word" className="text-primary hover:underline font-medium">PDF to Word</Link>, or{' '}
-            <Link to="/bulk-image-to-text" className="text-primary hover:underline font-medium">bulk image to text</Link> tools.
+            {chrome.morePrefix}{' '}
+            <Link to={bestPath(locale, '/')} className="text-primary hover:underline font-medium">{chrome.imgTool}</Link>,{' '}
+            <Link to={bestPath(locale, '/pdf-to-word')} className="text-primary hover:underline font-medium">{chrome.pdfWord}</Link>, {chrome.moreOr}{' '}
+            <Link to={bestPath(locale, '/bulk-image-to-text')} className="text-primary hover:underline font-medium">{chrome.bulk}</Link> {chrome.moreSuffix}
           </p>
         </div>
       </main>
 
-      <ToolsGrid />
+      <ToolsGrid locale={locale} />
       <Footer />
     </div>
   );
