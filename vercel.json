@@ -97,6 +97,10 @@
       "destination": "/es/index.html"
     },
     {
+      "source": "/es/about",
+      "destination": "/es/about/index.html"
+    },
+    {
       "source": "/es/barcode-scanner",
       "destination": "/es/barcode-scanner/index.html"
     },
@@ -231,6 +235,10 @@
     {
       "source": "/fr",
       "destination": "/fr/index.html"
+    },
+    {
+      "source": "/fr/about",
+      "destination": "/fr/about/index.html"
     },
     {
       "source": "/fr/barcode-scanner",
@@ -417,6 +425,10 @@
       "destination": "/pt/index.html"
     },
     {
+      "source": "/pt/about",
+      "destination": "/pt/about/index.html"
+    },
+    {
       "source": "/pt/barcode-scanner",
       "destination": "/pt/barcode-scanner/index.html"
     },
@@ -543,6 +555,10 @@
     {
       "source": "/ru",
       "destination": "/ru/index.html"
+    },
+    {
+      "source": "/ru/about",
+      "destination": "/ru/about/index.html"
     },
     {
       "source": "/ru/barcode-scanner",
