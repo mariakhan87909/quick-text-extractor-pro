@@ -216,7 +216,7 @@ const Index = () => {
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 lg:py-4">
           <div className="text-center mb-2 lg:mb-4">
               <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 lg:mb-4 px-2 md:text-3xl">
-                <span className="text-primary">Image to Text</span> Extractor
+                <span>Image to Text</span> Extractor
               </h1>
               
               {/* Description hidden on mobile/tablet, shown only on desktop */}
@@ -255,7 +255,7 @@ const Index = () => {
         <section className="py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
             <div className="max-w-4xl mx-auto px-2 sm:px-0">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-primary mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-4 sm:mb-6">
                 What is an image to text converter?
               </h2>
               <div className="space-y-3 sm:space-y-4 text-sm sm:text-lg text-muted-foreground">

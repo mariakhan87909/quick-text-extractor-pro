@@ -45,7 +45,7 @@ const IndexES = () => {
       <main>
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
           <div className="text-center mb-4 lg:mb-12">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">Extractor de Imagen a Texto<span className="text-primary">Imagen a Texto</span>
+            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">Extractor de Imagen a Texto<span>Imagen a Texto</span>
             </h1>
             <p className="hidden lg:block text-sm sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-6 sm:mb-8 px-4 hero-description">
               Extrae texto de imágenes, documentos y fotos con nuestra tecnología OCR impulsada por IA. 
@@ -58,7 +58,7 @@ const IndexES = () => {
         <section className="py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
             <div className="max-w-4xl mx-auto px-2 sm:px-0">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4 sm:mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 sm:mb-6">
                 ¿Qué es un convertidor de imagen a texto?
               </h2>
               <div className="space-y-3 sm:space-y-4 text-sm sm:text-lg text-muted-foreground">

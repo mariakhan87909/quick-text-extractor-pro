@@ -30,7 +30,7 @@ const BulkImageToText: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) =
         <section className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 lg:py-8">
           <div className="text-center mb-4 lg:mb-12">
             <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-4 lg:mb-6 px-2 md:text-4xl">
-              <span className="text-primary">{c.h1Pre}</span> {c.h1Post}
+              <span>{c.h1Pre}</span> {c.h1Post}
             </h1>
             <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-8 text-base px-[14px] font-medium">
               {c.subtitle}
@@ -46,7 +46,7 @@ const BulkImageToText: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) =
         <section className="py-8 sm:py-16">
           <div className="container mx-auto px-2 sm:px-4">
             <div className="max-w-4xl mx-auto px-2 sm:px-0">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4 sm:mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 sm:mb-6">
                 {c.whatH}
               </h2>
               <div className="space-y-3 sm:space-y-4 text-sm sm:text-lg text-muted-foreground">
