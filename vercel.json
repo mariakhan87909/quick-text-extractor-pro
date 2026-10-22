@@ -2,7 +2,12 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "advimagetotext.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "advimagetotext.com"
+        }
+      ],
       "destination": "https://www.advimagetotext.com/:path*",
       "permanent": true
     }
@@ -52,10 +57,6 @@
   ],
   "rewrites": [
     {
-      "source": "/sitemap.xml",
-      "destination": "https://hxmhdfyfuztwowycafif.supabase.co/functions/v1/sitemap"
-    },
-    {
       "source": "/robots.txt",
       "destination": "/robots.txt"
     },
@@ -96,6 +97,10 @@
       "destination": "/es/index.html"
     },
     {
+      "source": "/es/jpg-to-word",
+      "destination": "/es/jpg-to-word/index.html"
+    },
+    {
       "source": "/excel-to-csv",
       "destination": "/excel-to-csv/index.html"
     },
@@ -114,6 +119,10 @@
     {
       "source": "/fr",
       "destination": "/fr/index.html"
+    },
+    {
+      "source": "/fr/jpg-to-word",
+      "destination": "/fr/jpg-to-word/index.html"
     },
     {
       "source": "/html-to-pdf",
@@ -184,6 +193,10 @@
       "destination": "/pt/index.html"
     },
     {
+      "source": "/pt/jpg-to-word",
+      "destination": "/pt/jpg-to-word/index.html"
+    },
+    {
       "source": "/qr-code-generator",
       "destination": "/qr-code-generator/index.html"
     },
@@ -194,6 +207,10 @@
     {
       "source": "/ru",
       "destination": "/ru/index.html"
+    },
+    {
+      "source": "/ru/jpg-to-word",
+      "destination": "/ru/jpg-to-word/index.html"
     },
     {
       "source": "/terms",
