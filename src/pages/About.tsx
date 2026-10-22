@@ -110,7 +110,7 @@ const About = () => {
 
       <main className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">About Advance ImageToText</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">About Advance ImageToText</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             A free OCR and file-conversion site with one unusual design decision: everything runs in your
             browser, so your files never leave your device.

@@ -49,7 +49,7 @@ const Terms = () => {
 
       <main className="container mx-auto px-4 py-16 max-w-4xl">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Terms &amp; Conditions</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">Terms &amp; Conditions</h1>
           <p className="text-xl text-muted-foreground">
             Last updated: October 20, 2026. Short version: the tools are free, your files stay on your
             device, and you are responsible for checking the results before you rely on them.
