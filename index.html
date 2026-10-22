@@ -87,7 +87,7 @@
       "name": "Advance ImageToText",
       "url": "https://www.advimagetotext.com/",
       "logo": "https://www.advimagetotext.com/lovable-uploads/b88190c0-8ec7-49db-b343-741f331944d5.png",
-      "description": "Browser-based OCR and file conversion tools — your files are processed locally on your device, never uploaded.",
+      "description": "Browser-based OCR and file conversion tools — most processing happens locally on your device.",
       "email": "support@advimagetotext.com"
     }
     </script>
@@ -95,26 +95,6 @@
 
   <body>
     <div id="root"></div>
-    <script>
-      // Boot rescue: if the app has not rendered after 9s and a service
-      // worker controls this page, the installed SW is serving a stale,
-      // broken shell. Unregister all SWs, wipe caches and reload once.
-      setTimeout(function () {
-        try {
-          var root = document.getElementById('root');
-          if (root && root.childElementCount === 0 && navigator.serviceWorker && navigator.serviceWorker.controller && !sessionStorage.getItem('sw-rescue')) {
-            sessionStorage.setItem('sw-rescue', '1');
-            navigator.serviceWorker.getRegistrations().then(function (regs) {
-              return Promise.all(regs.map(function (r) { return r.unregister(); }));
-            }).then(function () {
-              return window.caches ? caches.keys() : [];
-            }).then(function (keys) {
-              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-            }).then(function () { location.reload(); });
-          }
-        } catch (e) { /* never let the rescue break the page */ }
-      }, 9000);
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
