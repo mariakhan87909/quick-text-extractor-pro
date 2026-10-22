@@ -5,6 +5,11 @@
  * metaTitle/metaDescription must stay single-line with no double quotes
  * (scripts/prerender-meta.mjs extracts them with a regex).
  */
+export interface RichPart {
+  t: string;
+  to?: string;
+}
+
 export interface BespokeCopy {
   metaTitle: string;
   metaDescription: string;
@@ -24,6 +29,10 @@ export interface BespokeCopy {
   whatParas: string[];
   /** Optional inline link rendered instead of whatParas[para]. */
   whatLink?: { para: number; pre: string; text: string; post: string };
+  /** Rich paragraphs: parts rendered in place of whatParas[para]; a part with `to` becomes a locale-aware link. */
+  whatRich?: { para: number; parts: RichPart[] }[];
+  /** Rich FAQ answers: parts rendered in place of faqs[idx].a (whose plain text stays the concatenation, for schema). */
+  faqRich?: { idx: number; parts: RichPart[] }[];
   howH: string;
   howSub?: string;
   stepsStyle?: "cards" | "numbered";
