@@ -138,13 +138,17 @@ const ReviewSection = ({ className }: ReviewSectionProps) => {
             "url": SITE_URL,
             "applicationCategory": "Utility",
             "operatingSystem": "Web Browser",
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": averageRating || 5, // Default to 5 if no reviews yet
-              "reviewCount": totalReviews,
-              "bestRating": 5,
-              "worstRating": 1
-            },
+            ...(totalReviews > 0
+              ? {
+                  "aggregateRating": {
+                    "@type": "AggregateRating",
+                    "ratingValue": averageRating,
+                    "reviewCount": totalReviews,
+                    "bestRating": 5,
+                    "worstRating": 1
+                  }
+                }
+              : {}),
             "offers": {
               "@type": "Offer",
               "price": "0",
