@@ -1,8 +1,10 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import type { LegalSection } from '@/i18n/legal';
+import { bestPath, type LocaleCode } from '@/i18n/locales';
 
-/** Renders legal-page sections (h2 + paragraph/h3/bullet blocks) from copy modules. */
-const LegalSections: React.FC<{ sections: LegalSection[] }> = ({ sections }) => (
+/** Renders legal-page sections (h2 + paragraph/h3/bullet/rich blocks) from copy modules. */
+const LegalSections: React.FC<{ sections: LegalSection[]; locale?: LocaleCode }> = ({ sections, locale = 'en' }) => (
   <>
     {sections.map((section) => (
       <section key={section.h} className="mb-8">
@@ -26,6 +28,21 @@ const LegalSections: React.FC<{ sections: LegalSection[] }> = ({ sections }) => 
                   </li>
                 ))}
               </ul>
+            );
+          }
+          if (block.parts) {
+            return (
+              <p key={bi} className="text-muted-foreground mb-4">
+                {block.parts.map((part, pi) =>
+                  part.mail ? (
+                    <a key={pi} href={`mailto:${part.t}`} className="text-primary hover:underline">{part.t}</a>
+                  ) : part.to ? (
+                    <Link key={pi} to={part.to === '/' ? (locale === 'en' ? '/' : `/${locale}`) : bestPath(locale, part.to)} className="text-primary hover:underline">{part.t}</Link>
+                  ) : (
+                    <React.Fragment key={pi}>{part.t}</React.Fragment>
+                  ),
+                )}
+              </p>
             );
           }
           return (
