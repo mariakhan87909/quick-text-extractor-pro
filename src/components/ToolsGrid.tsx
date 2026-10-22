@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { bestPath, type LocaleCode } from '@/i18n/locales';
 import {
   pairIcon,
   PdfFileIcon,
@@ -52,7 +53,7 @@ const tools: ToolItem[] = [
   { name: 'Excel to PDF', href: '/excel-to-pdf', icon: pairIcon('excel', 'pdf'), wide: true },
 ];
 
-const ToolsGrid: React.FC = () => {
+const ToolsGrid: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
   const baseClasses =
     "inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-full border border-border/60 bg-white hover:bg-accent/40 hover:border-border transition-colors shadow-sm text-sm font-medium text-foreground";
 
@@ -84,7 +85,7 @@ const ToolsGrid: React.FC = () => {
               return (
                 <Link
                   key={tool.name}
-                  to={tool.href}
+                  to={bestPath(locale, tool.href)}
                   onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
                   className={baseClasses}
                 >

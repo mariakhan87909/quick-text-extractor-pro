@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Menu, X, Home, FileUp, Images, LogIn, Crown, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import PricingModal from './PricingModal';
+import LanguageSelector from './LanguageSelector';
 import AuthModal from './AuthModal';
 
 const Header = memo(() => {
@@ -63,6 +64,7 @@ const Header = memo(() => {
                 <span>Extract Images</span>
               </Link>
             </nav>
+            <LanguageSelector />
             <button
               type="button"
               onClick={() => setPricingOpen(true)}
@@ -98,6 +100,7 @@ const Header = memo(() => {
 
           {/* Mobile Menu - Language and Hamburger */}
           <div className="md:hidden flex items-center space-x-2">
+            <LanguageSelector />
             <button onClick={toggleMenu} className="p-2 rounded-md hover:bg-accent transition-colors">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

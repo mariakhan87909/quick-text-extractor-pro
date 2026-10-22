@@ -1,14 +1,22 @@
 import React, { useState, useEffect, useRef, memo, useCallback, useMemo } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { splitPath, localePath, isLocalized, type LocaleCode } from '@/i18n/locales';
 
-const languages = [
-  { code: 'EN', name: 'ENGLISH', flagCode: 'us', path: '/' },
-  { code: 'ES', name: 'SPANISH', flagCode: 'es', path: '/es' },
-  { code: 'FR', name: 'FRANÇAIS', flagCode: 'fr', path: '/fr' },
-  { code: 'RU', name: 'РУССКИЙ', flagCode: 'ru', path: '/ru' },
-  { code: 'PT', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt' },
+const languages: { code: string; name: string; flagCode: string; path: string; locale: LocaleCode }[] = [
+  { code: 'EN', name: 'ENGLISH', flagCode: 'us', path: '/', locale: 'en' },
+  { code: 'ES', name: 'SPANISH', flagCode: 'es', path: '/es', locale: 'es' },
+  { code: 'FR', name: 'FRANÇAIS', flagCode: 'fr', path: '/fr', locale: 'fr' },
+  { code: 'RU', name: 'РУССКИЙ', flagCode: 'ru', path: '/ru', locale: 'ru' },
+  { code: 'PT', name: 'PORTUGUÊS', flagCode: 'br', path: '/pt', locale: 'pt' },
 ];
+
+// Same-page switching: if the current page exists in the target language,
+// go to that version; otherwise fall back to that language's homepage.
+const targetFor = (pathname: string, locale: LocaleCode, home: string) => {
+  const { slug } = splitPath(pathname);
+  return slug === '/' || isLocalized(slug, locale) ? localePath(locale, slug) : home;
+};
 
 const LanguageSelector = memo(({ variant = 'default' }: { variant?: 'default' | 'footer' }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -72,7 +80,7 @@ const LanguageSelector = memo(({ variant = 'default' }: { variant?: 'default' | 
           {languages.map((lang) => (
             <Link
               key={lang.code}
-              to={lang.path}
+              to={targetFor(location.pathname, lang.locale, lang.path)}
               onClick={closeDropdown}
               className={`flex items-center space-x-3 px-3 md:px-4 py-2.5 text-foreground hover:bg-accent hover:text-accent-foreground transition-colors ${
                 currentLang.code === lang.code ? 'bg-accent text-accent-foreground' : ''
