@@ -38,6 +38,10 @@ export interface ToolCopy {
 /** slug -> locales that have a real translated version (en is implicit). */
 export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/jpg-to-word': ['es', 'fr', 'pt', 'ru'],
+  '/pdf-to-jpg': ['es', 'fr', 'pt', 'ru'],
+  '/merge-pdf': ['es', 'fr', 'pt', 'ru'],
+  '/pdf-to-excel': ['es', 'fr', 'pt', 'ru'],
+  '/pdf-to-csv': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
