@@ -101,6 +101,10 @@
       "destination": "/es/barcode-scanner/index.html"
     },
     {
+      "source": "/es/bulk-image-to-text",
+      "destination": "/es/bulk-image-to-text/index.html"
+    },
+    {
       "source": "/es/csv-to-excel",
       "destination": "/es/csv-to-excel/index.html"
     },
@@ -215,6 +219,10 @@
     {
       "source": "/fr/barcode-scanner",
       "destination": "/fr/barcode-scanner/index.html"
+    },
+    {
+      "source": "/fr/bulk-image-to-text",
+      "destination": "/fr/bulk-image-to-text/index.html"
     },
     {
       "source": "/fr/csv-to-excel",
@@ -381,6 +389,10 @@
       "destination": "/pt/barcode-scanner/index.html"
     },
     {
+      "source": "/pt/bulk-image-to-text",
+      "destination": "/pt/bulk-image-to-text/index.html"
+    },
+    {
       "source": "/pt/csv-to-excel",
       "destination": "/pt/csv-to-excel/index.html"
     },
@@ -487,6 +499,10 @@
     {
       "source": "/ru/barcode-scanner",
       "destination": "/ru/barcode-scanner/index.html"
+    },
+    {
+      "source": "/ru/bulk-image-to-text",
+      "destination": "/ru/bulk-image-to-text/index.html"
     },
     {
       "source": "/ru/csv-to-excel",
