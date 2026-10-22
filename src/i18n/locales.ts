@@ -69,6 +69,7 @@ export const LOCALIZED_SLUGS: Record<string, LocaleCode[]> = {
   '/about': ['es', 'fr', 'pt', 'ru'],
   '/features': ['es', 'fr', 'pt', 'ru'],
   '/contact': ['es', 'fr', 'pt', 'ru'],
+  '/privacy': ['es', 'fr', 'pt', 'ru'],
 };
 
 export function localeMeta(code: LocaleCode) {
