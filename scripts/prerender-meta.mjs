@@ -177,6 +177,20 @@ try {
       writeFileSync(join(dir, 'index.html'), shell(template, route, meta, families.get(routeSlug(route))));
       done.push(route);
     }
+    // Homepage: '/' is excluded from isShellRoute (its vercel rewrite would
+    // be a bogus '//index.html'), but it still deserves a static shell —
+    // canonical + title/description for non-JS crawlers. The template is
+    // already in memory, so overwriting dist/index.html here is safe.
+    const homeFile = routes.get('/');
+    if (homeFile) {
+      const homeMeta = extractMeta(homeFile);
+      if (homeMeta) {
+        writeFileSync(distIndex, shell(template, '/', homeMeta, families.get('/')));
+        console.log('prerender-meta: homepage shell written to dist/index.html');
+      } else {
+        console.warn('prerender-meta: homepage meta not found — shell skipped');
+      }
+    }
     console.log(`prerender-meta: ${done.length} route shells written`);
   } else {
     // No dist yet (e.g. --write-vercel before a build): derive the route
