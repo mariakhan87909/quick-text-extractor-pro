@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "advimagetotext.com" }],
+      "destination": "https://www.advimagetotext.com/:path*",
+      "permanent": true
+    }
+  ],
   "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
