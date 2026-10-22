@@ -44,6 +44,23 @@ interface LocalOptions {
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry point (signature unchanged — all tool pages call this).
 // ─────────────────────────────────────────────────────────────────────────────
+// Every cloud attempt gets a hard time budget (user complaint 2026-10-22:
+// extraction "takes far too long"). Without caps, one hung free-tier
+// request stacked on top of the dead-credit server attempt made users
+// wait minutes. A timeout is just another failure: the chain falls
+// through to the next provider exactly like a 402 or a network error.
+const fetchWithTimeout = async (url: string, init: RequestInit, ms: number): Promise<Response> => {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(t);
+  }
+};
+const raceTimeout = <T,>(p: Promise<T>, ms: number): Promise<T | null> =>
+  Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+
 export const extractTextFromImage = async (
   file: File,
   onProgress: (progress: number) => void,
@@ -184,7 +201,7 @@ const tryGoogleVisionOCR = async (
     const content = dataUrl.replace(/^data:[^;]+;base64,/, '');
     if (!content) return null;
 
-    const resp = await fetch(
+    const resp = await fetchWithTimeout(
       `https://vision.googleapis.com/v1/images:annotate?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
@@ -198,7 +215,8 @@ const tryGoogleVisionOCR = async (
             },
           ],
         }),
-      }
+      },
+      15000
     );
     if (!resp.ok) {
       console.warn('Google Vision unavailable — falling back:', resp.status);
@@ -251,7 +269,7 @@ const tryAzureVisionOCR = async (
       });
       blob = await (await fetch(dataUrl)).blob();
     }
-    const resp = await fetch(
+    const resp = await fetchWithTimeout(
       `${endpoint}/computervision/imageanalysis:analyze?api-version=2024-02-01&features=read`,
       {
         method: 'POST',
@@ -260,7 +278,8 @@ const tryAzureVisionOCR = async (
           'Content-Type': 'application/octet-stream',
         },
         body: blob,
-      }
+      },
+      20000
     );
     if (!resp.ok) {
       console.warn('Azure Vision unavailable — falling back:', resp.status);
@@ -347,10 +366,14 @@ const tryOcrSpaceOCR = async (
       form.append('scale', 'true');
       form.append('isOverlayRequired', 'false');
       form.append('detectOrientation', 'true');
-      const resp = await fetch('https://api.ocr.space/parse/image', {
-        method: 'POST',
-        body: form,
-      });
+      const resp = await fetchWithTimeout(
+        'https://api.ocr.space/parse/image',
+        {
+          method: 'POST',
+          body: form,
+        },
+        engine === '3' ? 30000 : 25000
+      );
       if (!resp.ok) {
         console.warn(`OCR.space engine ${engine} unavailable:`, resp.status);
         return '';
@@ -399,7 +422,8 @@ const tryServerOCR = async (
       preprocess: !opts.handwritingMode,
     });
 
-    const result = await supabase.functions.invoke('ocr', {
+    const result = await raceTimeout(
+      supabase.functions.invoke('ocr', {
       body: {
         imageBase64,
         fileName: file.name,
@@ -407,9 +431,14 @@ const tryServerOCR = async (
         handwritingMode: opts.handwritingMode,
         formattedMode: opts.formattedMode,
         speedMode: opts.speedMode,
-      },
-    });
-
+        },
+      }),
+      15000
+    );
+    if (!result) {
+      console.warn('Server OCR timed out (15s) - falling back');
+      return null;
+    }
     if (result.error) {
       console.warn('Server OCR unavailable — using credit-free local engine:', result.error);
       return null;
@@ -1516,14 +1545,22 @@ const runAdvancedLocalOCR = async (
   const totalPasses = variants.length * configs.length;
   let donePasses = 0;
   const passes: PassResult[] = [];
-
-  for (const variant of variants) {
-    const results = await runVariantPasses(variant, configs, opts, () => {
-      donePasses++;
-      onProgress(Math.round(24 + (donePasses / Math.max(1, totalPasses)) * 56));
-    });
-    passes.push(...results);
-  }
+  // Variants are independent (each runVariantPasses owns its worker), so
+  // run two at a time instead of strictly sequentially - same passes,
+  // same fusion, roughly half the wall-clock time. Concurrency stays at
+  // 2 to bound WASM memory on low-end phones.
+  let variantIdx = 0;
+  const runNextVariant = async (): Promise<void> => {
+    while (variantIdx < variants.length) {
+      const variant = variants[variantIdx++];
+      const results = await runVariantPasses(variant, configs, opts, () => {
+        donePasses++;
+        onProgress(Math.round(24 + (donePasses / Math.max(1, totalPasses)) * 56));
+      });
+      passes.push(...results);
+    }
+  };
+  await Promise.all([runNextVariant(), runNextVariant()]);
 
   onProgress(84);
   const fused = fusePasses(passes);
