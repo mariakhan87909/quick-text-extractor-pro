@@ -97,6 +97,10 @@ const App = () => (
               <Route path="/image-translator" element={<ImageTranslator />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/jpg-to-word" element={<JpgToWord />} />
+              <Route path="/es/jpg-to-word" element={<JpgToWord locale="es" />} />
+              <Route path="/fr/jpg-to-word" element={<JpgToWord locale="fr" />} />
+              <Route path="/pt/jpg-to-word" element={<JpgToWord locale="pt" />} />
+              <Route path="/ru/jpg-to-word" element={<JpgToWord locale="ru" />} />
               <Route path="/text-to-pdf" element={<TextToPdf />} />
               <Route path="/text-to-word" element={<TextToWord />} />
               <Route path="/invert-image" element={<InvertImage />} />
