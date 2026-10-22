@@ -49,6 +49,7 @@ interface LocalOptions {
 // request stacked on top of the dead-credit server attempt made users
 // wait minutes. A timeout is just another failure: the chain falls
 // through to the next provider exactly like a 402 or a network error.
+// Budgets: server 15s, OCR.space 30s/25s, Vision 15s, Azure 20s.
 const fetchWithTimeout = async (url: string, init: RequestInit, ms: number): Promise<Response> => {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
