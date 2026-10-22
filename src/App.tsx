@@ -128,6 +128,10 @@ const App = () => (
               <Route path="/pt/image-translator" element={<ImageTranslator locale="pt" />} />
               <Route path="/ru/image-translator" element={<ImageTranslator locale="ru" />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/es/terms" element={<Terms locale="es" />} />
+              <Route path="/fr/terms" element={<Terms locale="fr" />} />
+              <Route path="/pt/terms" element={<Terms locale="pt" />} />
+              <Route path="/ru/terms" element={<Terms locale="ru" />} />
               <Route path="/jpg-to-word" element={<JpgToWord />} />
               <Route path="/es/jpg-to-word" element={<JpgToWord locale="es" />} />
               <Route path="/fr/jpg-to-word" element={<JpgToWord locale="fr" />} />
