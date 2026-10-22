@@ -69,7 +69,7 @@ const Features: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
             ))}
           </div>
         </div>
-        <RelatedLinks currentPath="/features" />
+        <RelatedLinks currentPath="/features" locale={locale} />
       </main>
 
       <Footer />

@@ -226,7 +226,7 @@ const Contact: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
         </div>
       </main>
 
-      <RelatedLinks currentPath="/contact" />
+      <RelatedLinks currentPath="/contact" locale={locale} />
       <Footer />
     </div>
   );

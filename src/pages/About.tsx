@@ -105,7 +105,7 @@ const About: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
             </div>
           </div>
         </div>
-        <RelatedLinks currentPath="/about" />
+        <RelatedLinks currentPath="/about" locale={locale} />
       </main>
 
       <Footer />

@@ -167,7 +167,7 @@ const BulkImageToText: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) =
           </div>
         </section>
 
-        <RelatedLinks currentPath="/bulk-image-to-text" />
+        <RelatedLinks currentPath="/bulk-image-to-text" locale={locale} />
       </main>
 
       <AdSlot slot="tool_pages_bottom" className="my-6 flex justify-center container mx-auto px-4" />
