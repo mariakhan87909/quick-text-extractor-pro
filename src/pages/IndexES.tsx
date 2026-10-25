@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,7 +10,7 @@ const IndexES = () => {
   return <div className="min-h-screen bg-background">
       <Helmet>
         <title>Convertidor de Imagen a Texto Gratis - Herramienta OCR con IA | Advance ImagetoText</title>
-        <meta name="description" content="Extrae texto de imágenes instantáneamente con nuestra herramienta OCR gratuita con IA. Convierte fotos JPG, PNG a texto editable. Rápido, preciso, seguro. Sin registro." />
+        <meta name="description" content="Extrae texto de imágenes con nuestra herramienta OCR gratuita con IA. Convierte fotos JPG, PNG a texto editable. Rápido, preciso, seguro. Sin registro." />
         
         <meta property="og:locale" content="es_ES" />
         <meta property="og:title" content="Convertidor de Imagen a Texto Gratis - Herramienta OCR con IA" />
@@ -299,6 +300,7 @@ const IndexES = () => {
         </section>
       </main>
 
+      <RelatedLinks currentPath='/' locale="es" />
       <Footer />
     </div>;
 };

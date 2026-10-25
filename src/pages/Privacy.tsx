@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import ContentSeo from '@/components/tools/ContentSeo';
 import LegalSections from '@/components/tools/LegalSections';
 import { PRIVACY_COPY } from '@/i18n/copy/privacy';
@@ -49,6 +50,7 @@ const Privacy: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
         </div>
       </main>
 
+      <RelatedLinks currentPath="/privacy" locale={locale} />
       <Footer />
     </div>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RelatedLinks from '@/components/RelatedLinks';
 import ImageToTextExtractor from '@/components/ImageToTextExtractor';
 import { FileText, Zap, Shield, Globe, Download, Smartphone, Building, Newspaper, DollarSign, GraduationCap, Heart, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,7 +12,7 @@ const IndexRU = () => {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>Бесплатный Конвертер Изображения в Текст - Инструмент OCR с ИИ | Advance ImagetoText</title>
-        <meta name="description" content="Мгновенно извлекайте текст из изображений с помощью нашего бесплатного OCR инструмента на базе ИИ. Конвертируйте фото JPG, PNG в редактируемый текст. Быстро, точно, безопасно." />
+        <meta name="description" content="Извлекайте текст из изображений с помощью бесплатного OCR на базе ИИ. Конвертируйте фото JPG, PNG в редактируемый текст. Быстро, точно, безопасно." />
         
         <meta property="og:locale" content="ru_RU" />
         <meta property="og:title" content="Бесплатный Конвертер Изображения в Текст - Инструмент OCR с ИИ" />
@@ -302,6 +303,7 @@ const IndexRU = () => {
         </section>
       </main>
 
+      <RelatedLinks currentPath='/' locale="ru" />
       <Footer />
     </div>
   );
