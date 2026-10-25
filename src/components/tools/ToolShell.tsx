@@ -10,6 +10,8 @@ import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ToolsGrid from '@/components/ToolsGrid';
+import RelatedLinks from '@/components/RelatedLinks';
+import { relatedLinksFor } from '@/i18n/related';
 import { absoluteUrl } from '@/lib/site';
 import { alternatePaths, bestPath, localeMeta, localePath, type LocaleCode } from '@/i18n/locales';
 import { SHELL_CHROME } from '@/i18n/chrome';
@@ -216,6 +218,12 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
             <Link to={bestPath(locale, '/bulk-image-to-text')} className="text-primary hover:underline font-medium">{chrome.bulk}</Link> {chrome.moreSuffix}
           </p>
         </div>
+
+        <RelatedLinks
+          currentPath={props.path}
+          locale={locale}
+          links={relatedLinksFor(props.path)}
+        />
       </main>
 
       <ToolsGrid locale={locale} />
