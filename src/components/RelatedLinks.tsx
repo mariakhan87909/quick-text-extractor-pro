@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { bestPath, type LocaleCode } from '@/i18n/locales';
 
-interface RelatedLink {
+export interface RelatedLink {
   to: string;
   label: string;
-  description: string;
+  description?: string;
 }
 
 interface RelatedLinksProps {
@@ -113,9 +113,11 @@ const RelatedLinks: React.FC<RelatedLinksProps> = ({
                   <h3 className="text-sm sm:text-base font-semibold text-foreground group-hover:text-primary transition-colors">
                     {link.label}
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    {link.description}
-                  </p>
+                  {link.description && (
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                      {link.description}
+                    </p>
+                  )}
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary flex-shrink-0 mt-1" />
               </Link>
