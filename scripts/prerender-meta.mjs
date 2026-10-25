@@ -229,12 +229,19 @@ try {
     };
     const entries = [urlEntry('/', fam.get('/'))];
     for (const r of [...done].sort()) entries.push(urlEntry(r, fam.get(routeSlug(r))));
-    // Blog posts via the public posts table (anon read); fallback: known ids.
-    let postSlugs = ['1', '2', '3'];
+    // Blog posts via the public posts table (anon read). There is NO fake
+    // fallback: a failed fetch must never publish invented URLs (2026-10-26
+    // lesson: quoted .env values broke the fetch and the sitemap silently
+    // listed /blog/1,2,3 while omitting the only real post).
+    let postSlugs = [];
+    const cleanEnv = (v) => (v ? v.replace(/^['"]|['"]$/g, '') : v);
     try {
-      const env = readFileSync(join(ROOT, '.env'), 'utf8');
-      const sbUrl = env.match(/VITE_SUPABASE_URL=(\S+)/)?.[1];
-      const sbKey = env.match(/VITE_SUPABASE_PUBLISHABLE_KEY=(\S+)/)?.[1];
+      let envText = '';
+      try { envText = readFileSync(join(ROOT, '.env'), 'utf8'); } catch { /* Vercel builds use process.env */ }
+      const sbUrl = cleanEnv(process.env.VITE_SUPABASE_URL)
+        || cleanEnv(envText.match(/VITE_SUPABASE_URL=(\S+)/)?.[1]);
+      const sbKey = cleanEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY)
+        || cleanEnv(envText.match(/VITE_SUPABASE_PUBLISHABLE_KEY=(\S+)/)?.[1]);
       if (sbUrl && sbKey) {
         const res = await fetch(`${sbUrl}/rest/v1/posts?select=slug`, {
           headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
@@ -245,7 +252,8 @@ try {
           if (slugs.length) postSlugs = slugs;
         }
       }
-    } catch { /* keep fallback slugs */ }
+      if (!postSlugs.length) console.warn('prerender-meta: WARNING — no blog post slugs fetched; sitemap omits blog posts');
+    } catch (e) { console.warn('prerender-meta: blog post fetch failed:', e?.message); }
     for (const slug of postSlugs) entries.push(urlEntry(`/blog/${slug}`, null));
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
     writeFileSync(join(ROOT, 'dist', 'sitemap.xml'), xml);
