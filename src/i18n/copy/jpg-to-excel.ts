@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de JPG a Excel",
     metaTitle: "JPG a Excel — Convierte tablas de imágenes a XLSX en línea, gratis",
-    metaDescription: "Convierte una foto o captura de pantalla de una tabla en una hoja de cálculo de Excel en línea y gratis. El OCR detecta filas y columnas y escribe celdas reales. Sin registro.",
+    metaDescription: "Convierte una foto o captura de pantalla de una tabla en una hoja de cálculo de Excel en línea y gratis.",
     keywords: "jpg a excel, imagen a excel, foto a hoja de cálculo, tabla de captura a excel, convertir tabla de imagen a xlsx",
     badge: "Conversor de JPG a Excel gratuito",
     heroTitle: "Fotografía una tabla y obtén una hoja de cálculo",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur JPG en Excel",
     metaTitle: "JPG en Excel — Convertissez les tableaux d'images en XLSX en ligne, gratuit",
-    metaDescription: "Transformez gratuitement une photo ou une capture d'écran de tableau en feuille de calcul Excel en ligne. L'OCR détecte lignes et colonnes et écrit de vraies cellules. Sans inscription.",
+    metaDescription: "Transformez gratuitement une photo ou une capture d'écran de tableau en feuille de calcul Excel en ligne.",
     keywords: "jpg en excel, image en excel, photo en feuille de calcul, tableau de capture en excel, convertir tableau image en xlsx",
     badge: "Convertisseur JPG en Excel gratuit",
     heroTitle: "Photographiez un tableau, recevez une feuille de calcul",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de JPG para Excel",
     metaTitle: "JPG para Excel — Converta tabelas de imagens em XLSX on-line, grátis",
-    metaDescription: "Transforme uma foto ou captura de tela de uma tabela em uma planilha do Excel on-line e grátis. O OCR detecta linhas e colunas e escreve células de verdade. Sem cadastro.",
+    metaDescription: "Transforme uma foto ou captura de tela de uma tabela em uma planilha do Excel on-line e grátis. O OCR detecta linhas e colunas e escreve células de verdade.",
     keywords: "jpg para excel, imagem para excel, foto para planilha, tabela de captura para excel, converter tabela de imagem em xlsx",
     badge: "Conversor gratuito de JPG para Excel",
     heroTitle: "Fotografe uma tabela, receba uma planilha",

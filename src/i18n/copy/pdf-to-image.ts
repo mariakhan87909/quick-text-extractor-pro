@@ -4,7 +4,7 @@ import type { BespokeCopy } from "../bespoke";
 export const COPY: Record<string, BespokeCopy> = {
   en: {
     metaTitle: "PDF to Image Converter Online Free - Extract Images from PDF | Advance ImageToText",
-    metaDescription: "Convert PDF to images online for free. Extract all embedded photos, graphics, logos and illustrations from any PDF file at original quality. No signup, no watermarks, 100% private.",
+    metaDescription: "Convert PDF to images online for free. Extract all embedded photos, graphics, logos and illustrations from any PDF file at original quality.",
     keywords: "pdf to image, extract images from pdf, pdf image extractor, get images from pdf, download images from pdf, pull images from pdf, save images from pdf, free pdf image converter, online pdf to image",
     ogTitle: "PDF to Image Converter - Extract Images from PDF Free",
     ogDescription: "Extract every embedded image from your PDF files at original resolution. Free, private, browser-based. No signup needed.",
@@ -94,7 +94,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   es: {
     metaTitle: "Conversor de PDF a imagen en línea gratis - Extrae imágenes de PDF | Advance ImageToText",
-    metaDescription: "Convierte PDF a imágenes en línea y gratis. Extrae todas las fotos, gráficos, logotipos e ilustraciones incrustados de cualquier archivo PDF con su calidad original. Sin registro, sin marcas de agua, 100% privado.",
+    metaDescription: "Convierte PDF a imágenes en línea y gratis. Extrae todas las fotos, gráficos, logotipos e ilustraciones incrustados de cualquier archivo PDF con su calidad…",
     keywords: "pdf a imagen, extraer imágenes de pdf, extractor de imágenes pdf, obtener imágenes de pdf, descargar imágenes de pdf, sacar imágenes de pdf, guardar imágenes de pdf, conversor pdf a imagen gratis, pdf a imagen en línea",
     ogTitle: "Conversor de PDF a imagen - Extrae imágenes de PDF gratis",
     ogDescription: "Extrae cada imagen incrustada de tus archivos PDF en su resolución original. Gratis, privado, desde el navegador. Sin registro.",
@@ -184,7 +184,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   fr: {
     metaTitle: "Convertisseur PDF en image en ligne gratuit - Extrayez des images de PDF | Advance ImageToText",
-    metaDescription: "Convertissez gratuitement des PDF en images en ligne. Extrayez toutes les photos, graphiques, logos et illustrations intégrés de n'importe quel fichier PDF en qualité originale. Aucune inscription, aucun filigrane, 100 % privé.",
+    metaDescription: "Convertissez gratuitement des PDF en images en ligne. Extrayez toutes les photos, graphiques, logos et illustrations intégrés de n'importe quel fichier PDF…",
     keywords: "pdf en image, extraire images de pdf, extracteur d'images pdf, récupérer images de pdf, télécharger images de pdf, extraire images pdf, enregistrer images de pdf, convertisseur pdf en image gratuit, pdf en image en ligne",
     ogTitle: "Convertisseur PDF en image - Extrayez des images de PDF gratuitement",
     ogDescription: "Extrayez chaque image intégrée de vos fichiers PDF en résolution originale. Gratuit, privé, depuis le navigateur. Aucune inscription requise.",
@@ -274,7 +274,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   pt: {
     metaTitle: "Conversor de PDF para imagem on-line grátis - Extraia imagens de PDF | Advance ImageToText",
-    metaDescription: "Converta PDF em imagens on-line e grátis. Extraia todas as fotos, gráficos, logotipos e ilustrações incorporados de qualquer arquivo PDF com a qualidade original. Sem cadastro, sem marcas d'água, 100% privado.",
+    metaDescription: "Converta PDF em imagens on-line e grátis. Extraia todas as fotos, gráficos, logotipos e ilustrações incorporados de qualquer arquivo PDF com a qualidade…",
     keywords: "pdf para imagem, extrair imagens de pdf, extrator de imagens de pdf, obter imagens de pdf, baixar imagens de pdf, extrair imagens pdf, salvar imagens de pdf, conversor de pdf para imagem grátis, pdf para imagem on-line",
     ogTitle: "Conversor de PDF para imagem - Extraia imagens de PDF grátis",
     ogDescription: "Extraia cada imagem incorporada dos seus arquivos PDF na resolução original. Grátis, privado, pelo navegador. Sem cadastro.",
@@ -364,7 +364,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   ru: {
     metaTitle: "Конвертер PDF в изображение онлайн бесплатно - извлекайте изображения из PDF | Advance ImageToText",
-    metaDescription: "Бесплатно конвертируйте PDF в изображения онлайн. Извлекайте все встроенные фотографии, графику, логотипы и иллюстрации из любого файла PDF в исходном качестве. Без регистрации, без водяных знаков, 100% приватно.",
+    metaDescription: "Бесплатно конвертируйте PDF в изображения онлайн. Извлекайте все встроенные фотографии, графику, логотипы и иллюстрации из любого файла PDF в исходном качестве.",
     keywords: "pdf в изображение, извлечь изображения из pdf, экстрактор изображений pdf, получить изображения из pdf, скачать изображения из pdf, вытащить изображения из pdf, сохранить изображения из pdf, бесплатный конвертер pdf в изображение, pdf в изображение онлайн",
     ogTitle: "Конвертер PDF в изображение - извлекайте изображения из PDF бесплатно",
     ogDescription: "Извлекайте каждое встроенное изображение из ваших файлов PDF в исходном разрешении. Бесплатно, приватно, в браузере. Регистрация не нужна.",

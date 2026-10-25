@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Invertir colores de imagen",
     metaTitle: "Invertir imagen — Voltea los colores de una foto a negativo en línea, gratis",
-    metaDescription: "Invierte los colores de cualquier imagen en línea y gratis. Convierte una foto en su negativo — lo oscuro se vuelve claro, los colores se voltean a sus opuestos — en un clic. Sin registro.",
+    metaDescription: "Invierte los colores de cualquier imagen en línea y gratis. Convierte una foto en su negativo — lo oscuro se vuelve claro, los colores se voltean a sus…",
     keywords: "invertir imagen, invertir colores, creador de negativos de fotos, revertir colores de imagen, conversor de imagen negativa",
     badge: "Inversor de imágenes gratuito",
     heroTitle: "Voltea cualquier foto a su negativo",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Inverser les couleurs d'une image",
     metaTitle: "Inverser une image — Retournez les couleurs d'une photo en négatif en ligne, gratuit",
-    metaDescription: "Inversez gratuitement les couleurs de n'importe quelle image en ligne. Transformez une photo en son négatif — le sombre devient clair, les couleurs basculent vers leurs opposées — en un clic. Sans inscription.",
+    metaDescription: "Inversez gratuitement les couleurs de n'importe quelle image en ligne. Transformez une photo en son négatif — le sombre devient clair, les couleurs…",
     keywords: "inverser image, inverser couleurs, créateur de négatif photo, inverser couleurs image, convertisseur d'image négative",
     badge: "Inverseur d'images gratuit",
     heroTitle: "Retournez n'importe quelle photo en son négatif",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Inverter cores da imagem",
     metaTitle: "Inverter imagem — Vire as cores de uma foto para o negativo on-line, grátis",
-    metaDescription: "Inverta as cores de qualquer imagem on-line e grátis. Transforme uma foto em seu negativo — o escuro vira claro, as cores viram para seus opostos — com um clique. Sem cadastro.",
+    metaDescription: "Inverta as cores de qualquer imagem on-line e grátis. Transforme uma foto em seu negativo — o escuro vira claro, as cores viram para seus opostos — com um…",
     keywords: "inverter imagem, inverter cores, criador de negativo de foto, reverter cores da imagem, conversor de imagem negativa",
     badge: "Inversor de imagens gratuito",
     heroTitle: "Vire qualquer foto para o seu negativo",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Инверсия цветов изображения",
     metaTitle: "Инвертировать изображение — переверните цвета фото в негатив онлайн, бесплатно",
-    metaDescription: "Бесплатно инвертируйте цвета любого изображения онлайн. Превратите фотографию в её негатив — тёмное становится светлым, цвета переворачиваются в противоположные — одним кликом. Без регистрации.",
+    metaDescription: "Бесплатно инвертируйте цвета любого изображения онлайн. Превратите фотографию в её негатив — тёмное становится светлым, цвета переворачиваются в…",
     keywords: "инвертировать изображение, инверсия цветов, создание фотонегатива, обратить цвета изображения, конвертер негатива",
     badge: "Бесплатная инверсия изображений",
     heroTitle: "Переверните любую фотографию в её негатив",

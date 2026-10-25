@@ -24,7 +24,7 @@ export interface AboutCopy {
 export const ABOUT_COPY: Record<string, AboutCopy> = {
   en: {
     metaTitle: "About Us — How Our Browser-Based OCR Works | Advance ImageToText",
-    metaDescription: "Advance ImageToText is a free OCR and file-conversion site that runs entirely in your browser — your files never leave your device. How the multi-pass OCR works, what it is good at, and where its limits are.",
+    metaDescription: "Advance ImageToText is a free OCR and file-conversion site that runs entirely in your browser — your files never leave your device.",
     ogTitle: "About Advance ImageToText — OCR that never uploads your files",
     ogDescription: "Free image-to-text and converter tools that process everything locally in your browser. How the multi-pass OCR works and what its limits are.",
     twTitle: "About Advance ImageToText",
@@ -70,7 +70,7 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
   },
   es: {
     metaTitle: "Sobre nosotros — Cómo funciona nuestro OCR en el navegador | Advance ImageToText",
-    metaDescription: "Advance ImageToText es un sitio gratuito de OCR y conversión de archivos que funciona por completo en tu navegador: tus archivos nunca salen de tu dispositivo. Cómo funciona el OCR de varias pasadas, en qué es bueno y dónde están sus límites.",
+    metaDescription: "Advance ImageToText es un sitio gratuito de OCR y conversión de archivos que funciona por completo en tu navegador: tus archivos nunca salen de tu dispositivo.",
     ogTitle: "Sobre Advance ImageToText — OCR que nunca sube tus archivos",
     ogDescription: "Herramientas gratuitas de imagen a texto y conversión que procesan todo localmente en tu navegador. Cómo funciona el OCR de varias pasadas y cuáles son sus límites.",
     twTitle: "Sobre Advance ImageToText",
@@ -116,7 +116,7 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
   },
   fr: {
     metaTitle: "À propos — Comment fonctionne notre OCR dans le navigateur | Advance ImageToText",
-    metaDescription: "Advance ImageToText est un site gratuit d'OCR et de conversion de fichiers qui fonctionne entièrement dans votre navigateur — vos fichiers ne quittent jamais votre appareil. Comment fonctionne l'OCR multipasse, ce à quoi il excelle et où sont ses limites.",
+    metaDescription: "Advance ImageToText est un site gratuit d'OCR et de conversion de fichiers qui fonctionne entièrement dans votre navigateur — vos fichiers ne quittent…",
     ogTitle: "À propos d'Advance ImageToText — un OCR qui ne téléverse jamais vos fichiers",
     ogDescription: "Des outils gratuits d'image en texte et de conversion qui traitent tout localement dans votre navigateur. Comment fonctionne l'OCR multipasse et quelles sont ses limites.",
     twTitle: "À propos d'Advance ImageToText",
@@ -162,7 +162,7 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
   },
   pt: {
     metaTitle: "Sobre nós — Como funciona nosso OCR no navegador | Advance ImageToText",
-    metaDescription: "O Advance ImageToText é um site gratuito de OCR e conversão de arquivos que roda inteiramente no seu navegador — seus arquivos nunca saem do seu dispositivo. Como funciona o OCR de várias passagens, no que ele é bom e onde estão seus limites.",
+    metaDescription: "O Advance ImageToText é um site gratuito de OCR e conversão de arquivos que roda inteiramente no seu navegador — seus arquivos nunca saem do seu dispositivo.",
     ogTitle: "Sobre o Advance ImageToText — OCR que nunca envia seus arquivos",
     ogDescription: "Ferramentas gratuitas de imagem para texto e conversão que processam tudo localmente no seu navegador. Como funciona o OCR de várias passagens e quais são seus limites.",
     twTitle: "Sobre o Advance ImageToText",
@@ -208,7 +208,7 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
   },
   ru: {
     metaTitle: "О нас — как работает наш OCR в браузере | Advance ImageToText",
-    metaDescription: "Advance ImageToText — это бесплатный сайт OCR и конвертации файлов, который работает полностью в вашем браузере — ваши файлы никогда не покидают ваше устройство. Как работает многопроходный OCR, в чём он хорош и где его пределы.",
+    metaDescription: "Advance ImageToText — это бесплатный сайт OCR и конвертации файлов, который работает полностью в вашем браузере — ваши файлы никогда не покидают ваше…",
     ogTitle: "Об Advance ImageToText — OCR, который никогда не загружает ваши файлы",
     ogDescription: "Бесплатные инструменты «изображение в текст» и конвертеры, которые обрабатывают всё локально в вашем браузере. Как работает многопроходный OCR и каковы его пределы.",
     twTitle: "Об Advance ImageToText",

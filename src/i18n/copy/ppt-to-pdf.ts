@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de PPT a PDF",
     metaTitle: "PPT a PDF — Convierte diapositivas de PowerPoint a PDF, gratis",
-    metaDescription: "Convierte presentaciones de PowerPoint (.pptx) en un PDF de folleto en línea y gratis. Los títulos y los puntos de las diapositivas se conservan, una diapositiva por página. Sin registro.",
+    metaDescription: "Convierte presentaciones de PowerPoint (.pptx) en un PDF de folleto en línea y gratis. Los títulos y los puntos de las diapositivas se conservan, una…",
     keywords: "ppt a pdf, pptx a pdf, convertir powerpoint a pdf, diapositivas a pdf en línea",
     badge: "Conversor gratuito de PowerPoint a PDF",
     heroTitle: "Convierte tus diapositivas en un PDF listo para repartir",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur PPT en PDF",
     metaTitle: "PPT en PDF — Convertissez vos diapositives PowerPoint en PDF, gratuit",
-    metaDescription: "Convertissez gratuitement des présentations PowerPoint (.pptx) en un PDF de type document à distribuer en ligne. Les titres et les puces des diapositives sont conservés, une diapositive par page. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des présentations PowerPoint (.pptx) en un PDF de type document à distribuer en ligne.",
     keywords: "ppt en pdf, pptx en pdf, convertir powerpoint en pdf, diapositives en pdf en ligne",
     badge: "Convertisseur PowerPoint en PDF gratuit",
     heroTitle: "Transformez vos diapositives en PDF prêt à distribuer",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de PPT para PDF",
     metaTitle: "PPT para PDF — Converta slides do PowerPoint em PDF, grátis",
-    metaDescription: "Converta apresentações do PowerPoint (.pptx) em um PDF de apostila on-line e grátis. Títulos e marcadores dos slides são preservados, um slide por página. Sem cadastro.",
+    metaDescription: "Converta apresentações do PowerPoint (.pptx) em um PDF de apostila on-line e grátis. Títulos e marcadores dos slides são preservados, um slide por página.",
     keywords: "ppt para pdf, pptx para pdf, converter powerpoint em pdf, slides para pdf on-line",
     badge: "Conversor gratuito de PowerPoint para PDF",
     heroTitle: "Transforme seus slides em um PDF pronto para distribuir",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер PPT в PDF",
     metaTitle: "PPT в PDF — конвертируйте слайды PowerPoint в PDF бесплатно",
-    metaDescription: "Бесплатно конвертируйте презентации PowerPoint (.pptx) в PDF-раздатку онлайн. Заголовки и пункты слайдов сохраняются — по одному слайду на страницу. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте презентации PowerPoint (.pptx) в PDF-раздатку онлайн. Заголовки и пункты слайдов сохраняются — по одному слайду на страницу.",
     keywords: "ppt в pdf, pptx в pdf, конвертировать powerpoint в pdf, слайды в pdf онлайн",
     badge: "Бесплатный конвертер PowerPoint в PDF",
     heroTitle: "Превратите слайды в PDF, готовый к раздаче",

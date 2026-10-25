@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Escáner de códigos de barras",
     metaTitle: "Escáner de códigos de barras — Lee códigos de productos en línea, gratis",
-    metaDescription: "Escanea códigos de barras de productos en línea y gratis usando tu cámara o una foto. Lee EAN, UPC, Code 128 y más, y muestra el número al instante. Sin necesidad de aplicación.",
+    metaDescription: "Escanea códigos de barras de productos en línea y gratis usando tu cámara o una foto. Lee EAN, UPC, Code 128 y más, y muestra el número al instante.",
     keywords: "escáner de códigos de barras, escanear código de barras en línea, escáner upc, lector ean, buscar código de producto",
     badge: "Escáner de códigos de barras en línea gratuito",
     heroTitle: "Lee códigos de barras de productos sin una aplicación",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Scanner de codes-barres",
     metaTitle: "Scanner de codes-barres — Lisez les codes-barres de produits en ligne, gratuit",
-    metaDescription: "Scannez gratuitement les codes-barres de produits en ligne avec votre caméra ou une photo. Lit EAN, UPC, Code 128 et plus, et affiche le numéro instantanément. Aucune appli requise.",
+    metaDescription: "Scannez gratuitement les codes-barres de produits en ligne avec votre caméra ou une photo. Lit EAN, UPC, Code 128 et plus, et affiche le numéro instantanément.",
     keywords: "scanner de codes-barres, scanner code-barres en ligne, scanner upc, lecteur ean, recherche code-barres produit",
     badge: "Scanner de codes-barres en ligne gratuit",
     heroTitle: "Lisez les codes-barres de produits sans application",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Scanner de códigos de barras",
     metaTitle: "Scanner de códigos de barras — Leia códigos de produtos on-line, grátis",
-    metaDescription: "Escaneie códigos de barras de produtos on-line e grátis usando sua câmera ou uma foto. Lê EAN, UPC, Code 128 e mais, e mostra o número na hora. Sem precisar de aplicativo.",
+    metaDescription: "Escaneie códigos de barras de produtos on-line e grátis usando sua câmera ou uma foto. Lê EAN, UPC, Code 128 e mais, e mostra o número na hora.",
     keywords: "scanner de códigos de barras, escanear código de barras on-line, scanner upc, leitor ean, consultar código de produto",
     badge: "Scanner de códigos de barras on-line gratuito",
     heroTitle: "Leia códigos de barras de produtos sem um aplicativo",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Сканер штрих-кодов",
     metaTitle: "Сканер штрих-кодов — читайте штрих-коды продуктов онлайн, бесплатно",
-    metaDescription: "Бесплатно сканируйте штрих-коды продуктов онлайн с помощью камеры или фотографии. Читает EAN, UPC, Code 128 и другие форматы и мгновенно показывает номер. Приложение не нужно.",
+    metaDescription: "Бесплатно сканируйте штрих-коды продуктов онлайн с помощью камеры или фотографии. Читает EAN, UPC, Code 128 и другие форматы и мгновенно показывает номер.",
     keywords: "сканер штрих кодов, сканировать штрих код онлайн, сканер upc, считыватель ean, поиск кода продукта",
     badge: "Бесплатный онлайн-сканер штрих-кодов",
     heroTitle: "Читайте штрих-коды продуктов без приложения",

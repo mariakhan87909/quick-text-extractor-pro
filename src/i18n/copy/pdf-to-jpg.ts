@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de PDF a JPG",
     metaTitle: "PDF a JPG — Convierte páginas PDF en imágenes en línea, gratis",
-    metaDescription: "Convierte cada página de un PDF en imágenes JPG de alta calidad en línea y gratis. Descarga las páginas una a una o todas juntas en un ZIP. Sin registro y sin subir nada.",
+    metaDescription: "Convierte cada página de un PDF en imágenes JPG de alta calidad en línea y gratis. Descarga las páginas una a una o todas juntas en un ZIP.",
     keywords: "pdf a jpg, pdf a imagen, convertir páginas pdf a jpg, pdf a jpeg en línea",
     badge: "Conversor de PDF a JPG gratuito",
     heroTitle: "Convierte páginas PDF en imágenes JPG nítidas",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur PDF en JPG",
     metaTitle: "PDF en JPG — Convertissez des pages PDF en images en ligne, gratuit",
-    metaDescription: "Convertissez gratuitement chaque page d'un PDF en images JPG de haute qualité en ligne. Téléchargez les pages une à une ou toutes ensemble dans un ZIP. Sans inscription, rien n'est téléversé.",
+    metaDescription: "Convertissez gratuitement chaque page d'un PDF en images JPG de haute qualité en ligne. Téléchargez les pages une à une ou toutes ensemble dans un ZIP.",
     keywords: "pdf en jpg, pdf en image, convertir pages pdf en jpg, pdf en jpeg en ligne",
     badge: "Convertisseur PDF en JPG gratuit",
     heroTitle: "Transformez vos pages PDF en images JPG nettes",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de PDF para JPG",
     metaTitle: "PDF para JPG — Converta páginas de PDF em imagens on-line, grátis",
-    metaDescription: "Converta cada página de um PDF em imagens JPG de alta qualidade on-line e grátis. Baixe as páginas individualmente ou todas de uma vez em um ZIP. Sem cadastro, nada é enviado.",
+    metaDescription: "Converta cada página de um PDF em imagens JPG de alta qualidade on-line e grátis. Baixe as páginas individualmente ou todas de uma vez em um ZIP.",
     keywords: "pdf para jpg, pdf para imagem, converter páginas pdf em jpg, pdf para jpeg on-line",
     badge: "Conversor gratuito de PDF para JPG",
     heroTitle: "Transforme páginas de PDF em imagens JPG nítidas",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер PDF в JPG",
     metaTitle: "PDF в JPG — конвертируйте страницы PDF в изображения онлайн, бесплатно",
-    metaDescription: "Бесплатно конвертируйте каждую страницу PDF в изображения JPG высокого качества онлайн. Скачивайте страницы по отдельности или все сразу в ZIP-архиве. Без регистрации, ничего не загружается на сервер.",
+    metaDescription: "Бесплатно конвертируйте каждую страницу PDF в изображения JPG высокого качества онлайн. Скачивайте страницы по отдельности или все сразу в ZIP-архиве.",
     keywords: "pdf в jpg, pdf в картинки, конвертировать страницы pdf в jpg, pdf в jpeg онлайн",
     badge: "Бесплатный конвертер PDF в JPG",
     heroTitle: "Превращайте страницы PDF в чёткие изображения JPG",

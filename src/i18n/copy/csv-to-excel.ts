@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de CSV a Excel",
     metaTitle: "CSV a Excel — Convierte archivos CSV a XLSX en línea, gratis",
-    metaDescription: "Convierte archivos CSV en libros de Excel de verdad en línea y gratis. Los campos entrecomillados, las comas dentro de los valores y los archivos largos se analizan correctamente. Sin registro.",
+    metaDescription: "Convierte archivos CSV en libros de Excel de verdad en línea y gratis. Los campos entrecomillados, las comas dentro de los valores y los archivos largos se…",
     keywords: "csv a excel, csv a xlsx, convertir csv a excel en línea, importar csv a archivo excel",
     badge: "Conversor de CSV a Excel gratuito",
     heroTitle: "Dale a tu CSV un libro de verdad",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur CSV en Excel",
     metaTitle: "CSV en Excel — Convertissez les fichiers CSV en XLSX en ligne, gratuit",
-    metaDescription: "Transformez gratuitement les fichiers CSV en vrais classeurs Excel en ligne. Les champs entre guillemets, les virgules dans les valeurs et les longs fichiers sont analysés correctement. Sans inscription.",
+    metaDescription: "Transformez gratuitement les fichiers CSV en vrais classeurs Excel en ligne. Les champs entre guillemets, les virgules dans les valeurs et les longs…",
     keywords: "csv en excel, csv en xlsx, convertir csv en excel en ligne, importer csv dans un fichier excel",
     badge: "Convertisseur CSV en Excel gratuit",
     heroTitle: "Donnez à votre CSV un vrai classeur",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de CSV para Excel",
     metaTitle: "CSV para Excel — Converta arquivos CSV em XLSX on-line, grátis",
-    metaDescription: "Transforme arquivos CSV em pastas de trabalho do Excel de verdade on-line e grátis. Campos entre aspas, vírgulas dentro dos valores e arquivos longos são analisados corretamente. Sem cadastro.",
+    metaDescription: "Transforme arquivos CSV em pastas de trabalho do Excel de verdade on-line e grátis. Campos entre aspas, vírgulas dentro dos valores e arquivos longos são…",
     keywords: "csv para excel, csv para xlsx, converter csv em excel on-line, importar csv para arquivo excel",
     badge: "Conversor gratuito de CSV para Excel",
     heroTitle: "Dê ao seu CSV uma pasta de trabalho de verdade",

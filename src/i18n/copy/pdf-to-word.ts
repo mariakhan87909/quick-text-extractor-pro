@@ -4,7 +4,7 @@ import type { BespokeCopy } from "../bespoke";
 export const COPY: Record<string, BespokeCopy> = {
   en: {
     metaTitle: "PDF to Word Converter Online Free - Convert PDF to DOCX | Advance ImageToText",
-    metaDescription: "Convert PDF to Word (DOCX) online for free. Preserve formatting, extract text perfectly. No signup, no watermarks. Converted securely — files are deleted right after conversion, never stored.",
+    metaDescription: "Convert PDF to Word (DOCX) online for free. Preserve formatting, extract text perfectly. No signup, no watermarks.",
     keywords: "pdf to word, pdf to docx, convert pdf to word, pdf to word converter, free pdf to word, online pdf to docx, pdf converter, edit pdf as word",
     ogTitle: "PDF to Word Converter - Convert PDF to DOCX Free",
     ogDescription: "Convert any PDF to an editable Word document instantly. Free, no signup needed. Secure conversion — files deleted right after conversion.",
@@ -94,7 +94,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   es: {
     metaTitle: "Conversor de PDF a Word en línea gratis - Convierte PDF a DOCX | Advance ImageToText",
-    metaDescription: "Convierte PDF a Word (DOCX) en línea y gratis. Conserva el formato, extrae el texto a la perfección. Sin registro, sin marcas de agua. Conversión segura: los archivos se eliminan justo después de la conversión, nunca se almacenan.",
+    metaDescription: "Convierte PDF a Word (DOCX) en línea y gratis. Conserva el formato, extrae el texto a la perfección. Sin registro, sin marcas de agua.",
     keywords: "pdf a word, pdf a docx, convertir pdf a word, conversor de pdf a word, pdf a word gratis, pdf a docx en línea, conversor pdf, editar pdf como word",
     ogTitle: "Conversor de PDF a Word - Convierte PDF a DOCX gratis",
     ogDescription: "Convierte cualquier PDF en un documento de Word editable al instante. Gratis, sin registro. Conversión segura: archivos eliminados justo después de la conversión.",
@@ -184,7 +184,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   fr: {
     metaTitle: "Convertisseur PDF en Word en ligne gratuit - Convertissez PDF en DOCX | Advance ImageToText",
-    metaDescription: "Convertissez gratuitement des PDF en Word (DOCX) en ligne. Préservez la mise en forme, extrayez le texte à la perfection. Aucune inscription, aucun filigrane. Conversion sécurisée — les fichiers sont supprimés juste après la conversion, jamais stockés.",
+    metaDescription: "Convertissez gratuitement des PDF en Word (DOCX) en ligne. Préservez la mise en forme, extrayez le texte à la perfection. Aucune inscription, aucun filigrane.",
     keywords: "pdf en word, pdf en docx, convertir pdf en word, convertisseur pdf en word, pdf en word gratuit, pdf en docx en ligne, convertisseur pdf, éditer pdf comme word",
     ogTitle: "Convertisseur PDF en Word - Convertissez PDF en DOCX gratuitement",
     ogDescription: "Convertissez n'importe quel PDF en un document Word modifiable instantanément. Gratuit, aucune inscription requise. Conversion sécurisée — fichiers supprimés juste après la conversion.",
@@ -274,7 +274,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   pt: {
     metaTitle: "Conversor de PDF para Word on-line grátis - Converta PDF em DOCX | Advance ImageToText",
-    metaDescription: "Converta PDF em Word (DOCX) on-line e grátis. Preserve a formatação, extraia o texto com perfeição. Sem cadastro, sem marcas d'água. Conversão segura — os arquivos são excluídos logo após a conversão, nunca armazenados.",
+    metaDescription: "Converta PDF em Word (DOCX) on-line e grátis. Preserve a formatação, extraia o texto com perfeição. Sem cadastro, sem marcas d'água.",
     keywords: "pdf para word, pdf para docx, converter pdf em word, conversor de pdf para word, pdf para word grátis, pdf para docx on-line, conversor de pdf, editar pdf como word",
     ogTitle: "Conversor de PDF para Word - Converta PDF em DOCX grátis",
     ogDescription: "Converta qualquer PDF em um documento Word editável na hora. Grátis, sem cadastro. Conversão segura — arquivos excluídos logo após a conversão.",
@@ -364,7 +364,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   ru: {
     metaTitle: "Конвертер PDF в Word онлайн бесплатно - конвертируйте PDF в DOCX | Advance ImageToText",
-    metaDescription: "Бесплатно конвертируйте PDF в Word (DOCX) онлайн. Сохраняйте форматирование, извлекайте текст идеально. Без регистрации, без водяных знаков. Безопасная конвертация — файлы удаляются сразу после конвертации, никогда не хранятся.",
+    metaDescription: "Бесплатно конвертируйте PDF в Word (DOCX) онлайн. Сохраняйте форматирование, извлекайте текст идеально. Без регистрации, без водяных знаков.",
     keywords: "pdf в word, pdf в docx, конвертировать pdf в word, конвертер pdf в word, pdf в word бесплатно, pdf в docx онлайн, конвертер pdf, редактировать pdf как word",
     ogTitle: "Конвертер PDF в Word - конвертируйте PDF в DOCX бесплатно",
     ogDescription: "Мгновенно конвертируйте любой PDF в редактируемый документ Word. Бесплатно, регистрация не нужна. Безопасная конвертация — файлы удаляются сразу после конвертации.",

@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur HTML en PDF",
     metaTitle: "HTML en PDF — Convertissez du code HTML en fichier PDF, gratuit",
-    metaDescription: "Collez du HTML, prévisualisez-le en direct et téléchargez-le en PDF gratuitement en ligne. Parfait pour les factures, les reçus, les lettres et les extraits web enregistrés. Sans inscription.",
+    metaDescription: "Collez du HTML, prévisualisez-le en direct et téléchargez-le en PDF gratuitement en ligne. Parfait pour les factures, les reçus, les lettres et les extraits…",
     keywords: "html en pdf, convertir html en pdf, code html en pdf, enregistrer html en pdf en ligne",
     badge: "Convertisseur HTML en PDF gratuit",
     heroTitle: "Voyez votre HTML, puis enregistrez-le en PDF",

@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de PDF a HTML",
     metaTitle: "PDF a HTML — Convierte documentos PDF en páginas web, gratis",
-    metaDescription: "Convierte un PDF en una página HTML independiente en línea y gratis. El texto se coloca en su posición original para que la versión web se vea como el PDF. Sin registro.",
+    metaDescription: "Convierte un PDF en una página HTML independiente en línea y gratis. El texto se coloca en su posición original para que la versión web se vea como el PDF.",
     keywords: "pdf a html, convertir pdf a html, pdf a página web, conversor pdf html",
     badge: "Conversor de PDF a HTML gratuito",
     heroTitle: "Publica tu PDF como una página web de verdad",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur PDF en HTML",
     metaTitle: "PDF en HTML — Convertissez des documents PDF en pages web, gratuit",
-    metaDescription: "Convertissez gratuitement un PDF en page HTML autonome en ligne. Le texte est placé à sa position d'origine pour que la version web ressemble au PDF. Sans inscription.",
+    metaDescription: "Convertissez gratuitement un PDF en page HTML autonome en ligne. Le texte est placé à sa position d'origine pour que la version web ressemble au PDF.",
     keywords: "pdf en html, convertir pdf en html, pdf en page web, convertisseur pdf html",
     badge: "Convertisseur PDF en HTML gratuit",
     heroTitle: "Publiez votre PDF comme une vraie page web",

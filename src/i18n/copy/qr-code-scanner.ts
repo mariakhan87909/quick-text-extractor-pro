@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Escáner de códigos QR",
     metaTitle: "Escáner de códigos QR — Escanea códigos QR en línea desde imagen o cámara, gratis",
-    metaDescription: "Escanea códigos QR en línea y gratis. Sube una foto de un código QR o apunta tu cámara: el enlace o texto oculto se revela al instante. Sin aplicación, sin registro.",
+    metaDescription: "Escanea códigos QR en línea y gratis. Sube una foto de un código QR o apunta tu cámara: el enlace o texto oculto se revela al instante.",
     keywords: "escáner de códigos qr, escanear qr en línea, lector qr, decodificar qr desde imagen, escáner qr en línea",
     badge: "Escáner QR en línea gratuito",
     heroTitle: "Escanea cualquier código QR, directo en tu navegador",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Scanner de codes QR",
     metaTitle: "Scanner de codes QR — Scannez les codes QR en ligne depuis une image ou la caméra, gratuit",
-    metaDescription: "Scannez gratuitement des codes QR en ligne. Téléversez une photo d'un code QR ou pointez votre caméra — le lien ou le texte caché est révélé instantanément. Aucune appli, aucune inscription.",
+    metaDescription: "Scannez gratuitement des codes QR en ligne. Téléversez une photo d'un code QR ou pointez votre caméra — le lien ou le texte caché est révélé instantanément.",
     keywords: "scanner de codes qr, scanner qr en ligne, lecteur qr, décoder un qr depuis une image, scanner qr en ligne",
     badge: "Scanner QR en ligne gratuit",
     heroTitle: "Scannez n'importe quel code QR, directement dans votre navigateur",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Scanner de códigos QR",
     metaTitle: "Scanner de códigos QR — Escaneie códigos QR on-line de imagem ou câmera, grátis",
-    metaDescription: "Escaneie códigos QR on-line e grátis. Envie uma foto de um código QR ou aponte sua câmera — o link ou texto oculto é revelado na hora. Sem aplicativo, sem cadastro.",
+    metaDescription: "Escaneie códigos QR on-line e grátis. Envie uma foto de um código QR ou aponte sua câmera — o link ou texto oculto é revelado na hora.",
     keywords: "scanner de códigos qr, escanear qr on-line, leitor qr, decodificar qr de imagem, scanner qr on-line",
     badge: "Scanner QR on-line gratuito",
     heroTitle: "Escaneie qualquer código QR, direto no seu navegador",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Сканер QR-кодов",
     metaTitle: "Сканер QR-кодов — сканируйте QR-коды онлайн с изображения или камеры бесплатно",
-    metaDescription: "Бесплатно сканируйте QR-коды онлайн. Загрузите фотографию QR-кода или наведите камеру — скрытая ссылка или текст откроются мгновенно. Без приложения, без регистрации.",
+    metaDescription: "Бесплатно сканируйте QR-коды онлайн. Загрузите фотографию QR-кода или наведите камеру — скрытая ссылка или текст откроются мгновенно.",
     keywords: "сканер qr кодов, сканировать qr онлайн, считыватель qr, расшифровать qr с изображения, онлайн сканер qr",
     badge: "Бесплатный онлайн-сканер QR",
     heroTitle: "Сканируйте любой QR-код прямо в браузере",

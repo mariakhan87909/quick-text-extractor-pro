@@ -4,7 +4,7 @@ import type { BespokeCopy } from "../bespoke";
 export const COPY: Record<string, BespokeCopy> = {
   en: {
     metaTitle: "Free PDF to Text Converter Online - Extract Text from PDF | Advance ImageToText",
-    metaDescription: "Convert PDF to text online for free. Extract text from any PDF file instantly using AI-powered OCR. No signup, no installation. Fast, private, and accurate PDF text extraction tool.",
+    metaDescription: "Convert PDF to text online for free. Extract text from any PDF file instantly using AI-powered OCR. No signup, no installation.",
     keywords: "pdf to text, convert pdf to text, extract text from pdf, pdf text extractor, free pdf converter, online pdf to text, pdf ocr, scanned pdf to text, pdf to txt, pdf reader online",
     ogTitle: "Free PDF to Text Converter Online - Extract Text from PDF",
     ogDescription: "Convert PDF to text online for free. Extract text from any PDF file instantly using AI-powered OCR. No signup required.",
@@ -70,7 +70,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   es: {
     metaTitle: "Conversor gratuito de PDF a texto en línea - Extrae texto de PDF | Advance ImageToText",
-    metaDescription: "Convierte PDF a texto en línea y gratis. Extrae texto de cualquier archivo PDF al instante usando OCR con IA. Sin registro, sin instalación. Herramienta de extracción de texto de PDF rápida, privada y precisa.",
+    metaDescription: "Convierte PDF a texto en línea y gratis. Extrae texto de cualquier archivo PDF al instante usando OCR con IA. Sin registro, sin instalación.",
     keywords: "pdf a texto, convertir pdf a texto, extraer texto de pdf, extractor de texto pdf, conversor pdf gratuito, pdf a texto en línea, ocr pdf, pdf escaneado a texto, pdf a txt, lector pdf en línea",
     ogTitle: "Conversor gratuito de PDF a texto en línea - Extrae texto de PDF",
     ogDescription: "Convierte PDF a texto en línea y gratis. Extrae texto de cualquier archivo PDF al instante usando OCR con IA. Sin registro requerido.",
@@ -136,7 +136,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   fr: {
     metaTitle: "Convertisseur PDF en texte gratuit en ligne - Extrayez le texte d'un PDF | Advance ImageToText",
-    metaDescription: "Convertissez gratuitement des PDF en texte en ligne. Extrayez le texte de n'importe quel fichier PDF instantanément grâce à l'OCR propulsé par l'IA. Aucune inscription, aucune installation. Outil d'extraction de texte PDF rapide, privé et précis.",
+    metaDescription: "Convertissez gratuitement des PDF en texte en ligne. Extrayez le texte de n'importe quel fichier PDF instantanément grâce à l'OCR propulsé par l'IA.",
     keywords: "pdf en texte, convertir pdf en texte, extraire le texte d'un pdf, extracteur de texte pdf, convertisseur pdf gratuit, pdf en texte en ligne, ocr pdf, pdf scanné en texte, pdf en txt, lecteur pdf en ligne",
     ogTitle: "Convertisseur PDF en texte gratuit en ligne - Extrayez le texte d'un PDF",
     ogDescription: "Convertissez gratuitement des PDF en texte en ligne. Extrayez le texte de n'importe quel fichier PDF instantanément grâce à l'OCR propulsé par l'IA. Aucune inscription requise.",
@@ -202,7 +202,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   pt: {
     metaTitle: "Conversor gratuito de PDF para texto on-line - Extraia texto de PDF | Advance ImageToText",
-    metaDescription: "Converta PDF em texto on-line e grátis. Extraia texto de qualquer arquivo PDF na hora usando OCR com IA. Sem cadastro, sem instalação. Ferramenta de extração de texto de PDF rápida, privada e precisa.",
+    metaDescription: "Converta PDF em texto on-line e grátis. Extraia texto de qualquer arquivo PDF na hora usando OCR com IA. Sem cadastro, sem instalação.",
     keywords: "pdf para texto, converter pdf em texto, extrair texto de pdf, extrator de texto pdf, conversor pdf grátis, pdf para texto on-line, ocr pdf, pdf digitalizado para texto, pdf para txt, leitor de pdf on-line",
     ogTitle: "Conversor gratuito de PDF para texto on-line - Extraia texto de PDF",
     ogDescription: "Converta PDF em texto on-line e grátis. Extraia texto de qualquer arquivo PDF na hora usando OCR com IA. Sem cadastro necessário.",
@@ -268,7 +268,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   ru: {
     metaTitle: "Бесплатный конвертер PDF в текст онлайн - извлекайте текст из PDF | Advance ImageToText",
-    metaDescription: "Бесплатно конвертируйте PDF в текст онлайн. Мгновенно извлекайте текст из любого файла PDF с помощью OCR на базе ИИ. Без регистрации, без установки. Быстрый, приватный и точный инструмент извлечения текста из PDF.",
+    metaDescription: "Бесплатно конвертируйте PDF в текст онлайн. Мгновенно извлекайте текст из любого файла PDF с помощью OCR на базе ИИ. Без регистрации, без установки.",
     keywords: "pdf в текст, конвертировать pdf в текст, извлечь текст из pdf, экстрактор текста из pdf, бесплатный конвертер pdf, pdf в текст онлайн, ocr pdf, отсканированный pdf в текст, pdf в txt, читать pdf онлайн",
     ogTitle: "Бесплатный конвертер PDF в текст онлайн - извлекайте текст из PDF",
     ogDescription: "Бесплатно конвертируйте PDF в текст онлайн. Мгновенно извлекайте текст из любого файла PDF с помощью OCR на базе ИИ. Регистрация не требуется.",

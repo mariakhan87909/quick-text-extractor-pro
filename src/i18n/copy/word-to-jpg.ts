@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Word a JPG",
     metaTitle: "Word a JPG — Convierte páginas DOCX en imágenes en línea, gratis",
-    metaDescription: "Convierte un documento de Word en imágenes JPG, una por página, en línea y gratis. Ideal para vistas previas, miniaturas y compartir una página donde sea. Sin registro.",
+    metaDescription: "Convierte un documento de Word en imágenes JPG, una por página, en línea y gratis. Ideal para vistas previas, miniaturas y compartir una página donde sea.",
     keywords: "word a jpg, docx a jpg, convertir documento word en imagen, word a jpeg",
     badge: "Conversor de Word a JPG gratuito",
     heroTitle: "Convierte páginas de Word en imágenes para compartir",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Word en JPG",
     metaTitle: "Word en JPG — Convertissez des pages DOCX en images en ligne, gratuit",
-    metaDescription: "Convertissez gratuitement un document Word en images JPG, une par page, en ligne. Parfait pour les aperçus, les miniatures et le partage d'une page partout. Sans inscription.",
+    metaDescription: "Convertissez gratuitement un document Word en images JPG, une par page, en ligne. Parfait pour les aperçus, les miniatures et le partage d'une page partout.",
     keywords: "word en jpg, docx en jpg, convertir document word en image, word en jpeg",
     badge: "Convertisseur Word en JPG gratuit",
     heroTitle: "Transformez vos pages Word en images à partager",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de Word para JPG",
     metaTitle: "Word para JPG — Converta páginas DOCX em imagens on-line, grátis",
-    metaDescription: "Converta um documento Word em imagens JPG, uma por página, on-line e grátis. Ótimo para pré-visualizações, miniaturas e compartilhar uma página em qualquer lugar. Sem cadastro.",
+    metaDescription: "Converta um documento Word em imagens JPG, uma por página, on-line e grátis. Ótimo para pré-visualizações, miniaturas e compartilhar uma página em qualquer…",
     keywords: "word para jpg, docx para jpg, converter documento word em imagem, word para jpeg",
     badge: "Conversor gratuito de Word para JPG",
     heroTitle: "Transforme páginas do Word em imagens compartilháveis",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер Word в JPG",
     metaTitle: "Word в JPG — конвертируйте страницы DOCX в изображения онлайн, бесплатно",
-    metaDescription: "Бесплатно конвертируйте документ Word в изображения JPG — по одному на страницу — онлайн. Отлично для предпросмотров, миниатюр и обмена страницей где угодно. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте документ Word в изображения JPG — по одному на страницу — онлайн. Отлично для предпросмотров, миниатюр и обмена страницей где угодно.",
     keywords: "word в jpg, docx в jpg, конвертировать документ word в изображение, word в jpeg",
     badge: "Бесплатный конвертер Word в JPG",
     heroTitle: "Превращайте страницы Word в изображения для обмена",

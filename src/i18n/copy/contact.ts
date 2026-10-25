@@ -78,7 +78,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
   },
   es: {
     metaTitle: "Contáctanos - Obtén ayuda y soporte | Advance ImageToText",
-    metaDescription: "Contacta con ImageToText Pro para soporte técnico, preguntas o comentarios. Soporte por correo, chat en vivo y teléfono disponible. Estamos aquí para ayudarte con tus necesidades de OCR.",
+    metaDescription: "Contacta con ImageToText Pro para soporte técnico, preguntas o comentarios. Soporte por correo, chat en vivo y teléfono disponible.",
     keywords: "contactar soporte, ayuda OCR, soporte técnico, atención al cliente, soporte de imagen a texto",
     ogTitle: "Contacta con el soporte de Advance ImageToText",
     ogDescription: "Obtén ayuda con nuestra herramienta OCR. Soporte por correo, chat en vivo y teléfono disponible de lunes a viernes de 9:00 a 18:00 EST.",
@@ -123,7 +123,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
   },
   fr: {
     metaTitle: "Contactez-nous - Aide et assistance | Advance ImageToText",
-    metaDescription: "Contactez ImageToText Pro pour l'assistance technique, vos questions ou vos commentaires. Assistance par e-mail, chat en direct et téléphone disponible. Nous sommes là pour vous aider avec vos besoins OCR.",
+    metaDescription: "Contactez ImageToText Pro pour l'assistance technique, vos questions ou vos commentaires. Assistance par e-mail, chat en direct et téléphone disponible.",
     keywords: "contacter l'assistance, aide OCR, assistance technique, service client, assistance image en texte",
     ogTitle: "Contactez l'assistance Advance ImageToText",
     ogDescription: "Obtenez de l'aide avec notre outil OCR. Assistance par e-mail, chat en direct et téléphone disponible du lundi au vendredi de 9 h à 18 h EST.",
@@ -168,7 +168,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
   },
   pt: {
     metaTitle: "Fale conosco - Ajuda e suporte | Advance ImageToText",
-    metaDescription: "Entre em contato com o ImageToText Pro para suporte técnico, dúvidas ou comentários. Suporte por e-mail, chat ao vivo e telefone disponível. Estamos aqui para ajudar com suas necessidades de OCR.",
+    metaDescription: "Entre em contato com o ImageToText Pro para suporte técnico, dúvidas ou comentários. Suporte por e-mail, chat ao vivo e telefone disponível.",
     keywords: "contato suporte, ajuda OCR, suporte técnico, atendimento ao cliente, suporte de imagem para texto",
     ogTitle: "Fale com o suporte do Advance ImageToText",
     ogDescription: "Obtenha ajuda com nossa ferramenta de OCR. Suporte por e-mail, chat ao vivo e telefone disponível de segunda a sexta, das 9h às 18h EST.",
@@ -213,7 +213,7 @@ export const CONTACT_COPY: Record<string, ContactCopy> = {
   },
   ru: {
     metaTitle: "Свяжитесь с нами - помощь и поддержка | Advance ImageToText",
-    metaDescription: "Свяжитесь с ImageToText Pro для технической поддержки, вопросов или отзывов. Доступна поддержка по почте, в живом чате и по телефону. Мы здесь, чтобы помочь с вашими задачами OCR.",
+    metaDescription: "Свяжитесь с ImageToText Pro для технической поддержки, вопросов или отзывов. Доступна поддержка по почте, в живом чате и по телефону.",
     keywords: "контакты поддержки, помощь OCR, техническая поддержка, обслуживание клиентов, поддержка «изображение в текст»",
     ogTitle: "Свяжитесь с поддержкой Advance ImageToText",
     ogDescription: "Получите помощь с нашим инструментом OCR. Поддержка по почте, в живом чате и по телефону доступна с понедельника по пятницу с 9:00 до 18:00 EST.",

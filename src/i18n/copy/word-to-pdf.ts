@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Word a PDF",
     metaTitle: "Word a PDF — Convierte DOCX a PDF en línea, gratis",
-    metaDescription: "Convierte documentos de Microsoft Word (.docx) a PDF en línea y gratis. El formato, las tablas y las imágenes se conservan en un PDF limpio listo para imprimir. Sin registro.",
+    metaDescription: "Convierte documentos de Microsoft Word (.docx) a PDF en línea y gratis. El formato, las tablas y las imágenes se conservan en un PDF limpio listo para imprimir.",
     keywords: "word a pdf, docx a pdf, convertir word a pdf en línea, documento word a pdf",
     badge: "Conversor de Word a PDF gratuito",
     heroTitle: "Convierte documentos de Word a PDF con un clic",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Word en PDF",
     metaTitle: "Word en PDF — Convertissez des DOCX en PDF en ligne, gratuit",
-    metaDescription: "Convertissez gratuitement des documents Microsoft Word (.docx) en PDF en ligne. La mise en forme, les tableaux et les images sont conservés dans un PDF propre, prêt à imprimer. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des documents Microsoft Word (.docx) en PDF en ligne. La mise en forme, les tableaux et les images sont conservés dans un PDF…",
     keywords: "word en pdf, docx en pdf, convertir word en pdf en ligne, document word en pdf",
     badge: "Convertisseur Word en PDF gratuit",
     heroTitle: "Convertissez vos documents Word en PDF en un clic",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de Word para PDF",
     metaTitle: "Word para PDF — Converta DOCX em PDF on-line, grátis",
-    metaDescription: "Converta documentos do Microsoft Word (.docx) em PDF on-line e grátis. A formatação, as tabelas e as imagens são preservadas em um PDF limpo e pronto para imprimir. Sem cadastro.",
+    metaDescription: "Converta documentos do Microsoft Word (.docx) em PDF on-line e grátis. A formatação, as tabelas e as imagens são preservadas em um PDF limpo e pronto para…",
     keywords: "word para pdf, docx para pdf, converter word em pdf on-line, documento word para pdf",
     badge: "Conversor gratuito de Word para PDF",
     heroTitle: "Converta documentos Word em PDF com um clique",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер Word в PDF",
     metaTitle: "Word в PDF — конвертируйте DOCX в PDF онлайн, бесплатно",
-    metaDescription: "Бесплатно конвертируйте документы Microsoft Word (.docx) в PDF онлайн. Форматирование, таблицы и изображения сохраняются в чистом PDF, готовом к печати. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте документы Microsoft Word (.docx) в PDF онлайн. Форматирование, таблицы и изображения сохраняются в чистом PDF, готовом к печати.",
     keywords: "word в pdf, docx в pdf, конвертировать word в pdf онлайн, документ word в pdf",
     badge: "Бесплатный конвертер Word в PDF",
     heroTitle: "Конвертируйте документы Word в PDF в один клик",

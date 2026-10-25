@@ -34,7 +34,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de texto a PDF",
     metaTitle: "Texto a PDF — Escribe o pega texto, descarga un PDF gratis",
-    metaDescription: "Convierte texto plano en un documento PDF limpio en línea y gratis. Pega tu texto, haz un clic y descarga un PDF A4 listo para imprimir. Sin registro, sin subir nada.",
+    metaDescription: "Convierte texto plano en un documento PDF limpio en línea y gratis. Pega tu texto, haz un clic y descarga un PDF A4 listo para imprimir.",
     keywords: "texto a pdf, txt a pdf, convertir texto a pdf, pegar texto a pdf, creador de pdf de texto plano",
     badge: "Creador gratuito de texto a PDF",
     heroTitle: "Crea un PDF limpio desde texto plano",
@@ -63,7 +63,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur texte en PDF",
     metaTitle: "Texte en PDF — Tapez ou collez du texte, téléchargez un PDF gratuit",
-    metaDescription: "Transformez gratuitement du texte brut en un document PDF propre en ligne. Collez votre texte, cliquez une fois et téléchargez un PDF A4 prêt à imprimer. Sans inscription, rien n'est téléversé.",
+    metaDescription: "Transformez gratuitement du texte brut en un document PDF propre en ligne. Collez votre texte, cliquez une fois et téléchargez un PDF A4 prêt à imprimer.",
     keywords: "texte en pdf, txt en pdf, convertir texte en pdf, coller texte en pdf, créateur de pdf texte brut",
     badge: "Créateur gratuit de texte en PDF",
     heroTitle: "Créez un PDF propre à partir de texte brut",
@@ -92,7 +92,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de texto para PDF",
     metaTitle: "Texto para PDF — Digite ou cole texto, baixe um PDF grátis",
-    metaDescription: "Transforme texto simples em um documento PDF limpo on-line e grátis. Cole seu texto, clique uma vez e baixe um PDF A4 pronto para imprimir. Sem cadastro, nada é enviado.",
+    metaDescription: "Transforme texto simples em um documento PDF limpo on-line e grátis. Cole seu texto, clique uma vez e baixe um PDF A4 pronto para imprimir.",
     keywords: "texto para pdf, txt para pdf, converter texto em pdf, colar texto em pdf, criador de pdf de texto simples",
     badge: "Criador gratuito de texto para PDF",
     heroTitle: "Crie um PDF limpo a partir de texto simples",
@@ -121,7 +121,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер текста в PDF",
     metaTitle: "Текст в PDF — введите или вставьте текст, скачайте PDF бесплатно",
-    metaDescription: "Бесплатно превращайте обычный текст в чистый документ PDF онлайн. Вставьте текст, нажмите один раз и скачайте PDF формата A4, готовый к печати. Без регистрации, ничего не загружается.",
+    metaDescription: "Бесплатно превращайте обычный текст в чистый документ PDF онлайн. Вставьте текст, нажмите один раз и скачайте PDF формата A4, готовый к печати.",
     keywords: "текст в pdf, txt в pdf, конвертировать текст в pdf, вставить текст в pdf, создание pdf из обычного текста",
     badge: "Бесплатное создание PDF из текста",
     heroTitle: "Создайте чистый PDF из обычного текста",

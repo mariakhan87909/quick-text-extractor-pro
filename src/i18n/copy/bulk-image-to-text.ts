@@ -4,7 +4,7 @@ import type { BespokeCopy } from "../bespoke";
 export const COPY: Record<string, BespokeCopy> = {
   en: {
     metaTitle: "Bulk Image to Text Converter — Extract Text from 50 Images at Once",
-    metaDescription: "Convert images to text in bulk. Upload up to 50 JPG, PNG, WEBP or HEIC files at once and get accurate AI OCR results, then download everything as a ZIP. Free, no login.",
+    metaDescription: "Convert images to text in bulk. Upload up to 50 JPG, PNG, WEBP or HEIC files at once and get accurate AI OCR results, then download everything as a ZIP.",
     keywords: "bulk image to text, batch image to text, bulk ocr, batch ocr online, multiple images to text, convert many images to text, mass image text extraction, bulk jpg to text, batch png to text",
     ogTitle: "Bulk Image to Text Converter — 50 Images at Once",
     ogDescription: "Batch OCR for up to 50 images at a time. Accurate text extraction, per-file results and one-click ZIP download. Free and private.",
@@ -63,7 +63,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   es: {
     metaTitle: "Conversor masivo de imagen a texto — Extrae texto de 50 imágenes a la vez",
-    metaDescription: "Convierte imágenes a texto en lote. Sube hasta 50 archivos JPG, PNG, WEBP o HEIC a la vez y obtén resultados OCR con IA precisos, luego descárgalo todo como un ZIP. Gratis, sin iniciar sesión.",
+    metaDescription: "Convierte imágenes a texto en lote. Sube hasta 50 archivos JPG, PNG, WEBP o HEIC a la vez y obtén resultados OCR con IA precisos, luego descárgalo todo como…",
     keywords: "imagen a texto en lote, imagen a texto masivo, ocr en lote, ocr masivo en línea, varias imágenes a texto, convertir muchas imágenes a texto, extracción masiva de texto de imágenes, jpg a texto en lote, png a texto en lote",
     ogTitle: "Conversor masivo de imagen a texto — 50 imágenes a la vez",
     ogDescription: "OCR en lote para hasta 50 imágenes a la vez. Extracción de texto precisa, resultados por archivo y descarga ZIP en un clic. Gratis y privado.",
@@ -122,7 +122,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   fr: {
     metaTitle: "Convertisseur d'images en texte en masse — Extrayez le texte de 50 images à la fois",
-    metaDescription: "Convertissez des images en texte en masse. Téléversez jusqu'à 50 fichiers JPG, PNG, WEBP ou HEIC à la fois et obtenez des résultats OCR IA précis, puis téléchargez le tout en ZIP. Gratuit, sans connexion.",
+    metaDescription: "Convertissez des images en texte en masse. Téléversez jusqu'à 50 fichiers JPG, PNG, WEBP ou HEIC à la fois et obtenez des résultats OCR IA précis, puis…",
     keywords: "image en texte en masse, image en texte par lot, ocr en masse, ocr par lot en ligne, plusieurs images en texte, convertir beaucoup d'images en texte, extraction massive de texte d'images, jpg en texte en masse, png en texte par lot",
     ogTitle: "Convertisseur d'images en texte en masse — 50 images à la fois",
     ogDescription: "OCR par lot pour jusqu'à 50 images à la fois. Extraction de texte précise, résultats par fichier et téléchargement ZIP en un clic. Gratuit et privé.",
@@ -181,7 +181,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   pt: {
     metaTitle: "Conversor em massa de imagem para texto — Extraia texto de 50 imagens de uma vez",
-    metaDescription: "Converta imagens em texto em massa. Envie até 50 arquivos JPG, PNG, WEBP ou HEIC de uma vez e obtenha resultados de OCR com IA precisos, depois baixe tudo como um ZIP. Grátis, sem login.",
+    metaDescription: "Converta imagens em texto em massa. Envie até 50 arquivos JPG, PNG, WEBP ou HEIC de uma vez e obtenha resultados de OCR com IA precisos, depois baixe tudo…",
     keywords: "imagem para texto em massa, imagem para texto em lote, ocr em massa, ocr em lote on-line, várias imagens para texto, converter muitas imagens em texto, extração em massa de texto de imagens, jpg para texto em massa, png para texto em lote",
     ogTitle: "Conversor em massa de imagem para texto — 50 imagens de uma vez",
     ogDescription: "OCR em lote para até 50 imagens por vez. Extração de texto precisa, resultados por arquivo e download em ZIP com um clique. Grátis e privado.",
@@ -240,7 +240,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   ru: {
     metaTitle: "Массовый конвертер изображений в текст — извлекайте текст из 50 изображений сразу",
-    metaDescription: "Массово конвертируйте изображения в текст. Загружайте до 50 файлов JPG, PNG, WEBP или HEIC сразу и получайте точные результаты OCR с ИИ, затем скачивайте всё как ZIP. Бесплатно, без входа.",
+    metaDescription: "Массово конвертируйте изображения в текст. Загружайте до 50 файлов JPG, PNG, WEBP или HEIC сразу и получайте точные результаты OCR с ИИ, затем скачивайте…",
     keywords: "изображение в текст массово, изображение в текст пакетно, массовый ocr, пакетный ocr онлайн, несколько изображений в текст, конвертировать много изображений в текст, массовое извлечение текста из изображений, jpg в текст массово, png в текст пакетно",
     ogTitle: "Массовый конвертер изображений в текст — 50 изображений сразу",
     ogDescription: "Пакетный OCR для до 50 изображений за раз. Точное извлечение текста, результаты по файлам и скачивание ZIP в один клик. Бесплатно и приватно.",

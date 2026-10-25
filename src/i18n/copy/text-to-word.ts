@@ -34,7 +34,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de texto a Word",
     metaTitle: "Texto a Word — Convierte texto plano en un archivo DOCX, gratis",
-    metaDescription: "Convierte texto plano en un documento de Microsoft Word (.docx) en línea y gratis. Pega tu texto y descarga un archivo de Word editable con un clic. Sin registro.",
+    metaDescription: "Convierte texto plano en un documento de Microsoft Word (.docx) en línea y gratis. Pega tu texto y descarga un archivo de Word editable con un clic.",
     keywords: "texto a word, txt a docx, convertir texto a word, texto plano a documento de word",
     badge: "Conversor de texto a Word gratuito",
     heroTitle: "Convierte texto plano en un archivo de Word editable",
@@ -63,7 +63,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur texte en Word",
     metaTitle: "Texte en Word — Convertissez le texte brut en fichier DOCX, gratuit",
-    metaDescription: "Convertissez gratuitement du texte brut en document Microsoft Word (.docx) en ligne. Collez votre texte et téléchargez un fichier Word modifiable en un clic. Sans inscription.",
+    metaDescription: "Convertissez gratuitement du texte brut en document Microsoft Word (.docx) en ligne. Collez votre texte et téléchargez un fichier Word modifiable en un clic.",
     keywords: "texte en word, txt en docx, convertir texte en word, texte brut en document word",
     badge: "Convertisseur texte en Word gratuit",
     heroTitle: "Transformez le texte brut en fichier Word modifiable",

@@ -19,7 +19,7 @@ export interface FeaturesCopy {
 export const FEATURES_COPY: Record<string, FeaturesCopy> = {
   en: {
     metaTitle: "OCR Features - AI Image to Text Capabilities | Advance ImageToText",
-    metaDescription: "Explore our advanced OCR features: AI-powered text extraction with 95%+ accuracy, 100+ language support, batch processing, local browser processing for privacy. Free, no signup.",
+    metaDescription: "Explore our advanced OCR features: AI-powered text extraction with 95%+ accuracy, 100+ language support, batch processing, local browser processing for privacy.",
     keywords: "OCR features, AI text extraction, multi-language OCR, batch processing, secure OCR, mobile OCR",
     ogTitle: "Advanced OCR Features - ImageToText Pro",
     ogDescription: "Explore powerful features including AI OCR, multi-language support, batch processing, and privacy-focused text extraction.",
@@ -52,7 +52,7 @@ export const FEATURES_COPY: Record<string, FeaturesCopy> = {
   },
   es: {
     metaTitle: "Funciones OCR - Capacidades de imagen a texto con IA | Advance ImageToText",
-    metaDescription: "Explora nuestras funciones avanzadas de OCR: extracción de texto con IA con más del 95% de precisión, compatibilidad con más de 100 idiomas, procesamiento por lotes y procesamiento local en el navegador para tu privacidad. Gratis, sin registro.",
+    metaDescription: "Explora nuestras funciones avanzadas de OCR: extracción de texto con IA con más del 95% de precisión, compatibilidad con más de 100 idiomas, procesamiento…",
     keywords: "funciones OCR, extracción de texto con IA, OCR multilingüe, procesamiento por lotes, OCR seguro, OCR móvil",
     ogTitle: "Funciones avanzadas de OCR - ImageToText Pro",
     ogDescription: "Explora funciones potentes como OCR con IA, compatibilidad multilingüe, procesamiento por lotes y extracción de texto centrada en la privacidad.",
@@ -85,7 +85,7 @@ export const FEATURES_COPY: Record<string, FeaturesCopy> = {
   },
   fr: {
     metaTitle: "Fonctionnalités OCR - Capacités image en texte par IA | Advance ImageToText",
-    metaDescription: "Découvrez nos fonctionnalités OCR avancées : extraction de texte par IA avec plus de 95 % de précision, prise en charge de plus de 100 langues, traitement par lots, traitement local dans le navigateur pour la confidentialité. Gratuit, sans inscription.",
+    metaDescription: "Découvrez nos fonctionnalités OCR avancées : extraction de texte par IA avec plus de 95 % de précision, prise en charge de plus de 100 langues, traitement…",
     keywords: "fonctionnalités OCR, extraction de texte par IA, OCR multilingue, traitement par lots, OCR sécurisé, OCR mobile",
     ogTitle: "Fonctionnalités OCR avancées - ImageToText Pro",
     ogDescription: "Découvrez des fonctionnalités puissantes : OCR par IA, prise en charge multilingue, traitement par lots et extraction de texte axée sur la confidentialité.",
@@ -118,7 +118,7 @@ export const FEATURES_COPY: Record<string, FeaturesCopy> = {
   },
   pt: {
     metaTitle: "Recursos de OCR - Capacidades de imagem para texto com IA | Advance ImageToText",
-    metaDescription: "Explore nossos recursos avançados de OCR: extração de texto com IA com mais de 95% de precisão, suporte a mais de 100 idiomas, processamento em lote, processamento local no navegador para privacidade. Grátis, sem cadastro.",
+    metaDescription: "Explore nossos recursos avançados de OCR: extração de texto com IA com mais de 95% de precisão, suporte a mais de 100 idiomas, processamento em lote,…",
     keywords: "recursos de OCR, extração de texto com IA, OCR multilíngue, processamento em lote, OCR seguro, OCR móvel",
     ogTitle: "Recursos avançados de OCR - ImageToText Pro",
     ogDescription: "Explore recursos poderosos, incluindo OCR com IA, suporte multilíngue, processamento em lote e extração de texto focada em privacidade.",
@@ -151,7 +151,7 @@ export const FEATURES_COPY: Record<string, FeaturesCopy> = {
   },
   ru: {
     metaTitle: "Возможности OCR - функции «изображение в текст» с ИИ | Advance ImageToText",
-    metaDescription: "Изучите наши продвинутые возможности OCR: извлечение текста с ИИ с точностью более 95%, поддержка более 100 языков, пакетная обработка, локальная обработка в браузере для приватности. Бесплатно, без регистрации.",
+    metaDescription: "Изучите наши продвинутые возможности OCR: извлечение текста с ИИ с точностью более 95%, поддержка более 100 языков, пакетная обработка, локальная обработка…",
     keywords: "возможности OCR, извлечение текста с ИИ, многоязычный OCR, пакетная обработка, безопасный OCR, мобильный OCR",
     ogTitle: "Продвинутые возможности OCR - ImageToText Pro",
     ogDescription: "Изучите мощные возможности: OCR с ИИ, многоязычная поддержка, пакетная обработка и извлечение текста с упором на приватность.",

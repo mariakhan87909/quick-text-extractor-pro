@@ -4,7 +4,7 @@ import type { BespokeCopy } from "../bespoke";
 export const COPY: Record<string, BespokeCopy> = {
   en: {
     metaTitle: "Image to PDF Converter Online Free - Convert JPG to PDF | Advance ImageToText",
-    metaDescription: "Convert images to PDF online for free. Merge multiple JPG, PNG, WEBP photos into a single PDF document. Reorder pages, choose size. No signup, no watermarks, 100% private.",
+    metaDescription: "Convert images to PDF online for free. Merge multiple JPG, PNG, WEBP photos into a single PDF document. Reorder pages, choose size.",
     keywords: "image to pdf, jpg to pdf, png to pdf, convert image to pdf, merge images to pdf, photos to pdf, picture to pdf, free image to pdf converter, online image to pdf",
     ogTitle: "Image to PDF Converter - Merge Photos into PDF Free",
     ogDescription: "Convert JPG, PNG, WEBP images to PDF. Merge multiple photos into one document. Free, private, browser-based.",
@@ -87,7 +87,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   es: {
     metaTitle: "Conversor de imagen a PDF en línea gratis - Convierte JPG a PDF | Advance ImageToText",
-    metaDescription: "Convierte imágenes a PDF en línea y gratis. Fusiona varias fotos JPG, PNG, WEBP en un solo documento PDF. Reordena las páginas, elige el tamaño. Sin registro, sin marcas de agua, 100% privado.",
+    metaDescription: "Convierte imágenes a PDF en línea y gratis. Fusiona varias fotos JPG, PNG, WEBP en un solo documento PDF. Reordena las páginas, elige el tamaño.",
     keywords: "imagen a pdf, jpg a pdf, png a pdf, convertir imagen a pdf, fusionar imágenes en pdf, fotos a pdf, imagen a pdf, conversor de imagen a pdf gratis, imagen a pdf en línea",
     ogTitle: "Conversor de imagen a PDF - Fusiona fotos en PDF gratis",
     ogDescription: "Convierte imágenes JPG, PNG, WEBP a PDF. Fusiona varias fotos en un solo documento. Gratis, privado, desde el navegador.",
@@ -170,7 +170,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   fr: {
     metaTitle: "Convertisseur image en PDF en ligne gratuit - Convertissez JPG en PDF | Advance ImageToText",
-    metaDescription: "Convertissez gratuitement des images en PDF en ligne. Fusionnez plusieurs photos JPG, PNG, WEBP en un seul document PDF. Réordonnez les pages, choisissez la taille. Aucune inscription, aucun filigrane, 100 % privé.",
+    metaDescription: "Convertissez gratuitement des images en PDF en ligne. Fusionnez plusieurs photos JPG, PNG, WEBP en un seul document PDF.",
     keywords: "image en pdf, jpg en pdf, png en pdf, convertir image en pdf, fusionner images en pdf, photos en pdf, image en pdf, convertisseur image en pdf gratuit, image en pdf en ligne",
     ogTitle: "Convertisseur image en PDF - Fusionnez des photos en PDF gratuitement",
     ogDescription: "Convertissez des images JPG, PNG, WEBP en PDF. Fusionnez plusieurs photos en un seul document. Gratuit, privé, depuis le navigateur.",
@@ -253,7 +253,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   pt: {
     metaTitle: "Conversor de imagem para PDF on-line grátis - Converta JPG em PDF | Advance ImageToText",
-    metaDescription: "Converta imagens em PDF on-line e grátis. Mescle várias fotos JPG, PNG, WEBP em um único documento PDF. Reordene as páginas, escolha o tamanho. Sem cadastro, sem marcas d'água, 100% privado.",
+    metaDescription: "Converta imagens em PDF on-line e grátis. Mescle várias fotos JPG, PNG, WEBP em um único documento PDF. Reordene as páginas, escolha o tamanho.",
     keywords: "imagem para pdf, jpg para pdf, png para pdf, converter imagem em pdf, mesclar imagens em pdf, fotos para pdf, imagem para pdf, conversor de imagem para pdf grátis, imagem para pdf on-line",
     ogTitle: "Conversor de imagem para PDF - Mescle fotos em PDF grátis",
     ogDescription: "Converta imagens JPG, PNG, WEBP em PDF. Mescle várias fotos em um único documento. Grátis, privado, pelo navegador.",
@@ -336,7 +336,7 @@ export const COPY: Record<string, BespokeCopy> = {
   },
   ru: {
     metaTitle: "Конвертер изображений в PDF онлайн бесплатно - конвертируйте JPG в PDF | Advance ImageToText",
-    metaDescription: "Бесплатно конвертируйте изображения в PDF онлайн. Объединяйте несколько фотографий JPG, PNG, WEBP в один документ PDF. Меняйте порядок страниц, выбирайте размер. Без регистрации, без водяных знаков, 100% приватно.",
+    metaDescription: "Бесплатно конвертируйте изображения в PDF онлайн. Объединяйте несколько фотографий JPG, PNG, WEBP в один документ PDF.",
     keywords: "изображение в pdf, jpg в pdf, png в pdf, конвертировать изображение в pdf, объединить изображения в pdf, фотографии в pdf, картинку в pdf, бесплатный конвертер изображений в pdf, изображение в pdf онлайн",
     ogTitle: "Конвертер изображений в PDF - объединяйте фотографии в PDF бесплатно",
     ogDescription: "Конвертируйте изображения JPG, PNG, WEBP в PDF. Объединяйте несколько фотографий в один документ. Бесплатно, приватно, в браузере.",

@@ -17,7 +17,7 @@ export interface TermsCopy {
 export const TERMS_COPY: Record<string, TermsCopy> = {
   en: {
     metaTitle: "Terms & Conditions | Advance ImageToText",
-    metaDescription: "The terms for using Advance ImageToText: free browser-based OCR and file conversion tools. What you can expect, what stays your responsibility, and how the service may change.",
+    metaDescription: "The terms for using Advance ImageToText: free browser-based OCR and file conversion tools. What you can expect, what stays your responsibility, and how the…",
     ogTitle: "Terms & Conditions | Advance ImageToText",
     ogDescription: "Plain-language terms for our free browser-based OCR and file tools.",
     twTitle: "Terms & Conditions | Advance ImageToText",
@@ -70,7 +70,7 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   es: {
     metaTitle: "Términos y condiciones | Advance ImageToText",
-    metaDescription: "Los términos para usar Advance ImageToText: herramientas gratuitas de OCR y conversión de archivos desde el navegador. Qué puedes esperar, qué sigue siendo tu responsabilidad y cómo puede cambiar el servicio.",
+    metaDescription: "Los términos para usar Advance ImageToText: herramientas gratuitas de OCR y conversión de archivos desde el navegador.",
     ogTitle: "Términos y condiciones | Advance ImageToText",
     ogDescription: "Términos en lenguaje sencillo para nuestras herramientas gratuitas de OCR y archivos desde el navegador.",
     twTitle: "Términos y condiciones | Advance ImageToText",
@@ -123,7 +123,7 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   fr: {
     metaTitle: "Conditions générales | Advance ImageToText",
-    metaDescription: "Les conditions d'utilisation d'Advance ImageToText : outils gratuits d'OCR et de conversion de fichiers depuis le navigateur. Ce que vous pouvez attendre, ce qui reste de votre responsabilité et comment le service peut évoluer.",
+    metaDescription: "Les conditions d'utilisation d'Advance ImageToText : outils gratuits d'OCR et de conversion de fichiers depuis le navigateur.",
     ogTitle: "Conditions générales | Advance ImageToText",
     ogDescription: "Des conditions en langage simple pour nos outils gratuits d'OCR et de fichiers depuis le navigateur.",
     twTitle: "Conditions générales | Advance ImageToText",
@@ -176,7 +176,7 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   pt: {
     metaTitle: "Termos e condições | Advance ImageToText",
-    metaDescription: "Os termos para usar o Advance ImageToText: ferramentas gratuitas de OCR e conversão de arquivos pelo navegador. O que você pode esperar, o que continua sendo sua responsabilidade e como o serviço pode mudar.",
+    metaDescription: "Os termos para usar o Advance ImageToText: ferramentas gratuitas de OCR e conversão de arquivos pelo navegador.",
     ogTitle: "Termos e condições | Advance ImageToText",
     ogDescription: "Termos em linguagem simples para nossas ferramentas gratuitas de OCR e arquivos pelo navegador.",
     twTitle: "Termos e condições | Advance ImageToText",
@@ -229,7 +229,7 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   ru: {
     metaTitle: "Условия использования | Advance ImageToText",
-    metaDescription: "Условия использования Advance ImageToText: бесплатные инструменты OCR и конвертации файлов в браузере. Что вы можете ожидать, что остаётся вашей ответственностью и как сервис может меняться.",
+    metaDescription: "Условия использования Advance ImageToText: бесплатные инструменты OCR и конвертации файлов в браузере.",
     ogTitle: "Условия использования | Advance ImageToText",
     ogDescription: "Условия простым языком для наших бесплатных инструментов OCR и файлов в браузере.",
     twTitle: "Условия использования | Advance ImageToText",

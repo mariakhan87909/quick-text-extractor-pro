@@ -5,7 +5,7 @@ export const COPY: Record<string, ToolCopy> = {
   en: {
     title: "Image Translator",
     metaTitle: "Image Translator — Translate Text in Photos Online, Free",
-    metaDescription: "Translate text inside any photo online for free. Our image translator reads the text, translates it, and paints the translation back onto the picture at the same position. No signup.",
+    metaDescription: "Translate text inside any photo online for free. Our image translator reads the text, translates it, and paints the translation back onto the picture at the…",
     keywords: "image translator, photo translator, translate text in image, picture translator online, screenshot translator, translate photo text",
     badge: "Free online image translator",
     heroTitle: "Translate Text Inside Any Photo in Seconds",
@@ -40,7 +40,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Traductor de imágenes",
     metaTitle: "Traductor de imágenes — Traduce el texto de las fotos en línea, gratis",
-    metaDescription: "Traduce el texto dentro de cualquier foto en línea y gratis. Nuestro traductor de imágenes lee el texto, lo traduce y pinta la traducción de vuelta sobre la imagen en la misma posición. Sin registro.",
+    metaDescription: "Traduce el texto dentro de cualquier foto en línea y gratis. Nuestro traductor de imágenes lee el texto, lo traduce y pinta la traducción de vuelta sobre la…",
     keywords: "traductor de imágenes, traductor de fotos, traducir texto en imagen, traductor de imágenes en línea, traductor de capturas, traducir texto de foto",
     badge: "Traductor de imágenes en línea gratuito",
     heroTitle: "Traduce el texto dentro de cualquier foto en segundos",
@@ -75,7 +75,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Traducteur d'images",
     metaTitle: "Traducteur d'images — Traduisez le texte des photos en ligne, gratuit",
-    metaDescription: "Traduisez gratuitement le texte à l'intérieur de n'importe quelle photo en ligne. Notre traducteur d'images lit le texte, le traduit et repeint la traduction sur l'image à la même position. Sans inscription.",
+    metaDescription: "Traduisez gratuitement le texte à l'intérieur de n'importe quelle photo en ligne. Notre traducteur d'images lit le texte, le traduit et repeint la…",
     keywords: "traducteur d'images, traducteur de photos, traduire le texte d'une image, traducteur d'images en ligne, traducteur de captures, traduire le texte d'une photo",
     badge: "Traducteur d'images en ligne gratuit",
     heroTitle: "Traduisez le texte à l'intérieur de n'importe quelle photo en quelques secondes",
@@ -110,7 +110,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Tradutor de imagens",
     metaTitle: "Tradutor de imagens — Traduza o texto de fotos on-line, grátis",
-    metaDescription: "Traduza o texto dentro de qualquer foto on-line e grátis. Nosso tradutor de imagens lê o texto, traduz e pinta a tradução de volta na imagem na mesma posição. Sem cadastro.",
+    metaDescription: "Traduza o texto dentro de qualquer foto on-line e grátis. Nosso tradutor de imagens lê o texto, traduz e pinta a tradução de volta na imagem na mesma posição.",
     keywords: "tradutor de imagens, tradutor de fotos, traduzir texto em imagem, tradutor de imagens on-line, tradutor de capturas, traduzir texto de foto",
     badge: "Tradutor de imagens on-line gratuito",
     heroTitle: "Traduza o texto dentro de qualquer foto em segundos",
@@ -145,7 +145,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Переводчик изображений",
     metaTitle: "Переводчик изображений — переводите текст на фотографиях онлайн, бесплатно",
-    metaDescription: "Бесплатно переводите текст внутри любой фотографии онлайн. Наш переводчик изображений читает текст, переводит его и закрашивает перевод обратно на картинку в той же позиции. Без регистрации.",
+    metaDescription: "Бесплатно переводите текст внутри любой фотографии онлайн. Наш переводчик изображений читает текст, переводит его и закрашивает перевод обратно на картинку…",
     keywords: "переводчик изображений, переводчик фото, перевести текст на изображении, переводчик картинок онлайн, переводчик скриншотов, перевести текст с фото",
     badge: "Бесплатный онлайн-переводчик изображений",
     heroTitle: "Переводите текст внутри любой фотографии за секунды",

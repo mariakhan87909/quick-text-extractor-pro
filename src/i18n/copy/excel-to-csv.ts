@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Excel a CSV",
     metaTitle: "Excel a CSV — Convierte hojas XLSX en archivos CSV, gratis",
-    metaDescription: "Convierte libros de Excel a CSV en línea y gratis. Cada hoja se convierte en su propio archivo CSV limpio, listo para bases de datos, importaciones y scripts. Sin registro.",
+    metaDescription: "Convierte libros de Excel a CSV en línea y gratis. Cada hoja se convierte en su propio archivo CSV limpio, listo para bases de datos, importaciones y scripts.",
     keywords: "excel a csv, xlsx a csv, convertir excel a csv en línea, exportar hoja como csv",
     badge: "Conversor de Excel a CSV gratuito",
     heroTitle: "Exporta cada hoja como un CSV limpio",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Excel en CSV",
     metaTitle: "Excel en CSV — Convertissez les feuilles XLSX en fichiers CSV, gratuit",
-    metaDescription: "Convertissez gratuitement des classeurs Excel en CSV en ligne. Chaque feuille devient son propre fichier CSV propre, prêt pour les bases de données, les imports et les scripts. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des classeurs Excel en CSV en ligne. Chaque feuille devient son propre fichier CSV propre, prêt pour les bases de données, les…",
     keywords: "excel en csv, xlsx en csv, convertir excel en csv en ligne, exporter feuille en csv",
     badge: "Convertisseur Excel en CSV gratuit",
     heroTitle: "Exportez chaque feuille en CSV propre",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de Excel para CSV",
     metaTitle: "Excel para CSV — Converta planilhas XLSX em arquivos CSV, grátis",
-    metaDescription: "Converta pastas de trabalho do Excel em CSV on-line e grátis. Cada planilha vira seu próprio arquivo CSV limpo, pronto para bancos de dados, importações e scripts. Sem cadastro.",
+    metaDescription: "Converta pastas de trabalho do Excel em CSV on-line e grátis. Cada planilha vira seu próprio arquivo CSV limpo, pronto para bancos de dados, importações e…",
     keywords: "excel para csv, xlsx para csv, converter excel em csv on-line, exportar planilha como csv",
     badge: "Conversor gratuito de Excel para CSV",
     heroTitle: "Exporte cada planilha como um CSV limpo",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер Excel в CSV",
     metaTitle: "Excel в CSV — конвертируйте листы XLSX в файлы CSV бесплатно",
-    metaDescription: "Бесплатно конвертируйте книги Excel в CSV онлайн. Каждый лист становится отдельным чистым файлом CSV, готовым для баз данных, импорта и скриптов. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте книги Excel в CSV онлайн. Каждый лист становится отдельным чистым файлом CSV, готовым для баз данных, импорта и скриптов.",
     keywords: "excel в csv, xlsx в csv, конвертировать excel в csv онлайн, экспортировать лист как csv",
     badge: "Бесплатный конвертер Excel в CSV",
     heroTitle: "Экспортируйте каждый лист как чистый CSV",

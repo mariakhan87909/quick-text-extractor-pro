@@ -34,7 +34,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Generador de códigos QR",
     metaTitle: "Generador de códigos QR — Crea códigos QR para enlaces y texto, gratis",
-    metaDescription: "Genera códigos QR en línea y gratis: enlaces, texto, datos de contacto y más. Descarga un PNG de alta resolución listo para imprimir, menús y carteles. Sin registro.",
+    metaDescription: "Genera códigos QR en línea y gratis: enlaces, texto, datos de contacto y más. Descarga un PNG de alta resolución listo para imprimir, menús y carteles.",
     keywords: "generador de códigos qr, crear código qr, creador de qr gratis, código qr para enlace, descargar qr png",
     badge: "Generador de códigos QR gratuito",
     heroTitle: "Crea un código QR en cinco segundos",
@@ -63,7 +63,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Générateur de codes QR",
     metaTitle: "Générateur de codes QR — Créez des codes QR pour liens et texte, gratuit",
-    metaDescription: "Générez gratuitement des codes QR en ligne : liens, texte, coordonnées et plus. Téléchargez un PNG haute résolution prêt pour l'impression, les menus et les affiches. Sans inscription.",
+    metaDescription: "Générez gratuitement des codes QR en ligne : liens, texte, coordonnées et plus. Téléchargez un PNG haute résolution prêt pour l'impression, les menus et les…",
     keywords: "générateur de codes qr, créer un code qr, créateur de qr gratuit, code qr pour lien, télécharger qr png",
     badge: "Générateur de codes QR gratuit",
     heroTitle: "Créez un code QR en cinq secondes",
@@ -92,7 +92,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Gerador de códigos QR",
     metaTitle: "Gerador de códigos QR — Crie códigos QR para links e texto, grátis",
-    metaDescription: "Gere códigos QR on-line e grátis: links, texto, informações de contato e mais. Baixe um PNG de alta resolução pronto para impressão, cardápios e cartazes. Sem cadastro.",
+    metaDescription: "Gere códigos QR on-line e grátis: links, texto, informações de contato e mais. Baixe um PNG de alta resolução pronto para impressão, cardápios e cartazes.",
     keywords: "gerador de códigos qr, criar código qr, criador de qr grátis, código qr para link, baixar qr png",
     badge: "Gerador de códigos QR gratuito",
     heroTitle: "Crie um código QR em cinco segundos",
@@ -121,7 +121,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Генератор QR-кодов",
     metaTitle: "Генератор QR-кодов — создавайте QR-коды для ссылок и текста бесплатно",
-    metaDescription: "Бесплатно создавайте QR-коды онлайн: ссылки, текст, контактные данные и другое. Скачивайте PNG в высоком разрешении, готовый для печати, меню и плакатов. Без регистрации.",
+    metaDescription: "Бесплатно создавайте QR-коды онлайн: ссылки, текст, контактные данные и другое. Скачивайте PNG в высоком разрешении, готовый для печати, меню и плакатов.",
     keywords: "генератор qr кодов, создать qr код, бесплатный создатель qr, qr код для ссылки, скачать qr png",
     badge: "Бесплатный генератор QR-кодов",
     heroTitle: "Создайте QR-код за пять секунд",

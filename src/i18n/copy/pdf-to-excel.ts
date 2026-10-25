@@ -5,7 +5,7 @@ export const COPY: Record<string, ToolCopy> = {
   en: {
     title: "PDF to Excel Converter",
     metaTitle: "PDF to Excel — Extract PDF Tables into XLSX, Free",
-    metaDescription: "Convert PDF documents into Excel spreadsheets online for free. Text and table rows land in real spreadsheet cells you can sort, filter and calculate with. No signup.",
+    metaDescription: "Convert PDF documents into Excel spreadsheets online for free. Text and table rows land in real spreadsheet cells you can sort, filter and calculate with.",
     keywords: "pdf to excel, pdf to xlsx, extract table from pdf to excel, convert pdf to spreadsheet",
     badge: "Free PDF to Excel converter",
     heroTitle: "Pull PDF Tables into a Real Spreadsheet",
@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de PDF a Excel",
     metaTitle: "PDF a Excel — Extrae tablas de PDF a XLSX, gratis",
-    metaDescription: "Convierte documentos PDF en hojas de cálculo de Excel en línea y gratis. El texto y las filas de las tablas quedan en celdas reales que puedes ordenar, filtrar y usar en cálculos. Sin registro.",
+    metaDescription: "Convierte documentos PDF en hojas de cálculo de Excel en línea y gratis. El texto y las filas de las tablas quedan en celdas reales que puedes ordenar,…",
     keywords: "pdf a excel, pdf a xlsx, extraer tabla de pdf a excel, convertir pdf a hoja de cálculo",
     badge: "Conversor de PDF a Excel gratuito",
     heroTitle: "Lleva las tablas del PDF a una hoja de cálculo real",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur PDF en Excel",
     metaTitle: "PDF en Excel — Extrayez les tableaux PDF en XLSX, gratuit",
-    metaDescription: "Convertissez gratuitement des documents PDF en feuilles de calcul Excel en ligne. Le texte et les lignes des tableaux atterrissent dans de vraies cellules que vous pouvez trier, filtrer et utiliser dans des calculs. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des documents PDF en feuilles de calcul Excel en ligne. Le texte et les lignes des tableaux atterrissent dans de vraies cellules…",
     keywords: "pdf en excel, pdf en xlsx, extraire tableau pdf vers excel, convertir pdf en feuille de calcul",
     badge: "Convertisseur PDF en Excel gratuit",
     heroTitle: "Transférez les tableaux PDF dans une vraie feuille de calcul",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de PDF para Excel",
     metaTitle: "PDF para Excel — Extraia tabelas de PDF para XLSX, grátis",
-    metaDescription: "Converta documentos PDF em planilhas do Excel on-line e grátis. O texto e as linhas das tabelas vão para células reais que você pode classificar, filtrar e usar em cálculos. Sem cadastro.",
+    metaDescription: "Converta documentos PDF em planilhas do Excel on-line e grátis. O texto e as linhas das tabelas vão para células reais que você pode classificar, filtrar e…",
     keywords: "pdf para excel, pdf para xlsx, extrair tabela de pdf para excel, converter pdf em planilha",
     badge: "Conversor gratuito de PDF para Excel",
     heroTitle: "Leve as tabelas do PDF para uma planilha de verdade",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер PDF в Excel",
     metaTitle: "PDF в Excel — извлекайте таблицы из PDF в XLSX бесплатно",
-    metaDescription: "Бесплатно конвертируйте документы PDF в таблицы Excel онлайн. Текст и строки таблиц попадают в настоящие ячейки, которые можно сортировать, фильтровать и использовать в расчётах. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте документы PDF в таблицы Excel онлайн. Текст и строки таблиц попадают в настоящие ячейки, которые можно сортировать, фильтровать и…",
     keywords: "pdf в excel, pdf в xlsx, извлечь таблицу из pdf в excel, конвертировать pdf в таблицу",
     badge: "Бесплатный конвертер PDF в Excel",
     heroTitle: "Перенесите таблицы из PDF в настоящую электронную таблицу",

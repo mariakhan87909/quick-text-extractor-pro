@@ -38,7 +38,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de JPG a Word",
     metaTitle: "Conversor de JPG a Word — Convierte imágenes en DOCX editables, gratis",
-    metaDescription: "Convierte imágenes JPG, PNG y otros formatos en un documento de Word (.docx) editable en línea y gratis. El OCR lee el texto y crea un archivo de Word real que puedes editar. Sin registro.",
+    metaDescription: "Convierte imágenes JPG, PNG y otros formatos en un documento de Word (.docx) editable en línea y gratis.",
     keywords: "jpg a word, imagen a word, png a word, convertir imagen a docx, foto a word",
     badge: "Conversor de JPG a Word gratuito",
     heroTitle: "Convierte cualquier JPG en un documento de Word editable",
@@ -67,7 +67,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur JPG en Word",
     metaTitle: "Convertisseur JPG en Word — Transformez vos images en DOCX modifiables, gratuit",
-    metaDescription: "Convertissez gratuitement en ligne des images JPG, PNG et autres formats en document Word (.docx) modifiable. L'OCR lit le texte et crée un vrai fichier Word que vous pouvez modifier. Sans inscription.",
+    metaDescription: "Convertissez gratuitement en ligne des images JPG, PNG et autres formats en document Word (.docx) modifiable.",
     keywords: "jpg en word, image en word, png en word, convertir image en docx, photo en word",
     badge: "Convertisseur JPG en Word gratuit",
     heroTitle: "Transformez n'importe quel JPG en document Word modifiable",
@@ -96,7 +96,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de JPG para Word",
     metaTitle: "Conversor de JPG para Word — Transforme imagens em DOCX editável, grátis",
-    metaDescription: "Converta imagens JPG, PNG e outros formatos em um documento Word (.docx) editável on-line e grátis. O OCR lê o texto e cria um arquivo Word real que você pode editar. Sem cadastro.",
+    metaDescription: "Converta imagens JPG, PNG e outros formatos em um documento Word (.docx) editável on-line e grátis. O OCR lê o texto e cria um arquivo Word real que você…",
     keywords: "jpg para word, imagem para word, png para word, converter imagem para docx, foto para word",
     badge: "Conversor gratuito de JPG para Word",
     heroTitle: "Transforme qualquer JPG em um documento Word editável",
@@ -125,7 +125,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер JPG в Word",
     metaTitle: "Конвертер JPG в Word — превращайте изображения в редактируемые DOCX бесплатно",
-    metaDescription: "Бесплатно конвертируйте изображения JPG, PNG и других форматов в редактируемый документ Word (.docx) онлайн. OCR распознаёт текст и создаёт настоящий файл Word, который можно редактировать. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте изображения JPG, PNG и других форматов в редактируемый документ Word (.docx) онлайн.",
     keywords: "jpg в word, картинку в word, png в word, конвертировать изображение в docx, фото в word",
     badge: "Бесплатный конвертер JPG в Word",
     heroTitle: "Превратите любой JPG в редактируемый документ Word",

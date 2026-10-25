@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Excel a PDF",
     metaTitle: "Excel a PDF — Convierte XLSX en un PDF listo para imprimir, gratis",
-    metaDescription: "Convierte hojas de cálculo de Excel a PDF en línea y gratis. La hoja se dispone como una tabla limpia en páginas A4, lista para enviar por correo, imprimir o archivar. Sin registro.",
+    metaDescription: "Convierte hojas de cálculo de Excel a PDF en línea y gratis. La hoja se dispone como una tabla limpia en páginas A4, lista para enviar por correo, imprimir…",
     keywords: "excel a pdf, xlsx a pdf, convertir hoja de cálculo a pdf en línea, hoja de excel a pdf",
     badge: "Conversor de Excel a PDF gratuito",
     heroTitle: "Envía hojas de cálculo como PDF pulidos",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Excel en PDF",
     metaTitle: "Excel en PDF — Convertissez les XLSX en PDF prêt à imprimer, gratuit",
-    metaDescription: "Convertissez gratuitement des feuilles de calcul Excel en PDF en ligne. La feuille est disposée comme un tableau propre sur des pages A4, prête à être envoyée, imprimée ou archivée. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des feuilles de calcul Excel en PDF en ligne. La feuille est disposée comme un tableau propre sur des pages A4, prête à être…",
     keywords: "excel en pdf, xlsx en pdf, convertir feuille de calcul en pdf en ligne, feuille excel en pdf",
     badge: "Convertisseur Excel en PDF gratuit",
     heroTitle: "Envoyez vos feuilles de calcul comme des PDF soignés",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de Excel para PDF",
     metaTitle: "Excel para PDF — Converta XLSX em PDF pronto para imprimir, grátis",
-    metaDescription: "Converta planilhas do Excel em PDF on-line e grátis. A planilha é disposta como uma tabela limpa em páginas A4, pronta para enviar por e-mail, imprimir ou arquivar. Sem cadastro.",
+    metaDescription: "Converta planilhas do Excel em PDF on-line e grátis. A planilha é disposta como uma tabela limpa em páginas A4, pronta para enviar por e-mail, imprimir ou…",
     keywords: "excel para pdf, xlsx para pdf, converter planilha em pdf on-line, planilha de excel para pdf",
     badge: "Conversor gratuito de Excel para PDF",
     heroTitle: "Envie planilhas como PDFs polidos",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер Excel в PDF",
     metaTitle: "Excel в PDF — конвертируйте XLSX в PDF, готовый к печати, бесплатно",
-    metaDescription: "Бесплатно конвертируйте таблицы Excel в PDF онлайн. Лист оформляется как чистая таблица на страницах A4 — готово к отправке по почте, печати или архивированию. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте таблицы Excel в PDF онлайн. Лист оформляется как чистая таблица на страницах A4 — готово к отправке по почте, печати или архивированию.",
     keywords: "excel в pdf, xlsx в pdf, конвертировать таблицу в pdf онлайн, лист excel в pdf",
     badge: "Бесплатный конвертер Excel в PDF",
     heroTitle: "Отправляйте таблицы как аккуратные PDF",

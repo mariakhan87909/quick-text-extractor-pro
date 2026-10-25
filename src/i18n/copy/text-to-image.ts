@@ -34,7 +34,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Generador de texto a imagen",
     metaTitle: "Texto a imagen — Convierte palabras en una imagen para compartir, gratis",
-    metaDescription: "Convierte texto en una imagen PNG limpia y compartible en línea y gratis. Perfecto para citas, anuncios y publicaciones sociales. Escribe, haz clic, descarga. Sin registro.",
+    metaDescription: "Convierte texto en una imagen PNG limpia y compartible en línea y gratis. Perfecto para citas, anuncios y publicaciones sociales. Escribe, haz clic, descarga.",
     keywords: "texto a imagen, palabras a imagen, creador de imágenes de citas, texto a png, convertir texto en imagen",
     badge: "Creador gratuito de texto a imagen",
     heroTitle: "Convierte tus palabras en una imagen que vale la pena compartir",
@@ -63,7 +63,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Générateur de texte en image",
     metaTitle: "Texte en image — Transformez les mots en image à partager, gratuit",
-    metaDescription: "Convertissez gratuitement du texte en une image PNG propre et partageable en ligne. Parfait pour les citations, les annonces et les publications sociales. Tapez, cliquez, téléchargez. Sans inscription.",
+    metaDescription: "Convertissez gratuitement du texte en une image PNG propre et partageable en ligne. Parfait pour les citations, les annonces et les publications sociales.",
     keywords: "texte en image, mots en image, créateur d'images de citations, texte en png, convertir texte en image",
     badge: "Créateur gratuit de texte en image",
     heroTitle: "Faites de vos mots une image qui vaut le partage",
@@ -92,7 +92,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Gerador de texto em imagem",
     metaTitle: "Texto em imagem — Transforme palavras em uma imagem compartilhável, grátis",
-    metaDescription: "Converta texto em uma imagem PNG limpa e compartilhável on-line e grátis. Perfeito para citações, avisos e postagens sociais. Digite, clique, baixe. Sem cadastro.",
+    metaDescription: "Converta texto em uma imagem PNG limpa e compartilhável on-line e grátis. Perfeito para citações, avisos e postagens sociais. Digite, clique, baixe.",
     keywords: "texto em imagem, palavras em imagem, criador de imagens de citações, texto em png, converter texto em imagem",
     badge: "Criador gratuito de texto em imagem",
     heroTitle: "Transforme suas palavras em uma imagem que vale compartilhar",
@@ -121,7 +121,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Генератор текста в изображение",
     metaTitle: "Текст в изображение — превращайте слова в картинку для публикации бесплатно",
-    metaDescription: "Бесплатно конвертируйте текст в чистую картинку PNG для публикации онлайн. Идеально для цитат, объявлений и постов в соцсетях. Введите, нажмите, скачайте. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте текст в чистую картинку PNG для публикации онлайн. Идеально для цитат, объявлений и постов в соцсетях. Введите, нажмите, скачайте.",
     keywords: "текст в изображение, слова в картинку, создатель картинок с цитатами, текст в png, конвертировать текст в изображение",
     badge: "Бесплатное создание картинок из текста",
     heroTitle: "Сделайте из своих слов картинку, которой хочется поделиться",

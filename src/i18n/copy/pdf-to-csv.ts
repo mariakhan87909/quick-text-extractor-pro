@@ -5,7 +5,7 @@ export const COPY: Record<string, ToolCopy> = {
   en: {
     title: "PDF to CSV Converter",
     metaTitle: "PDF to CSV — Extract PDF Data as Comma-Separated Values, Free",
-    metaDescription: "Convert PDF tables and text into a CSV file online for free. Columns are detected from the page layout. Import the CSV anywhere — databases, spreadsheets, code. No signup.",
+    metaDescription: "Convert PDF tables and text into a CSV file online for free. Columns are detected from the page layout. Import the CSV anywhere — databases, spreadsheets, code.",
     keywords: "pdf to csv, convert pdf to csv, extract pdf data to csv, pdf table to csv",
     badge: "Free PDF to CSV converter",
     heroTitle: "Get Your PDF Data Out as CSV",
@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de PDF a CSV",
     metaTitle: "PDF a CSV — Extrae datos de PDF como valores separados por comas, gratis",
-    metaDescription: "Convierte tablas y texto de PDF en un archivo CSV en línea y gratis. Las columnas se detectan por la disposición de la página. Importa el CSV donde sea: bases de datos, hojas de cálculo, código. Sin registro.",
+    metaDescription: "Convierte tablas y texto de PDF en un archivo CSV en línea y gratis. Las columnas se detectan por la disposición de la página.",
     keywords: "pdf a csv, convertir pdf a csv, extraer datos pdf a csv, tabla pdf a csv",
     badge: "Conversor de PDF a CSV gratuito",
     heroTitle: "Saca tus datos del PDF como CSV",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur PDF en CSV",
     metaTitle: "PDF en CSV — Extrayez les données PDF en valeurs séparées par des virgules, gratuit",
-    metaDescription: "Convertissez gratuitement les tableaux et le texte d'un PDF en fichier CSV en ligne. Les colonnes sont détectées d'après la mise en page. Importez le CSV partout — bases de données, tableurs, code. Sans inscription.",
+    metaDescription: "Convertissez gratuitement les tableaux et le texte d'un PDF en fichier CSV en ligne. Les colonnes sont détectées d'après la mise en page.",
     keywords: "pdf en csv, convertir pdf en csv, extraire données pdf en csv, tableau pdf en csv",
     badge: "Convertisseur PDF en CSV gratuit",
     heroTitle: "Sortez vos données PDF au format CSV",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de PDF para CSV",
     metaTitle: "PDF para CSV — Extraia dados de PDF como valores separados por vírgula, grátis",
-    metaDescription: "Converta tabelas e texto de PDF em um arquivo CSV on-line e grátis. As colunas são detectadas pelo layout da página. Importe o CSV em qualquer lugar — bancos de dados, planilhas, código. Sem cadastro.",
+    metaDescription: "Converta tabelas e texto de PDF em um arquivo CSV on-line e grátis. As colunas são detectadas pelo layout da página.",
     keywords: "pdf para csv, converter pdf para csv, extrair dados de pdf para csv, tabela pdf para csv",
     badge: "Conversor gratuito de PDF para CSV",
     heroTitle: "Tire os dados do PDF como CSV",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер PDF в CSV",
     metaTitle: "PDF в CSV — извлекайте данные из PDF в значения, разделённые запятыми, бесплатно",
-    metaDescription: "Бесплатно конвертируйте таблицы и текст из PDF в файл CSV онлайн. Столбцы определяются по макету страницы. Импортируйте CSV куда угодно — в базы данных, таблицы, код. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте таблицы и текст из PDF в файл CSV онлайн. Столбцы определяются по макету страницы.",
     keywords: "pdf в csv, конвертировать pdf в csv, извлечь данные из pdf в csv, таблица pdf в csv",
     badge: "Бесплатный конвертер PDF в CSV",
     heroTitle: "Достаньте данные из PDF в формате CSV",

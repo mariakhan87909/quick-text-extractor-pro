@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Word a Excel",
     metaTitle: "Word a Excel — Pasa tablas de Word a XLSX, gratis",
-    metaDescription: "Convierte documentos de Word a Excel en línea y gratis. Las tablas de tu .docx se convierten en hojas de cálculo reales con filas y columnas intactas. Sin registro.",
+    metaDescription: "Convierte documentos de Word a Excel en línea y gratis. Las tablas de tu .docx se convierten en hojas de cálculo reales con filas y columnas intactas.",
     keywords: "word a excel, docx a xlsx, convertir tabla de word a excel, word a hoja de cálculo",
     badge: "Conversor de Word a Excel gratuito",
     heroTitle: "Libera las tablas atrapadas en tus archivos de Word",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Word en Excel",
     metaTitle: "Word en Excel — Transférez les tableaux Word en XLSX, gratuit",
-    metaDescription: "Convertissez gratuitement des documents Word en Excel en ligne. Les tableaux de votre .docx deviennent de vraies feuilles de calcul avec lignes et colonnes intactes. Sans inscription.",
+    metaDescription: "Convertissez gratuitement des documents Word en Excel en ligne. Les tableaux de votre .docx deviennent de vraies feuilles de calcul avec lignes et colonnes…",
     keywords: "word en excel, docx en xlsx, convertir tableau word en excel, word en feuille de calcul",
     badge: "Convertisseur Word en Excel gratuit",
     heroTitle: "Libérez les tableaux coincés dans vos fichiers Word",
@@ -117,7 +117,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Конвертер Word в Excel",
     metaTitle: "Word в Excel — переносите таблицы из Word в XLSX бесплатно",
-    metaDescription: "Бесплатно конвертируйте документы Word в Excel онлайн. Таблицы из вашего .docx становятся настоящими листами с сохранёнными строками и столбцами. Без регистрации.",
+    metaDescription: "Бесплатно конвертируйте документы Word в Excel онлайн. Таблицы из вашего .docx становятся настоящими листами с сохранёнными строками и столбцами.",
     keywords: "word в excel, docx в xlsx, конвертировать таблицу word в excel, word в таблицу",
     badge: "Бесплатный конвертер Word в Excel",
     heroTitle: "Освободите таблицы, запертые в ваших файлах Word",

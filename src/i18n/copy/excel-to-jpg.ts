@@ -33,7 +33,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Conversor de Excel a JPG",
     metaTitle: "Excel a JPG — Convierte una hoja de cálculo en imagen, gratis",
-    metaDescription: "Convierte una hoja de cálculo de Excel en una imagen JPG en línea y gratis. Comparte una tabla en chats, publicaciones y diapositivas sin enviar todo el libro. Sin registro.",
+    metaDescription: "Convierte una hoja de cálculo de Excel en una imagen JPG en línea y gratis. Comparte una tabla en chats, publicaciones y diapositivas sin enviar todo el libro.",
     keywords: "excel a jpg, xlsx a imagen, hoja de cálculo a jpg, convertir hoja de excel en imagen",
     badge: "Conversor de Excel a JPG gratuito",
     heroTitle: "Comparte tu hoja de cálculo como una imagen",
@@ -61,7 +61,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Convertisseur Excel en JPG",
     metaTitle: "Excel en JPG — Transformez une feuille de calcul en image, gratuit",
-    metaDescription: "Convertissez gratuitement une feuille de calcul Excel en image JPG en ligne. Partagez un tableau dans les discussions, les publications et les diapositives sans envoyer tout le classeur. Sans inscription.",
+    metaDescription: "Convertissez gratuitement une feuille de calcul Excel en image JPG en ligne. Partagez un tableau dans les discussions, les publications et les diapositives…",
     keywords: "excel en jpg, xlsx en image, feuille de calcul en jpg, convertir feuille excel en image",
     badge: "Convertisseur Excel en JPG gratuit",
     heroTitle: "Partagez votre feuille de calcul comme une image",
@@ -89,7 +89,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Conversor de Excel para JPG",
     metaTitle: "Excel para JPG — Transforme uma planilha em imagem, grátis",
-    metaDescription: "Converta uma planilha do Excel em uma imagem JPG on-line e grátis. Compartilhe uma tabela em chats, postagens e slides sem enviar a pasta de trabalho inteira. Sem cadastro.",
+    metaDescription: "Converta uma planilha do Excel em uma imagem JPG on-line e grátis. Compartilhe uma tabela em chats, postagens e slides sem enviar a pasta de trabalho inteira.",
     keywords: "excel para jpg, xlsx para imagem, planilha para jpg, converter folha de excel em imagem",
     badge: "Conversor gratuito de Excel para JPG",
     heroTitle: "Compartilhe sua planilha como uma imagem",

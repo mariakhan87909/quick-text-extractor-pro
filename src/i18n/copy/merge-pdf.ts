@@ -34,7 +34,7 @@ export const COPY: Record<string, ToolCopy> = {
   es: {
     title: "Combinar PDF",
     metaTitle: "Combinar PDF — Une varios PDF en un solo archivo, gratis",
-    metaDescription: "Combina dos o más archivos PDF en un solo documento en línea y gratis. Ordena los archivos, haz clic en combinar y descarga un único PDF. Sin registro, tus archivos permanecen privados.",
+    metaDescription: "Combina dos o más archivos PDF en un solo documento en línea y gratis. Ordena los archivos, haz clic en combinar y descarga un único PDF.",
     keywords: "combinar pdf, unir pdf, juntar archivos pdf, unir pdf en línea, combinar pdf gratis",
     badge: "Combinador de PDF gratuito",
     heroTitle: "Combina varios PDF en un solo documento ordenado",
@@ -63,7 +63,7 @@ export const COPY: Record<string, ToolCopy> = {
   fr: {
     title: "Fusionner PDF",
     metaTitle: "Fusionner PDF — Combinez plusieurs PDF en un seul fichier, gratuit",
-    metaDescription: "Fusionnez gratuitement deux PDF ou plus en un seul document en ligne. Arrangez l'ordre, cliquez sur fusionner et téléchargez un PDF combiné unique. Sans inscription, vos fichiers restent privés.",
+    metaDescription: "Fusionnez gratuitement deux PDF ou plus en un seul document en ligne. Arrangez l'ordre, cliquez sur fusionner et téléchargez un PDF combiné unique.",
     keywords: "fusionner pdf, combiner pdf, joindre fichiers pdf, fusion pdf en ligne, fusionner pdf gratuit",
     badge: "Fusionneur de PDF gratuit",
     heroTitle: "Combinez plusieurs PDF en un seul document bien rangé",
@@ -92,7 +92,7 @@ export const COPY: Record<string, ToolCopy> = {
   pt: {
     title: "Juntar PDF",
     metaTitle: "Juntar PDF — Combine vários PDFs em um único arquivo, grátis",
-    metaDescription: "Junte dois ou mais arquivos PDF em um único documento on-line e grátis. Organize a ordem, clique em juntar e baixe um PDF combinado. Sem cadastro, seus arquivos permanecem privados.",
+    metaDescription: "Junte dois ou mais arquivos PDF em um único documento on-line e grátis. Organize a ordem, clique em juntar e baixe um PDF combinado.",
     keywords: "juntar pdf, combinar pdf, unir arquivos pdf, juntar pdf on-line, juntar pdf grátis",
     badge: "Juntador de PDF gratuito",
     heroTitle: "Combine vários PDFs em um documento organizado",
@@ -121,7 +121,7 @@ export const COPY: Record<string, ToolCopy> = {
   ru: {
     title: "Объединить PDF",
     metaTitle: "Объединить PDF — соедините несколько PDF в один файл бесплатно",
-    metaDescription: "Бесплатно объединяйте два и более PDF-файлов в один документ онлайн. Расставьте порядок, нажмите объединить и скачайте один общий PDF. Без регистрации, файлы остаются приватными.",
+    metaDescription: "Бесплатно объединяйте два и более PDF-файлов в один документ онлайн. Расставьте порядок, нажмите объединить и скачайте один общий PDF.",
     keywords: "объединить pdf, соединить pdf, слияние pdf файлов, объединить pdf онлайн, объединить pdf бесплатно",
     badge: "Бесплатное объединение PDF",
     heroTitle: "Соедините несколько PDF в один аккуратный документ",

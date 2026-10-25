@@ -21,7 +21,7 @@ export interface PrivacyCopy {
 export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
   en: {
     metaTitle: "Privacy Policy - Data Protection & Security | Advance ImageToText",
-    metaDescription: "ImageToText Pro privacy policy. All image processing happens locally in your browser. Your images are never uploaded or stored. Complete privacy and security guaranteed.",
+    metaDescription: "ImageToText Pro privacy policy. All image processing happens locally in your browser. Your images are never uploaded or stored.",
     ogTitle: "Privacy Policy - ImageToText Pro",
     ogDescription: "Learn how we protect your privacy. All processing is local - your images never leave your device.",
     twTitle: "Privacy Policy - ImageToText Pro",
@@ -107,7 +107,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
   },
   es: {
     metaTitle: "Política de privacidad - Protección de datos y seguridad | Advance ImageToText",
-    metaDescription: "Política de privacidad de ImageToText Pro. Todo el procesamiento de imágenes ocurre localmente en tu navegador. Tus imágenes nunca se suben ni se almacenan. Privacidad y seguridad completas garantizadas.",
+    metaDescription: "Política de privacidad de ImageToText Pro. Todo el procesamiento de imágenes ocurre localmente en tu navegador. Tus imágenes nunca se suben ni se almacenan.",
     ogTitle: "Política de privacidad - ImageToText Pro",
     ogDescription: "Descubre cómo protegemos tu privacidad. Todo el procesamiento es local: tus imágenes nunca salen de tu dispositivo.",
     twTitle: "Política de privacidad - ImageToText Pro",
@@ -193,7 +193,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
   },
   fr: {
     metaTitle: "Politique de confidentialité - Protection des données et sécurité | Advance ImageToText",
-    metaDescription: "Politique de confidentialité d'ImageToText Pro. Tout le traitement des images se fait localement dans votre navigateur. Vos images ne sont jamais téléversées ni stockées. Confidentialité et sécurité complètes garanties.",
+    metaDescription: "Politique de confidentialité d'ImageToText Pro. Tout le traitement des images se fait localement dans votre navigateur.",
     ogTitle: "Politique de confidentialité - ImageToText Pro",
     ogDescription: "Découvrez comment nous protégeons votre vie privée. Tout le traitement est local — vos images ne quittent jamais votre appareil.",
     twTitle: "Politique de confidentialité - ImageToText Pro",
@@ -279,7 +279,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
   },
   pt: {
     metaTitle: "Política de privacidade - Proteção de dados e segurança | Advance ImageToText",
-    metaDescription: "Política de privacidade do ImageToText Pro. Todo o processamento de imagens acontece localmente no seu navegador. Suas imagens nunca são enviadas nem armazenadas. Privacidade e segurança completas garantidas.",
+    metaDescription: "Política de privacidade do ImageToText Pro. Todo o processamento de imagens acontece localmente no seu navegador.",
     ogTitle: "Política de privacidade - ImageToText Pro",
     ogDescription: "Saiba como protegemos sua privacidade. Todo o processamento é local — suas imagens nunca saem do seu dispositivo.",
     twTitle: "Política de privacidade - ImageToText Pro",
@@ -365,7 +365,7 @@ export const PRIVACY_COPY: Record<string, PrivacyCopy> = {
   },
   ru: {
     metaTitle: "Политика конфиденциальности - защита данных и безопасность | Advance ImageToText",
-    metaDescription: "Политика конфиденциальности ImageToText Pro. Вся обработка изображений происходит локально в вашем браузере. Ваши изображения никогда не загружаются и не хранятся. Полная конфиденциальность и безопасность гарантированы.",
+    metaDescription: "Политика конфиденциальности ImageToText Pro. Вся обработка изображений происходит локально в вашем браузере.",
     ogTitle: "Политика конфиденциальности - ImageToText Pro",
     ogDescription: "Узнайте, как мы защищаем вашу конфиденциальность. Вся обработка локальна — ваши изображения никогда не покидают ваше устройство.",
     twTitle: "Политика конфиденциальности - ImageToText Pro",
