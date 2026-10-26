@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Trash2, Plus } from "lucide-react";
@@ -36,14 +37,7 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <Link to="/admin" className="flex items-center gap-2 text-sm"><ArrowLeft className="h-4 w-4" /> Back</Link>
-          <h1 className="font-bold">Categories</h1>
-          <div />
-        </div>
-      </header>
+    <AdminLayout title="Categories">
       <main className="container mx-auto max-w-xl p-4 space-y-4">
         <div className="flex gap-2">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category name" onKeyDown={(e) => e.key === "Enter" && add()} />
@@ -65,7 +59,7 @@ function Inner() {
           ))}
         </div>
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

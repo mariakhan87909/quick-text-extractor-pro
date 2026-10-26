@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -103,24 +104,17 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => nav("/admin")}>
-              <ArrowLeft className="h-4 w-4 mr-1" /> Back
-            </Button>
-            <h1 className="text-lg font-bold">Admin · Ads Placement</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setPreviewAll(true)}>
-              <Eye className="h-4 w-4 mr-1" />Preview All
-            </Button>
-            <Link to="/admin/code-injection"><Button variant="outline" size="sm">Code Injection</Button></Link>
-            <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" />New Placement</Button>
-          </div>
-        </div>
-      </header>
+    <AdminLayout
+      title="Ads Placement"
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={() => setPreviewAll(true)}>
+            <Eye className="h-4 w-4 mr-1" />Preview All
+          </Button>
+          <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1" />New Placement</Button>
+        </>
+      }
+    >
       <main className="container mx-auto p-4 space-y-4 max-w-5xl">
         <p className="text-sm text-muted-foreground">
           Manage ad slots (AdSense, Ezoic, custom banners). Paste ad code and toggle on/off without redeploying.
@@ -313,7 +307,7 @@ function Inner() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminLayout>
   );
 }
 

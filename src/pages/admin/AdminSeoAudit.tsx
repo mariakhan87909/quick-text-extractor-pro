@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,15 +80,7 @@ function Inner() {
   const descLen = h?.description?.length ?? 0;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
-            <h1 className="text-lg font-bold">Admin · SEO Audit</h1>
-          </div>
-        </div>
-      </header>
+    <AdminLayout title="SEO Audit">
 
       <main className="container mx-auto p-4 max-w-4xl space-y-6">
         <div className="border rounded-lg p-4 bg-muted/20 space-y-3">
@@ -210,7 +203,7 @@ function Inner() {
           </>
         )}
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,15 +135,7 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
-            <h1 className="text-lg font-bold">Admin · Redirects</h1>
-          </div>
-        </div>
-      </header>
+    <AdminLayout title="Redirects">
 
       <main className="container mx-auto p-4 space-y-6 max-w-4xl">
         {/* Add form */}
@@ -253,7 +246,7 @@ function Inner() {
           <pre className="text-xs bg-muted/40 p-3 rounded overflow-auto max-h-80 border">{vercelJsonSnippet}</pre>
         </div>
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

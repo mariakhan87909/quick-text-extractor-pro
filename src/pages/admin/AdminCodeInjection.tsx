@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -79,18 +80,7 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => nav("/admin")}>
-              <ArrowLeft className="h-4 w-4 mr-1" /> Back
-            </Button>
-            <h1 className="text-lg font-bold">Admin · Code Injection</h1>
-          </div>
-          <Link to="/admin/ads"><Button variant="outline" size="sm">Ads Placement</Button></Link>
-        </div>
-      </header>
+    <AdminLayout title="Code Injection">
       <main className="container mx-auto p-4 space-y-6 max-w-4xl">
         <p className="text-sm text-muted-foreground">
           Paste any HTML/JS snippet (analytics, tag manager, verification, custom styles). Scripts run on every page.
@@ -130,7 +120,7 @@ function Inner() {
           ))
         )}
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

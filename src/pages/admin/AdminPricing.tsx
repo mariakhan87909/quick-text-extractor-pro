@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,19 +127,8 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <AdminLayout title="Pricing Plans">
       <div className="container mx-auto px-4 py-6 max-w-5xl">
-        <div className="flex items-center justify-between mb-6 gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => nav(-1)}>
-              <ArrowLeft className="h-4 w-4 mr-1" /> Back
-            </Button>
-            <h1 className="text-xl font-bold flex items-center gap-2">
-              <Crown className="h-5 w-5 text-primary" /> Pricing Plans
-            </h1>
-          </div>
-          <Link to="/admin"><Button variant="outline" size="sm">Admin Home</Button></Link>
-        </div>
 
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
@@ -253,7 +243,7 @@ function Inner() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminLayout>
   );
 }
 

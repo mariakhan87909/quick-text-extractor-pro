@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -204,22 +205,18 @@ function Inner() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <div className="flex items-center gap-2">
-            <Link to="/admin"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Back</Button></Link>
-            <h1 className="text-lg font-bold">Admin · Page SEO</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => syncRoutes(false)} disabled={syncing}>
-              {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
-              Sync pages
-            </Button>
-            <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
-          </div>
-        </div>
-      </header>
+    <AdminLayout
+      title="Pages SEO"
+      actions={
+        <>
+          <Button size="sm" variant="outline" onClick={() => syncRoutes(false)} disabled={syncing}>
+            {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+            Sync pages
+          </Button>
+          <Button size="sm" onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add page</Button>
+        </>
+      }
+    >
 
       <main className="container mx-auto p-4 space-y-6 max-w-4xl">
         <p className="text-sm text-muted-foreground">
@@ -281,7 +278,7 @@ function Inner() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminLayout>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,25 +90,7 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <h1 className="text-lg font-bold">Admin · Posts</h1>
-          <div className="flex items-center gap-2">
-            <Link to="/admin/seo-audit"><Button variant="outline" size="sm"><Search className="h-4 w-4 mr-1" />SEO Audit</Button></Link>
-            <Link to="/admin/pages"><Button variant="outline" size="sm"><FileText className="h-4 w-4 mr-1" />Pages SEO</Button></Link>
-            <Link to="/admin/code-injection"><Button variant="outline" size="sm"><Code2 className="h-4 w-4 mr-1" />Code Injection</Button></Link>
-            <Link to="/admin/ads"><Button variant="outline" size="sm"><Megaphone className="h-4 w-4 mr-1" />Ads</Button></Link>
-            <Link to="/admin/pricing"><Button variant="outline" size="sm"><Crown className="h-4 w-4 mr-1" />Pricing</Button></Link>
-            <Link to="/admin/categories"><Button variant="outline" size="sm"><Tag className="h-4 w-4 mr-1" />Categories</Button></Link>
-            <Link to="/admin/redirects"><Button variant="outline" size="sm"><ArrowRightLeft className="h-4 w-4 mr-1" />Redirects</Button></Link>
-            <Link to="/admin/settings"><Button variant="outline" size="sm"><Settings className="h-4 w-4 mr-1" />Settings</Button></Link>
-            <Link to="/admin/apis"><Button variant="outline" size="sm"><KeyRound className="h-4 w-4 mr-1" />APIs</Button></Link>
-            <Link to="/admin/new"><Button size="sm"><Plus className="h-4 w-4 mr-1" />New Post</Button></Link>
-            <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
-          </div>
-        </div>
-      </header>
+    <AdminLayout title="Posts">
       <main className="container mx-auto p-4 space-y-6">
         {/* Custom Admin URL settings */}
         <div className="border rounded-lg p-4 bg-muted/20">
@@ -178,7 +161,7 @@ function Inner() {
           </div>
         )}
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -231,19 +232,16 @@ function Inner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <AdminLayout
+      title="API Providers"
+      actions={
+        <Button onClick={save} disabled={saving || loading || !providers} className="gap-2">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Save all settings
+        </Button>
+      }
+    >
       <main className="container mx-auto px-4 py-6 max-w-4xl">
-        <div className="flex items-center justify-between mb-2">
-          <Link to="/admin" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Back to Dashboard
-          </Link>
-          <Button onClick={save} disabled={saving || loading || !providers} className="gap-2">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save all settings
-          </Button>
-        </div>
-
-        <h1 className="text-2xl font-bold text-foreground mb-1">API Providers</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Switch each API on/off and edit its key here. OCR order: Google Vision → Azure → OCR.space →
           built-in server → local engine. A provider only runs when it is ON and has a key; any failure
@@ -347,7 +345,7 @@ function Inner() {
           </div>
         )}
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 

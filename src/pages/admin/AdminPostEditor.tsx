@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -142,30 +143,27 @@ function Inner() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background z-20">
-        <div className="container mx-auto flex items-center justify-between py-3 px-4">
-          <Link to="/admin" className="flex items-center gap-2 text-sm">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 text-sm mr-2">
-              <Switch checked={published} onCheckedChange={setPublished} />
-              <span>{published ? "Published" : "Draft"}</span>
-            </div>
-            {!isNew && slug && (
-              <a href={`/blog/${slugify(slug)}`} target="_blank" rel="noreferrer">
-                <Button variant="outline" size="sm">Preview</Button>
-              </a>
-            )}
-            <Button variant="outline" size="sm" onClick={() => save(false)} disabled={saving}>Save Draft</Button>
-            <Button size="sm" onClick={() => save(true)} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
-              Publish & Index Now
-            </Button>
+    <AdminLayout
+      title={isNew ? "New Post" : "Edit Post"}
+      actions={
+        <>
+          <div className="flex items-center gap-2 text-sm mr-2">
+            <Switch checked={published} onCheckedChange={setPublished} />
+            <span>{published ? "Published" : "Draft"}</span>
           </div>
-        </div>
-      </header>
+          {!isNew && slug && (
+            <a href={`/blog/${slugify(slug)}`} target="_blank" rel="noreferrer">
+              <Button variant="outline" size="sm">Preview</Button>
+            </a>
+          )}
+          <Button variant="outline" size="sm" onClick={() => save(false)} disabled={saving}>Save Draft</Button>
+          <Button size="sm" onClick={() => save(true)} disabled={saving}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+            Publish & Index Now
+          </Button>
+        </>
+      }
+    >
 
       <main className="container mx-auto p-4 max-w-4xl space-y-6">
         <div>
@@ -247,7 +245,7 @@ function Inner() {
           </div>
         </div>
       </main>
-    </div>
+    </AdminLayout>
   );
 }
 
