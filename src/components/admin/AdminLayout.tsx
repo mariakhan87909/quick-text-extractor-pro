@@ -47,9 +47,20 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/admin/apis", label: "APIs", icon: KeyRound, match: (p) => p === "/admin/apis" },
 ];
 
-function Brand() {
+function Brand({ onNavigate, interceptNavigation }: { onNavigate?: () => void; interceptNavigation?: (to: string, proceed: () => void) => void }) {
+  const nav = useNavigate();
   return (
-    <Link to="/admin" className="flex items-center gap-2.5 px-2">
+    <Link
+      to="/admin"
+      onClick={(e) => {
+        onNavigate?.();
+        if (interceptNavigation) {
+          e.preventDefault();
+          interceptNavigation("/admin", () => nav("/admin"));
+        }
+      }}
+      className="flex items-center gap-2.5 px-2"
+    >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <ScanText className="h-5 w-5" />
       </span>
@@ -61,7 +72,7 @@ function Brand() {
   );
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ onNavigate, interceptNavigation }: { onNavigate?: () => void; interceptNavigation?: (to: string, proceed: () => void) => void }) {
   const { pathname } = useLocation();
   const nav = useNavigate();
 
@@ -70,14 +81,25 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     nav("/admin/login");
   };
 
+  // Wraps a sidebar click: with a guard, stop React Router's own
+  // navigation (it respects defaultPrevented) and let the guard decide
+  // whether to proceed; without one, behave exactly as before.
+  const guardedClick = (to: string) => (e: React.MouseEvent) => {
+    onNavigate?.();
+    if (interceptNavigation) {
+      e.preventDefault();
+      interceptNavigation(to, () => nav(to));
+    }
+  };
+
   return (
     <div className="flex h-full flex-col">
       <div className="border-b px-3 py-4">
-        <Brand />
+        <Brand onNavigate={onNavigate} interceptNavigation={interceptNavigation} />
       </div>
 
       <div className="px-3 pt-4">
-        <Link to="/admin/new" onClick={onNavigate}>
+        <Link to="/admin/new" onClick={guardedClick("/admin/new")}>
           <Button className="w-full justify-start gap-2">
             <PlusCircle className="h-4 w-4" />
             New Post
@@ -96,7 +118,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <NavLink
               key={item.to}
               to={item.to}
-              onClick={onNavigate}
+              onClick={guardedClick(item.to)}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
@@ -114,6 +136,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="space-y-1 border-t p-3">
         <Link
           to="/"
+          onClick={guardedClick("/")}
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <ExternalLink className="h-4 w-4 shrink-0" />
@@ -121,7 +144,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </Link>
         <button
           type="button"
-          onClick={signOut}
+          onClick={() => {
+            if (interceptNavigation) interceptNavigation("/admin/login", signOut);
+            else signOut();
+          }}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <LogOut className="h-4 w-4 shrink-0" />
@@ -136,17 +162,29 @@ interface AdminLayoutProps {
   title?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
+  // Optional navigation guard, used by the post editor: when provided,
+  // sidebar/footer clicks call this instead of navigating directly, so
+  // the page can ask about unsaved changes first. Pages that do not pass
+  // it keep the existing immediate-navigation behavior.
+  interceptNavigation?: (to: string, proceed: () => void) => void;
 }
 
-export function AdminLayout({ title, actions, children }: AdminLayoutProps) {
+/**
+ * Shared professional layout for all admin pages: fixed icon sidebar on
+ * desktop, hamburger slide-over on mobile, page title + actions top bar.
+ * Styling/layout only — it never changes page behavior.
+ */
+export function AdminLayout({ title, actions, children, interceptNavigation }: AdminLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-muted/40">
+      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r bg-background lg:block">
-        <SidebarContent />
+        <SidebarContent interceptNavigation={interceptNavigation} />
       </aside>
 
+      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
@@ -162,7 +200,7 @@ export function AdminLayout({ title, actions, children }: AdminLayoutProps) {
             >
               <X className="h-5 w-5" />
             </button>
-            <SidebarContent onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent onNavigate={() => setMobileOpen(false)} interceptNavigation={interceptNavigation} />
           </aside>
         </div>
       )}
