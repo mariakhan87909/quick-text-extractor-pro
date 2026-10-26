@@ -50,6 +50,8 @@ function Inner() {
     if (!isNew) {
       supabase.from("posts").select("*").eq("id", id).maybeSingle().then(({ data, error }) => {
         if (error || !data) { toast.error("Post not found"); nav("/admin"); return; }
+        // Trashed posts are not editable: send the admin to the Trash view to restore first.
+        if ((data as any).deleted_at) { toast.error("This post is in Trash — restore it from the Trash view to edit it."); nav("/admin?view=trash"); return; }
         setTitle(data.title);
         setSlug(data.slug); setSlugTouched(true);
         setExcerpt(data.excerpt ?? "");
@@ -229,7 +231,7 @@ function Inner() {
         {/* Content — the hero writing surface */}
         <section className="space-y-3">
           <h2 className="text-base font-semibold">Content</h2>
-          <div className="overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40 [&_.ql-toolbar.ql-snow]:border-x-0 [&_.ql-toolbar.ql-snow]:border-t-0 [&_.ql-toolbar.ql-snow]:border-b [&_.ql-toolbar.ql-snow]:bg-muted/40 [&_.ql-container.ql-snow]:border-0 [&_.ql-editor]:min-h-[420px] [&_.ql-editor]:px-4 [&_.ql-editor]:py-4 [&_.ql-editor]:text-[15px] [&_.ql-editor]:leading-relaxed sm:[&_.ql-editor]:min-h-[520px] sm:[&_.ql-editor]:px-6">
+          <div className="overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40 [&_.ql-toolbar.ql-snow]:border-x-0 [&_.ql-toolbar.ql-snow]:border-t-0 [&_.ql-toolbar.ql-snow]:border-b [&_.ql-toolbar.ql-snow]:bg-muted/40 [&_.ql-container.ql-snow]:border-0 [&_.ql-editor]:h-[420px] [&_.ql-editor]:overflow-y-auto [&_.ql-editor]:px-4 [&_.ql-editor]:py-4 [&_.ql-editor]:text-[15px] [&_.ql-editor]:leading-relaxed sm:[&_.ql-editor]:h-[520px] sm:[&_.ql-editor]:px-6">
             <RichEditor value={content} onChange={setContent} />
           </div>
         </section>
