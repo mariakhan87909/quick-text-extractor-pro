@@ -165,72 +165,87 @@ function Inner() {
       }
     >
 
-      <main className="container mx-auto p-4 max-w-4xl space-y-6">
-        <div>
-          <Label>Title</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" className="text-lg" />
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-8">
+        {/* Title — the hero field, large and borderless like a real editor */}
+        <div className="space-y-2">
+          <Label className="text-muted-foreground">Title</Label>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" className="h-auto border-0 border-b-2 rounded-none bg-transparent px-0 py-3 text-2xl font-bold shadow-none placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-0 sm:text-3xl" />
         </div>
 
-        <div>
-          <Label>Slug (URL)</Label>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">/blog/</span>
-            <Input value={slug} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }} placeholder="my-post" />
-          </div>
-        </div>
+        {/* Post details card: URL + category side by side, then feature image + excerpt */}
+        <section className="rounded-xl border bg-card p-5 shadow-sm space-y-5 sm:p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Post details</h2>
 
-        <div>
-          <Label>Category</Label>
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full h-10 border rounded-md px-3 bg-background"
-          >
-            <option value="">— None —</option>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <Link to="/admin/categories" className="text-xs text-primary underline">Manage categories</Link>
-        </div>
-
-        <div>
-          <Label>Feature Image</Label>
-          {featureImage ? (
-            <div className="relative inline-block">
-              <img src={featureImage} alt="feature" className="max-h-48 rounded-md border" />
-              <button onClick={() => setFeatureImage("")} className="absolute top-1 right-1 bg-background border rounded-full p-1">
-                <X className="h-3 w-3" />
-              </button>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Slug (URL)</Label>
+              <div className="flex items-stretch">
+                <span className="flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">/blog/</span>
+                <Input value={slug} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }} placeholder="my-post" className="rounded-l-none" />
+              </div>
             </div>
-          ) : (
-            <label className="border-2 border-dashed rounded-md p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-muted/30">
-              {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6 text-muted-foreground" />}
-              <span className="text-sm text-muted-foreground mt-2">Click to upload feature image</span>
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onFeatureUpload(e.target.files[0])} />
-            </label>
-          )}
-        </div>
 
-        <div>
-          <Label>Excerpt</Label>
-          <Textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} placeholder="Short summary shown on the blog listing" />
-        </div>
+            <div className="space-y-2">
+              <Label>Category</Label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full h-10 border rounded-md px-3 bg-background focus:outline-none focus:ring-2 focus:ring-ring/60"
+              >
+                <option value="">— None —</option>
+                {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <Link to="/admin/categories" className="block text-xs text-primary hover:underline">Manage categories</Link>
+            </div>
+          </div>
 
-        <div>
-          <Label>Content</Label>
-          <RichEditor value={content} onChange={setContent} />
-        </div>
+          <div className="space-y-2">
+            <Label>Feature Image</Label>
+            {featureImage ? (
+              <div className="relative inline-block overflow-hidden rounded-lg border bg-muted shadow-sm">
+                <img src={featureImage} alt="feature" className="max-h-64 w-auto" />
+                <button onClick={() => setFeatureImage("")} className="absolute top-2 right-2 bg-background/90 border rounded-full p-1.5 shadow-sm hover:bg-background">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <label className="border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-colors hover:bg-muted/40 hover:border-primary/40 sm:p-10">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                  {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5 text-muted-foreground" />}
+                </span>
+                <span className="text-sm font-medium mt-3">Click to upload feature image</span>
+                <span className="text-xs text-muted-foreground mt-1">PNG, JPG or WebP</span>
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onFeatureUpload(e.target.files[0])} />
+              </label>
+            )}
+          </div>
 
-        <div className="border-t pt-6 space-y-4">
-          <h3 className="font-semibold">SEO</h3>
-          <div>
+          <div className="space-y-2">
+            <Label>Excerpt</Label>
+            <Textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={3} placeholder="Short summary shown on the blog listing" />
+          </div>
+        </section>
+
+        {/* Content — the hero writing surface */}
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold">Content</h2>
+          <div className="overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40 [&_.ql-toolbar.ql-snow]:border-x-0 [&_.ql-toolbar.ql-snow]:border-t-0 [&_.ql-toolbar.ql-snow]:border-b [&_.ql-toolbar.ql-snow]:bg-muted/40 [&_.ql-container.ql-snow]:border-0 [&_.ql-editor]:min-h-[420px] [&_.ql-editor]:px-4 [&_.ql-editor]:py-4 [&_.ql-editor]:text-[15px] [&_.ql-editor]:leading-relaxed sm:[&_.ql-editor]:min-h-[520px] sm:[&_.ql-editor]:px-6">
+            <RichEditor value={content} onChange={setContent} />
+          </div>
+        </section>
+
+        {/* SEO card */}
+        <section className="rounded-xl border bg-card p-5 shadow-sm space-y-5 sm:p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">SEO</h2>
+          <div className="space-y-2">
             <Label>Meta Title <span className="text-xs text-muted-foreground">({metaTitle.length}/60)</span></Label>
             <Input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} maxLength={70} placeholder={title} />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label>Meta Description <span className="text-xs text-muted-foreground">({metaDescription.length}/160)</span></Label>
             <Textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} maxLength={180} rows={3} placeholder={excerpt} />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label>Canonical URL <span className="text-xs text-muted-foreground">(optional override)</span></Label>
             <Input
               value={canonicalUrl}
@@ -243,7 +258,7 @@ function Inner() {
             />
             <p className="text-[11px] text-muted-foreground mt-1">Leave blank to auto-use the blog post URL. Enter a full https:// URL or a path like <code>/blog/other-slug</code>.</p>
           </div>
-        </div>
+        </section>
       </main>
     </AdminLayout>
   );
