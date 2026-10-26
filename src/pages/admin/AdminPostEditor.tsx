@@ -1,9 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGuard } from "@/components/AdminGuard";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -21,9 +29,50 @@ const slugify = (s: string) =>
     .replace(/-+/g, "-")
     .slice(0, 80);
 
+// Last-saved/loaded values, used for the unsaved-changes guard. The touched
+// flags are tracked so a discard can restore them, but they do not by
+// themselves mark the post dirty.
+interface SavedSnapshot {
+  title: string;
+  slug: string;
+  slugTouched: boolean;
+  excerpt: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalUrl: string;
+  canonicalTouched: boolean;
+  content: string;
+  featureImage: string;
+  categoryId: string;
+  published: boolean;
+}
+
+const EMPTY_SNAPSHOT: SavedSnapshot = {
+  title: "",
+  slug: "",
+  slugTouched: false,
+  excerpt: "",
+  metaTitle: "",
+  metaDescription: "",
+  canonicalUrl: "",
+  canonicalTouched: false,
+  content: "",
+  featureImage: "",
+  categoryId: "",
+  published: false,
+};
+
+// Quill represents an empty editor as an empty paragraph; treat those
+// serializations as empty so opening an empty post never looks "dirty".
+const normContent = (h: string) => {
+  const t = h.trim();
+  return t === "" || t === "<p><br></p>" || t === "<p></p>" ? "" : t;
+};
+
 function Inner() {
   const { id } = useParams();
   const nav = useNavigate();
+  const location = useLocation();
   const isNew = !id;
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
@@ -42,6 +91,9 @@ function Inner() {
   const [categoryId, setCategoryId] = useState<string>("");
   const [published, setPublished] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [saved, setSaved] = useState<SavedSnapshot>(EMPTY_SNAPSHOT);
+  const [guardOpen, setGuardOpen] = useState(false);
+  const pendingNavRef = useRef<{ to: string; proceed: () => void } | null>(null);
 
   useEffect(() => {
     supabase.from("categories").select("*").order("name").then(({ data }) => {
@@ -66,6 +118,20 @@ function Inner() {
         setFeatureImage(data.feature_image ?? "");
         setCategoryId(data.category_id ?? "");
         setPublished(data.published);
+        setSaved({
+          title: data.title,
+          slug: data.slug,
+          slugTouched: true,
+          excerpt: data.excerpt ?? "",
+          metaTitle: data.meta_title ?? "",
+          metaDescription: data.meta_description ?? "",
+          canonicalUrl: savedCanonical,
+          canonicalTouched: !!savedCanonical && savedCanonical !== autoForSaved,
+          content: data.content ?? "",
+          featureImage: data.feature_image ?? "",
+          categoryId: data.category_id ?? "",
+          published: data.published,
+        });
         setLoading(false);
       });
     }
@@ -94,8 +160,8 @@ function Inner() {
     finally { setUploading(false); }
   };
 
-  const save = async (publishNow?: boolean) => {
-    if (!title.trim() || !slug.trim()) return toast.error("Title and slug required");
+  const save = async (publishNow?: boolean, opts?: { skipNavigate?: boolean }): Promise<boolean> => {
+    if (!title.trim() || !slug.trim()) { toast.error("Title and slug required"); return false; }
     setSaving(true);
     const finalPublished = publishNow ?? published;
     const payload: any = {
@@ -115,15 +181,32 @@ function Inner() {
       const { data: { user } } = await supabase.auth.getUser();
       payload.author_id = user?.id;
       const { data, error } = await supabase.from("posts").insert(payload).select("id, slug").single();
-      if (error) { toast.error(error.message); setSaving(false); return; }
+      if (error) { toast.error(error.message); setSaving(false); return false; }
       postId = data.id; postSlug = data.slug;
     } else {
       const { error } = await supabase.from("posts").update(payload).eq("id", id!);
-      if (error) { toast.error(error.message); setSaving(false); return; }
+      if (error) { toast.error(error.message); setSaving(false); return false; }
     }
 
     toast.success("Saved");
     setPublished(finalPublished);
+    // Reset the dirty baseline to exactly what was stored (slug stored
+    // slugified, canonical stored trimmed), so the guard does not fire
+    // for the save's own follow-up navigation.
+    setSaved({
+      title,
+      slug: payload.slug,
+      slugTouched,
+      excerpt,
+      metaTitle,
+      metaDescription,
+      canonicalUrl: payload.canonical_url ?? "",
+      canonicalTouched,
+      content,
+      featureImage: featureImage || "",
+      categoryId: categoryId || "",
+      published: finalPublished,
+    });
 
     if (finalPublished) {
       const urls = [
@@ -137,8 +220,94 @@ function Inner() {
         });
     }
     setSaving(false);
-    if (isNew && postId) nav(`/admin/edit/${postId}`);
+    if (isNew && postId && !opts?.skipNavigate) nav(`/admin/edit/${postId}`);
+    return true;
   };
+
+  // --- Unsaved-changes guard ---
+  // Dirty when any field differs from its last-saved/loaded values. Slug
+  // and canonical are compared normalized (slugified / trimmed) because
+  // save() stores them that way.
+  const isDirty = useMemo(() => {
+    if (loading) return false;
+    return (
+      title !== saved.title ||
+      slugify(slug) !== saved.slug ||
+      excerpt !== saved.excerpt ||
+      metaTitle !== saved.metaTitle ||
+      metaDescription !== saved.metaDescription ||
+      canonicalUrl.trim() !== saved.canonicalUrl ||
+      normContent(content) !== normContent(saved.content) ||
+      featureImage !== saved.featureImage ||
+      categoryId !== saved.categoryId ||
+      published !== saved.published
+    );
+  }, [loading, title, slug, excerpt, metaTitle, metaDescription, canonicalUrl, content, featureImage, categoryId, published, saved]);
+
+  const resetToSnapshot = useCallback((snap: SavedSnapshot) => {
+    setTitle(snap.title);
+    setSlug(snap.slug);
+    setSlugTouched(snap.slugTouched);
+    setExcerpt(snap.excerpt);
+    setMetaTitle(snap.metaTitle);
+    setMetaDescription(snap.metaDescription);
+    setCanonicalUrl(snap.canonicalUrl);
+    setCanonicalTouched(snap.canonicalTouched);
+    setContent(snap.content);
+    setFeatureImage(snap.featureImage);
+    setCategoryId(snap.categoryId);
+    setPublished(snap.published);
+  }, []);
+
+  // Called by AdminLayout instead of navigating when the user clicks a
+  // sidebar/footer navigation item. Navigation only happens via proceed(),
+  // so the dialog can save or discard first.
+  const requestNavigation = useCallback((to: string, proceed: () => void) => {
+    if (!isDirty) { proceed(); return; }
+    pendingNavRef.current = { to, proceed };
+    setGuardOpen(true);
+  }, [isDirty]);
+
+  const cancelGuard = useCallback(() => {
+    pendingNavRef.current = null;
+    setGuardOpen(false);
+  }, []);
+
+  const discardGuard = useCallback(() => {
+    const pending = pendingNavRef.current;
+    pendingNavRef.current = null;
+    setGuardOpen(false);
+    if (!pending) return;
+    // Navigating to the page we are already on does not unmount the
+    // editor, so discard the visible edits explicitly.
+    if (pending.to === location.pathname) resetToSnapshot(saved);
+    pending.proceed();
+  }, [location.pathname, resetToSnapshot, saved]);
+
+  const saveGuard = useCallback(async () => {
+    const ok = await save(false, { skipNavigate: true });
+    if (!ok) return; // validation/API error already toasted; stay in dialog
+    const pending = pendingNavRef.current;
+    pendingNavRef.current = null;
+    setGuardOpen(false);
+    if (!pending) return;
+    // Saving then "continuing" to a fresh New Post page should leave a
+    // clean editor behind (same-page navigation does not unmount).
+    if (pending.to === location.pathname && isNew) resetToSnapshot(EMPTY_SNAPSHOT);
+    pending.proceed();
+  }, [location.pathname, isNew, resetToSnapshot]);
+
+  // Tab close / refresh / same-tab URL typing: browsers only allow a
+  // generic prompt here, but it still prevents silent data loss.
+  useEffect(() => {
+    if (!isDirty) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -147,6 +316,7 @@ function Inner() {
   return (
     <AdminLayout
       title={isNew ? "New Post" : "Edit Post"}
+      interceptNavigation={requestNavigation}
       actions={
         <>
           <div className="flex items-center gap-2 text-sm mr-2">
@@ -197,7 +367,22 @@ function Inner() {
                 <option value="">— None —</option>
                 {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
-              <Link to="/admin/categories" className="block text-xs text-primary hover:underline">Manage categories</Link>
+              <Link
+                to="/admin/categories"
+                onClick={(e) => {
+                  if (isDirty) {
+                    e.preventDefault();
+                    pendingNavRef.current = {
+                      to: "/admin/categories",
+                      proceed: () => nav("/admin/categories"),
+                    };
+                    setGuardOpen(true);
+                  }
+                }}
+                className="block text-xs text-primary hover:underline"
+              >
+                Manage categories
+              </Link>
             </div>
           </div>
 
@@ -262,6 +447,28 @@ function Inner() {
           </div>
         </section>
       </main>
+
+      <AlertDialog
+        open={guardOpen}
+        onOpenChange={(open) => { if (!open) cancelGuard(); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Unsaved changes</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved changes in this post. Do you want to save them before leaving?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button onClick={saveGuard} disabled={saving}>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              Save
+            </Button>
+            <Button variant="outline" onClick={discardGuard} disabled={saving}>Don't save</Button>
+            <Button variant="ghost" onClick={cancelGuard} disabled={saving}>Cancel</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }
