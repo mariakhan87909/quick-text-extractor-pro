@@ -226,6 +226,11 @@ function Inner() {
         <p className="text-xs text-muted-foreground">
           New pages are added here automatically when this screen loads ({SITE_ROUTE_PATHS.length} site pages tracked). Use “Sync pages” to refresh manually.
         </p>
+        <p className="text-sm font-medium">
+          {loading
+            ? "Loading pages…"
+            : `Total pages: ${rows.length} · Canonical set: ${rows.filter((r) => (r.canonical_url || "").trim()).length}`}
+        </p>
 
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
