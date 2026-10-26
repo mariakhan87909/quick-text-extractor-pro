@@ -69,6 +69,19 @@ const normContent = (h: string) => {
   return t === "" || t === "<p><br></p>" || t === "<p></p>" ? "" : t;
 };
 
+// Canonical URLs auto-derive from the slug for published posts unless the
+// user overrides them. The snapshot must hold the DISPLAYED value (after
+// the auto-sync effect settles), not the raw stored one: a published post
+// with a blank stored canonical shows the auto URL in the field, so a
+// snapshot of "" would look dirty the moment the effect fills it in.
+const autoCanonicalFor = (slugVal: string) => {
+  const s = slugify(slugVal);
+  return s ? `https://www.advimagetotext.com/blog/${s}` : "";
+};
+
+const displayedCanonical = (stored: string, isPublished: boolean, slugVal: string) =>
+  stored ? stored : isPublished ? autoCanonicalFor(slugVal) : "";
+
 function Inner() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -95,6 +108,28 @@ function Inner() {
   const [guardOpen, setGuardOpen] = useState(false);
   const pendingNavRef = useRef<{ to: string; proceed: () => void } | null>(null);
 
+  // While true, the next content change is Quill's mount-time normalization
+  // echo for a just-loaded (or just-restored) post: react-quill-new applies
+  // the HTML through the clipboard on mount and reports back getSemanticHTML,
+  // which can differ in string form from the stored HTML. Adopt that echo
+  // as the baseline instead of flagging it as a user edit. A timeout clears
+  // the flag for the no-echo case (already-stable HTML) so real edits are
+  // never swallowed — the echo fires synchronously during mount, while a
+  // user cannot type before the editor has painted.
+  const normalizePendingRef = useRef(false);
+  const armNormalizeAdoption = useCallback(() => {
+    normalizePendingRef.current = true;
+    window.setTimeout(() => { normalizePendingRef.current = false; }, 0);
+  }, []);
+
+  const handleContentChange = useCallback((html: string) => {
+    setContent(html);
+    if (normalizePendingRef.current) {
+      normalizePendingRef.current = false;
+      setSaved((prev) => ({ ...prev, content: html }));
+    }
+  }, []);
+
   useEffect(() => {
     supabase.from("categories").select("*").order("name").then(({ data }) => {
       setCats((data as Category[]) ?? []);
@@ -110,9 +145,13 @@ function Inner() {
         setMetaTitle(data.meta_title ?? "");
         setMetaDescription(data.meta_description ?? "");
         const savedCanonical = (data as any).canonical_url ?? "";
-        setCanonicalUrl(savedCanonical);
-        // Treat as "auto" if blank or matches the auto-derived URL for the saved slug
-        const autoForSaved = `https://www.advimagetotext.com/blog/${data.slug}`;
+        // Treat as "auto" if blank or matches the auto-derived URL for the saved slug.
+        // The field (and the snapshot) must hold the DISPLAYED canonical: for a
+        // published post with a blank stored canonical the auto-sync effect
+        // fills in the auto URL, and snapshotting "" would read as dirty.
+        const autoForSaved = autoCanonicalFor(data.slug);
+        const shownCanonical = displayedCanonical(savedCanonical, data.published, data.slug);
+        setCanonicalUrl(shownCanonical);
         setCanonicalTouched(!!savedCanonical && savedCanonical !== autoForSaved);
         setContent(data.content ?? "");
         setFeatureImage(data.feature_image ?? "");
@@ -120,18 +159,19 @@ function Inner() {
         setPublished(data.published);
         setSaved({
           title: data.title,
-          slug: data.slug,
+          slug: slugify(data.slug),
           slugTouched: true,
           excerpt: data.excerpt ?? "",
           metaTitle: data.meta_title ?? "",
           metaDescription: data.meta_description ?? "",
-          canonicalUrl: savedCanonical,
+          canonicalUrl: shownCanonical,
           canonicalTouched: !!savedCanonical && savedCanonical !== autoForSaved,
           content: data.content ?? "",
           featureImage: data.feature_image ?? "",
           categoryId: data.category_id ?? "",
           published: data.published,
         });
+        armNormalizeAdoption();
         setLoading(false);
       });
     }
@@ -192,7 +232,10 @@ function Inner() {
     setPublished(finalPublished);
     // Reset the dirty baseline to exactly what was stored (slug stored
     // slugified, canonical stored trimmed), so the guard does not fire
-    // for the save's own follow-up navigation.
+    // for the save's own follow-up navigation. The canonical baseline is
+    // the DISPLAYED value: with auto mode on, the effect refills the auto
+    // URL after setPublished, so snapshotting a blank stored value would
+    // read as dirty (e.g. publishing a draft whose canonical was blank).
     setSaved({
       title,
       slug: payload.slug,
@@ -200,7 +243,7 @@ function Inner() {
       excerpt,
       metaTitle,
       metaDescription,
-      canonicalUrl: payload.canonical_url ?? "",
+      canonicalUrl: displayedCanonical(payload.canonical_url ?? "", finalPublished, payload.slug),
       canonicalTouched,
       content,
       featureImage: featureImage || "",
@@ -257,7 +300,11 @@ function Inner() {
     setFeatureImage(snap.featureImage);
     setCategoryId(snap.categoryId);
     setPublished(snap.published);
-  }, []);
+    // Restoring content re-applies it through Quill, which may echo back a
+    // normalized form — adopt that echo as the baseline (same as on load)
+    // so a just-discarded editor does not instantly read as dirty again.
+    armNormalizeAdoption();
+  }, [armNormalizeAdoption]);
 
   // Called by AdminLayout instead of navigating when the user clicks a
   // sidebar/footer navigation item. Navigation only happens via proceed(),
@@ -417,7 +464,7 @@ function Inner() {
         <section className="space-y-3">
           <h2 className="text-base font-semibold">Content</h2>
           <div className="overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40 [&_.ql-toolbar.ql-snow]:border-x-0 [&_.ql-toolbar.ql-snow]:border-t-0 [&_.ql-toolbar.ql-snow]:border-b [&_.ql-toolbar.ql-snow]:bg-muted/40 [&_.ql-container.ql-snow]:border-0 [&_.ql-editor]:h-[420px] [&_.ql-editor]:overflow-y-auto [&_.ql-editor]:px-4 [&_.ql-editor]:py-4 [&_.ql-editor]:text-[15px] [&_.ql-editor]:leading-relaxed sm:[&_.ql-editor]:h-[520px] sm:[&_.ql-editor]:px-6">
-            <RichEditor value={content} onChange={setContent} />
+            <RichEditor value={content} onChange={handleContentChange} />
           </div>
         </section>
 
