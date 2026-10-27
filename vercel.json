@@ -81,6 +81,18 @@
       "destination": "/blog/index.html"
     },
     {
+      "source": "/blog/convert-handwritten-notes-to-text-ocr",
+      "destination": "/blog/convert-handwritten-notes-to-text-ocr/index.html"
+    },
+    {
+      "source": "/blog/copy-text-from-scanned-pdf",
+      "destination": "/blog/copy-text-from-scanned-pdf/index.html"
+    },
+    {
+      "source": "/blog/extract-text-from-images-online-ocr",
+      "destination": "/blog/extract-text-from-images-online-ocr/index.html"
+    },
+    {
       "source": "/bulk-image-to-text",
       "destination": "/bulk-image-to-text/index.html"
     },
