@@ -106,7 +106,7 @@ function copyMeta(route) {
   return t && d ? { title: decode(t[1]), desc: decode(d[1]) } : null;
 }
 
-function shell(template, route, { title, desc }, cluster) {
+function shell(template, route, { title, desc }, cluster, extra) {
   const url = SITE + route;
   let h = template.replace(/<title>[^<]*<\/title>/, `<title>${escText(title)}</title>`);
   const loc = routeLocale(route);
@@ -146,12 +146,22 @@ function shell(template, route, { title, desc }, cluster) {
   setTag(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escAttr(title)}" />`);
   setTag(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escAttr(desc)}" />`);
   setTag(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${url}" />`);
+  // Blog shells mirror BlogPost's Helmet extras (other shells don't need them).
+  if (extra) {
+    if (extra.ogType) setTag(/<meta property="og:type" content="[^"]*"\s*\/>/, `<meta property="og:type" content="${escAttr(extra.ogType)}" />`);
+    if (extra.twitterCard) setTag(/<meta name="twitter:card" content="[^"]*"\s*\/>/, `<meta name="twitter:card" content="${escAttr(extra.twitterCard)}" />`);
+    if (extra.image) {
+      setTag(/<meta property="og:image" content="[^"]*"\s*\/>/, `<meta property="og:image" content="${escAttr(extra.image)}" />`);
+      setTag(/<meta name="twitter:image" content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${escAttr(extra.image)}" />`);
+    }
+  }
   return h;
 }
 
 try {
   const routes = routeComponents();
   const done = [];
+  const blogRoutes = [];
   const writeVercel = process.argv.includes('--write-vercel');
   const distIndex = join(ROOT, 'dist/index.html');
 
@@ -177,6 +187,58 @@ try {
       writeFileSync(join(dir, 'index.html'), shell(template, route, meta, families.get(routeSlug(route))));
       done.push(route);
     }
+    // ---- blog post shells: /blog/<slug> is SKIPped from route shells, so
+    // posts served the homepage shell (canonical = homepage). Fetch published
+    // posts (anon read; RLS excludes trashed posts once the Trash migration
+    // runs) and write one shell per post with the post's OWN canonical +
+    // title/description, mirroring BlogPost's Helmet values (meta_title ||
+    // title, meta_description || excerpt, canonical_url || self URL).
+    // Fail-safe: a failed fetch only warns; posts keep today's behaviour.
+    try {
+      let envText = '';
+      try { envText = readFileSync(join(ROOT, '.env'), 'utf8'); } catch { /* Vercel builds use process.env */ }
+      const cleanEnv = (v) => (v ? v.replace(/^['"]|['"]$/g, '') : v);
+      const sbUrl = cleanEnv(process.env.VITE_SUPABASE_URL)
+        || cleanEnv(envText.match(/VITE_SUPABASE_URL=(\S+)/)?.[1]);
+      const sbKey = cleanEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY)
+        || cleanEnv(envText.match(/VITE_SUPABASE_PUBLISHABLE_KEY=(\S+)/)?.[1]);
+      if (sbUrl && sbKey) {
+        const res = await fetch(`${sbUrl}/rest/v1/posts?select=slug,title,excerpt,feature_image,meta_title,meta_description,canonical_url&published=eq.true`, {
+          headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+        });
+        if (res.ok) {
+          const posts = await res.json();
+          for (const p of posts) {
+            const slug = String(p.slug || '').trim();
+            if (!slug) continue;
+            const title = String(p.meta_title || p.title || '').trim();
+            if (!title) continue;
+            const desc = String(p.meta_description || p.excerpt || '').trim();
+            const route = `/blog/${slug}`;
+            let h = shell(template, route, { title, desc }, null, {
+              image: p.feature_image || null,
+              ogType: 'article',
+              twitterCard: 'summary_large_image',
+            });
+            // Custom stored canonical wins over the self URL (BlogPost rule).
+            if (p.canonical_url) {
+              const cu = String(p.canonical_url);
+              const canonical = cu.startsWith('http') ? cu : SITE + (cu.startsWith('/') ? cu : `/${cu}`);
+              h = h.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${escAttr(canonical)}" />`);
+            }
+            const dir = join(ROOT, 'dist', 'blog', slug);
+            mkdirSync(dir, { recursive: true });
+            writeFileSync(join(dir, 'index.html'), h);
+            blogRoutes.push(route);
+          }
+          console.log(`prerender-meta: ${blogRoutes.length} blog post shells written`);
+        } else {
+          console.warn('prerender-meta: WARNING — blog post fetch failed; blog shells skipped');
+        }
+      } else {
+        console.warn('prerender-meta: WARNING — no Supabase env; blog shells skipped');
+      }
+    } catch (e) { console.warn('prerender-meta: blog post shells failed:', e?.message); }
     // Homepage: '/' is excluded from isShellRoute (its vercel rewrite would
     // be a bogus '//index.html'), but it still deserves a static shell —
     // canonical + title/description for non-JS crawlers. The template is
@@ -270,7 +332,7 @@ try {
       !!r.destination && r.destination.endsWith('/index.html') && r.destination !== '/index.html';
     const kept = (v.rewrites || []).filter((r) => !isShellRewrite(r));
     const catchAllIdx = kept.findIndex((r) => r.destination === '/index.html');
-    const shellRewrites = done.sort().map((route) => ({
+    const shellRewrites = [...done, ...blogRoutes].sort().map((route) => ({
       source: route,
       destination: `${route}/index.html`,
     }));
