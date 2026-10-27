@@ -17,6 +17,7 @@
 // Fail-safe: a route whose meta cannot be extracted is skipped and keeps
 // today's behaviour; nothing here can fail the build.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -320,6 +321,54 @@ try {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
     writeFileSync(join(ROOT, 'dist', 'sitemap.xml'), xml);
     console.log(`prerender-meta: sitemap.xml written (${entries.length} urls)`);
+
+    // ---- PWA service-worker precache ----
+    // VitePWA generates dist/sw.js DURING `vite build`, before this script
+    // writes the per-route shells — so the SW precache manifest contains
+    // only the homepage shell + assets. The SW's navigation fallback then
+    // serves the homepage shell for EVERY page, and the SPA appends the
+    // page's own canonical on top: the rendered DOM ends up with TWO
+    // canonicals (homepage first, page second) — exactly what SEO tools
+    // report on tool pages. Append every shell (route + blog) with an MD5
+    // revision so the precache route (directoryIndex) serves the page's own
+    // shell. Idempotent: re-runs skip entries already present. Fail-safe:
+    // any unexpected SW format warns and leaves the file untouched.
+    try {
+      const swPath = join(ROOT, 'dist', 'sw.js');
+      if (existsSync(swPath)) {
+        const sw = readFileSync(swPath, 'utf8');
+        const md5 = (p) => createHash('md5').update(readFileSync(p)).digest('hex');
+        const shellRels = [...done, ...blogRoutes]
+          .filter((r) => r !== '/')
+          .map((r) => `${r.slice(1)}/index.html`);
+        const missing = shellRels.filter((rel) => {
+          const full = join(ROOT, 'dist', rel);
+          return existsSync(full) && !sw.includes(`"${rel}"`);
+        });
+        let next = sw;
+        let added = 0;
+        if (missing.length) {
+          const add = missing.map((rel) => `{url:"${rel}",revision:"${md5(join(ROOT, 'dist', rel))}"}`).join(',');
+          // Generated form: precacheAndRoute([...], {}) — the manifest array
+          // closes with `],` before the options object, not `])`.
+          const m = next.match(/precacheAndRoute\(\[(.*?)\]\s*,/s);
+          if (m) { next = next.replace(m[0], `precacheAndRoute([${m[1]},${add}],`); added = missing.length; }
+          else console.warn('prerender-meta: WARNING — sw.js precache format unrecognized; shells not added');
+        }
+        // The homepage shell (dist/index.html) is overwritten by this script
+        // AFTER the SW was generated, so its precached revision is stale —
+        // refresh it so SW updates track the final shell content.
+        const homeFull = join(ROOT, 'dist', 'index.html');
+        if (existsSync(homeFull)) {
+          const homeHash = md5(homeFull);
+          next = next.replace(/(\{url:"index\.html",revision:")[^"]*(")}/, `$1${homeHash}$2}`);
+        }
+        if (next !== sw) {
+          writeFileSync(swPath, next);
+          console.log(`prerender-meta: sw.js precache +${added} shell entries (homepage revision refreshed)`);
+        }
+      }
+    } catch (e) { console.warn('prerender-meta: sw precache update failed (build continues):', e?.message); }
   }
 
   if (writeVercel) {
