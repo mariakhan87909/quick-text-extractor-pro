@@ -118,7 +118,12 @@ export default function GlobalPageSeo() {
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", row.meta_title);
     setMeta('meta[name="keywords"]', "name", "keywords", row.keywords);
     setMeta('meta[name="robots"]', "name", "robots", row.robots);
-  }, [row]);
+    // Canonical + og:url: applied imperatively because Helmet does not
+    // dedupe <link> tags — the page's own canonical must be removed.
+    const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
+    setCanonical(canonical);
+    setMeta('meta[property="og:url"]', "property", "og:url", canonical);
+  }, [row, normalized]);
 
   // Fallback when the admin has not saved a page_seo row for this route:
   // every known public page still gets a self-referencing canonical + og:url
@@ -151,8 +156,9 @@ export default function GlobalPageSeo() {
     );
   }
 
-  const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
-
+  // Canonical + og:url are applied imperatively in the effect above
+  // (Helmet can't dedupe <link> tags), so they are intentionally NOT
+  // rendered here.
   return (
     <Helmet prioritizeSeoTags>
       {row.meta_title && <title>{row.meta_title}</title>}
@@ -161,8 +167,6 @@ export default function GlobalPageSeo() {
       {row.meta_description && <meta name="description" content={row.meta_description} />}
       {row.meta_description && <meta property="og:description" content={row.meta_description} />}
       {row.meta_description && <meta name="twitter:description" content={row.meta_description} />}
-      <link rel="canonical" href={canonical} />
-      <meta property="og:url" content={canonical} />
       {row.og_image && <meta property="og:image" content={row.og_image} />}
       {row.og_image && <meta name="twitter:image" content={row.og_image} />}
       {row.robots && <meta name="robots" content={row.robots} />}
