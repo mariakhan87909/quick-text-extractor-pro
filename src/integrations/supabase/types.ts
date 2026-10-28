@@ -17,6 +17,7 @@ export type Database = {
       admin_settings: {
         Row: {
           admin_slug: string | null
+          api_providers: Json
           bulk_requires_payment: boolean
           free_image_limit: number
           free_limit_enabled: boolean
@@ -25,6 +26,7 @@ export type Database = {
         }
         Insert: {
           admin_slug?: string | null
+          api_providers?: Json
           bulk_requires_payment?: boolean
           free_image_limit?: number
           free_limit_enabled?: boolean
@@ -33,6 +35,7 @@ export type Database = {
         }
         Update: {
           admin_slug?: string | null
+          api_providers?: Json
           bulk_requires_payment?: boolean
           free_image_limit?: number
           free_limit_enabled?: boolean
