@@ -129,9 +129,12 @@ export default function GlobalPageSeo() {
     // A MutationObserver keeps enforcing it because Helmet re-appends its
     // own canonical on later re-renders.
     const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
-    setCanonical(canonical);
-    setMeta('meta[property="og:url"]', "property", "og:url", canonical);
-    const observer = new MutationObserver(() => setCanonical(canonical));
+    const enforce = () => {
+      setCanonical(canonical);
+      setMeta('meta[property="og:url"]', "property", "og:url", canonical);
+    };
+    enforce();
+    const observer = new MutationObserver(enforce);
     observer.observe(document.head, { childList: true });
     return () => observer.disconnect();
   }, [row, normalized]);
