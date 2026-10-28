@@ -36,6 +36,24 @@ function setMeta(selector: string, attr: "name" | "property", key: string, conte
   existing.forEach((el) => el.setAttribute("content", content));
 }
 
+/**
+ * Imperatively force THE canonical link. Helmet never dedupes <link> tags,
+ * so a page's own <link rel="canonical"> (ToolShell, ContentSeo, Index...)
+ * would otherwise coexist with the admin override and Google would ignore
+ * the admin one. Remove every existing canonical and append exactly one.
+ */
+function setCanonical(href: string) {
+  if (typeof document === "undefined") return;
+  document.head
+    .querySelectorAll<HTMLLinkElement>('link[rel="canonical"]')
+    .forEach((el) => el.remove());
+  const el = document.createElement("link");
+  el.setAttribute("rel", "canonical");
+  el.setAttribute("href", href);
+  el.setAttribute("data-page-seo", "true");
+  document.head.appendChild(el);
+}
+
 // Global admin-managed SEO overrides. Reads the `page_seo` row matching the
 // current pathname and injects <Helmet> tags. Updates live (realtime) whenever
 // the row is edited in Admin → Page SEO. Skips admin & blog post routes

@@ -919,7 +919,7 @@ const renderPageImage = async (
 
 const ocrPageToText = async (page: any, viewport: any): Promise<string> => {
   const shot = await renderPageImage(page, viewport, 3);
-  const blob = new Blob([shot.data], { type: 'image/png' });
+  const blob = new Blob([new Uint8Array(shot.data)], { type: 'image/png' });
   const file = new File([blob], 'pdf-page.png', { type: 'image/png' });
   const result = await extractTextFromImage(file, () => {}, true, false, false, 'precision');
   return result?.text || '';
