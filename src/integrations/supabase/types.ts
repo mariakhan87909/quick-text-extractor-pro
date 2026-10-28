@@ -10,14 +10,13 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
       admin_settings: {
         Row: {
           admin_slug: string | null
-          api_providers: Json
           bulk_requires_payment: boolean
           free_image_limit: number
           free_limit_enabled: boolean
@@ -26,7 +25,6 @@ export type Database = {
         }
         Insert: {
           admin_slug?: string | null
-          api_providers?: Json
           bulk_requires_payment?: boolean
           free_image_limit?: number
           free_limit_enabled?: boolean
@@ -35,7 +33,6 @@ export type Database = {
         }
         Update: {
           admin_slug?: string | null
-          api_providers?: Json
           bulk_requires_payment?: boolean
           free_image_limit?: number
           free_limit_enabled?: boolean
