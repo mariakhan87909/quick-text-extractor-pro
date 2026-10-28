@@ -40,18 +40,24 @@ function setMeta(selector: string, attr: "name" | "property", key: string, conte
  * Imperatively force THE canonical link. Helmet never dedupes <link> tags,
  * so a page's own <link rel="canonical"> (ToolShell, ContentSeo, Index...)
  * would otherwise coexist with the admin override and Google would ignore
- * the admin one. Remove every existing canonical and append exactly one.
+ * the admin one. Rewrite the first canonical in place and remove the rest,
+ * so exactly one remains with the admin's href.
  */
 function setCanonical(href: string) {
   if (typeof document === "undefined") return;
-  document.head
-    .querySelectorAll<HTMLLinkElement>('link[rel="canonical"]')
-    .forEach((el) => el.remove());
-  const el = document.createElement("link");
-  el.setAttribute("rel", "canonical");
-  el.setAttribute("href", href);
-  el.setAttribute("data-page-seo", "true");
-  document.head.appendChild(el);
+  const links = document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
+  if (links.length === 0) {
+    const el = document.createElement("link");
+    el.setAttribute("rel", "canonical");
+    el.setAttribute("href", href);
+    el.setAttribute("data-page-seo", "true");
+    document.head.appendChild(el);
+    return;
+  }
+  links.forEach((el, i) => {
+    if (i === 0) el.setAttribute("href", href);
+    else el.remove();
+  });
 }
 
 // Global admin-managed SEO overrides. Reads the `page_seo` row matching the
@@ -119,10 +125,15 @@ export default function GlobalPageSeo() {
     setMeta('meta[name="keywords"]', "name", "keywords", row.keywords);
     setMeta('meta[name="robots"]', "name", "robots", row.robots);
     // Canonical + og:url: applied imperatively because Helmet does not
-    // dedupe <link> tags — the page's own canonical must be removed.
+    // dedupe <link> tags — the page's own canonical must be overridden.
+    // A MutationObserver keeps enforcing it because Helmet re-appends its
+    // own canonical on later re-renders.
     const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
     setCanonical(canonical);
     setMeta('meta[property="og:url"]', "property", "og:url", canonical);
+    const observer = new MutationObserver(() => setCanonical(canonical));
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
   }, [row, normalized]);
 
   // Fallback when the admin has not saved a page_seo row for this route:
