@@ -55,7 +55,7 @@ const ContentSeo: React.FC<ContentSeoProps> = ({
       <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />
       {alternates.length > 1 && alternates.map((a) => (
-        <link key={a.code} rel="alternate" hrefLang={a.code} href={`${SITE_URL}${a.path}`} />
+        <link key={a.locale} rel="alternate" hrefLang={a.locale} href={`${SITE_URL}${a.path}`} />
       ))}
       {alternates.length > 1 && (
         <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}${slug}`} />

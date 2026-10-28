@@ -36,6 +36,30 @@ function setMeta(selector: string, attr: "name" | "property", key: string, conte
   existing.forEach((el) => el.setAttribute("content", content));
 }
 
+/**
+ * Imperatively force THE canonical link. Helmet never dedupes <link> tags,
+ * so a page's own <link rel="canonical"> (ToolShell, ContentSeo, Index...)
+ * would otherwise coexist with the admin override and Google would ignore
+ * the admin one. Rewrite the first canonical in place and remove the rest,
+ * so exactly one remains with the admin's href.
+ */
+function setCanonical(href: string) {
+  if (typeof document === "undefined") return;
+  const links = document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
+  if (links.length === 0) {
+    const el = document.createElement("link");
+    el.setAttribute("rel", "canonical");
+    el.setAttribute("href", href);
+    el.setAttribute("data-page-seo", "true");
+    document.head.appendChild(el);
+    return;
+  }
+  links.forEach((el, i) => {
+    if (i === 0) el.setAttribute("href", href);
+    else el.remove();
+  });
+}
+
 // Global admin-managed SEO overrides. Reads the `page_seo` row matching the
 // current pathname and injects <Helmet> tags. Updates live (realtime) whenever
 // the row is edited in Admin → Page SEO. Skips admin & blog post routes
@@ -100,7 +124,20 @@ export default function GlobalPageSeo() {
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", row.meta_title);
     setMeta('meta[name="keywords"]', "name", "keywords", row.keywords);
     setMeta('meta[name="robots"]', "name", "robots", row.robots);
-  }, [row]);
+    // Canonical + og:url: applied imperatively because Helmet does not
+    // dedupe <link> tags — the page's own canonical must be overridden.
+    // A MutationObserver keeps enforcing it because Helmet re-appends its
+    // own canonical on later re-renders.
+    const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
+    const enforce = () => {
+      setCanonical(canonical);
+      setMeta('meta[property="og:url"]', "property", "og:url", canonical);
+    };
+    enforce();
+    const observer = new MutationObserver(enforce);
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
+  }, [row, normalized]);
 
   // Fallback when the admin has not saved a page_seo row for this route:
   // every known public page still gets a self-referencing canonical + og:url
@@ -133,8 +170,9 @@ export default function GlobalPageSeo() {
     );
   }
 
-  const canonical = row.canonical_url ? absoluteUrl(row.canonical_url) : absoluteUrl(normalized);
-
+  // Canonical + og:url are applied imperatively in the effect above
+  // (Helmet can't dedupe <link> tags), so they are intentionally NOT
+  // rendered here.
   return (
     <Helmet prioritizeSeoTags>
       {row.meta_title && <title>{row.meta_title}</title>}
@@ -143,8 +181,6 @@ export default function GlobalPageSeo() {
       {row.meta_description && <meta name="description" content={row.meta_description} />}
       {row.meta_description && <meta property="og:description" content={row.meta_description} />}
       {row.meta_description && <meta name="twitter:description" content={row.meta_description} />}
-      <link rel="canonical" href={canonical} />
-      <meta property="og:url" content={canonical} />
       {row.og_image && <meta property="og:image" content={row.og_image} />}
       {row.og_image && <meta name="twitter:image" content={row.og_image} />}
       {row.robots && <meta name="robots" content={row.robots} />}
