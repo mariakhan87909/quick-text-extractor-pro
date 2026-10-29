@@ -22,14 +22,14 @@ const Index = () => {
   const ratingStats = useRatingStats();
   return <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Image to Text Converter — #1 AI OCR, No Login, 50 Images at Once</title>
-        <meta name="description" content="Convert images to text with #1 accurate AI OCR. Extract text from 50 images at once — no login, no limits, 100% free. JPG, PNG, PDF supported." />
+        <title>Image to Text Converter — Free OCR, Extract Text from Images</title>
+        <meta name="description" content="Extract text from images, screenshots and scans with free OCR. No signup, no watermark. Copy the text or download it as a file." />
         <link rel="canonical" href="https://www.advimagetotext.com/" />
         
         {/* Open Graph */}
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Free Image to Text Converter - AI OCR Tool" />
-        <meta property="og:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text in seconds." />
+        <meta property="og:title" content="Free Image to Text Converter - OCR Tool" />
+        <meta property="og:description" content="Turn photos, screenshots and scans into editable text in seconds. Free, no signup, nothing stored afterwards." />
         <meta property="og:url" content={SITE_URL} />
         <meta property="og:site_name" content="Advance ImageToText" />
         <meta property="og:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
@@ -39,12 +39,12 @@ const Index = () => {
         
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Free Image to Text Converter - AI OCR Tool" />
-        <meta name="twitter:description" content="Extract text from images instantly with our free AI-powered OCR tool. Convert JPG, PNG photos to editable text." />
+        <meta name="twitter:title" content="Free Image to Text Converter - OCR Tool" />
+        <meta name="twitter:description" content="Turn photos, screenshots and scans into editable text. Free, no signup." />
         <meta name="twitter:image" content={`${SITE_URL}/image-to-text/advance-image-to-text.png`} />
         
         {/* Additional SEO */}
-        <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, free OCR tool" />
+        <meta name="keywords" content="image to text, OCR, optical character recognition, photo to text, picture to text converter, extract text from image, JPG to text, PNG to text, screenshot to text, free OCR tool" />
         <meta name="author" content="Advance ImageToText" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <link rel="alternate" hrefLang="en" href={SITE_URL} />
@@ -55,7 +55,7 @@ const Index = () => {
           "@context": "https://schema.org",
           "@type": "WebApplication",
           "name": "Advance ImageToText",
-          "description": "Free AI-powered OCR tool to extract text from images",
+          "description": "Free OCR tool that turns photos, screenshots and scans into editable text",
           "url": SITE_URL,
           "applicationCategory": "UtilityApplication",
           "operatingSystem": "Web Browser",
@@ -64,7 +64,7 @@ const Index = () => {
             "price": "0",
             "priceCurrency": "USD"
           },
-          ...(Number(ratingStats.reviewCount) > 0
+          ...(ratingStats.reviewCount > 0
             ? {
                 "aggregateRating": {
                   "@type": "AggregateRating",
@@ -75,7 +75,7 @@ const Index = () => {
                 }
               }
             : {}),
-          "featureList": ["AI-Powered OCR", "Multi-language Support", "Batch Processing", "Privacy Focused", "Mobile Friendly", "Free to Use"]
+          "featureList": ["Text extraction from images", "Many languages", "Batch processing", "Copy or download as text or Word", "Works on mobile", "Free, no signup"]
         })}
         </script>
         
@@ -104,7 +104,7 @@ const Index = () => {
               "name": "What is an image to text converter?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "An image to text converter is an online OCR (Optical Character Recognition) tool that extracts text from images such as JPG, PNG, GIF, and scanned documents, and converts it into editable, copyable text. It uses AI-powered technology to recognize printed and handwritten text in 100+ languages."
+                "text": "An image to text converter is an OCR tool: it reads the words inside a picture — a photo, screenshot or scan — and returns them as text you can copy, edit and search. It works on JPG, PNG, GIF, WebP, BMP and TIFF images."
               }
             },
             {
@@ -112,7 +112,7 @@ const Index = () => {
               "name": "How to extract text from an image for free?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "To extract text from an image for free: 1) Go to advimagetotext.com, 2) Upload your image by dragging and dropping or clicking browse, 3) The AI automatically processes and extracts all readable text, 4) Copy the extracted text or download it as a TXT file. No signup or payment required."
+                "text": "To extract text from an image for free: 1) Go to advimagetotext.com, 2) Upload your image by dragging and dropping or clicking browse, 3) The OCR engine reads the words in order, 4) Copy the extracted text or download it as a TXT file. No signup or payment required."
               }
             },
             {
@@ -120,7 +120,7 @@ const Index = () => {
               "name": "Is image to text converter safe and private?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, our image to text converter is completely safe and private. All image processing happens locally in your browser using client-side technology. Your images are never uploaded to any server, ensuring 100% privacy and security for sensitive documents."
+                "text": "Your images are used only to extract the text and are not stored afterwards. For highly sensitive documents, use your own judgment, as with any online tool."
               }
             },
             {
@@ -128,7 +128,7 @@ const Index = () => {
               "name": "What image formats are supported for text extraction?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Our OCR tool supports all major image formats including JPG/JPEG, PNG, GIF, WebP, BMP, and TIFF. It works with photos, screenshots, scanned documents, and handwritten notes. Maximum file size is 10MB per image."
+                "text": "Our OCR tool supports JPG/JPEG, PNG, GIF, WebP, BMP, and TIFF. It works with photos, screenshots and scanned documents. Maximum file size is 10MB per image."
               }
             },
             {
@@ -136,7 +136,7 @@ const Index = () => {
               "name": "How accurate is AI-powered OCR text extraction?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Our AI-powered OCR achieves 95%+ accuracy for clear, well-lit images with standard fonts. Accuracy depends on image quality, font type, and text complexity. The tool supports 100+ languages and can handle both printed and handwritten text."
+                "text": "Clean printed text in a sharp, well-lit photo or screenshot reads very cleanly. Accuracy drops on blurry photos, unusual fonts and handwriting, so proofread the result before you rely on it, especially numbers and names."
               }
             },
             {
@@ -144,7 +144,7 @@ const Index = () => {
               "name": "Can I extract text from images in multiple languages?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes, our image to text converter supports text extraction in over 100 languages including English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese, and many more. You can select your target language before processing."
+                "text": "Yes. Pick the language printed in the image before you extract — that setting matters more than most people expect. English, Spanish, French, German, Chinese, Japanese, Arabic, Hindi, Russian, Portuguese and more are supported."
               }
             },
             {
@@ -166,7 +166,7 @@ const Index = () => {
           "@context": "https://schema.org",
           "@type": "HowTo",
           "name": "How to Extract Text from an Image Online for Free",
-          "description": "Convert any image to editable text in 3 simple steps using our free AI-powered OCR tool. No signup required.",
+          "description": "Convert any image to editable text in 3 simple steps using our free OCR tool. No signup required.",
           "totalTime": "PT30S",
           "tool": [{ "@type": "HowToTool", "name": "Web browser" }],
           "step": [
@@ -180,15 +180,15 @@ const Index = () => {
             {
               "@type": "HowToStep",
               "position": 2,
-              "name": "AI Processes the Image",
-              "text": "Our advanced AI-powered OCR engine automatically analyzes your image and extracts all readable text. Processing takes 2-10 seconds depending on image size and complexity.",
+              "name": "Text Is Read",
+              "text": "The OCR engine reads the words in your image in order. Pick the language first if the text is not English. Processing usually takes a few seconds depending on image size and complexity.",
               "url": "https://www.advimagetotext.com/"
             },
             {
               "@type": "HowToStep",
               "position": 3,
               "name": "Copy or Download the Extracted Text",
-              "text": "Review the extracted text, make any edits if needed, then copy it to your clipboard or download it as a TXT file. The text is ready to use in any document or application.",
+              "text": "Review the extracted text, fix anything it misread, then copy it to your clipboard or download it as a TXT file. The text is ready to use in any document or application.",
               "url": "https://www.advimagetotext.com/"
             }
           ]
@@ -200,7 +200,7 @@ const Index = () => {
           {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebPage",
-          "name": "Free Image to Text Converter - AI-Powered OCR Tool",
+          "name": "Free Image to Text Converter - OCR Tool",
           "speakable": {
             "@type": "SpeakableSpecification",
             "cssSelector": ["h1", ".hero-description"]
@@ -221,7 +221,7 @@ const Index = () => {
               
               {/* Description hidden on mobile/tablet, shown only on desktop */}
               <p className="hidden lg:block text-muted-foreground max-w-3xl mx-auto mb-2 hero-description text-base px-[14px] font-medium">
-                Extract text from any image, document, or photo instantly with fast, accurate AI-powered OCR.
+                Drop in a photo, screenshot or scan and get back text you can copy, edit and use. Sharp images read best — screenshots are the easiest of all.
               </p>
 
               {/* NEW Batch processing promo badge */}
@@ -233,7 +233,7 @@ const Index = () => {
                   NEW
                 </span>
                 <span className="text-xs text-foreground font-semibold">
-                  Batch Image to text <span className="font-normal">- 1000 images at once</span>
+                  Batch image to text <span className="font-normal">— convert a whole folder at once</span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-primary group-hover:translate-x-0.5 transition-transform" />
               </Link>
@@ -260,21 +260,18 @@ const Index = () => {
               </h2>
               <div className="space-y-3 sm:space-y-4 text-sm sm:text-lg text-muted-foreground">
                 <p>
-                  An Image to Text Converter is an online OCR <span className="text-primary">(Optical character recognition)</span> tool that extracts
-                  text from images and converts it into editable text. This means you can easily copy, paste, and
-                  edit text from images, such as JPGs and PNGs, without the hassle of manual typing. Working with PDFs? Try our{' '}
+                  An image to text converter reads the words inside a picture and hands them back as text you can copy, search and edit. The technology is called OCR — optical character recognition — and it works on photos, screenshots, scans and saved images in formats like JPG and PNG. Working with PDFs? Try our{' '}
                   <Link to="/pdf-to-text" className={linkCls}>PDF to Text</Link> or{' '}
                   <Link to="/pdf-to-word" className={linkCls}>PDF to Word</Link> converter instead.
                 </p>
                 <p>
-                  Gone are the days of tedious manual text entry. 😴
+                  How well it works depends on the picture. Clean screenshots and straight, well-lit photos of printed pages read almost perfectly. Handwriting is a different story: neat, evenly spaced writing sometimes comes through, cursive usually does not. Whatever you extract, give it one quick proofread before you rely on it — especially numbers, names and dates.
                 </p>
                 <p>
-                  Our advanced Image to Text Converter uses state-of-the-art OCR technology to quickly and
-                  accurately extract text from images, saving you time and effort. Explore all of our{' '}
+                  There is nothing to install and no account to create. Drop the image in, pick the language it is written in, and copy the result — or turn a set of scans into a{' '}
+                  <Link to="/image-to-pdf" className={linkCls}>PDF document</Link>. Explore all of our{' '}
                   <Link to="/features" className={linkCls}>OCR features</Link>, browse the{' '}
-                  <Link to="/blog" className={linkCls}>OCR blog</Link>, or convert your scans into a{' '}
-                  <Link to="/image-to-pdf" className={linkCls}>PDF document</Link>. 🤩
+                  <Link to="/blog" className={linkCls}>OCR blog</Link>, or read the guides there to see what to expect from different kinds of images.
                 </p>
               </div>
             </div>
@@ -299,7 +296,7 @@ const Index = () => {
                 Who can use our picture to text converter?
               </h2>
               <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-                Businesses, Educational institutions, Data entry professionals, can convert image to text 10x faster
+                For anyone who would otherwise retype what is already printed on the page.
               </p>
             </div>
 
@@ -311,7 +308,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Business automation</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Our image to text converter improves business automation by transforming documents into editable, searchable data. It reduces human labor, improves document storage, and enhances invoice, report, and presentation processing.
+                    Turn invoices, receipts and reports into text you can search, copy into spreadsheets and file properly — instead of retyping them or hunting through photo folders.
                   </p>
                 </CardContent>
               </Card>
@@ -323,7 +320,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Newspaper media</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Say goodbye to manual transcription! Convert printed articles, images, and clippings into digital text quickly with our picture to text tool. Digitizing newspaper articles and photographs allows you to share content instantly on social media and WhatsApp.
+                    Turn printed articles and clippings into digital text you can quote, archive and share, without transcribing them by hand.
                   </p>
                 </CardContent>
               </Card>
@@ -335,7 +332,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Finance Sector</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Financial professionals and accountants can automate the most time-consuming task of data entry using our text extractor from image. It saves your time and also minimizes the risks of human errors associated with manual data entry.
+                    Get the figures out of photographed receipts and statements into your books. Check every amount against the original — OCR reads digits well on clean images, but money is exactly where a proofread pays.
                   </p>
                 </CardContent>
               </Card>
@@ -347,7 +344,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Education</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    This photo to text converter is essential for students, instructors, and researchers since it converts scanned textbooks into editable Word files, speeds up grading by digitizing handwritten test responses, and makes it easier to digitize and analyze academic content.
+                    Turn textbook pages, handouts and whiteboard photos into notes you can search and edit. Scanned chapters become quotable text instead of pictures you scroll through.
                   </p>
                 </CardContent>
               </Card>
@@ -359,7 +356,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Health Sector</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    From medical records to health insurance forms, medical organizations handle vast amounts of paperwork. Our OCR based text extractor allows you to digitize patient data, diagnoses, treatment histories, and insurance payments.
+                    Digitize printed forms and records so they can be searched and filed, instead of living in a cabinet or a camera roll.
                   </p>
                 </CardContent>
               </Card>
@@ -371,7 +368,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2 sm:mb-3">Travelers</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Our photo to text converter tool is a valuable companion for travelers, providing a matchless text extraction from images while on the move. Whether you are capturing foreign signs, important documents, or menus, jpgtotext.com ensures you can quickly extract text from images. So get yourself equipped with the best companion for travels.
+                    Photograph a foreign sign, menu or timetable, extract the text, and translate it with the Image Translator instead of typing it out letter by letter.
                   </p>
                 </CardContent>
               </Card>
@@ -387,7 +384,7 @@ const Index = () => {
                 Why Choose Our OCR Tool?
               </h2>
               <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-                Powered by advanced AI algorithms for superior text extraction accuracy
+                No account, no install, no watermark on the text you take away.
               </p>
             </div>
 
@@ -399,7 +396,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Lightning Fast</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Extract text from images in seconds with our optimized AI processing pipeline.
+                    Most images are read in seconds, right in your browser.
                   </p>
                 </CardContent>
               </Card>
@@ -411,7 +408,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">High Accuracy</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Advanced OCR technology ensures precise text recognition from complex images.
+                    Printed text in a sharp, well-lit photo or screenshot comes back very clean. Blurry photos, fancy fonts and handwriting are where you should expect to proofread.
                   </p>
                 </CardContent>
               </Card>
@@ -423,7 +420,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Secure & Private</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Your images are processed locally and never stored on our servers.
+                    Your images are used only to extract the text and are not stored afterwards.
                   </p>
                 </CardContent>
               </Card>
@@ -435,7 +432,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Multi-Language</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Supports text extraction in multiple languages and character sets.
+                    Pick the language printed in the image before you extract — the right language setting is the single biggest accuracy lever after image quality.
                   </p>
                 </CardContent>
               </Card>
@@ -447,7 +444,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Export Options</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Download extracted text as TXT files or copy directly to clipboard.
+                    Copy it straight to the clipboard or download it as a text file, and turn it into a Word document when you need formatting.
                   </p>
                 </CardContent>
               </Card>
@@ -459,7 +456,7 @@ const Index = () => {
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold mb-2">Mobile Friendly</h3>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Works perfectly on all devices - desktop, tablet, and mobile.
+                    Photograph the page and extract the text in the same browser, on desktop, tablet or phone. Nothing to install.
                   </p>
                 </CardContent>
               </Card>
@@ -478,7 +475,7 @@ const Index = () => {
                 How It Works
               </h2>
               <p className="text-sm sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-                Simple 3-step process to extract text from any image
+                Three steps, no account.
               </p>
             </div>
 
@@ -489,7 +486,7 @@ const Index = () => {
                 </div>
                 <h3 className="text-lg sm:text-xl font-semibold mb-2">Upload Image</h3>
                 <p className="text-sm sm:text-base text-muted-foreground">
-                  Upload your image by dragging and dropping or clicking to browse files.
+                  Drop the image in or browse for it. JPG, PNG, WebP, GIF, BMP and TIFF all work.
                 </p>
               </div>
 
@@ -499,7 +496,7 @@ const Index = () => {
                 </div>
                 <h3 className="text-lg sm:text-xl font-semibold mb-2">AI Processing</h3>
                 <p className="text-sm sm:text-base text-muted-foreground">
-                  Our advanced AI analyzes your image and extracts all readable text.
+                  The OCR engine reads the words in order. Pick the language first if the text is not English.
                 </p>
               </div>
 
@@ -509,7 +506,7 @@ const Index = () => {
                 </div>
                 <h3 className="text-lg sm:text-xl font-semibold mb-2">Get Results</h3>
                 <p className="text-sm sm:text-base text-muted-foreground">
-                  Copy, edit, or download the extracted text in various formats.
+                  Copy the text, fix anything it misread, or download it as a text or Word file.
                 </p>
               </div>
             </div>
@@ -524,16 +521,16 @@ const Index = () => {
                 What are the best ways to pull text out of an image?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground mb-3 leading-relaxed">
-                Honestly, the fastest route is a browser-based OCR engine — no installs, no setup, no account.
+                The fastest route is a browser-based OCR engine — no installs, no setup, no account.
                 Drop a screenshot, receipt or scanned page into our{' '}
                 <a href="/" className="text-violet-600 no-underline hover:underline">image to text converter</a>{' '}
-                and you get clean, editable text in a second or two. If your file is a document rather than a photo,
+                and you get editable text in seconds. If your file is a document rather than a photo,
                 the{' '}
                 <a href="/pdf-to-word" className="text-violet-600 no-underline hover:underline">PDF to Word converter</a>{' '}
                 keeps the layout intact instead of flattening it.
               </p>
               <p className="text-sm sm:text-base text-muted-foreground mb-4 leading-relaxed">
-                That said, different jobs suit different engines. Here's where each of the popular options actually shines:
+                Different jobs suit different engines. Here is where each of the popular options actually earns its place:
               </p>
               <ul className="space-y-3 mb-4">
                 <li className="text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -558,7 +555,7 @@ const Index = () => {
                 </li>
               </ul>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                For everyday use — a lecture slide, a WhatsApp screenshot, a printed form — you don't need any of that
+                For everyday use — a lecture slide, a chat screenshot, a printed form — you do not need any of that
                 plumbing. Upload the image above, or read our{' '}
                 <a href="/blog" className="text-violet-600 no-underline hover:underline">OCR guides on the blog</a>{' '}
                 if you want to compare accuracy for your own files.
