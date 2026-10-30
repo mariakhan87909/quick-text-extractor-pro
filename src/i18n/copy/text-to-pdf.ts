@@ -4,14 +4,14 @@ import type { ToolCopy } from "../locales";
 export const COPY: Record<string, ToolCopy> = {
   en: {
     title: "Text to PDF Converter",
-    metaTitle: "Text to PDF — Type or Paste Text, Download a PDF Free",
-    metaDescription: "Turn plain text into a clean PDF document online for free. Paste your text, click once, and download a print-ready A4 PDF. No signup, nothing uploaded.",
+    metaTitle: "Text to PDF Converter — Paste Text, Download a PDF Free",
+    metaDescription: "Turn plain text into a clean, print-ready A4 PDF online, free. Paste your text, click once, download. No signup, nothing leaves your browser.",
     keywords: "text to pdf, txt to pdf, convert text to pdf, paste text to pdf, plain text pdf maker",
     badge: "Free text to PDF maker",
-    heroTitle: "Create a Clean PDF From Plain Text",
+    heroTitle: "Plain Words In, a Proper PDF Out",
     heroSubtitle: "Paste in notes, an essay, a list or a letter — this tool typesets it into a tidy A4 PDF with proper page breaks, ready to print, email or archive.",
     appName: "Text to PDF Converter",
-    appDescription: "Free online tool that converts plain text into a clean, print-ready PDF document.",
+    appDescription: "Free online tool that converts plain text into a clean, print-ready PDF document. No signup required.",
     features: [
       { title: "Automatic typesetting", text: "Long lines are wrapped to the page and new pages are added as your text grows — the PDF comes out clean without any formatting work from you." },
       { title: "Instant download", text: "Your PDF is generated in your browser the moment you click. No processing queues and no emailed-file delays." },
