@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Plus, Trash2, Pencil, Save, X, ExternalLink, Upload, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { uploadPostImage } from "@/components/RichEditor";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
-import { SITE_ROUTES, SITE_ROUTE_PATHS, routeLabel } from "@/lib/siteRoutes";
+import { SITE_ROUTES, routeLabel } from "@/lib/siteRoutes";
 
 interface PageSeo {
   id: string;
@@ -26,7 +27,49 @@ interface PageSeo {
   updated_at: string;
 }
 
-const SUGGESTED_PATHS = SITE_ROUTE_PATHS;
+/** Languages managed in Page SEO. English has no URL prefix; the rest live under /{code}. */
+const LOCALE_TABS = [
+  { code: "en", label: "English", prefix: "" },
+  { code: "es", label: "Español", prefix: "/es" },
+  { code: "fr", label: "Français", prefix: "/fr" },
+  { code: "pt", label: "Português", prefix: "/pt" },
+  { code: "ru", label: "Русский", prefix: "/ru" },
+] as const;
+
+type LocaleCode = (typeof LOCALE_TABS)[number]["code"];
+
+const LOCALE_PREFIXES = LOCALE_TABS.filter((t) => t.prefix !== "").map((t) => t.prefix);
+
+/** Which language tab a stored path belongs to (paths without a prefix count as English). */
+const pathLocale = (path: string): LocaleCode => {
+  for (const p of LOCALE_PREFIXES) {
+    if (path === p || path.startsWith(p + "/")) return p.slice(1) as LocaleCode;
+  }
+  return "en";
+};
+
+/**
+ * Base routes that have a page in every language (verified against the live
+ * sitemap): every site route except the homepage itself, /blog (posts are
+ * managed in the post editor), /account (not a public SEO page), and the
+ * language homepages (which are the tab roots themselves).
+ */
+const LOCALIZABLE_BASE_PATHS = SITE_ROUTES.map((r) => r.path).filter(
+  (p) => p !== "/" && p !== "/blog" && p !== "/account" && !LOCALE_PREFIXES.includes(p),
+);
+
+/** Full page set for one language tab: English keeps its own routes; other languages get home + prefixed routes. */
+const localePaths = (prefix: string): string[] =>
+  prefix === ""
+    ? SITE_ROUTES.map((r) => r.path).filter((p) => pathLocale(p) === "en")
+    : [prefix, ...LOCALIZABLE_BASE_PATHS.map((p) => prefix + p)];
+
+/** Friendly label for a row: base page label plus the language for non-English rows. */
+const labelFor = (path: string) => {
+  const loc = pathLocale(path);
+  const base = loc === "en" ? path : path.slice(("/" + loc).length);
+  return { label: routeLabel(base), loc };
+};
 
 
 const empty: Partial<PageSeo> = {
@@ -36,6 +79,9 @@ const empty: Partial<PageSeo> = {
 function Inner() {
   const [rows, setRows] = useState<PageSeo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<LocaleCode>("en");
+  const activePrefix = LOCALE_TABS.find((t) => t.code === activeTab)?.prefix ?? "";
+  const visibleRows = rows.filter((r) => pathLocale(r.path) === activeTab);
   const [editId, setEditId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Partial<PageSeo>>(empty);
   const [saving, setSaving] = useState(false);
@@ -51,13 +97,13 @@ function Inner() {
     return list;
   };
 
-  /** Auto-add any site route that isn't in Page SEO yet. */
-  const syncRoutes = async (silent = false) => {
+  /** Auto-add any page of the given language tab that isn't in Page SEO yet. */
+  const syncRoutes = async (prefix: string, silent = false) => {
     setSyncing(true);
     try {
       const existing = await fetchRows();
       const have = new Set(existing.map((r) => r.path));
-      const missing = SITE_ROUTES.filter((r) => !have.has(r.path));
+      const missing = localePaths(prefix).filter((p) => !have.has(p));
       if (missing.length === 0) {
         if (!silent) toast.success("All pages already in sync");
         return;
@@ -76,15 +122,19 @@ function Inner() {
     }
   };
 
-  const load = async () => {
+  const load = async (prefix: string) => {
     setLoading(true);
-    await syncRoutes(true);
+    await syncRoutes(prefix, true);
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(""); }, []);
 
+  const switchTab = (code: LocaleCode) => {
+    setActiveTab(code);
+    load(LOCALE_TABS.find((t) => t.code === code)?.prefix ?? "");
+  };
 
-  const startNew = () => { setDraft(empty); setEditId("new"); };
+  const startNew = () => { setDraft({ ...empty, path: activePrefix }); setEditId("new"); };
   const startEdit = (r: PageSeo) => { setDraft({ ...r }); setEditId(r.id); };
   const cancel = () => { setEditId(null); setDraft(empty); };
 
@@ -118,14 +168,14 @@ function Inner() {
     setSaving(false);
     if (err) return toast.error(err.message);
     toast.success("Saved");
-    cancel(); load();
+    cancel(); load(activePrefix);
   };
 
   const del = async (id: string) => {
     if (!confirm("Delete SEO overrides for this page?")) return;
     const { error } = await supabase.from("page_seo").delete().eq("id", id);
     if (error) toast.error(error.message);
-    else { toast.success("Deleted"); load(); }
+    else { toast.success("Deleted"); load(activePrefix); }
   };
 
   const renderFormBody = () => (
@@ -139,7 +189,7 @@ function Inner() {
           onChange={(e) => setDraft({ ...draft, path: e.target.value })}
         />
         <datalist id="page-paths">
-          {SUGGESTED_PATHS.map(p => <option key={p} value={p} />)}
+          {localePaths(activePrefix).map(p => <option key={p} value={p} />)}
         </datalist>
         <p className="text-[11px] text-muted-foreground mt-1">Full URL: {SITE_URL}{normPath(draft.path || "") || "/…"}</p>
       </div>
@@ -209,7 +259,7 @@ function Inner() {
       title="Pages SEO"
       actions={
         <>
-          <Button size="sm" variant="outline" onClick={() => syncRoutes(false)} disabled={syncing}>
+          <Button size="sm" variant="outline" onClick={() => syncRoutes(activePrefix, false)} disabled={syncing}>
             {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
             Sync pages
           </Button>
@@ -221,33 +271,47 @@ function Inner() {
       <main className="container mx-auto p-4 space-y-6 max-w-4xl">
         <p className="text-sm text-muted-foreground">
           Override meta title, description, canonical URL, and social image for any page path on the site
-          (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Blog posts are managed inside each post's editor.
+          (like <code>/</code>, <code>/about</code>, <code>/pdf-to-word</code>). Use the language tabs to manage each
+          language's pages separately (like <code>/es/pdf-to-word</code>). Blog posts are managed inside each post's editor.
         </p>
         <p className="text-xs text-muted-foreground">
-          New pages are added here automatically when this screen loads ({SITE_ROUTE_PATHS.length} site pages tracked). Use “Sync pages” to refresh manually.
+          Opening a language tab automatically adds that language's pages here ({localePaths(activePrefix).length} pages in this language).
+          Use “Sync pages” to refresh the current tab manually.
         </p>
+        <Tabs value={activeTab} onValueChange={(v) => switchTab(v as LocaleCode)}>
+          <TabsList>
+            {LOCALE_TABS.map((t) => (
+              <TabsTrigger key={t.code} value={t.code}>{t.label}</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         <p className="text-sm font-medium">
           {loading
             ? "Loading pages…"
-            : `Total pages: ${rows.length} · Canonical set: ${rows.filter((r) => (r.canonical_url || "").trim()).length}`}
+            : `Total pages: ${visibleRows.length} · Canonical set: ${visibleRows.filter((r) => (r.canonical_url || "").trim()).length}`}
         </p>
 
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
-        ) : rows.length === 0 ? (
+        ) : visibleRows.length === 0 ? (
           <div className="text-center py-16 border rounded-lg">
             <p className="text-muted-foreground mb-4">No page SEO overrides yet.</p>
             <Button onClick={startNew}><Plus className="h-4 w-4 mr-1" />Add your first page</Button>
           </div>
         ) : (
           <div className="border rounded-lg divide-y">
-            {rows.map((r) => (
+            {visibleRows.map((r) => {
+              const { label, loc } = labelFor(r.path);
+              return (
               <div key={r.id} className="p-3 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <code className="text-sm font-medium">{r.path}</code>
-                    {routeLabel(r.path) && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{routeLabel(r.path)}</span>
+                    {label && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{label}</span>
+                    )}
+                    {loc !== "en" && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">{loc.toUpperCase()}</span>
                     )}
                     <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -266,7 +330,8 @@ function Inner() {
                   </Button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>
