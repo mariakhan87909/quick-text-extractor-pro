@@ -228,6 +228,25 @@ function Inner() {
       if (error) { toast.error(error.message); setSaving(false); return false; }
     }
 
+    // Slug change on an existing published post: keep the old URL working by
+    // creating (or updating) a 301 redirect from the old blog URL to the new
+    // one, so old links never land on Page Not Found. This must never fail
+    // the save itself, so errors are only logged. Drafts are skipped: their
+    // old URL was never public.
+    if (!isNew && saved?.slug && saved.slug !== payload.slug && finalPublished) {
+      const oldPath = `/blog/${saved.slug}`;
+      const newPath = `/blog/${payload.slug}`;
+      supabase
+        .from("redirects")
+        .upsert(
+          { source: oldPath, destination: newPath, status_code: 301, enabled: true, note: "Auto-created on slug change" },
+          { onConflict: "source" },
+        )
+        .then(({ error }) => {
+          if (error) console.error("Auto-redirect creation failed:", error.message);
+        });
+    }
+
     toast.success("Saved");
     setPublished(finalPublished);
     // Reset the dirty baseline to exactly what was stored (slug stored
