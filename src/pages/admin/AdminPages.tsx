@@ -167,15 +167,49 @@ function Inner() {
     }
     setSaving(false);
     if (err) return toast.error(err.message);
+    // Slug change on an existing row: record an alias from the new path to the
+    // old (real) route, so the page itself serves at the new slug
+    // (SlugAliasPage renders the base page at the alias URL). This must never
+    // fail the save itself, and it no-ops until the page_slug_aliases table
+    // exists (migration). New rows have no old path, so nothing to alias.
+    if (editId !== "new") {
+      const original = rows.find((r) => r.id === editId);
+      if (original && original.path !== path) {
+        supabase
+          .from("page_slug_aliases")
+          .upsert(
+            { path, base_path: original.path, enabled: true, note: "Auto-created on slug change" },
+            { onConflict: "path" },
+          )
+          .then(({ error: aliasError }) => {
+            if (aliasError) console.error("Slug alias creation failed:", aliasError.message);
+          });
+      }
+    }
     toast.success("Saved");
     cancel(); load(activePrefix);
   };
 
   const del = async (id: string) => {
     if (!confirm("Delete SEO overrides for this page?")) return;
+    const doomed = rows.find((r) => r.id === id);
     const { error } = await supabase.from("page_seo").delete().eq("id", id);
     if (error) toast.error(error.message);
-    else { toast.success("Deleted"); load(activePrefix); }
+    else {
+      toast.success("Deleted");
+      // If this row's path had an auto-created alias, remove it too so the
+      // alias doesn't keep serving a page whose SEO row is gone. Never blocks.
+      if (doomed) {
+        supabase
+          .from("page_slug_aliases")
+          .delete()
+          .eq("path", doomed.path)
+          .then(({ error: aliasError }) => {
+            if (aliasError) console.error("Slug alias cleanup failed:", aliasError.message);
+          });
+      }
+      load(activePrefix);
+    }
   };
 
   const renderFormBody = () => (
