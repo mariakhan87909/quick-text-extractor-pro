@@ -64,7 +64,7 @@ const Index = () => {
             "price": "0",
             "priceCurrency": "USD"
           },
-          ...(ratingStats.reviewCount > 0
+          ...(Number(ratingStats.reviewCount) > 0
             ? {
                 "aggregateRating": {
                   "@type": "AggregateRating",

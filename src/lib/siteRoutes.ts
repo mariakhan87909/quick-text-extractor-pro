@@ -34,6 +34,7 @@ export const SITE_ROUTES: SiteRoute[] = [
   { path: "/invert-image", label: "Invert Image", group: "tools" },
   { path: "/pdf-to-jpg", label: "PDF to JPG", group: "tools" },
   { path: "/merge-pdf", label: "Merge PDF", group: "tools" },
+  { path: "/split-pdf", label: "Split PDF", group: "tools" },
   { path: "/pdf-to-html", label: "PDF to HTML", group: "tools" },
   { path: "/html-to-pdf", label: "HTML to PDF", group: "tools" },
   { path: "/pdf-to-excel", label: "PDF to Excel", group: "tools" },

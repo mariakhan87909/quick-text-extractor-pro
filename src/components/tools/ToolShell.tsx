@@ -28,6 +28,7 @@ export interface ToolFaq {
 }
 
 interface ToolShellProps {
+  compactHero?: boolean;
   path: string;
   title: string;
   metaTitle: string;
@@ -133,14 +134,14 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
 
       <main className="container mx-auto px-3 sm:px-4">
         {/* Hero */}
-        <section className="py-10 sm:py-14 text-center max-w-4xl mx-auto">
+        <section className={props.compactHero ? 'py-6 sm:py-8 text-center max-w-4xl mx-auto' : 'py-10 sm:py-14 text-center max-w-4xl mx-auto'}>
           <span className="inline-block text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary mb-4">
             {props.badge}
           </span>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h1 className={props.compactHero ? 'text-2xl font-bold text-foreground mb-2' : 'text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4'}>
             {props.heroTitle}
           </h1>
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+          <p className={props.compactHero ? 'text-sm text-muted-foreground leading-relaxed' : 'text-base sm:text-lg text-muted-foreground leading-relaxed'}>
             {props.heroSubtitle}
           </p>
         </section>
