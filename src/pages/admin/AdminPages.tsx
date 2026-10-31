@@ -110,7 +110,7 @@ function Inner() {
       }
       const { error } = await supabase
         .from("page_seo")
-        .insert(missing.map((r) => ({ path: r.path })));
+        .insert(missing.map((path) => ({ path })));
       if (error) {
         if (!silent) toast.error(error.message);
         return;
