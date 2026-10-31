@@ -24,6 +24,7 @@ const STATIC: Array<{ loc: string; priority: string; changefreq: string }> = [
   { loc: '/text-to-image', priority: '0.8', changefreq: 'monthly' },
   { loc: '/pdf-to-jpg', priority: '0.8', changefreq: 'monthly' },
   { loc: '/merge-pdf', priority: '0.8', changefreq: 'monthly' },
+  { loc: '/split-pdf', priority: '0.8', changefreq: 'monthly' },
   { loc: '/pdf-to-html', priority: '0.8', changefreq: 'monthly' },
   { loc: '/html-to-pdf', priority: '0.8', changefreq: 'monthly' },
   { loc: '/pdf-to-excel', priority: '0.8', changefreq: 'monthly' },

@@ -36,6 +36,7 @@ const tools: ToolItem[] = [
   { name: 'Word to PDF', href: '/word-to-pdf', icon: pairIcon('word', 'pdf'), wide: true },
   { name: 'PDF to JPG', href: '/pdf-to-jpg', icon: pairIcon('pdf', 'image'), wide: true },
   { name: 'Merge PDF', href: '/merge-pdf', icon: PdfFileIcon },
+  { name: 'Split PDF', href: '/split-pdf', icon: PdfFileIcon },
   { name: 'JPG to Excel', href: '/jpg-to-excel', icon: pairIcon('image', 'excel'), wide: true },
   { name: 'QR Code Generator', href: '/qr-code-generator', icon: QrFileIcon },
   { name: 'Word to JPG', href: '/word-to-jpg', icon: pairIcon('word', 'image'), wide: true },

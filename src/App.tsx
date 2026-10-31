@@ -26,6 +26,7 @@ import ImageTranslator from "./pages/ImageTranslator";
 import JpgToWord from "./pages/JpgToWord";
 import PdfToJpg from "./pages/PdfToJpg";
 import MergePdf from "./pages/MergePdf";
+import SplitPdf from "./pages/SplitPdf";
 import PdfToHtml from "./pages/PdfToHtml";
 import HtmlToPdf from "./pages/HtmlToPdf";
 import PdfToExcel from "./pages/PdfToExcel";
@@ -163,6 +164,7 @@ const App = () => (
               <Route path="/pt/pdf-to-jpg" element={<PdfToJpg locale="pt" />} />
               <Route path="/ru/pdf-to-jpg" element={<PdfToJpg locale="ru" />} />
               <Route path="/merge-pdf" element={<MergePdf />} />
+              <Route path="/split-pdf" element={<SplitPdf />} />
               <Route path="/es/merge-pdf" element={<MergePdf locale="es" />} />
               <Route path="/fr/merge-pdf" element={<MergePdf locale="fr" />} />
               <Route path="/pt/merge-pdf" element={<MergePdf locale="pt" />} />
