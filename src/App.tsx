@@ -17,7 +17,7 @@ import Privacy from "./pages/Privacy";
 import Contact from "./pages/Contact";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
-import NotFound from "./pages/NotFound";
+import SlugAliasPage from "./pages/SlugAliasPage";
 import BulkImageToText from './pages/BulkImageToText';
 import Account from "./pages/Account";
 import PdfToText from "./pages/PdfToText";
@@ -26,7 +26,6 @@ import ImageTranslator from "./pages/ImageTranslator";
 import JpgToWord from "./pages/JpgToWord";
 import PdfToJpg from "./pages/PdfToJpg";
 import MergePdf from "./pages/MergePdf";
-import SplitPdf from "./pages/SplitPdf";
 import PdfToHtml from "./pages/PdfToHtml";
 import HtmlToPdf from "./pages/HtmlToPdf";
 import PdfToExcel from "./pages/PdfToExcel";
@@ -66,6 +65,7 @@ import AdminPricing from "./pages/admin/AdminPricing";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
+import FaviconManager from "./components/FaviconManager";
 import CodeInjector from "./components/CodeInjector";
 import AuthCallback from "./pages/AuthCallback";
 
@@ -80,6 +80,7 @@ const App = () => (
           <BrowserRouter>
             <PostLoginRedirect>
             <CodeInjector />
+            <FaviconManager />
             <Routes>
 
               <Route path="/" element={<Index />} />
@@ -164,7 +165,6 @@ const App = () => (
               <Route path="/pt/pdf-to-jpg" element={<PdfToJpg locale="pt" />} />
               <Route path="/ru/pdf-to-jpg" element={<PdfToJpg locale="ru" />} />
               <Route path="/merge-pdf" element={<MergePdf />} />
-              <Route path="/split-pdf" element={<SplitPdf />} />
               <Route path="/es/merge-pdf" element={<MergePdf locale="es" />} />
               <Route path="/fr/merge-pdf" element={<MergePdf locale="fr" />} />
               <Route path="/pt/merge-pdf" element={<MergePdf locale="pt" />} />
@@ -282,7 +282,9 @@ const App = () => (
               <Route path="/:maybeAdminSlug" element={<CustomAdminRoute />} />
 
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
+              {/* SlugAliasPage resolves admin-set slugs to their base page,
+                  falling through to the normal 404 page when there is no alias. */}
+              <Route path="*" element={<SlugAliasPage />} />
             </Routes>
             <GlobalPageSeo />
             </PostLoginRedirect>
