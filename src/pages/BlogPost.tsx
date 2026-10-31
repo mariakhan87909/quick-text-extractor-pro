@@ -40,6 +40,7 @@ const BlogPost = () => {
       .from('posts')
       .select('*')
       .eq('slug', slug)
+      .is('deleted_at', null)
       .maybeSingle()
       .then(({ data }) => {
         setPost((data as Post) ?? null);
@@ -52,6 +53,7 @@ const BlogPost = () => {
       .from('posts')
       .select('id, slug, title, feature_image, published_at, created_at')
       .eq('published', true)
+      .is('deleted_at', null)
       .order('published_at', { ascending: false })
       .limit(5)
       .then(({ data }) => {
@@ -62,7 +64,12 @@ const BlogPost = () => {
   // Inject stable ids into headings so the table of contents can link to them.
   const { contentHtml, toc } = useMemo(() => {
     if (!post?.content) return { contentHtml: '', toc: [] as TocItem[] };
-    const doc = new DOMParser().parseFromString(post.content, 'text/html');
+    // Rich-text paste stored every word joined by non-breaking spaces, so the
+    // browser could not break lines at word boundaries and split words mid-word
+    // at the right edge. Normalize them to regular spaces before parsing;
+    // headings, links, and images are untouched.
+    const normalized = post.content.replace(/&nbsp;/gi, ' ').replace(/\u00A0/g, ' ');
+    const doc = new DOMParser().parseFromString(normalized, 'text/html');
     const items: TocItem[] = [];
     const used = new Set<string>();
     doc.querySelectorAll('h2, h3').forEach((el) => {
