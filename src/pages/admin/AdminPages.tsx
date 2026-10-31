@@ -38,7 +38,7 @@ const LOCALE_TABS = [
 
 type LocaleCode = (typeof LOCALE_TABS)[number]["code"];
 
-const LOCALE_PREFIXES = LOCALE_TABS.filter((t) => t.prefix !== "").map((t) => t.prefix);
+const LOCALE_PREFIXES: string[] = LOCALE_TABS.filter((t) => t.prefix !== "").map((t) => t.prefix);
 
 /** Which language tab a stored path belongs to (paths without a prefix count as English). */
 const pathLocale = (path: string): LocaleCode => {
