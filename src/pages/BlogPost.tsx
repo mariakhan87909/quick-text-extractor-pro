@@ -41,7 +41,6 @@ const BlogPost = () => {
       .from('posts')
       .select('*')
       .eq('slug', slug)
-      .is('deleted_at', null)
       .maybeSingle()
       .then(({ data }) => {
         setPost((data as Post) ?? null);
@@ -54,7 +53,6 @@ const BlogPost = () => {
       .from('posts')
       .select('id, slug, title, feature_image, published_at, created_at')
       .eq('published', true)
-      .is('deleted_at', null)
       .order('published_at', { ascending: false })
       .limit(5)
       .then(({ data }) => {
