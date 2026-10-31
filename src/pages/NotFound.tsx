@@ -1,9 +1,13 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
+import { useRedirectLookup } from "@/lib/redirectLookup";
 
 const NotFound = () => {
   const location = useLocation();
+  // Old URLs with an enabled redirect row land on their new page instead of
+  // 404 (e.g. after a slug change). Hold the 404 UI until the lookup settles.
+  const redirecting = useRedirectLookup(true);
 
   useEffect(() => {
     console.error(
@@ -11,6 +15,8 @@ const NotFound = () => {
       location.pathname
     );
   }, [location.pathname]);
+
+  if (redirecting) return null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">

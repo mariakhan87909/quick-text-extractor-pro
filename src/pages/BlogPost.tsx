@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
+import { useRedirectLookup } from '@/lib/redirectLookup';
 import AdSlot from '@/components/AdSlot';
 import BlogSidebar, { TocItem, RecentPost } from '@/components/BlogSidebar';
 
@@ -87,6 +88,9 @@ const BlogPost = () => {
     return { contentHtml: doc.body.innerHTML, toc: items };
   }, [post?.content]);
 
+  // A slug that no longer exists may have an enabled redirect row (e.g. the
+  // post's slug was changed in the editor): follow it instead of 404ing.
+  const redirecting = useRedirectLookup(!loading && !post);
 
   if (loading) {
     return (
@@ -97,6 +101,7 @@ const BlogPost = () => {
   }
 
   if (!post) {
+    if (redirecting) return null;
     return (
       <div className="min-h-screen bg-background">
         <Helmet><title>Post Not Found | ImageToText Pro Blog</title></Helmet>
