@@ -1,6 +1,7 @@
 # Admin page slugs
-- [ ] Make changed slugs open the same page, including single-segment URLs.
-- [ ] Verify admin save and fresh loading of the new URL.
+- [x] Make changed slugs open the same page, including single-segment URLs.
+- [x] Verify saved slug changes through the database and fresh public URLs, including existing localized slugs.
+- [ ] Check the signed-in admin form end-to-end — waiting for the requesting user to sign in; no matching account/session is available.
 
 # Split PDF
 - [x] Add accurate page splitting, range selection, previews and PDF/ZIP downloads.
