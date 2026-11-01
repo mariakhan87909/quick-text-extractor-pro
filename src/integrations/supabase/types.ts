@@ -134,6 +134,36 @@ export type Database = {
         }
         Relationships: []
       }
+      page_slug_aliases: {
+        Row: {
+          base_path: string
+          created_at: string
+          enabled: boolean
+          id: string
+          note: string | null
+          path: string
+          updated_at: string
+        }
+        Insert: {
+          base_path: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          note?: string | null
+          path: string
+          updated_at?: string
+        }
+        Update: {
+          base_path?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          note?: string | null
+          path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           author_id: string | null
