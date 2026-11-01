@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
-import NotFound from "@/pages/NotFound";
+import SlugAliasPage from "@/pages/SlugAliasPage";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
 /**
  * Matches "/:maybeAdminSlug". If the segment equals the admin_settings.admin_slug,
  * redirect to /admin (which will show login or dashboard depending on auth).
- * Otherwise render 404.
+ * Otherwise resolve public page aliases before rendering 404.
  */
 export default function CustomAdminRoute() {
   const { maybeAdminSlug } = useParams();
@@ -15,6 +15,7 @@ export default function CustomAdminRoute() {
 
   useEffect(() => {
     let cancelled = false;
+    setState("loading");
     (async () => {
       const { data } = await supabase
         .from("admin_settings")
@@ -40,6 +41,6 @@ export default function CustomAdminRoute() {
     );
   }
   if (state === "match") return <Navigate to="/admin" replace />;
-  // Render 404 in place (no redirect to a fake URL)
-  return <NotFound />;
+  // Single-segment page slugs share this route with the custom admin URL.
+  return <SlugAliasPage />;
 }
