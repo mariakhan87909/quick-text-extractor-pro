@@ -147,6 +147,7 @@ function Inner() {
   };
 
   const save = async () => {
+    if (!editId) return;
     const path = normPath(draft.path || "");
     if (!path) return toast.error("Path required (e.g. /about)");
     setSaving(true);
@@ -163,29 +164,12 @@ function Inner() {
     if (editId === "new") {
       ({ error: err } = await supabase.from("page_seo").insert(payload));
     } else {
-      ({ error: err } = await supabase.from("page_seo").update(payload).eq("id", editId!));
+      ({ error: err } = await supabase.from("page_seo").update(payload).eq("id", editId));
     }
     setSaving(false);
     if (err) return toast.error(err.message);
-    // Slug change on an existing row: record an alias from the new path to the
-    // old (real) route, so the page itself serves at the new slug
-    // (SlugAliasPage renders the base page at the alias URL). This must never
-    // fail the save itself, and it no-ops until the page_slug_aliases table
-    // exists (migration). New rows have no old path, so nothing to alias.
-    if (editId !== "new") {
-      const original = rows.find((r) => r.id === editId);
-      if (original && original.path !== path) {
-        supabase
-          .from("page_slug_aliases")
-          .upsert(
-            { path, base_path: original.path, enabled: true, note: "Auto-created on slug change" },
-            { onConflict: "path" },
-          )
-          .then(({ error: aliasError }) => {
-            if (aliasError) console.error("Slug alias creation failed:", aliasError.message);
-          });
-      }
-    }
+    // The page_seo trigger saves the alias atomically with this update.
+    // A successful save therefore guarantees the new URL can resolve.
     toast.success("Saved");
     cancel(); load(activePrefix);
   };

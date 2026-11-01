@@ -65,7 +65,6 @@ import AdminPricing from "./pages/admin/AdminPricing";
 import CustomAdminRoute from "./components/CustomAdminRoute";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import GlobalPageSeo from "./components/GlobalPageSeo";
-import FaviconManager from "./components/FaviconManager";
 import CodeInjector from "./components/CodeInjector";
 import AuthCallback from "./pages/AuthCallback";
 
@@ -80,7 +79,6 @@ const App = () => (
           <BrowserRouter>
             <PostLoginRedirect>
             <CodeInjector />
-            <FaviconManager />
             <Routes>
 
               <Route path="/" element={<Index />} />

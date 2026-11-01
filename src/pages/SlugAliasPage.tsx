@@ -4,9 +4,7 @@ import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ROUTE_ELEMENTS } from "@/lib/routeElements";
 import NotFound from "./NotFound";
-
-const normalizePath = (pathname: string) =>
-  pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+import { resolvePageAlias } from "@/utils/resolvePageAlias";
 
 /**
  * Catch-all for admin-set slugs. When an admin renames a page's path in
@@ -23,11 +21,7 @@ const normalizePath = (pathname: string) =>
  * a crash, never a blank page.
  */
 async function resolveAliasElement(startPath: string): Promise<ReactNode | null> {
-  const visited = new Set<string>();
-  let current = normalizePath(startPath);
-  for (let hop = 0; hop < 5; hop++) {
-    if (visited.has(current)) return null;
-    visited.add(current);
+  return resolvePageAlias(startPath, ROUTE_ELEMENTS, async (current) => {
     const candidates = current === "/" ? ["/"] : [current, current + "/"];
     const { data } = await supabase
       .from("page_slug_aliases")
@@ -37,13 +31,8 @@ async function resolveAliasElement(startPath: string): Promise<ReactNode | null>
       .limit(1);
     const base = (data?.[0] as { base_path: string } | undefined)?.base_path;
     if (!base) return null;
-    const normalizedBase = normalizePath(base.trim());
-    const element = ROUTE_ELEMENTS[normalizedBase];
-    if (element) return element;
-    // Base is itself an alias (page renamed more than once): follow the chain.
-    current = normalizedBase;
-  }
-  return null;
+    return base;
+  });
 }
 
 const SlugAliasPage = () => {
