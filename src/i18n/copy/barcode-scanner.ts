@@ -5,18 +5,18 @@ export const COPY: Record<string, ToolCopy> = {
   en: {
     title: "Barcode Scanner",
     metaTitle: "Barcode Scanner — Read Product Barcodes Online, Free",
-    metaDescription: "Scan product barcodes online for free using your camera or a photo. Reads EAN, UPC, Code 128 and more, and shows the number instantly. No app needed.",
-    keywords: "barcode scanner, scan barcode online, upc scanner, ean reader, product barcode lookup",
+    metaDescription: "Scan product barcodes online, free, from your camera or a photo. Reads EAN, UPC, Code 128 and more and shows the number instantly. No app, no signup.",
+    keywords: "barcode scanner, scan barcode online, upc scanner, ean reader, product barcode number",
     badge: "Free online barcode scanner",
-    heroTitle: "Read Product Barcodes Without an App",
-    heroSubtitle: "Point your camera at a product barcode — or upload a photo of one — and get the number instantly. Handy for stock checks, listings, and verifying what a code really says.",
+    heroTitle: "Get the Number Off Any Product Barcode",
+    heroSubtitle: "Stock checks, listings and price checks all start with one thing: the number printed under the bars. Point your camera or upload a photo and read it in seconds — no app install needed on a shared or work device.",
     appName: "Barcode Scanner",
     appDescription: "Free online barcode scanner reading EAN, UPC, Code 128 and other common formats from camera or photos.",
     features: [
-      { title: "All common formats", text: "EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar — the formats used on retail products, books, parcels and inventory labels." },
-      { title: "Built for quick stock work", text: "Scan, copy the number, paste it into your listing or spreadsheet. Repeat. No app installs on shared or work devices." },
-      { title: "Continuous camera scanning", text: "In camera mode the scanner watches continuously and locks onto the first code it sees — no shutter button to press." },
-      { title: "Images stay on your device", text: "Decoding happens in the browser itself. Photos of your inventory are never uploaded." },
+      { title: "The formats on real products", text: "EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar — the formats used on retail products, books, parcels and inventory labels." },
+      { title: "Camera that locks on by itself", text: "In camera mode the scanner watches continuously and stops the moment a code is found — no shutter button to press." },
+      { title: "Photo upload when the camera will not do", text: "A blurry live view is no dead end: photograph the label and upload the photo instead — a still image often reads better than a moving one." },
+      { title: "Images stay on your device", text: "Decoding happens in the browser itself with its built-in engine. Photos of your inventory are never uploaded." },
     ],
     howTo: [
       "Choose Upload a photo or Use camera.",
@@ -26,8 +26,9 @@ export const COPY: Record<string, ToolCopy> = {
     faqs: [
       { q: "Which browsers can scan barcodes?", a: "Chrome and Edge (desktop and Android) ship the detection engine this tool uses. The page will let you know if your browser lacks it." },
       { q: "Why will it not read my barcode?", a: "Blur, glare and steep angles are the usual culprits. Move closer, flatten the label, and add light — or photograph it and upload the photo instead." },
-      { q: "Does it tell me the product name or price?", a: "The scanner returns the barcode number itself. Product names and prices live in retailer databases; paste the number into your stock system or a search engine to look it up." },
+      { q: "Does it tell me the product name or price?", a: "No — the scanner returns the barcode number itself. Product names and prices live in retailer databases; paste the number into your stock system or a search engine to look it up." },
       { q: "Can it scan QR codes too?", a: "Yes, QR codes are included in the detection set — or use our dedicated QR Code Scanner for a focused tool." },
+      { q: "Is it free?", a: "Yes — free, with no signup and no app to install." },
     ],
   },
   es: {
