@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { legacyLocaleRedirect } from "@/i18n/locales";
+import { englishSlug, legacyLocaleRedirect } from "@/i18n/locales";
 import { supabase } from "@/integrations/supabase/client";
 import { ROUTE_ELEMENTS } from "@/lib/routeElements";
 import NotFound from "./NotFound";
@@ -23,11 +23,13 @@ import { resolvePageAlias } from "@/utils/resolvePageAlias";
  */
 /** Admin aliases created before slugs were translated still point at old
  *  English-slug locale paths (/es/merge-pdf); map those to the new route. */
-const resolveBase = (p: string) => legacyLocaleRedirect(p) ?? p;
-const ROUTES_WITH_LEGACY: Record<string, ReactNode> = new Proxy(ROUTE_ELEMENTS as Record<string, ReactNode>, {
-  get: (t, k) => (typeof k === "string" ? t[resolveBase(k)] : undefined),
-  has: (t, k) => typeof k === "string" && resolveBase(k) in t,
-});
+const ROUTES_WITH_LEGACY: Record<string, ReactNode> = { ...ROUTE_ELEMENTS };
+for (const [path, el] of Object.entries(ROUTE_ELEMENTS)) {
+  const m = path.match(/^\/(es|fr|pt|ru)(\/[^/]+)$/);
+  if (!m) continue;
+  const en = englishSlug(m[1], m[2]);
+  if (en !== m[2]) ROUTES_WITH_LEGACY[`/${m[1]}${en}`] = el;
+}
 
 async function resolveAliasElement(startPath: string): Promise<ReactNode | null> {
   return resolvePageAlias(startPath, ROUTES_WITH_LEGACY, async (current) => {
