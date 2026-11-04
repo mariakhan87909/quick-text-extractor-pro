@@ -17,21 +17,22 @@ export interface TermsCopy {
 export const TERMS_COPY: Record<string, TermsCopy> = {
   en: {
     metaTitle: "Terms & Conditions | Advance ImageToText",
-    metaDescription: "The terms for using Advance ImageToText: free browser-based OCR and file conversion tools. What you can expect, what stays your responsibility, and how the…",
+    metaDescription: "Plain-language terms for Advance ImageToText: free OCR and file tools, what stays your responsibility, and the limits of conversion accuracy.",
     ogTitle: "Terms & Conditions | Advance ImageToText",
-    ogDescription: "Plain-language terms for our free browser-based OCR and file tools.",
+    ogDescription: "Plain-language terms for our free OCR and file tools.",
     twTitle: "Terms & Conditions | Advance ImageToText",
-    twDescription: "Plain-language terms for our free browser-based OCR and file tools.",
+    twDescription: "Plain-language terms for our free OCR and file tools.",
     crumbName: "Terms & Conditions",
     h1: "Terms & Conditions",
-    intro: "Last updated: October 20, 2026. Short version: the tools are free, your files stay on your device, and you are responsible for checking the results before you rely on them.",
+    intro: "Last updated: November 4, 2026. Short version: the tools are free, most keep your files on your device, and you are responsible for checking the results before you rely on them.",
     sections: [
       { h: "1. What this site offers", blocks: [
         { p: "Advance ImageToText (advimagetotext.com) provides free online tools that run in your web browser: optical character recognition (OCR) that extracts text from images, an image translator, and a set of file converters for PDFs, Word documents, spreadsheets, images and codes. By using the site you accept these terms. If you do not agree with them, please do not use the tools." },
       ] },
-      { h: "2. Your files stay yours — and stay local", blocks: [
-        { p: "The converters and the OCR tool process files locally in your browser. The files you open with them are not uploaded to our servers, so we cannot see them, keep them, or claim any rights over them. You keep every right you already hold in your files and in the output the tools produce from them." },
-        { p: "Because processing is local, only convert documents you have the right to use. If a document belongs to someone else, it is your responsibility to make sure you are allowed to copy, convert or share it." },
+      { h: "2. Your files stay yours — and mostly stay local", blocks: [
+        { p: "Most converters and scanners on this site process files locally in your browser. The files you open with them are not uploaded to our servers, so we cannot see them, keep them, or claim any rights over them. You keep every right you already hold in your files and in the output the tools produce from them." },
+        { p: "A few tools use an outside service, and those are listed on our Privacy Policy: the main extractor's first server-side OCR attempt, QR code images drawn by an image service, cloud PDF-to-Word conversion, and text lines sent to translation providers. Everything else stays on your device." },
+        { p: "Because processing is mostly local, only convert documents you have the right to use. If a document belongs to someone else, it is your responsibility to make sure you are allowed to copy, convert or share it." },
       ] },
       { h: "3. Accuracy: check important results yourself", blocks: [
         { p: "OCR and file conversion are best-effort technologies. Recognition quality depends on the input: clear, well-lit images with standard fonts convert far better than blurry photos, unusual fonts or handwriting, and complex layouts may not survive conversion perfectly. We do not guarantee that any extraction or conversion is complete or error-free." },

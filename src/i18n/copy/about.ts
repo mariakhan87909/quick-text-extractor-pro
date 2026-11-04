@@ -23,23 +23,23 @@ export interface AboutCopy {
 
 export const ABOUT_COPY: Record<string, AboutCopy> = {
   en: {
-    metaTitle: "About Us — How Our Browser-Based OCR Works | Advance ImageToText",
-    metaDescription: "Advance ImageToText is a free OCR and file-conversion site that runs entirely in your browser — your files never leave your device.",
-    ogTitle: "About Advance ImageToText — OCR that never uploads your files",
-    ogDescription: "Free image-to-text and converter tools that process everything locally in your browser. How the multi-pass OCR works and what its limits are.",
+    metaTitle: "About Advance ImageToText — How Our OCR and Converters Work",
+    metaDescription: "Advance ImageToText is a free OCR and file-conversion site. Most tools run in your browser; this page explains how the reading works and where it struggles.",
+    ogTitle: "About Advance ImageToText — OCR that keeps files local where possible",
+    ogDescription: "Free image-to-text and converter tools, mostly processed in your browser. How the multi-pass OCR works, what it sends elsewhere, and what its limits are.",
     twTitle: "About Advance ImageToText",
-    twDescription: "Browser-based OCR and converters: your files stay on your device. Here's how it works.",
+    twDescription: "Browser-first OCR and converters: how the reading works and where it struggles.",
     crumbName: "About",
-    orgDescription: "Free browser-based OCR and file conversion tools. All conversion runs locally on the visitor's device — files are never uploaded.",
+    orgDescription: "Free browser-first OCR and file conversion tools. Most conversion runs locally on the visitor's device; the exceptions are listed on the privacy page.",
     h1: "About Advance ImageToText",
-    intro: "A free OCR and file-conversion site with one unusual design decision: everything runs in your browser, so your files never leave your device.",
+    intro: "A free OCR and file-conversion site built around one idea: your documents should not have to travel to a stranger's server just to be read or converted. Wherever the browser can do the work, it does.",
     whyH: "Why we built it this way",
     whyParas: [
       "Most free converter sites work the same way: you upload a document to a server you know nothing about, wait, and download the result. For a screenshot of a meme that is fine. For an invoice, a payslip, an ID card or a page from a contract, it is a privacy trade most people make without ever being asked.",
-      "Modern browsers are powerful enough to do this work themselves. So Advance ImageToText does the reading and converting on your own device, using the Tesseract OCR engine and pdf.js compiled to WebAssembly. Your image is opened by the page, read by your computer, and gone when you close the tab. We could not look at your files even if we wanted to — by design, they never reach us.",
+      "Modern browsers are powerful enough to do most of this work themselves. So the converters and scanners on this site run on your own device, using the Tesseract OCR engine and pdf.js compiled to WebAssembly. The main extractor first tries a server-side read and, if that is unavailable, falls back to the same multi-pass engine running locally — and the few tools that genuinely need an outside service, like QR code images and cloud PDF-to-Word conversion, are named on the privacy page instead of hidden.",
     ],
     cards: [
-      { title: "Private by design", text: "No upload step exists, so there is nothing to leak, sell or breach. Privacy here is a technical property, not a promise." },
+      { title: "Private by default", text: "Most tools have no upload step at all, so there is nothing to leak, sell or breach. Privacy here is a technical property wherever the browser can carry it, not just a promise." },
       { title: "Accuracy by redundancy", text: "Instead of one read, the engine prepares your image several ways and runs multiple OCR passes, then votes word-by-word on the result." },
       { title: "Nothing to install", text: "No downloads, no sign-up wall for the tools themselves. Open the page, drop a file, copy the result." },
       { title: "Honest limits", text: "OCR is not magic. We say plainly where it struggles instead of promising 100% accuracy nobody can deliver." },
@@ -48,7 +48,7 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
     howParas: [
       "A single OCR read makes single-read mistakes: a chart squiggle becomes the letters Wm, a 0 becomes an O. Our engine reads every image up to twelve times. The picture is first prepared in several versions — contrast-normalised, converted to pure black-and-white in two different ways, and extra-sharpened — and each version is read with different page-layout settings.",
       "The passes then vote. Every word is matched by its position on the page, and the reading most passes agree on wins. Words that only one pass saw — usually decorations, logos or chart lines being misread as letters — are discarded rather than printed. Number rows such as prices get one extra, numbers-only re-read, because that is where 0/O and 1/l confusions actually cost people money. The output is the literal text the engine read: nothing is spell-corrected or rewritten, because quietly fixing a document is how a 49 becomes a 94.",
-      "The same local-first approach powers the other tools. PDF to Word rebuilds a real Word document on your device — fonts, bold and italic runs, clickable links, tables and the pictures embedded in the PDF — instead of asking a server to do it.",
+      "The same browser-first approach powers the other tools. PDF to Word rebuilds a real Word document on your device — fonts, bold and italic runs, clickable links, tables and the pictures embedded in the PDF. When the cloud converter is used for that tool instead, the file travels over an encrypted connection and is deleted right after conversion.",
     ],
     limitsH: "Where it struggles",
     limits: [
@@ -62,8 +62,8 @@ export const ABOUT_COPY: Record<string, AboutCopy> = {
       post: ".",
     },
     faqs: [
-      { q: "What is Advance ImageToText?", a: "A free website for extracting text from images (OCR) and converting files — PDF, Word, Excel and images — where every conversion runs inside your own browser instead of on a server." },
-      { q: "Are my files uploaded anywhere?", a: "No. The OCR engine and the converters run locally in the browser using WebAssembly and JavaScript. The files you open with the tools never leave your device." },
+      { q: "What is Advance ImageToText?", a: "A free website for extracting text from images (OCR) and converting files — PDF, Word, Excel and images — where most conversions run inside your own browser instead of on a server." },
+      { q: "Are my files uploaded anywhere?", a: "For most tools, no: the converters and scanners run locally in the browser using WebAssembly and JavaScript. The exceptions are the main extractor's first server-side OCR attempt (it falls back to a local engine when that is unavailable), QR code images drawn by a free image service, cloud PDF-to-Word conversion, and text lines sent to translation providers. The privacy page lists each exception." },
       { q: "How accurate is the OCR?", a: "On clear, well-lit images with ordinary fonts it is highly accurate, because several OCR passes read the image and vote word-by-word on the result. Blurry photos, decorative fonts and handwriting will contain errors — always proofread anything important." },
       { q: "Is Advance ImageToText free?", a: "Yes. The tools are free and most need no account. Optional accounts exist for extras such as conversion history." },
     ],
