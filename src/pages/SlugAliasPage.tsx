@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { legacyLocaleRedirect } from "@/i18n/locales";
 import { supabase } from "@/integrations/supabase/client";
 import { ROUTE_ELEMENTS } from "@/lib/routeElements";
 import NotFound from "./NotFound";
@@ -20,8 +21,16 @@ import { resolvePageAlias } from "@/utils/resolvePageAlias";
  * chain reaches a real route, it falls through to the normal 404 page — never
  * a crash, never a blank page.
  */
+/** Admin aliases created before slugs were translated still point at old
+ *  English-slug locale paths (/es/merge-pdf); map those to the new route. */
+const resolveBase = (p: string) => legacyLocaleRedirect(p) ?? p;
+const ROUTES_WITH_LEGACY: Record<string, ReactNode> = new Proxy(ROUTE_ELEMENTS as Record<string, ReactNode>, {
+  get: (t, k) => (typeof k === "string" ? t[resolveBase(k)] : undefined),
+  has: (t, k) => typeof k === "string" && resolveBase(k) in t,
+});
+
 async function resolveAliasElement(startPath: string): Promise<ReactNode | null> {
-  return resolvePageAlias(startPath, ROUTE_ELEMENTS, async (current) => {
+  return resolvePageAlias(startPath, ROUTES_WITH_LEGACY, async (current) => {
     const candidates = current === "/" ? ["/"] : [current, current + "/"];
     const { data } = await supabase
       .from("page_slug_aliases")
@@ -36,7 +45,8 @@ async function resolveAliasElement(startPath: string): Promise<ReactNode | null>
 }
 
 const SlugAliasPage = () => {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const legacy = legacyLocaleRedirect(pathname);
   const [state, setState] = useState<{ status: "checking" | "done"; element: ReactNode | null }>({
     status: "checking",
     element: null,
@@ -57,6 +67,7 @@ const SlugAliasPage = () => {
     };
   }, [pathname]);
 
+  if (legacy) return <Navigate to={legacy + search + hash} replace />;
   if (state.status === "checking") return null;
   if (state.element) {
     // Key by the alias URL so navigating between aliases remounts the page,
