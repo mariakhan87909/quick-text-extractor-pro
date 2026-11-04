@@ -7,6 +7,32 @@
  * alternates and language-switcher targets are derived from this map, so a
  * page never advertises a locale version that does not exist.
  */
+import LOCALIZED_SLUG_NAMES from './localizedSlugs.json';
+
+/** English slug -> translated slug per locale (e.g. '/merge-pdf' -> es '/unir-pdf'). */
+const SLUG_NAMES = LOCALIZED_SLUG_NAMES as Record<string, Partial<Record<string, string>>>;
+
+/** Translated slug for `slug` in `locale` (English slug when no translation exists). */
+export function translatedSlug(locale: string, slug: string): string {
+  return SLUG_NAMES[slug]?.[locale] ?? slug;
+}
+
+/** Reverse lookup: translated slug in `locale` -> English slug (unknown slugs returned as-is). */
+export function englishSlug(locale: string, slug: string): string {
+  for (const [en, names] of Object.entries(SLUG_NAMES)) {
+    if (names[locale] === slug) return en;
+  }
+  return slug;
+}
+
+/** Old English-slug locale URL (e.g. /es/merge-pdf) -> its translated URL, or null. */
+export function legacyLocaleRedirect(pathname: string): string | null {
+  const m = pathname.replace(/\/+$/, '').match(/^\/(es|fr|pt|ru)(\/[^/]+)$/);
+  if (!m) return null;
+  const t = SLUG_NAMES[m[2]]?.[m[1]];
+  return t && t !== m[2] ? `/${m[1]}${t}` : null;
+}
+
 export const LOCALES = [
   { code: 'en', label: 'English', short: 'EN', og: 'en_US', prefix: '' },
   { code: 'es', label: 'Español', short: 'ES', og: 'es_ES', prefix: '/es' },
@@ -85,7 +111,7 @@ export function isLocalized(slug: string, locale: LocaleCode): boolean {
 /** '/es/pdf-to-text' -> { locale: 'es', slug: '/pdf-to-text' }; '/es' -> slug '/'. */
 export function splitPath(pathname: string): { locale: LocaleCode; slug: string } {
   const m = pathname.match(/^\/(es|fr|pt|ru)(\/.*)?$/);
-  if (m) return { locale: m[1] as LocaleCode, slug: m[2] ?? '/' };
+  if (m) return { locale: m[1] as LocaleCode, slug: m[2] ? englishSlug(m[1], m[2]) : '/' };
   return { locale: 'en', slug: pathname };
 }
 
@@ -93,7 +119,7 @@ export function splitPath(pathname: string): { locale: LocaleCode; slug: string 
 export function localePath(locale: LocaleCode, slug: string): string {
   const prefix = localeMeta(locale).prefix;
   if (slug === '/') return prefix === '' ? '/' : prefix;
-  return prefix + slug;
+  return prefix + translatedSlug(locale, slug);
 }
 
 /** Localized path when that version exists, otherwise the English path. */

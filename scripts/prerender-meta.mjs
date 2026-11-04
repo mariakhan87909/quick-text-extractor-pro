@@ -80,6 +80,9 @@ function extractMeta(file) {
   return title && desc ? { title, desc } : null;
 }
 
+const SLUG_NAMES = JSON.parse(readFileSync(join(ROOT, 'src/i18n/localizedSlugs.json'), 'utf8'));
+const englishSlug = (loc, slug) =>
+  Object.keys(SLUG_NAMES).find((en) => SLUG_NAMES[en][loc] === slug) ?? slug;
 const LOCALE_RE = /^\/(es|fr|pt|ru)(\/.*)?$/;
 function routeLocale(route) {
   const m = route.match(LOCALE_RE);
@@ -87,7 +90,7 @@ function routeLocale(route) {
 }
 function routeSlug(route) {
   const m = route.match(LOCALE_RE);
-  return m ? m[2] ?? '/' : route;
+  return m ? (m[2] ? englishSlug(m[1], m[2]) : '/') : route;
 }
 
 // Localized pages keep their copy in src/i18n/copy/<slug>.ts (double-quoted,
