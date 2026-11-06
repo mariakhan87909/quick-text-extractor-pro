@@ -10,6 +10,706 @@
       ],
       "destination": "https://www.advimagetotext.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/es/bulk-image-to-text",
+      "destination": "/es/imagenes-a-texto-masivo",
+      "permanent": true
+    },
+    {
+      "source": "/fr/bulk-image-to-text",
+      "destination": "/fr/images-en-texte-en-masse",
+      "permanent": true
+    },
+    {
+      "source": "/pt/bulk-image-to-text",
+      "destination": "/pt/imagens-para-texto-em-massa",
+      "permanent": true
+    },
+    {
+      "source": "/ru/bulk-image-to-text",
+      "destination": "/ru/izobrazheniya-v-tekst-massovo",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-text",
+      "destination": "/es/pdf-a-texto",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-text",
+      "destination": "/fr/pdf-en-texte",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-text",
+      "destination": "/pt/pdf-para-texto",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-text",
+      "destination": "/ru/pdf-v-tekst",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-word",
+      "destination": "/es/pdf-a-word",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-word",
+      "destination": "/fr/pdf-en-word",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-word",
+      "destination": "/pt/pdf-para-word",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-word",
+      "destination": "/ru/pdf-v-word",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-image",
+      "destination": "/es/pdf-a-imagen",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-image",
+      "destination": "/fr/pdf-en-image",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-image",
+      "destination": "/pt/pdf-para-imagem",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-image",
+      "destination": "/ru/pdf-v-izobrazhenie",
+      "permanent": true
+    },
+    {
+      "source": "/es/image-to-pdf",
+      "destination": "/es/imagen-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/image-to-pdf",
+      "destination": "/fr/image-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/image-to-pdf",
+      "destination": "/pt/imagem-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/image-to-pdf",
+      "destination": "/ru/izobrazhenie-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/image-translator",
+      "destination": "/es/traductor-de-imagenes",
+      "permanent": true
+    },
+    {
+      "source": "/fr/image-translator",
+      "destination": "/fr/traducteur-d-image",
+      "permanent": true
+    },
+    {
+      "source": "/pt/image-translator",
+      "destination": "/pt/tradutor-de-imagem",
+      "permanent": true
+    },
+    {
+      "source": "/ru/image-translator",
+      "destination": "/ru/perevodchik-izobrazheniy",
+      "permanent": true
+    },
+    {
+      "source": "/es/jpg-to-word",
+      "destination": "/es/jpg-a-word",
+      "permanent": true
+    },
+    {
+      "source": "/fr/jpg-to-word",
+      "destination": "/fr/jpg-en-word",
+      "permanent": true
+    },
+    {
+      "source": "/pt/jpg-to-word",
+      "destination": "/pt/jpg-para-word",
+      "permanent": true
+    },
+    {
+      "source": "/ru/jpg-to-word",
+      "destination": "/ru/jpg-v-word",
+      "permanent": true
+    },
+    {
+      "source": "/es/jpg-to-excel",
+      "destination": "/es/jpg-a-excel",
+      "permanent": true
+    },
+    {
+      "source": "/fr/jpg-to-excel",
+      "destination": "/fr/jpg-en-excel",
+      "permanent": true
+    },
+    {
+      "source": "/pt/jpg-to-excel",
+      "destination": "/pt/jpg-para-excel",
+      "permanent": true
+    },
+    {
+      "source": "/ru/jpg-to-excel",
+      "destination": "/ru/jpg-v-excel",
+      "permanent": true
+    },
+    {
+      "source": "/es/text-to-pdf",
+      "destination": "/es/texto-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/text-to-pdf",
+      "destination": "/fr/texte-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/text-to-pdf",
+      "destination": "/pt/texto-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/text-to-pdf",
+      "destination": "/ru/tekst-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/text-to-word",
+      "destination": "/es/texto-a-word",
+      "permanent": true
+    },
+    {
+      "source": "/fr/text-to-word",
+      "destination": "/fr/texte-en-word",
+      "permanent": true
+    },
+    {
+      "source": "/pt/text-to-word",
+      "destination": "/pt/texto-para-word",
+      "permanent": true
+    },
+    {
+      "source": "/ru/text-to-word",
+      "destination": "/ru/tekst-v-word",
+      "permanent": true
+    },
+    {
+      "source": "/es/text-to-image",
+      "destination": "/es/texto-a-imagen",
+      "permanent": true
+    },
+    {
+      "source": "/fr/text-to-image",
+      "destination": "/fr/texte-en-image",
+      "permanent": true
+    },
+    {
+      "source": "/pt/text-to-image",
+      "destination": "/pt/texto-para-imagem",
+      "permanent": true
+    },
+    {
+      "source": "/ru/text-to-image",
+      "destination": "/ru/tekst-v-izobrazhenie",
+      "permanent": true
+    },
+    {
+      "source": "/es/invert-image",
+      "destination": "/es/invertir-imagen",
+      "permanent": true
+    },
+    {
+      "source": "/fr/invert-image",
+      "destination": "/fr/inverser-image",
+      "permanent": true
+    },
+    {
+      "source": "/pt/invert-image",
+      "destination": "/pt/inverter-imagem",
+      "permanent": true
+    },
+    {
+      "source": "/ru/invert-image",
+      "destination": "/ru/invertirovat-izobrazhenie",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-jpg",
+      "destination": "/es/pdf-a-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-jpg",
+      "destination": "/fr/pdf-en-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-jpg",
+      "destination": "/pt/pdf-para-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-jpg",
+      "destination": "/ru/pdf-v-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/es/merge-pdf",
+      "destination": "/es/unir-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/merge-pdf",
+      "destination": "/fr/fusionner-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/merge-pdf",
+      "destination": "/pt/juntar-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/merge-pdf",
+      "destination": "/ru/obedinit-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/split-pdf",
+      "destination": "/es/dividir-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/split-pdf",
+      "destination": "/fr/diviser-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/split-pdf",
+      "destination": "/pt/dividir-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/split-pdf",
+      "destination": "/ru/razdelit-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-html",
+      "destination": "/es/pdf-a-html",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-html",
+      "destination": "/fr/pdf-en-html",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-html",
+      "destination": "/pt/pdf-para-html",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-html",
+      "destination": "/ru/pdf-v-html",
+      "permanent": true
+    },
+    {
+      "source": "/es/html-to-pdf",
+      "destination": "/es/html-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/html-to-pdf",
+      "destination": "/fr/html-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/html-to-pdf",
+      "destination": "/pt/html-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/html-to-pdf",
+      "destination": "/ru/html-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-excel",
+      "destination": "/es/pdf-a-excel",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-excel",
+      "destination": "/fr/pdf-en-excel",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-excel",
+      "destination": "/pt/pdf-para-excel",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-excel",
+      "destination": "/ru/pdf-v-excel",
+      "permanent": true
+    },
+    {
+      "source": "/es/pdf-to-csv",
+      "destination": "/es/pdf-a-csv",
+      "permanent": true
+    },
+    {
+      "source": "/fr/pdf-to-csv",
+      "destination": "/fr/pdf-en-csv",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pdf-to-csv",
+      "destination": "/pt/pdf-para-csv",
+      "permanent": true
+    },
+    {
+      "source": "/ru/pdf-to-csv",
+      "destination": "/ru/pdf-v-csv",
+      "permanent": true
+    },
+    {
+      "source": "/es/word-to-pdf",
+      "destination": "/es/word-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/word-to-pdf",
+      "destination": "/fr/word-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/word-to-pdf",
+      "destination": "/pt/word-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/word-to-pdf",
+      "destination": "/ru/word-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/word-to-jpg",
+      "destination": "/es/word-a-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/fr/word-to-jpg",
+      "destination": "/fr/word-en-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/pt/word-to-jpg",
+      "destination": "/pt/word-para-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/ru/word-to-jpg",
+      "destination": "/ru/word-v-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/es/word-to-excel",
+      "destination": "/es/word-a-excel",
+      "permanent": true
+    },
+    {
+      "source": "/fr/word-to-excel",
+      "destination": "/fr/word-en-excel",
+      "permanent": true
+    },
+    {
+      "source": "/pt/word-to-excel",
+      "destination": "/pt/word-para-excel",
+      "permanent": true
+    },
+    {
+      "source": "/ru/word-to-excel",
+      "destination": "/ru/word-v-excel",
+      "permanent": true
+    },
+    {
+      "source": "/es/ppt-to-pdf",
+      "destination": "/es/ppt-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/ppt-to-pdf",
+      "destination": "/fr/ppt-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/ppt-to-pdf",
+      "destination": "/pt/ppt-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/ppt-to-pdf",
+      "destination": "/ru/ppt-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/excel-to-jpg",
+      "destination": "/es/excel-a-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/fr/excel-to-jpg",
+      "destination": "/fr/excel-en-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/pt/excel-to-jpg",
+      "destination": "/pt/excel-para-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/ru/excel-to-jpg",
+      "destination": "/ru/excel-v-jpg",
+      "permanent": true
+    },
+    {
+      "source": "/es/excel-to-csv",
+      "destination": "/es/excel-a-csv",
+      "permanent": true
+    },
+    {
+      "source": "/fr/excel-to-csv",
+      "destination": "/fr/excel-en-csv",
+      "permanent": true
+    },
+    {
+      "source": "/pt/excel-to-csv",
+      "destination": "/pt/excel-para-csv",
+      "permanent": true
+    },
+    {
+      "source": "/ru/excel-to-csv",
+      "destination": "/ru/excel-v-csv",
+      "permanent": true
+    },
+    {
+      "source": "/es/csv-to-excel",
+      "destination": "/es/csv-a-excel",
+      "permanent": true
+    },
+    {
+      "source": "/fr/csv-to-excel",
+      "destination": "/fr/csv-en-excel",
+      "permanent": true
+    },
+    {
+      "source": "/pt/csv-to-excel",
+      "destination": "/pt/csv-para-excel",
+      "permanent": true
+    },
+    {
+      "source": "/ru/csv-to-excel",
+      "destination": "/ru/csv-v-excel",
+      "permanent": true
+    },
+    {
+      "source": "/es/excel-to-pdf",
+      "destination": "/es/excel-a-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/fr/excel-to-pdf",
+      "destination": "/fr/excel-en-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pt/excel-to-pdf",
+      "destination": "/pt/excel-para-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/ru/excel-to-pdf",
+      "destination": "/ru/excel-v-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/es/qr-code-generator",
+      "destination": "/es/generador-de-codigo-qr",
+      "permanent": true
+    },
+    {
+      "source": "/fr/qr-code-generator",
+      "destination": "/fr/generateur-de-code-qr",
+      "permanent": true
+    },
+    {
+      "source": "/pt/qr-code-generator",
+      "destination": "/pt/gerador-de-codigo-qr",
+      "permanent": true
+    },
+    {
+      "source": "/ru/qr-code-generator",
+      "destination": "/ru/generator-qr-koda",
+      "permanent": true
+    },
+    {
+      "source": "/es/qr-code-scanner",
+      "destination": "/es/escaner-de-codigo-qr",
+      "permanent": true
+    },
+    {
+      "source": "/fr/qr-code-scanner",
+      "destination": "/fr/scanner-de-code-qr",
+      "permanent": true
+    },
+    {
+      "source": "/pt/qr-code-scanner",
+      "destination": "/pt/leitor-de-codigo-qr",
+      "permanent": true
+    },
+    {
+      "source": "/ru/qr-code-scanner",
+      "destination": "/ru/skaner-qr-koda",
+      "permanent": true
+    },
+    {
+      "source": "/es/barcode-scanner",
+      "destination": "/es/escaner-de-codigo-de-barras",
+      "permanent": true
+    },
+    {
+      "source": "/fr/barcode-scanner",
+      "destination": "/fr/scanner-de-code-barres",
+      "permanent": true
+    },
+    {
+      "source": "/pt/barcode-scanner",
+      "destination": "/pt/leitor-de-codigo-de-barras",
+      "permanent": true
+    },
+    {
+      "source": "/ru/barcode-scanner",
+      "destination": "/ru/skaner-shtrih-koda",
+      "permanent": true
+    },
+    {
+      "source": "/es/features",
+      "destination": "/es/caracteristicas",
+      "permanent": true
+    },
+    {
+      "source": "/fr/features",
+      "destination": "/fr/fonctionnalites",
+      "permanent": true
+    },
+    {
+      "source": "/pt/features",
+      "destination": "/pt/recursos",
+      "permanent": true
+    },
+    {
+      "source": "/ru/features",
+      "destination": "/ru/vozmozhnosti",
+      "permanent": true
+    },
+    {
+      "source": "/es/about",
+      "destination": "/es/sobre-nosotros",
+      "permanent": true
+    },
+    {
+      "source": "/fr/about",
+      "destination": "/fr/a-propos",
+      "permanent": true
+    },
+    {
+      "source": "/pt/about",
+      "destination": "/pt/sobre-nos",
+      "permanent": true
+    },
+    {
+      "source": "/ru/about",
+      "destination": "/ru/o-nas",
+      "permanent": true
+    },
+    {
+      "source": "/es/contact",
+      "destination": "/es/contacto",
+      "permanent": true
+    },
+    {
+      "source": "/fr/contact",
+      "destination": "/fr/contactez-nous",
+      "permanent": true
+    },
+    {
+      "source": "/pt/contact",
+      "destination": "/pt/contato",
+      "permanent": true
+    },
+    {
+      "source": "/ru/contact",
+      "destination": "/ru/kontakty",
+      "permanent": true
+    },
+    {
+      "source": "/es/privacy",
+      "destination": "/es/privacidad",
+      "permanent": true
+    },
+    {
+      "source": "/fr/privacy",
+      "destination": "/fr/confidentialite",
+      "permanent": true
+    },
+    {
+      "source": "/pt/privacy",
+      "destination": "/pt/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/ru/privacy",
+      "destination": "/ru/konfidencialnost",
+      "permanent": true
+    },
+    {
+      "source": "/es/terms",
+      "destination": "/es/terminos",
+      "permanent": true
+    },
+    {
+      "source": "/fr/terms",
+      "destination": "/fr/conditions",
+      "permanent": true
+    },
+    {
+      "source": "/pt/terms",
+      "destination": "/pt/termos",
+      "permanent": true
+    },
+    {
+      "source": "/ru/terms",
+      "destination": "/ru/usloviya",
+      "permanent": true
     }
   ],
   "cleanUrls": false,
@@ -109,140 +809,140 @@
       "destination": "/es/index.html"
     },
     {
-      "source": "/es/about",
-      "destination": "/es/about/index.html"
+      "source": "/es/sobre-nosotros",
+      "destination": "/es/sobre-nosotros/index.html"
     },
     {
-      "source": "/es/barcode-scanner",
-      "destination": "/es/barcode-scanner/index.html"
+      "source": "/es/escaner-de-codigo-de-barras",
+      "destination": "/es/escaner-de-codigo-de-barras/index.html"
     },
     {
-      "source": "/es/bulk-image-to-text",
-      "destination": "/es/bulk-image-to-text/index.html"
+      "source": "/es/imagenes-a-texto-masivo",
+      "destination": "/es/imagenes-a-texto-masivo/index.html"
     },
     {
-      "source": "/es/contact",
-      "destination": "/es/contact/index.html"
+      "source": "/es/contacto",
+      "destination": "/es/contacto/index.html"
     },
     {
-      "source": "/es/csv-to-excel",
-      "destination": "/es/csv-to-excel/index.html"
+      "source": "/es/csv-a-excel",
+      "destination": "/es/csv-a-excel/index.html"
     },
     {
-      "source": "/es/excel-to-csv",
-      "destination": "/es/excel-to-csv/index.html"
+      "source": "/es/excel-a-csv",
+      "destination": "/es/excel-a-csv/index.html"
     },
     {
-      "source": "/es/excel-to-jpg",
-      "destination": "/es/excel-to-jpg/index.html"
+      "source": "/es/excel-a-jpg",
+      "destination": "/es/excel-a-jpg/index.html"
     },
     {
-      "source": "/es/excel-to-pdf",
-      "destination": "/es/excel-to-pdf/index.html"
+      "source": "/es/excel-a-pdf",
+      "destination": "/es/excel-a-pdf/index.html"
     },
     {
-      "source": "/es/features",
-      "destination": "/es/features/index.html"
+      "source": "/es/caracteristicas",
+      "destination": "/es/caracteristicas/index.html"
     },
     {
-      "source": "/es/html-to-pdf",
-      "destination": "/es/html-to-pdf/index.html"
+      "source": "/es/html-a-pdf",
+      "destination": "/es/html-a-pdf/index.html"
     },
     {
-      "source": "/es/image-to-pdf",
-      "destination": "/es/image-to-pdf/index.html"
+      "source": "/es/imagen-a-pdf",
+      "destination": "/es/imagen-a-pdf/index.html"
     },
     {
-      "source": "/es/image-translator",
-      "destination": "/es/image-translator/index.html"
+      "source": "/es/traductor-de-imagenes",
+      "destination": "/es/traductor-de-imagenes/index.html"
     },
     {
-      "source": "/es/invert-image",
-      "destination": "/es/invert-image/index.html"
+      "source": "/es/invertir-imagen",
+      "destination": "/es/invertir-imagen/index.html"
     },
     {
-      "source": "/es/jpg-to-excel",
-      "destination": "/es/jpg-to-excel/index.html"
+      "source": "/es/jpg-a-excel",
+      "destination": "/es/jpg-a-excel/index.html"
     },
     {
-      "source": "/es/jpg-to-word",
-      "destination": "/es/jpg-to-word/index.html"
+      "source": "/es/jpg-a-word",
+      "destination": "/es/jpg-a-word/index.html"
     },
     {
-      "source": "/es/merge-pdf",
-      "destination": "/es/merge-pdf/index.html"
+      "source": "/es/unir-pdf",
+      "destination": "/es/unir-pdf/index.html"
     },
     {
-      "source": "/es/pdf-to-csv",
-      "destination": "/es/pdf-to-csv/index.html"
+      "source": "/es/pdf-a-csv",
+      "destination": "/es/pdf-a-csv/index.html"
     },
     {
-      "source": "/es/pdf-to-excel",
-      "destination": "/es/pdf-to-excel/index.html"
+      "source": "/es/pdf-a-excel",
+      "destination": "/es/pdf-a-excel/index.html"
     },
     {
-      "source": "/es/pdf-to-html",
-      "destination": "/es/pdf-to-html/index.html"
+      "source": "/es/pdf-a-html",
+      "destination": "/es/pdf-a-html/index.html"
     },
     {
-      "source": "/es/pdf-to-image",
-      "destination": "/es/pdf-to-image/index.html"
+      "source": "/es/pdf-a-imagen",
+      "destination": "/es/pdf-a-imagen/index.html"
     },
     {
-      "source": "/es/pdf-to-jpg",
-      "destination": "/es/pdf-to-jpg/index.html"
+      "source": "/es/pdf-a-jpg",
+      "destination": "/es/pdf-a-jpg/index.html"
     },
     {
-      "source": "/es/pdf-to-text",
-      "destination": "/es/pdf-to-text/index.html"
+      "source": "/es/pdf-a-texto",
+      "destination": "/es/pdf-a-texto/index.html"
     },
     {
-      "source": "/es/pdf-to-word",
-      "destination": "/es/pdf-to-word/index.html"
+      "source": "/es/pdf-a-word",
+      "destination": "/es/pdf-a-word/index.html"
     },
     {
-      "source": "/es/ppt-to-pdf",
-      "destination": "/es/ppt-to-pdf/index.html"
+      "source": "/es/ppt-a-pdf",
+      "destination": "/es/ppt-a-pdf/index.html"
     },
     {
-      "source": "/es/privacy",
-      "destination": "/es/privacy/index.html"
+      "source": "/es/privacidad",
+      "destination": "/es/privacidad/index.html"
     },
     {
-      "source": "/es/qr-code-generator",
-      "destination": "/es/qr-code-generator/index.html"
+      "source": "/es/generador-de-codigo-qr",
+      "destination": "/es/generador-de-codigo-qr/index.html"
     },
     {
-      "source": "/es/qr-code-scanner",
-      "destination": "/es/qr-code-scanner/index.html"
+      "source": "/es/escaner-de-codigo-qr",
+      "destination": "/es/escaner-de-codigo-qr/index.html"
     },
     {
-      "source": "/es/terms",
-      "destination": "/es/terms/index.html"
+      "source": "/es/terminos",
+      "destination": "/es/terminos/index.html"
     },
     {
-      "source": "/es/text-to-image",
-      "destination": "/es/text-to-image/index.html"
+      "source": "/es/texto-a-imagen",
+      "destination": "/es/texto-a-imagen/index.html"
     },
     {
-      "source": "/es/text-to-pdf",
-      "destination": "/es/text-to-pdf/index.html"
+      "source": "/es/texto-a-pdf",
+      "destination": "/es/texto-a-pdf/index.html"
     },
     {
-      "source": "/es/text-to-word",
-      "destination": "/es/text-to-word/index.html"
+      "source": "/es/texto-a-word",
+      "destination": "/es/texto-a-word/index.html"
     },
     {
-      "source": "/es/word-to-excel",
-      "destination": "/es/word-to-excel/index.html"
+      "source": "/es/word-a-excel",
+      "destination": "/es/word-a-excel/index.html"
     },
     {
-      "source": "/es/word-to-jpg",
-      "destination": "/es/word-to-jpg/index.html"
+      "source": "/es/word-a-jpg",
+      "destination": "/es/word-a-jpg/index.html"
     },
     {
-      "source": "/es/word-to-pdf",
-      "destination": "/es/word-to-pdf/index.html"
+      "source": "/es/word-a-pdf",
+      "destination": "/es/word-a-pdf/index.html"
     },
     {
       "source": "/excel-to-csv",
@@ -265,140 +965,140 @@
       "destination": "/fr/index.html"
     },
     {
-      "source": "/fr/about",
-      "destination": "/fr/about/index.html"
+      "source": "/fr/a-propos",
+      "destination": "/fr/a-propos/index.html"
     },
     {
-      "source": "/fr/barcode-scanner",
-      "destination": "/fr/barcode-scanner/index.html"
+      "source": "/fr/scanner-de-code-barres",
+      "destination": "/fr/scanner-de-code-barres/index.html"
     },
     {
-      "source": "/fr/bulk-image-to-text",
-      "destination": "/fr/bulk-image-to-text/index.html"
+      "source": "/fr/images-en-texte-en-masse",
+      "destination": "/fr/images-en-texte-en-masse/index.html"
     },
     {
-      "source": "/fr/contact",
-      "destination": "/fr/contact/index.html"
+      "source": "/fr/contactez-nous",
+      "destination": "/fr/contactez-nous/index.html"
     },
     {
-      "source": "/fr/csv-to-excel",
-      "destination": "/fr/csv-to-excel/index.html"
+      "source": "/fr/csv-en-excel",
+      "destination": "/fr/csv-en-excel/index.html"
     },
     {
-      "source": "/fr/excel-to-csv",
-      "destination": "/fr/excel-to-csv/index.html"
+      "source": "/fr/excel-en-csv",
+      "destination": "/fr/excel-en-csv/index.html"
     },
     {
-      "source": "/fr/excel-to-jpg",
-      "destination": "/fr/excel-to-jpg/index.html"
+      "source": "/fr/excel-en-jpg",
+      "destination": "/fr/excel-en-jpg/index.html"
     },
     {
-      "source": "/fr/excel-to-pdf",
-      "destination": "/fr/excel-to-pdf/index.html"
+      "source": "/fr/excel-en-pdf",
+      "destination": "/fr/excel-en-pdf/index.html"
     },
     {
-      "source": "/fr/features",
-      "destination": "/fr/features/index.html"
+      "source": "/fr/fonctionnalites",
+      "destination": "/fr/fonctionnalites/index.html"
     },
     {
-      "source": "/fr/html-to-pdf",
-      "destination": "/fr/html-to-pdf/index.html"
+      "source": "/fr/html-en-pdf",
+      "destination": "/fr/html-en-pdf/index.html"
     },
     {
-      "source": "/fr/image-to-pdf",
-      "destination": "/fr/image-to-pdf/index.html"
+      "source": "/fr/image-en-pdf",
+      "destination": "/fr/image-en-pdf/index.html"
     },
     {
-      "source": "/fr/image-translator",
-      "destination": "/fr/image-translator/index.html"
+      "source": "/fr/traducteur-d-image",
+      "destination": "/fr/traducteur-d-image/index.html"
     },
     {
-      "source": "/fr/invert-image",
-      "destination": "/fr/invert-image/index.html"
+      "source": "/fr/inverser-image",
+      "destination": "/fr/inverser-image/index.html"
     },
     {
-      "source": "/fr/jpg-to-excel",
-      "destination": "/fr/jpg-to-excel/index.html"
+      "source": "/fr/jpg-en-excel",
+      "destination": "/fr/jpg-en-excel/index.html"
     },
     {
-      "source": "/fr/jpg-to-word",
-      "destination": "/fr/jpg-to-word/index.html"
+      "source": "/fr/jpg-en-word",
+      "destination": "/fr/jpg-en-word/index.html"
     },
     {
-      "source": "/fr/merge-pdf",
-      "destination": "/fr/merge-pdf/index.html"
+      "source": "/fr/fusionner-pdf",
+      "destination": "/fr/fusionner-pdf/index.html"
     },
     {
-      "source": "/fr/pdf-to-csv",
-      "destination": "/fr/pdf-to-csv/index.html"
+      "source": "/fr/pdf-en-csv",
+      "destination": "/fr/pdf-en-csv/index.html"
     },
     {
-      "source": "/fr/pdf-to-excel",
-      "destination": "/fr/pdf-to-excel/index.html"
+      "source": "/fr/pdf-en-excel",
+      "destination": "/fr/pdf-en-excel/index.html"
     },
     {
-      "source": "/fr/pdf-to-html",
-      "destination": "/fr/pdf-to-html/index.html"
+      "source": "/fr/pdf-en-html",
+      "destination": "/fr/pdf-en-html/index.html"
     },
     {
-      "source": "/fr/pdf-to-image",
-      "destination": "/fr/pdf-to-image/index.html"
+      "source": "/fr/pdf-en-image",
+      "destination": "/fr/pdf-en-image/index.html"
     },
     {
-      "source": "/fr/pdf-to-jpg",
-      "destination": "/fr/pdf-to-jpg/index.html"
+      "source": "/fr/pdf-en-jpg",
+      "destination": "/fr/pdf-en-jpg/index.html"
     },
     {
-      "source": "/fr/pdf-to-text",
-      "destination": "/fr/pdf-to-text/index.html"
+      "source": "/fr/pdf-en-texte",
+      "destination": "/fr/pdf-en-texte/index.html"
     },
     {
-      "source": "/fr/pdf-to-word",
-      "destination": "/fr/pdf-to-word/index.html"
+      "source": "/fr/pdf-en-word",
+      "destination": "/fr/pdf-en-word/index.html"
     },
     {
-      "source": "/fr/ppt-to-pdf",
-      "destination": "/fr/ppt-to-pdf/index.html"
+      "source": "/fr/ppt-en-pdf",
+      "destination": "/fr/ppt-en-pdf/index.html"
     },
     {
-      "source": "/fr/privacy",
-      "destination": "/fr/privacy/index.html"
+      "source": "/fr/confidentialite",
+      "destination": "/fr/confidentialite/index.html"
     },
     {
-      "source": "/fr/qr-code-generator",
-      "destination": "/fr/qr-code-generator/index.html"
+      "source": "/fr/generateur-de-code-qr",
+      "destination": "/fr/generateur-de-code-qr/index.html"
     },
     {
-      "source": "/fr/qr-code-scanner",
-      "destination": "/fr/qr-code-scanner/index.html"
+      "source": "/fr/scanner-de-code-qr",
+      "destination": "/fr/scanner-de-code-qr/index.html"
     },
     {
-      "source": "/fr/terms",
-      "destination": "/fr/terms/index.html"
+      "source": "/fr/conditions",
+      "destination": "/fr/conditions/index.html"
     },
     {
-      "source": "/fr/text-to-image",
-      "destination": "/fr/text-to-image/index.html"
+      "source": "/fr/texte-en-image",
+      "destination": "/fr/texte-en-image/index.html"
     },
     {
-      "source": "/fr/text-to-pdf",
-      "destination": "/fr/text-to-pdf/index.html"
+      "source": "/fr/texte-en-pdf",
+      "destination": "/fr/texte-en-pdf/index.html"
     },
     {
-      "source": "/fr/text-to-word",
-      "destination": "/fr/text-to-word/index.html"
+      "source": "/fr/texte-en-word",
+      "destination": "/fr/texte-en-word/index.html"
     },
     {
-      "source": "/fr/word-to-excel",
-      "destination": "/fr/word-to-excel/index.html"
+      "source": "/fr/word-en-excel",
+      "destination": "/fr/word-en-excel/index.html"
     },
     {
-      "source": "/fr/word-to-jpg",
-      "destination": "/fr/word-to-jpg/index.html"
+      "source": "/fr/word-en-jpg",
+      "destination": "/fr/word-en-jpg/index.html"
     },
     {
-      "source": "/fr/word-to-pdf",
-      "destination": "/fr/word-to-pdf/index.html"
+      "source": "/fr/word-en-pdf",
+      "destination": "/fr/word-en-pdf/index.html"
     },
     {
       "source": "/html-to-pdf",
@@ -469,140 +1169,140 @@
       "destination": "/pt/index.html"
     },
     {
-      "source": "/pt/about",
-      "destination": "/pt/about/index.html"
+      "source": "/pt/sobre-nos",
+      "destination": "/pt/sobre-nos/index.html"
     },
     {
-      "source": "/pt/barcode-scanner",
-      "destination": "/pt/barcode-scanner/index.html"
+      "source": "/pt/leitor-de-codigo-de-barras",
+      "destination": "/pt/leitor-de-codigo-de-barras/index.html"
     },
     {
-      "source": "/pt/bulk-image-to-text",
-      "destination": "/pt/bulk-image-to-text/index.html"
+      "source": "/pt/imagens-para-texto-em-massa",
+      "destination": "/pt/imagens-para-texto-em-massa/index.html"
     },
     {
-      "source": "/pt/contact",
-      "destination": "/pt/contact/index.html"
+      "source": "/pt/contato",
+      "destination": "/pt/contato/index.html"
     },
     {
-      "source": "/pt/csv-to-excel",
-      "destination": "/pt/csv-to-excel/index.html"
+      "source": "/pt/csv-para-excel",
+      "destination": "/pt/csv-para-excel/index.html"
     },
     {
-      "source": "/pt/excel-to-csv",
-      "destination": "/pt/excel-to-csv/index.html"
+      "source": "/pt/excel-para-csv",
+      "destination": "/pt/excel-para-csv/index.html"
     },
     {
-      "source": "/pt/excel-to-jpg",
-      "destination": "/pt/excel-to-jpg/index.html"
+      "source": "/pt/excel-para-jpg",
+      "destination": "/pt/excel-para-jpg/index.html"
     },
     {
-      "source": "/pt/excel-to-pdf",
-      "destination": "/pt/excel-to-pdf/index.html"
+      "source": "/pt/excel-para-pdf",
+      "destination": "/pt/excel-para-pdf/index.html"
     },
     {
-      "source": "/pt/features",
-      "destination": "/pt/features/index.html"
+      "source": "/pt/recursos",
+      "destination": "/pt/recursos/index.html"
     },
     {
-      "source": "/pt/html-to-pdf",
-      "destination": "/pt/html-to-pdf/index.html"
+      "source": "/pt/html-para-pdf",
+      "destination": "/pt/html-para-pdf/index.html"
     },
     {
-      "source": "/pt/image-to-pdf",
-      "destination": "/pt/image-to-pdf/index.html"
+      "source": "/pt/imagem-para-pdf",
+      "destination": "/pt/imagem-para-pdf/index.html"
     },
     {
-      "source": "/pt/image-translator",
-      "destination": "/pt/image-translator/index.html"
+      "source": "/pt/tradutor-de-imagem",
+      "destination": "/pt/tradutor-de-imagem/index.html"
     },
     {
-      "source": "/pt/invert-image",
-      "destination": "/pt/invert-image/index.html"
+      "source": "/pt/inverter-imagem",
+      "destination": "/pt/inverter-imagem/index.html"
     },
     {
-      "source": "/pt/jpg-to-excel",
-      "destination": "/pt/jpg-to-excel/index.html"
+      "source": "/pt/jpg-para-excel",
+      "destination": "/pt/jpg-para-excel/index.html"
     },
     {
-      "source": "/pt/jpg-to-word",
-      "destination": "/pt/jpg-to-word/index.html"
+      "source": "/pt/jpg-para-word",
+      "destination": "/pt/jpg-para-word/index.html"
     },
     {
-      "source": "/pt/merge-pdf",
-      "destination": "/pt/merge-pdf/index.html"
+      "source": "/pt/juntar-pdf",
+      "destination": "/pt/juntar-pdf/index.html"
     },
     {
-      "source": "/pt/pdf-to-csv",
-      "destination": "/pt/pdf-to-csv/index.html"
+      "source": "/pt/pdf-para-csv",
+      "destination": "/pt/pdf-para-csv/index.html"
     },
     {
-      "source": "/pt/pdf-to-excel",
-      "destination": "/pt/pdf-to-excel/index.html"
+      "source": "/pt/pdf-para-excel",
+      "destination": "/pt/pdf-para-excel/index.html"
     },
     {
-      "source": "/pt/pdf-to-html",
-      "destination": "/pt/pdf-to-html/index.html"
+      "source": "/pt/pdf-para-html",
+      "destination": "/pt/pdf-para-html/index.html"
     },
     {
-      "source": "/pt/pdf-to-image",
-      "destination": "/pt/pdf-to-image/index.html"
+      "source": "/pt/pdf-para-imagem",
+      "destination": "/pt/pdf-para-imagem/index.html"
     },
     {
-      "source": "/pt/pdf-to-jpg",
-      "destination": "/pt/pdf-to-jpg/index.html"
+      "source": "/pt/pdf-para-jpg",
+      "destination": "/pt/pdf-para-jpg/index.html"
     },
     {
-      "source": "/pt/pdf-to-text",
-      "destination": "/pt/pdf-to-text/index.html"
+      "source": "/pt/pdf-para-texto",
+      "destination": "/pt/pdf-para-texto/index.html"
     },
     {
-      "source": "/pt/pdf-to-word",
-      "destination": "/pt/pdf-to-word/index.html"
+      "source": "/pt/pdf-para-word",
+      "destination": "/pt/pdf-para-word/index.html"
     },
     {
-      "source": "/pt/ppt-to-pdf",
-      "destination": "/pt/ppt-to-pdf/index.html"
+      "source": "/pt/ppt-para-pdf",
+      "destination": "/pt/ppt-para-pdf/index.html"
     },
     {
-      "source": "/pt/privacy",
-      "destination": "/pt/privacy/index.html"
+      "source": "/pt/privacidade",
+      "destination": "/pt/privacidade/index.html"
     },
     {
-      "source": "/pt/qr-code-generator",
-      "destination": "/pt/qr-code-generator/index.html"
+      "source": "/pt/gerador-de-codigo-qr",
+      "destination": "/pt/gerador-de-codigo-qr/index.html"
     },
     {
-      "source": "/pt/qr-code-scanner",
-      "destination": "/pt/qr-code-scanner/index.html"
+      "source": "/pt/leitor-de-codigo-qr",
+      "destination": "/pt/leitor-de-codigo-qr/index.html"
     },
     {
-      "source": "/pt/terms",
-      "destination": "/pt/terms/index.html"
+      "source": "/pt/termos",
+      "destination": "/pt/termos/index.html"
     },
     {
-      "source": "/pt/text-to-image",
-      "destination": "/pt/text-to-image/index.html"
+      "source": "/pt/texto-para-imagem",
+      "destination": "/pt/texto-para-imagem/index.html"
     },
     {
-      "source": "/pt/text-to-pdf",
-      "destination": "/pt/text-to-pdf/index.html"
+      "source": "/pt/texto-para-pdf",
+      "destination": "/pt/texto-para-pdf/index.html"
     },
     {
-      "source": "/pt/text-to-word",
-      "destination": "/pt/text-to-word/index.html"
+      "source": "/pt/texto-para-word",
+      "destination": "/pt/texto-para-word/index.html"
     },
     {
-      "source": "/pt/word-to-excel",
-      "destination": "/pt/word-to-excel/index.html"
+      "source": "/pt/word-para-excel",
+      "destination": "/pt/word-para-excel/index.html"
     },
     {
-      "source": "/pt/word-to-jpg",
-      "destination": "/pt/word-to-jpg/index.html"
+      "source": "/pt/word-para-jpg",
+      "destination": "/pt/word-para-jpg/index.html"
     },
     {
-      "source": "/pt/word-to-pdf",
-      "destination": "/pt/word-to-pdf/index.html"
+      "source": "/pt/word-para-pdf",
+      "destination": "/pt/word-para-pdf/index.html"
     },
     {
       "source": "/qr-code-generator",
@@ -617,140 +1317,140 @@
       "destination": "/ru/index.html"
     },
     {
-      "source": "/ru/about",
-      "destination": "/ru/about/index.html"
+      "source": "/ru/o-nas",
+      "destination": "/ru/o-nas/index.html"
     },
     {
-      "source": "/ru/barcode-scanner",
-      "destination": "/ru/barcode-scanner/index.html"
+      "source": "/ru/skaner-shtrih-koda",
+      "destination": "/ru/skaner-shtrih-koda/index.html"
     },
     {
-      "source": "/ru/bulk-image-to-text",
-      "destination": "/ru/bulk-image-to-text/index.html"
+      "source": "/ru/izobrazheniya-v-tekst-massovo",
+      "destination": "/ru/izobrazheniya-v-tekst-massovo/index.html"
     },
     {
-      "source": "/ru/contact",
-      "destination": "/ru/contact/index.html"
+      "source": "/ru/kontakty",
+      "destination": "/ru/kontakty/index.html"
     },
     {
-      "source": "/ru/csv-to-excel",
-      "destination": "/ru/csv-to-excel/index.html"
+      "source": "/ru/csv-v-excel",
+      "destination": "/ru/csv-v-excel/index.html"
     },
     {
-      "source": "/ru/excel-to-csv",
-      "destination": "/ru/excel-to-csv/index.html"
+      "source": "/ru/excel-v-csv",
+      "destination": "/ru/excel-v-csv/index.html"
     },
     {
-      "source": "/ru/excel-to-jpg",
-      "destination": "/ru/excel-to-jpg/index.html"
+      "source": "/ru/excel-v-jpg",
+      "destination": "/ru/excel-v-jpg/index.html"
     },
     {
-      "source": "/ru/excel-to-pdf",
-      "destination": "/ru/excel-to-pdf/index.html"
+      "source": "/ru/excel-v-pdf",
+      "destination": "/ru/excel-v-pdf/index.html"
     },
     {
-      "source": "/ru/features",
-      "destination": "/ru/features/index.html"
+      "source": "/ru/vozmozhnosti",
+      "destination": "/ru/vozmozhnosti/index.html"
     },
     {
-      "source": "/ru/html-to-pdf",
-      "destination": "/ru/html-to-pdf/index.html"
+      "source": "/ru/html-v-pdf",
+      "destination": "/ru/html-v-pdf/index.html"
     },
     {
-      "source": "/ru/image-to-pdf",
-      "destination": "/ru/image-to-pdf/index.html"
+      "source": "/ru/izobrazhenie-v-pdf",
+      "destination": "/ru/izobrazhenie-v-pdf/index.html"
     },
     {
-      "source": "/ru/image-translator",
-      "destination": "/ru/image-translator/index.html"
+      "source": "/ru/perevodchik-izobrazheniy",
+      "destination": "/ru/perevodchik-izobrazheniy/index.html"
     },
     {
-      "source": "/ru/invert-image",
-      "destination": "/ru/invert-image/index.html"
+      "source": "/ru/invertirovat-izobrazhenie",
+      "destination": "/ru/invertirovat-izobrazhenie/index.html"
     },
     {
-      "source": "/ru/jpg-to-excel",
-      "destination": "/ru/jpg-to-excel/index.html"
+      "source": "/ru/jpg-v-excel",
+      "destination": "/ru/jpg-v-excel/index.html"
     },
     {
-      "source": "/ru/jpg-to-word",
-      "destination": "/ru/jpg-to-word/index.html"
+      "source": "/ru/jpg-v-word",
+      "destination": "/ru/jpg-v-word/index.html"
     },
     {
-      "source": "/ru/merge-pdf",
-      "destination": "/ru/merge-pdf/index.html"
+      "source": "/ru/obedinit-pdf",
+      "destination": "/ru/obedinit-pdf/index.html"
     },
     {
-      "source": "/ru/pdf-to-csv",
-      "destination": "/ru/pdf-to-csv/index.html"
+      "source": "/ru/pdf-v-csv",
+      "destination": "/ru/pdf-v-csv/index.html"
     },
     {
-      "source": "/ru/pdf-to-excel",
-      "destination": "/ru/pdf-to-excel/index.html"
+      "source": "/ru/pdf-v-excel",
+      "destination": "/ru/pdf-v-excel/index.html"
     },
     {
-      "source": "/ru/pdf-to-html",
-      "destination": "/ru/pdf-to-html/index.html"
+      "source": "/ru/pdf-v-html",
+      "destination": "/ru/pdf-v-html/index.html"
     },
     {
-      "source": "/ru/pdf-to-image",
-      "destination": "/ru/pdf-to-image/index.html"
+      "source": "/ru/pdf-v-izobrazhenie",
+      "destination": "/ru/pdf-v-izobrazhenie/index.html"
     },
     {
-      "source": "/ru/pdf-to-jpg",
-      "destination": "/ru/pdf-to-jpg/index.html"
+      "source": "/ru/pdf-v-jpg",
+      "destination": "/ru/pdf-v-jpg/index.html"
     },
     {
-      "source": "/ru/pdf-to-text",
-      "destination": "/ru/pdf-to-text/index.html"
+      "source": "/ru/pdf-v-tekst",
+      "destination": "/ru/pdf-v-tekst/index.html"
     },
     {
-      "source": "/ru/pdf-to-word",
-      "destination": "/ru/pdf-to-word/index.html"
+      "source": "/ru/pdf-v-word",
+      "destination": "/ru/pdf-v-word/index.html"
     },
     {
-      "source": "/ru/ppt-to-pdf",
-      "destination": "/ru/ppt-to-pdf/index.html"
+      "source": "/ru/ppt-v-pdf",
+      "destination": "/ru/ppt-v-pdf/index.html"
     },
     {
-      "source": "/ru/privacy",
-      "destination": "/ru/privacy/index.html"
+      "source": "/ru/konfidencialnost",
+      "destination": "/ru/konfidencialnost/index.html"
     },
     {
-      "source": "/ru/qr-code-generator",
-      "destination": "/ru/qr-code-generator/index.html"
+      "source": "/ru/generator-qr-koda",
+      "destination": "/ru/generator-qr-koda/index.html"
     },
     {
-      "source": "/ru/qr-code-scanner",
-      "destination": "/ru/qr-code-scanner/index.html"
+      "source": "/ru/skaner-qr-koda",
+      "destination": "/ru/skaner-qr-koda/index.html"
     },
     {
-      "source": "/ru/terms",
-      "destination": "/ru/terms/index.html"
+      "source": "/ru/usloviya",
+      "destination": "/ru/usloviya/index.html"
     },
     {
-      "source": "/ru/text-to-image",
-      "destination": "/ru/text-to-image/index.html"
+      "source": "/ru/tekst-v-izobrazhenie",
+      "destination": "/ru/tekst-v-izobrazhenie/index.html"
     },
     {
-      "source": "/ru/text-to-pdf",
-      "destination": "/ru/text-to-pdf/index.html"
+      "source": "/ru/tekst-v-pdf",
+      "destination": "/ru/tekst-v-pdf/index.html"
     },
     {
-      "source": "/ru/text-to-word",
-      "destination": "/ru/text-to-word/index.html"
+      "source": "/ru/tekst-v-word",
+      "destination": "/ru/tekst-v-word/index.html"
     },
     {
-      "source": "/ru/word-to-excel",
-      "destination": "/ru/word-to-excel/index.html"
+      "source": "/ru/word-v-excel",
+      "destination": "/ru/word-v-excel/index.html"
     },
     {
-      "source": "/ru/word-to-jpg",
-      "destination": "/ru/word-to-jpg/index.html"
+      "source": "/ru/word-v-jpg",
+      "destination": "/ru/word-v-jpg/index.html"
     },
     {
-      "source": "/ru/word-to-pdf",
-      "destination": "/ru/word-to-pdf/index.html"
+      "source": "/ru/word-v-pdf",
+      "destination": "/ru/word-v-pdf/index.html"
     },
     {
       "source": "/terms",

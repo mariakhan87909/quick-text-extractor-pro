@@ -1,3 +1,4 @@
+import { englishSlug, translatedSlug } from "@/i18n/locales";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,12 +63,12 @@ const LOCALIZABLE_BASE_PATHS = SITE_ROUTES.map((r) => r.path).filter(
 const localePaths = (prefix: string): string[] =>
   prefix === ""
     ? SITE_ROUTES.map((r) => r.path).filter((p) => pathLocale(p) === "en")
-    : [prefix, ...LOCALIZABLE_BASE_PATHS.map((p) => prefix + p)];
+    : [prefix, ...LOCALIZABLE_BASE_PATHS.map((p) => prefix + translatedSlug(prefix.slice(1), p))];
 
 /** Friendly label for a row: base page label plus the language for non-English rows. */
 const labelFor = (path: string) => {
   const loc = pathLocale(path);
-  const base = loc === "en" ? path : path.slice(("/" + loc).length);
+  const base = loc === "en" ? path : englishSlug(loc, path.slice(("/" + loc).length));
   return { label: routeLabel(base), loc };
 };
 
