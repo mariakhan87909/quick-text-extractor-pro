@@ -2,6 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
+import SLUGS from './localizedSlugs.json' with { type: 'json' };
+const LOCALES = ['es', 'fr', 'pt', 'ru'] as const;
 const BASE = 'https://www.advimagetotext.com';
 
 // Default static routes shipped with the app. Merged with admin-managed
@@ -80,18 +82,23 @@ Deno.serve(async () => {
       .order('path', { ascending: true }),
   ]);
 
-  const today = new Date().toISOString().split('T')[0];
 
   // Map keyed by absolute URL so admin overrides and defaults dedupe cleanly.
   const urls = new Map<
     string,
-    { loc: string; lastmod: string; changefreq: string; priority: string }
+    { loc: string; lastmod?: string; changefreq: string; priority: string }
   >();
 
   // Seed with static defaults.
   for (const s of STATIC) {
     const loc = toAbsolute(s.loc);
-    urls.set(loc, { loc, lastmod: today, changefreq: s.changefreq, priority: s.priority });
+    urls.set(loc, { loc, changefreq: s.changefreq, priority: s.priority });
+    // Localized copies use translated slugs (e.g. /es/unir-pdf).
+    const tr = (SLUGS as Record<string, Record<string, string>>)[s.loc];
+    if (tr) for (const l of LOCALES) if (tr[l]) {
+      const lloc = toAbsolute(`/${l}${tr[l]}`);
+      urls.set(lloc, { loc: lloc, changefreq: s.changefreq, priority: s.priority });
+    }
   }
 
   // Admin-managed pages: override canonical target for the same path.
@@ -103,7 +110,7 @@ Deno.serve(async () => {
     // publish two URLs for the same page.
     if (finalLoc !== defaultLoc) urls.delete(defaultLoc);
     const existing = urls.get(finalLoc);
-    const lastmod = (p.updated_at ?? today).split('T')[0];
+    const lastmod = p.updated_at ? p.updated_at.split('T')[0] : existing?.lastmod;
     urls.set(finalLoc, {
       loc: finalLoc,
       lastmod,
@@ -116,14 +123,14 @@ Deno.serve(async () => {
   for (const post of posts ?? []) {
     const defaultLoc = `${BASE}/blog/${post.slug}`;
     const loc = post.canonical_url ? toAbsolute(post.canonical_url) : defaultLoc;
-    const lm = (post.updated_at ?? post.published_at ?? today).split('T')[0];
+    const lm = (post.updated_at ?? post.published_at)?.split('T')[0];
     urls.set(loc, { loc, lastmod: lm, changefreq: 'weekly', priority: '0.6' });
   }
 
   const body = [...urls.values()]
     .map(
       (u) =>
-        `  <url><loc>${xmlEscape(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
+        `  <url><loc>${xmlEscape(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
     )
     .join('\n');
 

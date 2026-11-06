@@ -309,7 +309,7 @@ try {
       const sbKey = cleanEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY)
         || cleanEnv(envText.match(/VITE_SUPABASE_PUBLISHABLE_KEY=(\S+)/)?.[1]);
       if (sbUrl && sbKey) {
-        const res = await fetch(`${sbUrl}/rest/v1/posts?select=slug`, {
+        const res = await fetch(`${sbUrl}/rest/v1/posts?select=slug&published=eq.true`, {
           headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
         });
         if (res.ok) {
