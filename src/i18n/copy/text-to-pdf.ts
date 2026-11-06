@@ -33,14 +33,14 @@ export const COPY: Record<string, ToolCopy> = {
   },
   es: {
     title: "Conversor de texto a PDF",
-    metaTitle: "Texto a PDF — Escribe o pega texto, descarga un PDF gratis",
-    metaDescription: "Convierte texto plano en un documento PDF limpio en línea y gratis. Pega tu texto, haz un clic y descarga un PDF A4 listo para imprimir.",
+    metaTitle: "Conversor de texto a PDF — Pega texto, descarga un PDF gratis",
+    metaDescription: "Convierte texto plano en un PDF A4 limpio y listo para imprimir, en línea y gratis. Pega tu texto, haz un clic, descarga. Sin registro, nada sale del navegador.",
     keywords: "texto a pdf, txt a pdf, convertir texto a pdf, pegar texto a pdf, creador de pdf de texto plano",
     badge: "Creador gratuito de texto a PDF",
-    heroTitle: "Crea un PDF limpio desde texto plano",
+    heroTitle: "Texto plano dentro, un PDF como es debido fuera",
     heroSubtitle: "Pega notas, un ensayo, una lista o una carta: esta herramienta lo compone en un PDF A4 ordenado con saltos de página correctos, listo para imprimir, enviar por correo o archivar.",
     appName: "Conversor de texto a PDF",
-    appDescription: "Herramienta gratuita en línea que convierte texto plano en un documento PDF limpio y listo para imprimir.",
+    appDescription: "Herramienta gratuita en línea que convierte texto plano en un documento PDF limpio y listo para imprimir. Sin registro.",
     features: [
       { title: "Composición automática", text: "Las líneas largas se ajustan a la página y se agregan páginas nuevas a medida que tu texto crece: el PDF sale limpio sin ningún trabajo de formato por tu parte." },
       { title: "Descarga instantánea", text: "Tu PDF se genera en tu navegador en el momento en que haces clic. Sin colas de procesamiento y sin esperas de archivo por correo." },
