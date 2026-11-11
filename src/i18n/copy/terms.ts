@@ -71,21 +71,22 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   es: {
     metaTitle: "Términos y condiciones | Advance ImageToText",
-    metaDescription: "Los términos para usar Advance ImageToText: herramientas gratuitas de OCR y conversión de archivos desde el navegador.",
+    metaDescription: "Términos en lenguaje sencillo para Advance ImageToText: herramientas gratuitas de OCR y archivos, qué es tu responsabilidad y los límites de la precisión.",
     ogTitle: "Términos y condiciones | Advance ImageToText",
-    ogDescription: "Términos en lenguaje sencillo para nuestras herramientas gratuitas de OCR y archivos desde el navegador.",
+    ogDescription: "Términos en lenguaje sencillo para nuestras herramientas gratuitas de OCR y archivos.",
     twTitle: "Términos y condiciones | Advance ImageToText",
-    twDescription: "Términos en lenguaje sencillo para nuestras herramientas gratuitas de OCR y archivos desde el navegador.",
+    twDescription: "Términos en lenguaje sencillo para nuestras herramientas gratuitas de OCR y archivos.",
     crumbName: "Términos y condiciones",
     h1: "Términos y condiciones",
-    intro: "Última actualización: 20 de octubre de 2026. Versión corta: las herramientas son gratuitas, tus archivos permanecen en tu dispositivo y tú eres responsable de revisar los resultados antes de confiar en ellos.",
+    intro: "Última actualización: 11 de noviembre de 2026. Versión corta: las herramientas son gratuitas, la mayoría mantiene tus archivos en tu dispositivo y tú eres responsable de revisar los resultados antes de confiar en ellos.",
     sections: [
       { h: "1. Qué ofrece este sitio", blocks: [
         { p: "Advance ImageToText (advimagetotext.com) proporciona herramientas gratuitas en línea que se ejecutan en tu navegador web: reconocimiento óptico de caracteres (OCR) que extrae texto de imágenes, un traductor de imágenes y un conjunto de conversores de archivos para PDF, documentos de Word, hojas de cálculo, imágenes y códigos. Al usar el sitio aceptas estos términos. Si no estás de acuerdo con ellos, por favor no uses las herramientas." },
       ] },
-      { h: "2. Tus archivos siguen siendo tuyos — y se quedan en local", blocks: [
-        { p: "Los conversores y la herramienta OCR procesan los archivos localmente en tu navegador. Los archivos que abres con ellos no se suben a nuestros servidores, así que no podemos verlos, conservarlos ni reclamar ningún derecho sobre ellos. Conservas todos los derechos que ya tienes sobre tus archivos y sobre el resultado que las herramientas producen a partir de ellos." },
-        { p: "Como el procesamiento es local, convierte solo documentos que tengas derecho a usar. Si un documento pertenece a otra persona, es tu responsabilidad asegurarte de que tienes permiso para copiarlo, convertirlo o compartirlo." },
+      { h: "2. Tus archivos siguen siendo tuyos, y casi siempre se quedan en tu dispositivo", blocks: [
+        { p: "La mayoría de los conversores y escáneres de este sitio procesa los archivos en tu navegador. Los archivos que abres con ellos no se suben a nuestros servidores, así que no podemos verlos, conservarlos ni reclamar ningún derecho sobre ellos. Conservas todos los derechos que ya tienes sobre tus archivos y sobre el resultado que las herramientas producen a partir de ellos." },
+        { p: "Algunas herramientas usan un servicio externo, y están enumeradas en nuestra Política de privacidad: el primer intento de OCR en el servidor del extractor principal, las imágenes de códigos QR dibujadas por un servicio de imágenes, la conversión de PDF a Word en la nube y las líneas de texto enviadas a los proveedores de traducción. Todo lo demás se queda en tu dispositivo." },
+        { p: "Como el procesamiento es mayormente local, convierte solo documentos que tengas derecho a usar. Si un documento pertenece a otra persona, es tu responsabilidad asegurarte de que tienes permiso para copiarlo, convertirlo o compartirlo." },
       ] },
       { h: "3. Precisión: revisa tú mismo los resultados importantes", blocks: [
         { p: "El OCR y la conversión de archivos son tecnologías de mejor esfuerzo. La calidad del reconocimiento depende de la entrada: las imágenes claras y bien iluminadas con fuentes estándar se convierten mucho mejor que las fotos borrosas, las fuentes inusuales o la escritura a mano, y los diseños complejos pueden no sobrevivir perfectamente a la conversión. No garantizamos que ninguna extracción o conversión sea completa o esté libre de errores." },
@@ -103,7 +104,7 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
         { p: "La mayoría de las herramientas funciona sin cuenta. Existen cuentas opcionales para extras como el historial de conversiones. Si creas una, guarda tus datos de acceso para ti y avísanos a la dirección de contacto de abajo si crees que otra persona ha usado tu cuenta. Podemos suspender las cuentas que abusen del servicio." },
       ] },
       { h: "6. El sitio en sí", blocks: [
-        { p: "El diseño, el texto y la marca del sitio pertenecen a Advance ImageToText y a sus licenciantes. Puedes enlazar a nuestras páginas libremente. Las herramientas gratuitas se proporcionan tal cual: trabajamos para mantenerlas disponibles y precisas, pero podemos agregar, cambiar o retirar funciones, y el servicio puede estar ocasionalmente no disponible —por mantenimiento, problemas de alojamiento o razones fuera de nuestro control—." },
+        { p: "El diseño, el texto y la marca del sitio pertenecen a Advance ImageToText y a sus licenciantes. Puedes enlazar a nuestras páginas libremente. Las herramientas gratuitas se proporcionan tal cual: trabajamos para mantenerlas disponibles y precisas, pero podemos agregar, cambiar o retirar funciones, y el servicio puede estar ocasionalmente no disponible: por mantenimiento, problemas de alojamiento o razones fuera de nuestro control." },
       ] },
       { h: "7. Responsabilidad", blocks: [
         { p: "En la medida en que la ley lo permite, no somos responsables de las pérdidas derivadas del uso de las herramientas o de su resultado, incluidas las pérdidas causadas por errores de conversión que no revisaste. Nada en estos términos elimina la responsabilidad que legalmente no puede eliminarse." },
