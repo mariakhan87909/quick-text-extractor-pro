@@ -1,11 +1,11 @@
 import React from 'react';
-import { FileEdit, ShieldCheck, Zap, ScanText } from 'lucide-react';
+import { FileEdit, ShieldCheck, Zap, ScanText, ClipboardCheck } from 'lucide-react';
 import ToolShell from '@/components/tools/ToolShell';
 import { JpgToWordTool } from '@/components/tools/ImageTools';
 import { COPY } from '@/i18n/copy/jpg-to-word';
 import type { LocaleCode } from '@/i18n/locales';
 
-const ICONS = [ScanText, FileEdit, Zap, ShieldCheck];
+const ICONS = [ScanText, FileEdit, Zap, ShieldCheck, ClipboardCheck];
 
 const JpgToWord: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
   const c = COPY[locale] ?? COPY.en;
@@ -34,5 +34,4 @@ const JpgToWord: React.FC<{ locale?: LocaleCode }> = ({ locale = 'en' }) => {
     </ToolShell>
   );
 };
-
 export default JpgToWord;
