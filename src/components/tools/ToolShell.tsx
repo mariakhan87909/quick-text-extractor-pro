@@ -163,7 +163,7 @@ const ToolShell: React.FC<ToolShellProps> = (props) => {
                   className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" />
+                    {Icon ? <Icon className="w-5 h-5" /> : null}
                   </div>
                   <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">{f.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{f.text}</p>
