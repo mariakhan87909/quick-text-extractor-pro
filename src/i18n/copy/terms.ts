@@ -125,21 +125,22 @@ export const TERMS_COPY: Record<string, TermsCopy> = {
   },
   fr: {
     metaTitle: "Conditions générales | Advance ImageToText",
-    metaDescription: "Les conditions d'utilisation d'Advance ImageToText : outils gratuits d'OCR et de conversion de fichiers depuis le navigateur.",
+    metaDescription: "Conditions en langage simple pour Advance ImageToText : outils gratuits d'OCR et de fichiers, vos responsabilités et les limites de la précision.",
     ogTitle: "Conditions générales | Advance ImageToText",
-    ogDescription: "Des conditions en langage simple pour nos outils gratuits d'OCR et de fichiers depuis le navigateur.",
+    ogDescription: "Des conditions en langage simple pour nos outils gratuits d'OCR et de fichiers.",
     twTitle: "Conditions générales | Advance ImageToText",
-    twDescription: "Des conditions en langage simple pour nos outils gratuits d'OCR et de fichiers depuis le navigateur.",
+    twDescription: "Des conditions en langage simple pour nos outils gratuits d'OCR et de fichiers.",
     crumbName: "Conditions générales",
     h1: "Conditions générales",
-    intro: "Dernière mise à jour : 20 octobre 2026. Version courte : les outils sont gratuits, vos fichiers restent sur votre appareil, et c'est à vous de vérifier les résultats avant de vous y fier.",
+    intro: "Dernière mise à jour : 17 novembre 2026. Version courte : les outils sont gratuits, la plupart gardent vos fichiers sur votre appareil, et c'est à vous de vérifier les résultats avant de vous y fier.",
     sections: [
       { h: "1. Ce que ce site propose", blocks: [
         { p: "Advance ImageToText (advimagetotext.com) fournit des outils gratuits en ligne qui s'exécutent dans votre navigateur web : la reconnaissance optique de caractères (OCR) qui extrait le texte d'images, un traducteur d'images et un ensemble de convertisseurs de fichiers pour PDF, documents Word, feuilles de calcul, images et codes. En utilisant le site, vous acceptez ces conditions. Si vous n'êtes pas d'accord avec elles, veuillez ne pas utiliser les outils." },
       ] },
-      { h: "2. Vos fichiers restent les vôtres — et restent en local", blocks: [
-        { p: "Les convertisseurs et l'outil OCR traitent les fichiers localement dans votre navigateur. Les fichiers que vous ouvrez avec eux ne sont pas téléversés sur nos serveurs, donc nous ne pouvons ni les voir, ni les conserver, ni revendiquer de droits dessus. Vous conservez tous les droits que vous détenez déjà sur vos fichiers et sur le résultat que les outils en produisent." },
-        { p: "Comme le traitement est local, ne convertissez que les documents que vous avez le droit d'utiliser. Si un document appartient à quelqu'un d'autre, c'est à vous de vous assurer que vous êtes autorisé à le copier, le convertir ou le partager." },
+      { h: "2. Vos fichiers restent les vôtres — et restent le plus souvent sur votre appareil", blocks: [
+        { p: "La plupart des convertisseurs et des scanners de ce site traitent les fichiers en local dans votre navigateur. Les fichiers que vous ouvrez avec eux ne sont pas téléversés sur nos serveurs, donc nous ne pouvons ni les voir, ni les conserver, ni revendiquer de droits dessus. Vous conservez tous les droits que vous détenez déjà sur vos fichiers et sur le résultat que les outils en produisent." },
+        { p: "Quelques outils utilisent un service externe, et ils sont énumérés dans notre Politique de confidentialité : la première tentative OCR côté serveur de l'extracteur principal, les images de codes QR dessinées par un service d'images, la conversion PDF en Word dans le cloud et les lignes de texte envoyées aux fournisseurs de traduction. Tout le reste reste sur votre appareil." },
+        { p: "Comme le traitement est majoritairement local, ne convertissez que les documents que vous avez le droit d'utiliser. Si un document appartient à quelqu'un d'autre, c'est à vous de vous assurer que vous êtes autorisé à le copier, le convertir ou le partager." },
       ] },
       { h: "3. Précision : vérifiez vous-même les résultats importants", blocks: [
         { p: "L'OCR et la conversion de fichiers sont des technologies au mieux des efforts. La qualité de reconnaissance dépend de l'entrée : les images nettes et bien éclairées avec des polices standard se convertissent bien mieux que les photos floues, les polices inhabituelles ou l'écriture manuscrite, et les mises en page complexes peuvent ne pas survivre parfaitement à la conversion. Nous ne garantissons pas qu'une extraction ou une conversion soit complète ou sans erreur." },
