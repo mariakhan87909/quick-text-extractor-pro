@@ -27,6 +27,7 @@ export interface OCRExtractionResult {
   verifiedText: string;
   hadUltraVerify: boolean;
   correctionsApplied: boolean;
+  needsReview?: boolean;
 }
 
 const NO_TEXT_MESSAGE =
@@ -81,78 +82,56 @@ export const extractTextFromImage = async (
 
   onProgress(4);
 
-  // 1) Google Cloud Vision (only when enabled with a key — Admin -> API
-  //    Providers, fallback src/lib/visionConfig.ts). Best-effort:
-  //    ANY failure — no key, quota, billing, network, empty text — falls
-  //    through silently. Vision's DOCUMENT_TEXT_DETECTION reads random
-  //    link IDs and look-alike glyphs (S/5, O/0, l/1) far more reliably
-  //    than a single local read, which is why it goes first.
-  const visionResult = await tryGoogleVisionOCR(file, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
-  if (visionResult) {
+  const opts = { preserveFormatting, handwritingMode, formattedMode, speedMode };
+  const strip = await prepareSmallScreenshot(file, opts);
+  const input = strip?.file ?? file;
+  const finish = (result: OCRExtractionResult) => {
     onProgress(100);
-    return withLinkRepairs(visionResult);
+    return withLinkRepairs({
+      ...result,
+      needsReview: result.needsReview || strip?.tiny || false,
+    });
+  };
+
+  // Preserve provider order and budgets. On a small address-bar crop a
+  // successful first read can still be off by a single character.
+  const vision = await tryGoogleVisionOCR(input, opts);
+  if (vision) {
+    if (strip && isSingleAddress(vision.text)) {
+      onProgress(45);
+      const second = await tryServerOCR(input, opts, true);
+      if (second?.needsReview) return finish({ ...vision, needsReview: true });
+      if (second && second.text.trim() !== vision.text.trim()) {
+        // Accept a change only with independent link verification. Older
+        // servers don't expose this evidence, so keep the original there.
+        if (second.linkConsensus && sameAddress(vision.text, second.text)) {
+          return finish({ ...second, rawText: vision.text, correctionsApplied: true });
+        }
+        return finish({ ...vision, needsReview: true });
+      }
+    }
+    return finish(vision);
   }
 
-  // 2) Server OCR (Gemini via the Supabase edge function, with its
-  //    two-read link verification) — the quality leader whenever Lovable
-  //    credits exist, which is why it outranks the other cloud engines.
-  //    While credits are exhausted it fails fast (HTTP 402) and the chain
-  //    continues below — no "AI credits exhausted" dead end for users.
-  const serverResult = await tryServerOCR(file, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
-  if (serverResult) {
-    onProgress(100);
-    return withLinkRepairs(serverResult);
-  }
+  const server = await tryServerOCR(input, opts, !!strip);
+  if (server) return finish(server);
+  const azure = await tryAzureVisionOCR(input, opts);
+  if (azure) return finish(azure);
+  const space = await tryOcrSpaceOCR(input, opts);
+  if (space) return finish(space);
 
-  // 3) Azure AI Vision (Read OCR) — only when enabled with endpoint +
-  //    key in Admin -> API Providers. Best-effort: ANY failure (quota,
-  //    network, empty text) falls through silently.
-  const azureResult = await tryAzureVisionOCR(file, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
-  if (azureResult) {
-    onProgress(100);
-    return withLinkRepairs(azureResult);
-  }
-
-  // 4) OCR.space (only when enabled with a key — Admin -> API Providers,
-  //    fallback src/lib/ocrSpaceConfig.ts).
-  //    Also best-effort: ANY failure (quota, 1MB free-tier size limit,
-  //    network, empty text) falls through silently. Its engine reads random
-  //    link IDs / look-alike glyphs (S/5, O/0, l/1) much more reliably than
-  //    the local ensemble, so it outranks the older paths below.
-  const ocrSpaceResult = await tryOcrSpaceOCR(file, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
-  if (ocrSpaceResult) {
-    onProgress(100);
-    return withLinkRepairs(ocrSpaceResult);
-  }
-
-  // 5) Credit-free advanced local OCR — always available.
+  // Credit-free fallback, even on a 402/429 or timeout.
   onProgress(8);
-  return runAdvancedLocalOCR(file, onProgress, {
-    preserveFormatting,
-    handwritingMode,
-    formattedMode,
-    speedMode,
-  });
+  return runAdvancedLocalOCR(input, onProgress, opts, strip?.tiny);
+};
+
+const isSingleAddress = (text: string) =>
+  /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S+$/i.test(text.trim());
+
+const sameAddress = (a: string, b: string) => {
+  const host = (s: string) => s.trim().match(/^(?:https?:\/\/)?[^/]+/i)?.[0];
+  return isSingleAddress(b) && host(a) === host(b) &&
+    editDistance(a.trim(), b.trim()) <= Math.max(2, Math.floor(a.length * 0.1));
 };
 
 // Link repairs apply to EVERY provider's output, not just the local
@@ -413,10 +392,11 @@ const tryOcrSpaceOCR = async (
 // Single server attempt; returns null on any failure so the caller goes local.
 const tryServerOCR = async (
   file: File,
-  opts: LocalOptions
-): Promise<OCRExtractionResult | null> => {
+  opts: LocalOptions,
+  prepared = false
+): Promise<(OCRExtractionResult & { linkConsensus?: boolean }) | null> => {
   try {
-    const imageBase64 = await compressImageForOCR(file, {
+    const imageBase64 = prepared ? await fileToDataUrl(file) : await compressImageForOCR(file, {
       handwritingMode: opts.handwritingMode,
       preferLossless: false,
       speedMode: opts.speedMode,
@@ -463,6 +443,8 @@ const tryServerOCR = async (
         { preserveLayout: true }
       ),
       hadUltraVerify: Boolean(data?.hadUltraVerify),
+      linkConsensus: data?.linkConsensus === true,
+      needsReview: data?.linkDisagreement === true,
       correctionsApplied:
         typeof data?.correctionsApplied === 'boolean' ? data.correctionsApplied : false,
     };
@@ -528,6 +510,37 @@ const loadImageElement = (file: File): Promise<HTMLImageElement> =>
     };
     img.src = URL.createObjectURL(file);
   });
+
+// Tiny, wide screenshots can have only 4–8 pixels per glyph. Upscale
+// once, without JPEG, hard thresholding, or cropping any edge characters.
+// Keep documents, handwriting and screenshots at readable sizes untouched.
+const prepareSmallScreenshot = async (file: File, opts: LocalOptions) => {
+  if (opts.handwritingMode || opts.speedMode !== 'precision' || file.size > 500_000) return;
+  try {
+    const img = await loadImageElement(file);
+    const { naturalWidth: w, naturalHeight: h } = img;
+    if (!h || h > 80 || w < 3 * h || w > 1000) return;
+    const scale = Math.min(8, 1800 / w, 240 / h);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png || png.size > 1_000_000) return;
+    return {
+      file: new File([png], file.name.replace(/\.[^.]+$/, '') + '.png', { type: 'image/png' }),
+      tiny: h <= 40,
+    };
+  } catch {
+    // Canvas or decode failed. Keep the original provider fallbacks intact.
+    return;
+  }
+};
 
 const cloneCanvas = (src: HTMLCanvasElement): HTMLCanvasElement => {
   const out = document.createElement('canvas');
@@ -1357,8 +1370,8 @@ const URL_CHARSET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=%";
 
 const looksLikeLinkLine = (text: string): boolean => {
-  const t = text.replace(/\s+/g, '');
-  if (t.length < 12) return false;
+  const t = text.trim();
+  if (t.length < 12 || /\s/.test(t)) return false;
   if (/https?:\/\//i.test(t)) return true;
   if (/www\./i.test(t)) return true;
   if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(t)) return true;
@@ -1418,7 +1431,7 @@ export const pickLinkConsensus = (
   );
   const [bestText, best] = ranked[0];
   if (bestText === base) return null; // re-reads agree with the fused line
-  if (best.count < 2) return null; // needs a real consensus, not one stray read
+  if (best.count < 2 || best.count === ranked[1]?.[1].count) return null; // needs a real consensus, not one stray read
   // Guard: the winner must still be recognizably the same string — small
   // edit distance from the fused reading — a wild misread never replaces it.
   if (editDistance(bestText, base) > Math.max(3, Math.floor(base.length * 0.2))) {
@@ -1495,6 +1508,7 @@ const refineLinkLines = async (
   if (opts.handwritingMode || opts.speedMode === 'fast') return lines;
   const out: OcrLine[] = [];
   for (const line of lines) {
+    // Re-reading an entire sentence as a URL strips spaces from real words.
     if (!looksLikeLinkLine(line.text) || line.words.length === 0) {
       out.push(line);
       continue;
@@ -1526,10 +1540,26 @@ const cleanupLayoutText = (text: string): string =>
     .replace(/\n{5,}/g, '\n\n\n\n')
     .trimEnd();
 
+const consensusAddress = (passes: PassResult[]): string | null => {
+  const votes = new Map<string, Set<HTMLCanvasElement>>();
+  for (const pass of passes) {
+    const text = pass.rawText.trim();
+    if (!text || pass.rawConfidence < 65) continue;
+    if (!isSingleAddress(text)) return null;
+    const sources = votes.get(text) ?? new Set<HTMLCanvasElement>();
+    sources.add(pass.canvas);
+    votes.set(text, sources);
+  }
+  const [first, second] = [...votes.entries()].sort((a, b) => b[1].size - a[1].size);
+  if (!first || first[1].size < 2 || first[1].size === second?.[1].size) return null;
+  return first[0];
+};
+
 const runAdvancedLocalOCR = async (
   file: File,
   onProgress: (progress: number) => void,
-  opts: LocalOptions
+  opts: LocalOptions,
+  tiny = false
 ): Promise<OCRExtractionResult> => {
   let img: HTMLImageElement;
   try {
@@ -1564,6 +1594,18 @@ const runAdvancedLocalOCR = async (
   await Promise.all([runNextVariant(), runNextVariant()]);
 
   onProgress(84);
+  // For one small address bar prefer a complete reading supported by
+  // different image variants. Word fusion can append isolated icon shards.
+  if (tiny) {
+    const address = consensusAddress(passes);
+    if (address) {
+      onProgress(100);
+      return withLinkRepairs({
+        text: address, rawText: address, verifiedText: address,
+        hadUltraVerify: false, correctionsApplied: false, needsReview: true,
+      });
+    }
+  }
   const fused = fusePasses(passes);
 
   onProgress(88);
@@ -1579,14 +1621,12 @@ const runAdvancedLocalOCR = async (
   text = validateExtractedText(text, { preserveLayout: true });
   onProgress(100);
 
-  if (!text.trim()) {
-    return {
-      text: NO_TEXT_MESSAGE,
-      rawText: NO_TEXT_MESSAGE,
-      verifiedText: NO_TEXT_MESSAGE,
-      hadUltraVerify: false,
-      correctionsApplied: false,
-    };
+  // Sparse segmentation can turn toolbar icons into short strings even
+  // when no pass can actually read the text. Keep diagnostics out of copy.
+  if (!text.trim() || (tiny && !passes.some(pass =>
+    pass.rawText.trim() && pass.rawConfidence >= 55
+  ))) {
+    throw new Error(NO_TEXT_MESSAGE);
   }
 
   return {
@@ -1595,6 +1635,7 @@ const runAdvancedLocalOCR = async (
     verifiedText: text,
     hadUltraVerify: false,
     correctionsApplied: true,
+    needsReview: tiny,
   };
 };
 
@@ -1602,7 +1643,7 @@ const runAdvancedLocalOCR = async (
 // with no dictionary context — so ONLY mechanical, unambiguous fixes are applied
 // (broken scheme, @ mistaken for a dot inside a domain, space inside a URL).
 // No letter/digit guesses are ever made inside link tokens.
-const LINK_TOKEN_RE = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|www\.[^\s]+)/i;
+const LINK_TOKEN_RE = /(?:^(?:[A-Za-z0-9-]+\.)+(?:[A-Za-z]{2,}|c0m|0rg|n3t)\/\S+|https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|www\.[^\s]+)/i;
 
 // Homoglyph normalization (2026-10-21): OCR.space Engine 3 sometimes emits
 // CYRILLIC/GREEK look-alike letters inside otherwise-Latin link tokens
@@ -1627,7 +1668,7 @@ const LINK_CONFUSABLES: Record<string, string> = {
 };
 
 const normalizeLinkConfusables = (t: string): string => {
-  if (!/[^ -]/.test(t)) return t;
+  if (!/[\u0080-\uffff]/.test(t)) return t;
   const letters = t.replace(/[^A-Za-zЀ-ӿΐ-Ϗ]/g, '');
   if (!letters) return t;
   const asciiCount = (letters.match(/[A-Za-z]/g) || []).length;
@@ -1676,7 +1717,7 @@ const joinWrappedUrlLines = (text: string): string => {
       // Joining it would glue two separate links into one broken token
       // ("https://a.com" + "https://a.com/hardware" — the contact-card
       // regression of 2026-10-20).
-      const firstTokStartsNewUrl = /^(https?:\/\/|www\.)/i.test(firstTok);
+      const firstTokStartsNewUrl = LINK_TOKEN_RE.test(firstTok);
       const hasDigitOrSymbol = /[0-9\-_/.?=%~#]/.test(firstTok);
       // A line that is a single lowercase fragment after a URL that broke
       // mid-word ("…/har" + "dware") is also a continuation.
@@ -1719,9 +1760,9 @@ const repairSingleLinkToken = (token: string): string => {
     );
   }
   // TLD digit confusions are unambiguous: c0m / 0rg / n3t are never real TLDs.
-  t = t.replace(/\.c0m\b/gi, '.com');
-  t = t.replace(/\.0rg\b/gi, '.org');
-  t = t.replace(/\.n3t\b/gi, '.net');
+  t = t.replace(/^(?:https?:\/\/)?[^/?#]+/i, host =>
+    host.replace(/\.c0m$/i, '.com').replace(/\.0rg$/i, '.org').replace(/\.n3t$/i, '.net')
+  );
   return t;
 };
 

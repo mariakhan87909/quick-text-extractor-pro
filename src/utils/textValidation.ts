@@ -39,7 +39,7 @@ const joinWrappedUrls = (text: string): string => {
     result = result.replace(
       /(https?:\/\/\S+)\n[ \t]*(\S+)/g,
       (match, url: string, continuation: string) => {
-        if (/^https?:\/\//i.test(continuation)) return match;
+        if (/^(?:https?:\/\/|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}\/|[\w.+-]+@)/i.test(continuation)) return match;
         if (/^\d+[.)]/.test(continuation) || /^[-*•]/.test(continuation)) return match;
         if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(continuation)) return match;
 

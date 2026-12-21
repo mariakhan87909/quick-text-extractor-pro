@@ -377,6 +377,11 @@ const ImageDisplay: React.FC<ImageDisplayProps> = ({
                 </div>
               </>)}
             
+            {image.needsReview && (
+              <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                Some characters may be unclear. Check letters and digits against the image before copying.
+              </p>
+            )}
             <div className={`relative transition-all duration-500 ease-out ${isExpanded ? 'animate-scale-in' : ''}`}>
               {isMobile && isSingleImage && <div className="absolute top-0 left-0 right-0 h-6 z-10 flex items-center justify-center cursor-grab active:cursor-grabbing" onTouchStart={handleDragIndicatorTouchStart} onTouchEnd={handleDragIndicatorTouchEnd}>
                   <div className={`w-8 h-1 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-primary/50' : 'bg-muted-foreground/30'}`} />

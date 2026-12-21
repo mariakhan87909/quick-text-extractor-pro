@@ -182,7 +182,7 @@ const replaceFirstWord = (line: string, newWord: string): string => {
 };
 
 // Links and emails must never be rewritten by the verification passes.
-const LINK_TOKEN_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+const LINK_TOKEN_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:www\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\/[^\s]+)/g;
 
 const extractLinkTokens = (value: string): string[] => value.match(LINK_TOKEN_REGEX) || [];
 
@@ -195,16 +195,9 @@ const sameLinkTokens = (a: string, b: string): boolean => {
   return left.every((token, i) => token === right[i]);
 };
 
-const preservesLinks = (current: string, candidate: string): boolean => {
-  const before = extractLinkTokens(current);
-  if (before.length === 0) return true;
-  const after = new Set(extractLinkTokens(candidate));
-  return before.every((token) => after.has(token));
-};
-
 // Apply a verification result only when every link/email survives untouched.
 const applyIfLinksPreserved = (current: string, candidate: string): string =>
-  preservesLinks(current, candidate) ? candidate : current;
+  sameLinkTokens(current, candidate) ? candidate : current;
 
 
 const getVisibleLineIndexes = (lines: string[]): number[] => {
@@ -322,7 +315,7 @@ const isSafeLineReplacement = (currentLine: string, verifiedLine: string): boole
   const candidate = normalizeCompareText(verifiedLine);
 
   if (!current || !candidate) return false;
-  if (!preservesLinks(currentLine, verifiedLine)) return false;
+  if (!sameLinkTokens(currentLine, verifiedLine)) return false;
 
   const lengthGap = Math.abs(current.length - candidate.length);
   if (lengthGap > Math.max(8, Math.floor(current.length * 0.65))) return false;
@@ -354,7 +347,6 @@ const applyFullLineCorrections = (text: string, verifiedLines: string[]): string
     if (currentLine.trim() === candidateLine.trim()) continue;
     // Never rewrite a line that carries a link/email, and never inject one.
     if (containsLink(currentLine) || containsLink(candidateLine)) continue;
-    if (!sameLinkTokens(currentLine, candidateLine)) continue;
     if (!isSafeLineReplacement(currentLine, candidateLine)) continue;
 
     updated[lineIndex] = candidateLine;
@@ -377,7 +369,7 @@ const joinWrappedUrlsServer = (text: string): string => {
         // Reject if continuation looks like a new list item, sentence, or unrelated text.
         if (/^\d+[.)]\s*/.test(b)) return match;           // "6. https://..."
         if (/^[-*•]\s/.test(b)) return match;              // bullet
-        if (/^https?:\/\//i.test(b)) return match;         // brand new URL
+        if (containsLink(b) || /^www\./i.test(b)) return match; // brand new URL
         // Only allow url-safe tail characters
         if (!/^[A-Za-z0-9\-._~:/?#\[\]@!$&()*+,;=%]+$/.test(b)) return match;
         // Plain words are usually the next row/paragraph, but are valid when a
@@ -561,8 +553,6 @@ const callAI = async (
 // dictionary context, so a single OCR read often drops or swaps a character.
 // Two independent link-only reads vote with the primary read per link.
 const LINK_VERIFY_MODEL = "openai/gpt-6-astra";
-// Also covers scheme-less links such as "docs.google.com/document/d/..." (browser address bars).
-const VOTE_LINK_REGEX = /(?:https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:www\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\/[^\s]+)/g;
 const LINK_SECOND_MODEL = "google/gemini-3-flash-preview";
 
 const levenshtein = (a: string, b: string): number => {
@@ -615,6 +605,8 @@ Rules:
 - If a link visually wraps onto the next line(s), join the pieces into ONE complete link with no spaces.
 - Copy each character exactly as drawn. Document IDs (Google Docs/Sheets/Drive, etc.) are random: never guess, shorten, or "fix" them.
 - Check every ambiguous glyph carefully: 1 / l / I / |, 0 / O / o, - / _, rn / m, vv / w, 5 / S, 8 / B.
+- Check the characters between each pair of slashes. Count the digits of long IDs from both ends. Preserve leading zeros and a final slash only if visible.
+- Browser controls are not characters. Ignore toolbar icons and never use them to complete a path.
 - Count characters carefully; never drop or duplicate any character.
 - Include the full query/fragment (e.g. /edit?usp=sharing, #gid=0).
 - No markdown, no comments, no extra keys.`;
@@ -680,39 +672,39 @@ const findLinkMatch = (token: string, candidates: string[]): string | null => {
 
 // Majority vote between the primary read and two independent link reads.
 const voteLink = (primary: string, a: string | null, b: string | null): string => {
-  const readings = [primary, a, b].filter((v): v is string => !!v);
-  if (readings.length === 1) return primary;
-  if (a && b && a === b) return a;
-  if (a === primary || b === primary) return primary;
-
-  // Primary truncated: an independent read extends it.
-  const extensions = [a, b].filter((v): v is string => !!v && v.length > primary.length && v.startsWith(primary));
-  if (extensions.length) return extensions.sort((x, y) => y.length - x.length)[0];
-
-  if (readings.length === 2) {
-    const other = (a ?? b)!;
-    return levenshtein(primary, other) <= 2 ? other : primary;
-  }
-
-  // All three differ (no majority). The dedicated character-by-character
-  // Gemini link read is the most reliable single source for random IDs; the
-  // primary read most often drops a glyph, so never fall back to it here.
-  return b ?? a ?? primary;
+  // A longer ID, or a one-character difference, isn't evidence. Never
+  // overwrite the primary with a lone guess when the two readers disagree.
+  return a && a === b ? a : primary;
 };
 
-const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[]): string => {
-  if (!astraLinks.length && !geminiLinks.length) return text;
-  return text.replace(VOTE_LINK_REGEX, (token) => {
+const applyLinkVotes = (text: string, astraLinks: string[], geminiLinks: string[]) => {
+  let linkDisagreement = false;
+  let linkConsensus = false;
+  const originals = new Set(extractLinkTokens(text));
+  const voted = text.replace(LINK_TOKEN_REGEX, (token) => {
     const trailing = token.match(/[),.;:\]*]+$/)?.[0] ?? "";
     const core = trailing ? token.slice(0, -trailing.length) : token;
     if (!core) return token;
-    // Match the primary's scheme so "https://" added by a reader doesn't count as a difference.
-    const fit = (list: string[]) =>
-      /^https?:\/\//i.test(core) || core.includes("@") ? list : list.map((c) => c.replace(/^https?:\/\//i, ""));
-    const winner = voteLink(core, findLinkMatch(core, fit(astraLinks)), findLinkMatch(core, fit(geminiLinks)));
-    if (winner !== core) console.log("Link vote corrected:", core, "->", winner);
+    // Keep exactly the address-bar prefix that was printed.
+    const fit = (list: string[]) => {
+      if (core.includes("@")) return list;
+      const prefix = core.match(/^(?:https?:\/\/)?(?:www\.)?/i)?.[0] ?? "";
+      return list.map(c => prefix + c.replace(/^(?:https?:\/\/)?(?:www\.)?/i, ""));
+    };
+    const a = findLinkMatch(core, fit(astraLinks));
+    const b = findLinkMatch(core, fit(geminiLinks));
+    const winner = voteLink(core, a, b);
+    // A reader may miss one of two similar IDs in a list. Don't reuse
+    // the surviving link to overwrite the other row.
+    if (winner !== core && originals.has(winner)) {
+      linkDisagreement = true;
+      return token;
+    }
+    if (a && a === b && core === text.trim()) linkConsensus = true;
+    if (a !== b && a !== core && b !== core) linkDisagreement = true;
     return winner + trailing;
   });
+  return { voted, linkConsensus, linkDisagreement };
 };
 
 // Drop a stray tail line left behind once a wrapped link is completed
@@ -974,7 +966,7 @@ Rules:
         if (guardResponse.ok) {
           const guardData = await guardResponse.json();
           const guardResult = extractVisibilityGuardText(guardData?.choices?.[0]?.message?.content ?? "");
-          if (guardResult && isSafeVisibilityGuardText(text, guardResult.text, guardResult.removedExtra)) {
+          if (guardResult && sameLinkTokens(text, guardResult.text) && isSafeVisibilityGuardText(text, guardResult.text, guardResult.removedExtra)) {
             text = guardResult.text;
             visibilityGuardApplied = true;
             correctionsApplied = true;
@@ -988,12 +980,17 @@ Rules:
 
     // ── Link verification: independent link-only reads vote on every URL/email ──
     let linkVerifyApplied = false;
+    let linkConsensus = false;
+    let linkDisagreement = false;
     if (/https?:\/\/|@[A-Za-z0-9-]+\.|[A-Za-z0-9-]\.[A-Za-z]{2,}\/\S/i.test(text)) {
       const [astraLinks, geminiLinks] = await Promise.all([
         readLinksWithAstra(LOVABLE_API_KEY, dataUrl),
         readLinksWithGemini(LOVABLE_API_KEY, dataUrl),
       ]);
-      const voted = removeOrphanLinkTails(applyLinkVotes(text, astraLinks, geminiLinks));
+      const vote = applyLinkVotes(text, astraLinks, geminiLinks);
+      linkConsensus = vote.linkConsensus;
+      linkDisagreement = vote.linkDisagreement;
+      const voted = removeOrphanLinkTails(vote.voted);
       if (voted !== text) {
         text = voted;
         linkVerifyApplied = true;
@@ -1010,7 +1007,9 @@ Rules:
         hasPotentialCutoff(text) ||
         hasPotentialLeadingCutoff(text));
 
-    if (needsUltraVerify) {
+    // A standalone address has already had two dedicated reads. Prose
+    // verifiers must not change it or run out the client's time budget.
+    if (needsUltraVerify && !extractLinkTokens(text).includes(text.trim())) {
       hadUltraVerify = true;
       const textLines = text.split("\n").map((line) => line.trim());
       const visibleLineCount = textLines.filter(Boolean).length;
@@ -1166,7 +1165,7 @@ Rules:
         }
 
         // Final safety net: never accept a verification result that drops links or content.
-        if (!preservesLinks(text, corrected) || corrected.trim().length < text.trim().length * 0.95) {
+        if (!sameLinkTokens(text, corrected) || corrected.trim().length < text.trim().length * 0.95) {
           corrected = text;
         }
 
@@ -1192,6 +1191,8 @@ Rules:
         hadUltraVerify,
         visibilityGuardApplied,
         linkVerifyApplied,
+        linkConsensus,
+        linkDisagreement,
         correctionsApplied,
         fileName,
       }),
