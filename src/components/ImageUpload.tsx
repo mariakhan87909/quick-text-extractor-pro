@@ -218,32 +218,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     input.click();
   };
 
-  // Clipboard paste support
-  useEffect(() => {
-    const handlePaste = (event: ClipboardEvent) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image') !== -1) {
-          const blob = items[i].getAsFile();
-          if (blob) {
-            const file = new File([blob], `pasted-image-${Date.now()}.png`, {
-              type: blob.type
-            });
-            onImageSelect(file);
-            toast({
-              title: "Image pasted",
-              description: "Image successfully pasted from clipboard"
-            });
-            event.preventDefault();
-            break;
-          }
-        }
-      }
-    };
-    document.addEventListener('paste', handlePaste);
-    return () => document.removeEventListener('paste', handlePaste);
-  }, [onImageSelect, toast]);
   const handleFileWithConversion = async (file: File) => {
     setIsConverting(true);
     try {

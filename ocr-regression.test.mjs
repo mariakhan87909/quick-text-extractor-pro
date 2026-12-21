@@ -15,7 +15,7 @@ function load(paths, names, globals = {}) {
 const server = load(['supabase/functions/ocr/index.ts'],
   'applyLinkVotes,applyIfLinksPreserved,normalizeOcrSpacingArtifacts', { serve() {} });
 const client = load(['src/utils/textValidation.ts','src/utils/ocrExtraction.ts'],
-  'consensusAddress,pickLinkConsensus,repairLinkTokens,validateExtractedText,looksLikeLinkLine');
+  'needsExactRead,consensusAddress,pickLinkConsensus,repairLinkTokens,validateExtractedText,looksLikeLinkLine');
 const original = 'example.com/p/Example-0155035904971/';
 const extra = original.replace('/p/', '/ip/');
 const misread = original.replace('/p/', '/vp/').replace('01', 'Ol');
@@ -57,4 +57,11 @@ test('leave prose, repeated words, prices, and mixed-case IDs alone', () => {
   assert.equal(client.repairLinkTokens(prose), prose);
   assert.equal(client.looksLikeLinkLine('Visit ' + original), false);
   assert.equal(client.repairLinkTokens('example.c0m/id/IlO01B8.c0m'), 'example.com/id/IlO01B8.c0m');
+});
+
+test('a dense URL or number requires corroboration at its original resolution', () => {
+  assert.equal(client.needsExactRead('example.com/pg/Some-Page-615583904971', 175), true);
+  assert.equal(client.needsExactRead('012345678910', 56), true);
+  assert.equal(client.needsExactRead('A short sentence with words', 105), false);
+  assert.equal(client.needsExactRead(original, 620), false);
 });
