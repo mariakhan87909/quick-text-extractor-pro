@@ -118,6 +118,7 @@ const ImageToTextExtractor: React.FC = () => {
             ultraVerifiedText: '',
             hadUltraVerify: false,
             correctionsApplied: false,
+            needsReview: false,
           }
         : img
     ));
@@ -151,27 +152,26 @@ const ImageToTextExtractor: React.FC = () => {
                 ultraVerifiedText: ocrResult.verifiedText,
                 hadUltraVerify: ocrResult.hadUltraVerify,
                 correctionsApplied: ocrResult.correctionsApplied,
+                needsReview: ocrResult.needsReview,
                 isProcessing: false,
               }
             : img
         ));
 
         toast({
-          title: "Text extracted successfully",
+          title: ocrResult.needsReview ? "Check the extracted text" : "Text extracted successfully",
           description: `${ocrResult.text.length} characters extracted from ${image.file.name}`,
           variant: "default"
         });
 
       } catch (error) {
         console.error('OCR Error:', error);
-        
-        const errorText = `Text extraction failed for ${image.file.name}. Try using a clearer image with better contrast.`;
-        
+
         setImages(prev => prev.map(img => 
           img.id === image.id 
             ? {
                 ...img,
-                text: errorText,
+                text: '',
                 rawText: '',
                 ultraVerifiedText: '',
                 hadUltraVerify: false,
@@ -183,7 +183,7 @@ const ImageToTextExtractor: React.FC = () => {
         
         toast({
           title: "Extraction failed",
-          description: `Failed to process ${image.file.name}`,
+          description: `Could not reliably read ${image.file.name}. Try a larger, clearer image.`,
           variant: "destructive"
         });
       }
@@ -504,7 +504,7 @@ const ImageToTextExtractor: React.FC = () => {
 
   const handleTextChange = useCallback((imageId: string, text: string) => {
     setImages(prev => prev.map(img => 
-      img.id === imageId ? { ...img, text } : img
+      img.id === imageId ? { ...img, text, needsReview: false } : img
     ));
   }, []);
 
@@ -849,6 +849,11 @@ const ImageToTextExtractor: React.FC = () => {
                                 </Button>
                               </div>
                             </div>
+                            {image.needsReview && (
+                              <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                                Some characters may be unclear. Check letters and digits against the image before copying.
+                              </p>
+                            )}
                             <RichTextDisplay
                               text={getDisplayedText(image.text)}
                               onChange={(text) => handleTextChange(image.id, text)}

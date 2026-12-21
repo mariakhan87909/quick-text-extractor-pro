@@ -8,6 +8,7 @@ export interface ImageFile {
   ultraVerifiedText?: string;
   hadUltraVerify?: boolean;
   correctionsApplied?: boolean;
+  needsReview?: boolean;
   isProcessing: boolean;
   uploadTime: number;
   enhanced?: boolean;
