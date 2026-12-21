@@ -59,9 +59,57 @@ test('leave prose, repeated words, prices, and mixed-case IDs alone', () => {
   assert.equal(client.repairLinkTokens('example.c0m/id/IlO01B8.c0m'), 'example.com/id/IlO01B8.c0m');
 });
 
-test('a dense URL or number requires corroboration at its original resolution', () => {
+test('a dense URL or number is flagged for review at its original resolution', () => {
   assert.equal(client.needsExactRead('example.com/pg/Some-Page-615583904971', 175), true);
   assert.equal(client.needsExactRead('012345678910', 56), true);
   assert.equal(client.needsExactRead('A short sentence with words', 105), false);
   assert.equal(client.needsExactRead(original, 620), false);
+});
+
+// Exercise the public entry point with a tiny screenshot and mocked OCR
+// services. A failed verification is different from an empty first read.
+function readCrop(primary, verification) {
+  class Image {
+    naturalWidth = 145;
+    naturalHeight = 30;
+    set src(value) { this.onload(); }
+  }
+  class FileReader {
+    readAsDataURL() { this.result = 'data:image/png;base64,AAAA'; this.onload(); }
+  }
+  const ocr = load(['src/utils/textValidation.ts', 'src/utils/ocrExtraction.ts'], 'extractTextFromImage', {
+    Image, FileReader, File, AbortController, clearTimeout,
+    setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
+    URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} },
+    document: { createElement: () => ({
+      getContext: () => ({ fillRect() {}, drawImage() {} }),
+      toBlob: cb => cb(new Blob(['png'])),
+    }) },
+    getApiSettings: async () => ({ googleVision: { enabled: true, apiKey: 'mock' } }),
+    fetch: async () => ({ ok: true, json: async () => ({
+      responses: [{ fullTextAnnotation: { text: primary } }],
+    }) }),
+    supabase: { functions: { invoke: async () => verification } },
+  });
+  return ocr.extractTextFromImage(new File(['test'], 'crop.webp'), () => {}, true, false, false, 'precision');
+}
+
+test('an unavailable or conflicting second read leaves an editable draft', async () => {
+  for (const verification of [{ error: 402 }, { data: { text: misread } },
+    { data: { text: extra, linkDisagreement: true } }]) {
+    const result = await readCrop(original, verification);
+    assert.equal(result.text, original);
+    assert.equal(result.needsReview, true);
+  }
+  const id = '012345678901234567890123456789';
+  assert.equal((await readCrop(id, { error: 429 })).text, id);
+});
+
+test('agreement clears the warning and confirmed corrections retain the first read', async () => {
+  const match = await readCrop(original, { data: { text: original } });
+  assert.equal(match.needsReview, false);
+  const corrected = await readCrop(extra, { data: { text: original, linkConsensus: true } });
+  assert.equal(corrected.text, original);
+  assert.equal(corrected.rawText, extra);
+  assert.equal(corrected.correctionsApplied, true);
 });

@@ -7,7 +7,7 @@ import ImageDisplay from '@/components/ImageDisplay';
 import RichTextDisplay from '@/components/RichTextDisplay';
 import CropModal from '@/components/CropModal';
 import BatchControls from '@/components/BatchControls';
-import { extractTextFromImage } from '@/utils/ocrExtraction';
+import { extractTextFromImage, NoReadableTextError } from '@/utils/ocrExtraction';
 import { normalizeTextForClipboard } from '@/utils/clipboardText';
 import { ImageFile } from '@/types/ImageTypes';
 import { Button } from '@/components/ui/button';
@@ -181,10 +181,13 @@ const ImageToTextExtractor: React.FC = () => {
             : img
         ));
         
+        const noText = error instanceof NoReadableTextError;
         toast({
-          title: "Extraction failed",
-          description: `Could not reliably read ${image.file.name}. Try a larger, clearer image.`,
-          variant: "destructive"
+          title: noText ? "No readable text found" : "Couldn’t process this image",
+          description: noText
+            ? "Try cropping around the text or using the original image."
+            : "Check your connection and try again, or upload a PNG or JPG.",
+          variant: noText ? "default" : "destructive"
         });
       }
     }
@@ -504,7 +507,7 @@ const ImageToTextExtractor: React.FC = () => {
 
   const handleTextChange = useCallback((imageId: string, text: string) => {
     setImages(prev => prev.map(img => 
-      img.id === imageId ? { ...img, text, needsReview: false } : img
+      img.id === imageId ? { ...img, text } : img
     ));
   }, []);
 
@@ -849,12 +852,8 @@ const ImageToTextExtractor: React.FC = () => {
                                 </Button>
                               </div>
                             </div>
-                            {image.needsReview && (
-                              <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
-                                Some characters may be unclear. Check letters and digits against the image before copying.
-                              </p>
-                            )}
                             <RichTextDisplay
+                              reviewImage={image.needsReview ? image.url : undefined}
                               text={getDisplayedText(image.text)}
                               onChange={(text) => handleTextChange(image.id, text)}
                               style={{ height: calculateTextareaHeight(image.text, expandedImages.has(image.id)), minHeight: 0 }}
