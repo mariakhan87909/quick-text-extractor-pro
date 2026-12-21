@@ -85,7 +85,11 @@ export const extractTextFromImage = async (
   const opts = { preserveFormatting, handwritingMode, formattedMode, speedMode };
   const strip = await prepareSmallScreenshot(file, opts);
   const input = strip?.file ?? file;
-  const finish = (result: OCRExtractionResult) => {
+  const finish = (result: OCRExtractionResult, confirmed = false) => {
+    // Do not put a guessed identifier behind a clickable link or Copy.
+    if (strip && !confirmed && needsExactRead(result.text, strip.width)) {
+      throw new Error(NO_TEXT_MESSAGE);
+    }
     onProgress(100);
     return withLinkRepairs({
       ...result,
@@ -101,11 +105,12 @@ export const extractTextFromImage = async (
       onProgress(45);
       const second = await tryServerOCR(input, opts, true);
       if (second?.needsReview) return finish({ ...vision, needsReview: true });
-      if (second && second.text.trim() !== vision.text.trim()) {
+      if (second && second.text.trim() === vision.text.trim()) return finish(vision, true);
+      if (second) {
         // Accept a change only with independent link verification. Older
         // servers don't expose this evidence, so keep the original there.
         if (second.linkConsensus && sameAddress(vision.text, second.text)) {
-          return finish({ ...second, rawText: vision.text, correctionsApplied: true });
+          return finish({ ...second, rawText: vision.text, correctionsApplied: true }, true);
         }
         return finish({ ...vision, needsReview: true });
       }
@@ -114,7 +119,7 @@ export const extractTextFromImage = async (
   }
 
   const server = await tryServerOCR(input, opts, !!strip);
-  if (server) return finish(server);
+  if (server) return finish(server, server.linkConsensus);
   const azure = await tryAzureVisionOCR(input, opts);
   if (azure) return finish(azure);
   const space = await tryOcrSpaceOCR(input, opts);
@@ -122,11 +127,20 @@ export const extractTextFromImage = async (
 
   // Credit-free fallback, even on a 402/429 or timeout.
   onProgress(8);
-  return runAdvancedLocalOCR(input, onProgress, opts, strip?.tiny);
+  return runAdvancedLocalOCR(input, onProgress, opts, strip);
 };
 
 const isSingleAddress = (text: string) =>
   /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S+$/i.test(text.trim());
+
+// Source width is an upper bound on pixels per character: browser icons
+// and margins leave even less space for text. Require corroboration for
+// dense address bars and long numeric identifiers, not ordinary sentences.
+const needsExactRead = (text: string, width: number) => {
+  const compact = text.replace(/\s+/g, '');
+  return width <= compact.length * 5 &&
+    (isSingleAddress(compact) || /^[0-9OolISB|.-]{8,}$/.test(compact));
+};
 
 const sameAddress = (a: string, b: string) => {
   const host = (s: string) => s.trim().match(/^(?:https?:\/\/)?[^/]+/i)?.[0];
@@ -535,6 +549,7 @@ const prepareSmallScreenshot = async (file: File, opts: LocalOptions) => {
     return {
       file: new File([png], file.name.replace(/\.[^.]+$/, '') + '.png', { type: 'image/png' }),
       tiny: h <= 40,
+      width: w,
     };
   } catch {
     // Canvas or decode failed. Keep the original provider fallbacks intact.
@@ -1545,7 +1560,7 @@ const consensusAddress = (passes: PassResult[]): string | null => {
   for (const pass of passes) {
     const text = pass.rawText.trim();
     if (!text || pass.rawConfidence < 65) continue;
-    if (!isSingleAddress(text)) return null;
+    if (!isSingleAddress(text) && !/^\d{8,}$/.test(text)) return null;
     const sources = votes.get(text) ?? new Set<HTMLCanvasElement>();
     sources.add(pass.canvas);
     votes.set(text, sources);
@@ -1559,8 +1574,9 @@ const runAdvancedLocalOCR = async (
   file: File,
   onProgress: (progress: number) => void,
   opts: LocalOptions,
-  tiny = false
+  strip?: { tiny: boolean; width: number }
 ): Promise<OCRExtractionResult> => {
+  const tiny = !!strip?.tiny;
   let img: HTMLImageElement;
   try {
     img = await loadImageElement(file);
@@ -1596,7 +1612,7 @@ const runAdvancedLocalOCR = async (
   onProgress(84);
   // For one small address bar prefer a complete reading supported by
   // different image variants. Word fusion can append isolated icon shards.
-  if (tiny) {
+  if (strip) {
     const address = consensusAddress(passes);
     if (address) {
       onProgress(100);
@@ -1623,7 +1639,7 @@ const runAdvancedLocalOCR = async (
 
   // Sparse segmentation can turn toolbar icons into short strings even
   // when no pass can actually read the text. Keep diagnostics out of copy.
-  if (!text.trim() || (tiny && !passes.some(pass =>
+  if (!text.trim() || (strip && needsExactRead(text, strip.width)) || (tiny && !passes.some(pass =>
     pass.rawText.trim() && pass.rawConfidence >= 55
   ))) {
     throw new Error(NO_TEXT_MESSAGE);
