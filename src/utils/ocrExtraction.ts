@@ -30,8 +30,11 @@ export interface OCRExtractionResult {
   needsReview?: boolean;
 }
 
-const NO_TEXT_MESSAGE =
-  'No readable text could be detected in the image. Please ensure the image contains clear, readable text.';
+export class NoReadableTextError extends Error {
+  constructor() {
+    super('No readable text was detected.');
+  }
+}
 
 type SpeedMode = 'fast' | 'balanced' | 'precision';
 
@@ -86,22 +89,19 @@ export const extractTextFromImage = async (
   const strip = await prepareSmallScreenshot(file, opts);
   const input = strip?.file ?? file;
   const finish = (result: OCRExtractionResult, confirmed = false) => {
-    // Do not put a guessed identifier behind a clickable link or Copy.
-    if (strip && !confirmed && needsExactRead(result.text, strip.width)) {
-      throw new Error(NO_TEXT_MESSAGE);
-    }
+    // Missing corroboration affects confidence, not whether readable
+    // text exists. Return a draft without rewriting an uncertain ID.
+    const uncertain = !!strip && !confirmed &&
+      (strip.tiny || needsExactRead(result.text, strip.width));
     onProgress(100);
-    return withLinkRepairs({
-      ...result,
-      needsReview: result.needsReview || strip?.tiny || false,
-    });
+    return withLinkRepairs({ ...result, needsReview: !!result.needsReview || uncertain });
   };
 
   // Preserve provider order and budgets. On a small address-bar crop a
   // successful first read can still be off by a single character.
   const vision = await tryGoogleVisionOCR(input, opts);
   if (vision) {
-    if (strip && isSingleAddress(vision.text)) {
+    if (strip && (isSingleAddress(vision.text) || needsExactRead(vision.text, strip.width))) {
       onProgress(45);
       const second = await tryServerOCR(input, opts, true);
       if (second?.needsReview) return finish({ ...vision, needsReview: true });
@@ -109,7 +109,7 @@ export const extractTextFromImage = async (
       if (second) {
         // Accept a change only with independent link verification. Older
         // servers don't expose this evidence, so keep the original there.
-        if (second.linkConsensus && sameAddress(vision.text, second.text)) {
+        if (second.linkConsensus && isSingleAddress(vision.text) && sameAddress(vision.text, second.text)) {
           return finish({ ...second, rawText: vision.text, correctionsApplied: true }, true);
         }
         return finish({ ...vision, needsReview: true });
@@ -134,7 +134,7 @@ const isSingleAddress = (text: string) =>
   /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S+$/i.test(text.trim());
 
 // Source width is an upper bound on pixels per character: browser icons
-// and margins leave even less space for text. Require corroboration for
+// and margins leave even less space for text. Flag unconfirmed reads of
 // dense address bars and long numeric identifiers, not ordinary sentences.
 const needsExactRead = (text: string, width: number) => {
   const compact = text.replace(/\s+/g, '');
@@ -176,7 +176,8 @@ const tryGoogleVisionOCR = async (
   file: File,
   opts: LocalOptions
 ): Promise<OCRExtractionResult | null> => {
-  const settings = await getApiSettings();
+  const settings = await getApiSettings().catch(() => null);
+  if (!settings) return null;
   if (!settings.googleVision.enabled) return null;
   const apiKey = (settings.googleVision.apiKey || '').trim();
   if (!apiKey) return null;
@@ -245,7 +246,8 @@ const tryAzureVisionOCR = async (
   file: File,
   opts: LocalOptions
 ): Promise<OCRExtractionResult | null> => {
-  const settings = await getApiSettings();
+  const settings = await getApiSettings().catch(() => null);
+  if (!settings) return null;
   if (!settings.azure.enabled) return null;
   const apiKey = (settings.azure.apiKey || '').trim();
   const endpoint = (settings.azure.endpoint || '').trim().replace(/\/+$/, '');
@@ -313,7 +315,8 @@ const tryOcrSpaceOCR = async (
   file: File,
   opts: LocalOptions
 ): Promise<OCRExtractionResult | null> => {
-  const settings = await getApiSettings();
+  const settings = await getApiSettings().catch(() => null);
+  if (!settings) return null;
   if (!settings.ocrspace.enabled) return null;
   const apiKey = (settings.ocrspace.apiKey || '').trim();
   if (!apiKey) return null;
@@ -1600,14 +1603,20 @@ const runAdvancedLocalOCR = async (
   const runNextVariant = async (): Promise<void> => {
     while (variantIdx < variants.length) {
       const variant = variants[variantIdx++];
-      const results = await runVariantPasses(variant, configs, opts, () => {
-        donePasses++;
-        onProgress(Math.round(24 + (donePasses / Math.max(1, totalPasses)) * 56));
-      });
-      passes.push(...results);
+      try {
+        const results = await runVariantPasses(variant, configs, opts, () => {
+          donePasses++;
+          onProgress(Math.round(24 + (donePasses / Math.max(1, totalPasses)) * 56));
+        });
+        passes.push(...results);
+      } catch (error) {
+        // A failed worker should never discard the other variants' text.
+        console.warn('Local OCR variant unavailable:', variant.name, error);
+      }
     }
   };
   await Promise.all([runNextVariant(), runNextVariant()]);
+  if (!passes.length) throw new Error('Local OCR unavailable');
 
   onProgress(84);
   // For one small address bar prefer a complete reading supported by
@@ -1618,7 +1627,7 @@ const runAdvancedLocalOCR = async (
       onProgress(100);
       return withLinkRepairs({
         text: address, rawText: address, verifiedText: address,
-        hadUltraVerify: false, correctionsApplied: false, needsReview: true,
+        hadUltraVerify: false, correctionsApplied: false, needsReview: tiny,
       });
     }
   }
@@ -1637,13 +1646,12 @@ const runAdvancedLocalOCR = async (
   text = validateExtractedText(text, { preserveLayout: true });
   onProgress(100);
 
-  // Sparse segmentation can turn toolbar icons into short strings even
-  // when no pass can actually read the text. Keep diagnostics out of copy.
-  if (!text.trim() || (strip && needsExactRead(text, strip.width)) || (tiny && !passes.some(pass =>
-    pass.rawText.trim() && pass.rawConfidence >= 55
-  ))) {
-    throw new Error(NO_TEXT_MESSAGE);
-  }
+  // Low-confidence URLs and IDs are still useful as editable drafts.
+  // Suppress isolated toolbar fragments when no pass can read a word.
+  const uncertainId = !!strip && needsExactRead(text, strip.width);
+  const onlyFragments = tiny && !uncertainId && !/[\p{L}\p{N}]{3}/u.test(text) &&
+    !passes.some(pass => pass.rawText.trim() && pass.rawConfidence >= 55);
+  if (!text.trim() || onlyFragments) throw new NoReadableTextError();
 
   return {
     text,
@@ -1651,7 +1659,7 @@ const runAdvancedLocalOCR = async (
     verifiedText: text,
     hadUltraVerify: false,
     correctionsApplied: true,
-    needsReview: tiny,
+    needsReview: tiny || uncertainId,
   };
 };
 

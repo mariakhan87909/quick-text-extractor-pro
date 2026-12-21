@@ -7,6 +7,7 @@ interface RichTextDisplayProps {
   className?: string;
   style?: React.CSSProperties;
   isHighlighted?: boolean;
+  reviewImage?: string;
   textareaRef?: React.RefObject<HTMLTextAreaElement>;
   placeholder?: string;
 }
@@ -94,6 +95,7 @@ const renderTextWithLinks = (text: string) => {
 const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
   text,
   onChange,
+  reviewImage,
   className = '',
   style,
   placeholder = 'Extracted text will appear here...',
@@ -121,6 +123,14 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
 
   return (
     <div className={`relative ${className}`}>
+      {reviewImage && (
+        <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
+          <p role="status" className="text-sm text-amber-900 dark:text-amber-100">
+            Check the letters and digits against the original. Use the pencil to edit before copying.
+          </p>
+          <img src={reviewImage} alt="Original for comparison" className="mt-2 max-h-36 w-full object-contain" />
+        </div>
+      )}
       {isEditing ? (
         <div className="relative">
           <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
@@ -167,7 +177,7 @@ const RichTextDisplay: React.FC<RichTextDisplayProps> = ({
             className="font-mono text-sm whitespace-pre-wrap overflow-auto border rounded-md bg-background p-3 pr-12 sm:pr-14"
           >
             {text ? (
-              renderTextWithLinks(text)
+              reviewImage ? <span className="break-all">{text}</span> : renderTextWithLinks(text)
             ) : (
               <span className="text-muted-foreground">{placeholder}</span>
             )}
